@@ -1,4 +1,4 @@
-# KeptCheck.java - 15,479 lines · 422 methods · 51 constants · harnesses
+# KeptCheck.java - 15,485 lines · 422 methods · 51 constants · harnesses
 
 `ham/citybuildersim/KeptCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -76,31 +76,31 @@
 | 2002 | UX20 (H-A2): People's and Household money's new pages, kept across a month |
 | 2260 | · KAN1: GSS1's caused rows restated by the words in view, at middle and foot alike |
 | 3324 | FB12: the landmass table reached and kept (KP2b-N) |
-| 3743 | BUILD AND THE CONSTRUCTION PAGE (KP3), sections 36 to 46: each page kept, shown as a page built new shows it, |
-| 4543 | SECTORS (KP4), sections 47 to 54: the list and a business's five pages, each page drawn kept from the screen's pool and |
-| 4625 | THE RESEARCH SCREENS ON THE SECTORS AND BUILD TABS (R5, slice B2): sections 96 and 97 |
-| 5680 | THE MONEY SCREENS (KP5), sections 55 to 68: the Bank tab, the Finances tab and the city's fund, each page drawn kept ... |
-| 5904 | · The Bank's choice and the central bank (CBK1) |
-| 6164 | · Finances |
-| 6966 | · the city's fund |
-| 8285 | · the pictures (64) |
-| 9016 | · the count-up (65) |
-| 9242 | · the boxes (66) |
-| 9406 | · the hover (67) and the cost (68) |
-| 9468 | GOVERNMENT, TRADE & THE WORLD AND POLICY (KP6), sections 69 to 81: the three screens KP6 keeps, each page drawn kept ... |
-| 10115 | · Trade |
-| 10535 | · Policy |
-| 10805 | · the controls (78) |
-| 11266 | · the count-up (79) |
-| 11557 | · the hover (80) and the cost (81) |
-| 11707 | POLICY > RESEARCH'S OVERVIEW AND FUNDING (R3b, slice B), sections 99 to 101: the two pages, the hub's Research card, ... |
-| 12345 | THE RESEARCH AREA (R5, slice B1), section 95: the Found page kept, and what City History's flags and the stacking of ... |
-| 12636 | HOUSEHOLD MONEY AND THE RANKINGS TAB (KP7), sections 82 to 90: the last two screens on the rail kept - each page draw... |
-| 12956 | · a slider greyed while held (91) |
-| 13063 | THE KEPT SCREENS' COST SWEEP (KP2b), section 92: a style, a text, a graphic, a padding or a width set again on a node... |
-| 13461 | THE DRAWER'S BAR, THE CONSTRUCTION TAB AND THE SPEED'S READING (UP7): sections 94 and 98 |
-| 14354 | Section 115 (HO5): the households' homes, kept - THEIR HOMES on Household money (its four figures, its stage rows and... |
-| 14545 | UX21 S8a, sections 108 to 112: the pages the batch redrew, kept - Sectors' three tabs, a sector's The month and Inves... |
+| 3749 | BUILD AND THE CONSTRUCTION PAGE (KP3), sections 36 to 46: each page kept, shown as a page built new shows it, |
+| 4549 | SECTORS (KP4), sections 47 to 54: the list and a business's five pages, each page drawn kept from the screen's pool and |
+| 4631 | THE RESEARCH SCREENS ON THE SECTORS AND BUILD TABS (R5, slice B2): sections 96 and 97 |
+| 5686 | THE MONEY SCREENS (KP5), sections 55 to 68: the Bank tab, the Finances tab and the city's fund, each page drawn kept ... |
+| 5910 | · The Bank's choice and the central bank (CBK1) |
+| 6170 | · Finances |
+| 6972 | · the city's fund |
+| 8291 | · the pictures (64) |
+| 9022 | · the count-up (65) |
+| 9248 | · the boxes (66) |
+| 9412 | · the hover (67) and the cost (68) |
+| 9474 | GOVERNMENT, TRADE & THE WORLD AND POLICY (KP6), sections 69 to 81: the three screens KP6 keeps, each page drawn kept ... |
+| 10121 | · Trade |
+| 10541 | · Policy |
+| 10811 | · the controls (78) |
+| 11272 | · the count-up (79) |
+| 11563 | · the hover (80) and the cost (81) |
+| 11713 | POLICY > RESEARCH'S OVERVIEW AND FUNDING (R3b, slice B), sections 99 to 101: the two pages, the hub's Research card, ... |
+| 12351 | THE RESEARCH AREA (R5, slice B1), section 95: the Found page kept, and what City History's flags and the stacking of ... |
+| 12642 | HOUSEHOLD MONEY AND THE RANKINGS TAB (KP7), sections 82 to 90: the last two screens on the rail kept - each page draw... |
+| 12962 | · a slider greyed while held (91) |
+| 13069 | THE KEPT SCREENS' COST SWEEP (KP2b), section 92: a style, a text, a graphic, a padding or a width set again on a node... |
+| 13467 | THE DRAWER'S BAR, THE CONSTRUCTION TAB AND THE SPEED'S READING (UP7): sections 94 and 98 |
+| 14360 | Section 115 (HO5): the households' homes, kept - THEIR HOMES on Household money (its four figures, its stage rows and... |
+| 14551 | UX21 S8a, sections 108 to 112: the pages the batch redrew, kept - Sectors' three tabs, a sector's The month and Inves... |
 
 ## Constants
 
@@ -122,41 +122,41 @@
 | 2005 | `KeptCheck.UX20_MONTHS` | `4` | Months each UX20 sequence below is held through: enough for a figure to move and for a page to be handed back more than once. |
 | 2263 | `KeptCheck.GSS1_HEAD_PX` | `9` | How much taller a fixture makes the head over a page's scroller, as a figure's note that wraps to another line makes it (Lending wide, 4 px at PW8's month 7384). |
 | 2587 | `KeptCheck.CLAIMS_TITLE` | `"gains tax and unclaimed property: owed and held, not revenue"` | The claims fold's title on Revenue (GovernmentScreen.claimsFold()). |
-| 3749 | `KeptCheck.SITE_ROWS` | `6` | The rows the Sites tab and the timeline are kept at while Build and the construction page are watched: a site each. |
-| 3752 | `KeptCheck.SITE_ORDER` | `{ "Gravel Road", "Walk-in Clinic", "Paved Road", "Bus Network", "Elementary S...` | What is ordered, in turn, to put a site on: the cheap, quick works first. |
-| 4099 | `KeptCheck.FUNDING_SHORT_BY` | `4` | How many times over the funding page's run is short of what the market lends: each offer's bids reach at most this part of the gap (KBF1). |
-| 4231 | `KeptCheck.RANKINGS_WORKER` | `"rankings-saved-cities"` | The name of the Rankings tab's one thread for the saved cities (RankingsScreen's WORKER). |
-| 4551 | `KeptCheck.PICTURE_MONTHS` | `6` | The months the pictures are watched through (section 50): each month a repaint or not, and a page built new beside it. |
-| 4557 | `KeptCheck.NOT_PLAIN` | `java.util.Set.of(Sectors.RETAIL, Sectors.RESTAURANTS, Sectors.LUXURY_RETAIL, ...` | The keys a plain business is not taken from: the shops, the kitchens, the counters, the landlords, the haulier and the fuel's two. |
-| 4630 | `KeptCheck.R5_MONTHS` | `6` | The months each of the research sections plays on its page, kept over last month's nodes against a page built new. |
-| 5366 | `KeptCheck.SWING_STEPS` | `3` | How many of its printed steps the swing moves the business's net income by each month (KS2): past a rounding with room to spare. |
-| 5708 | `KeptCheck.BANK_FOLDS` | `{ { "Profit", "profit:statement", "Interest earned", "Fees", "Provisions for ...` | What the Bank's folds hold, by page: the fold's key, then the lines a player opens inside it (each a key the page's own bookLine opens by). |
-| 6167 | `KeptCheck.PAPER` | `{ { "Note", "12", "" }, { "Float", "5", "" }, { "Serial", "10", "" }, { "Term...` | The paper the money sections sell, one of each kind the Borrow page offers (and a callable bond too): {kind, term, "callable" or ""}. |
-| 6175 | `KeptCheck.SELL_ORDER` | `{ 4, 0, 1, 2, 3, 5 }` | The order sellPaper sells PAPER in: the 20-year bond first, the piece that falls due last, which sections 64, 66 and 67 draw for dozens of months, then the rest as PAPER has them. |
-| 6450 | `KeptCheck.IN_THE_PANEL` | `2` | How many of the book's kinds of line, and of the market's bonds, are opened in the panel: the ones that run longest. |
-| 6999 | `KeptCheck.SETTLED_WATCH` | `3` | The months a lot the let-go month settled is watched through in 63: its page and its two reviews, a month landing after each. |
-| 7003 | `KeptCheck.FUND_PAY_IN_ISSUES` | `200` | What 61 pays into a fund that holds nothing, in the city's smallest bond issues: a fund with something to buy whatever the treasury holds (FS5). |
-| 7006 | `KeptCheck.FUND_HELD_DUES` | `3` | How many months of the fund's transfer its cash is kept over while 63's choices are watched: the transfer is paid from cash, and nothing is sold for it (KF63). |
-| 7804 | `KeptCheck.SHOW_MORE_PRESSES` | `2, SHOW_MORE_MONTHS = 3` | The Show more presses and then the months section 63 watches the longest issuer's expanded search over (RES3). |
-| 8136 | `KeptCheck.DOWN_LOTS` | `40` | The lots of the sector in default section 63 writes down in a month: more than the fund's page shows at once, as the nightly's city had (31 to 70 a month). |
-| 8312 | `KeptCheck.MOST_TO_PAY` | `{ "98.5", "101.5" }` | The most to pay typed on Close it now in the odd months of the watch, by turns (Spot's month hand). |
-| 8315 | `KeptCheck.LADDER_MONTHS` | `(b, m) -> { if(m % 2 = = 1) b.financesTyped(2, MOST_TO_PAY [ m / 2 % 2 ]); }` | Close it now's month hand: the most to pay typed in the odd months, left in the even (the ladder's offers can stand still for months). |
-| 8325 | `KeptCheck.PAPER_LASTS` | `60` | The months a piece of paper 66's boxes and 67's book row are drawn on must still run: 66 lands a dozen months, 67 fewer. |
-| 8328 | `KeptCheck.PRICED_CLOSES` | `2` | The month-closes of prices a line's page needs before it draws its PathChart (FinancesScreen.linePage(): two points make a line). |
-| 8513 | `KeptCheck.DESK_KINDS` | `java.util.Set.of("CurveChart", "DeskCurve", "DeskBars", "PathChart", "Buyback...` | The kinds of picture the bond desk draws, from the curve and the book (WG1-R). |
-| 9485 | `KeptCheck.TRADE_FOLDS_THAT_ADD` | `java.util.Set.of("month:ledger", "reserves:eight")` | The folds the Trade sections open that have to add to their page in any city that trades: the month's ledger and the eight moneys over the years. |
-| 9709 | `KeptCheck.PIN_CITY_MONTHS` | `12` | The most months the empty-book city is played, before it prices a GDP and a tax revenue, a few. |
-| 9712 | `KeptCheck.PIN_BISECTED_TO` | `4` | The overdraft the market's pin is bisected to, in dollars: a few. |
-| 9715 | `KeptCheck.PINNED_BAND` | `"The Treasury bill rate has reached its ceiling."` | The words of the band the ledger's pin raises (FinancesScreen.alertBands). |
-| 10263 | `KeptCheck.TRADE_FOLDS_IN_PANEL` | `java.util.Set.of("goods:all", "band:all", "partners:all", "partners:goods")` | The Trade folds the panel draws: where the wide page folds a table or a chart, the panel has the door to the wide page (UX12). |
-| 10546 | `KeptCheck.DIALS` | `KeptBench.CENTRAL_DIALS` | The central bank's The dials page (UX22): where the policy rate, the target, how strictly and the currency's reform are set. |
-| 12549 | `KeptCheck.CLOCK_MONTHS` | `3` | The months landed, each followed by the clock's redraw, on every screen in section 88. |
-| 13116 | `KeptCheck.PAPER_WAIT_MONTHS` | `CapitalFlows.PANIC_MONTHS + 6` | The months section 92 waits, at most, for a market that will take a piece: a world panic's length (PANIC_MONTHS) and half a year. |
-| 13354 | `KeptCheck.RANKINGS_READ_GUARD_MS` | `600_000` | How long a read of the saved cities is waited on before it is called hung (KRW1, FS5, the study's FS1-C): ten minutes, ten times the minute it had to land in. |
-| 13466 | `KeptCheck.SITE_COUNTS` | `{ 0, 1, 3 }` | The sites a state puts the city in: none, one (the tab says "1 site"), three (it says "3 sites"). |
-| 14044 | `KeptCheck.KEPT_HEAP_SHARE` | `.75` | A full KeptCheck's objects leave at least a quarter of its suite heap for the next pages (KP2c): the live heap after release, less the render targets the software renderer keeps on it (FS5, GB5's star 5: the box's Mon... |
-| 14360 | `KeptCheck.FAMILIES_CARDS` | `"THE FAMILIES' CARDS", FAMILIES_MORTGAGES = "THE FAMILIES' MORTGAGES"` | Lending's two cards of the families, by their titles (BankScreen.cardBookCard(), mortgageBookCard()). |
-| 14890 | `KeptCheck.BOOKS_MONTHS` | `3` | The months section 113 steps a page that has to stay the same node through: three, the brief's least. |
+| 3755 | `KeptCheck.SITE_ROWS` | `6` | The rows the Sites tab and the timeline are kept at while Build and the construction page are watched: a site each. |
+| 3758 | `KeptCheck.SITE_ORDER` | `{ "Gravel Road", "Walk-in Clinic", "Paved Road", "Bus Network", "Elementary S...` | What is ordered, in turn, to put a site on: the cheap, quick works first. |
+| 4105 | `KeptCheck.FUNDING_SHORT_BY` | `4` | How many times over the funding page's run is short of what the market lends: each offer's bids reach at most this part of the gap (KBF1). |
+| 4237 | `KeptCheck.RANKINGS_WORKER` | `"rankings-saved-cities"` | The name of the Rankings tab's one thread for the saved cities (RankingsScreen's WORKER). |
+| 4557 | `KeptCheck.PICTURE_MONTHS` | `6` | The months the pictures are watched through (section 50): each month a repaint or not, and a page built new beside it. |
+| 4563 | `KeptCheck.NOT_PLAIN` | `java.util.Set.of(Sectors.RETAIL, Sectors.RESTAURANTS, Sectors.LUXURY_RETAIL, ...` | The keys a plain business is not taken from: the shops, the kitchens, the counters, the landlords, the haulier and the fuel's two. |
+| 4636 | `KeptCheck.R5_MONTHS` | `6` | The months each of the research sections plays on its page, kept over last month's nodes against a page built new. |
+| 5372 | `KeptCheck.SWING_STEPS` | `3` | How many of its printed steps the swing moves the business's net income by each month (KS2): past a rounding with room to spare. |
+| 5714 | `KeptCheck.BANK_FOLDS` | `{ { "Profit", "profit:statement", "Interest earned", "Fees", "Provisions for ...` | What the Bank's folds hold, by page: the fold's key, then the lines a player opens inside it (each a key the page's own bookLine opens by). |
+| 6173 | `KeptCheck.PAPER` | `{ { "Note", "12", "" }, { "Float", "5", "" }, { "Serial", "10", "" }, { "Term...` | The paper the money sections sell, one of each kind the Borrow page offers (and a callable bond too): {kind, term, "callable" or ""}. |
+| 6181 | `KeptCheck.SELL_ORDER` | `{ 4, 0, 1, 2, 3, 5 }` | The order sellPaper sells PAPER in: the 20-year bond first, the piece that falls due last, which sections 64, 66 and 67 draw for dozens of months, then the rest as PAPER has them. |
+| 6456 | `KeptCheck.IN_THE_PANEL` | `2` | How many of the book's kinds of line, and of the market's bonds, are opened in the panel: the ones that run longest. |
+| 7005 | `KeptCheck.SETTLED_WATCH` | `3` | The months a lot the let-go month settled is watched through in 63: its page and its two reviews, a month landing after each. |
+| 7009 | `KeptCheck.FUND_PAY_IN_ISSUES` | `200` | What 61 pays into a fund that holds nothing, in the city's smallest bond issues: a fund with something to buy whatever the treasury holds (FS5). |
+| 7012 | `KeptCheck.FUND_HELD_DUES` | `3` | How many months of the fund's transfer its cash is kept over while 63's choices are watched: the transfer is paid from cash, and nothing is sold for it (KF63). |
+| 7810 | `KeptCheck.SHOW_MORE_PRESSES` | `2, SHOW_MORE_MONTHS = 3` | The Show more presses and then the months section 63 watches the longest issuer's expanded search over (RES3). |
+| 8142 | `KeptCheck.DOWN_LOTS` | `40` | The lots of the sector in default section 63 writes down in a month: more than the fund's page shows at once, as the nightly's city had (31 to 70 a month). |
+| 8318 | `KeptCheck.MOST_TO_PAY` | `{ "98.5", "101.5" }` | The most to pay typed on Close it now in the odd months of the watch, by turns (Spot's month hand). |
+| 8321 | `KeptCheck.LADDER_MONTHS` | `(b, m) -> { if(m % 2 = = 1) b.financesTyped(2, MOST_TO_PAY [ m / 2 % 2 ]); }` | Close it now's month hand: the most to pay typed in the odd months, left in the even (the ladder's offers can stand still for months). |
+| 8331 | `KeptCheck.PAPER_LASTS` | `60` | The months a piece of paper 66's boxes and 67's book row are drawn on must still run: 66 lands a dozen months, 67 fewer. |
+| 8334 | `KeptCheck.PRICED_CLOSES` | `2` | The month-closes of prices a line's page needs before it draws its PathChart (FinancesScreen.linePage(): two points make a line). |
+| 8519 | `KeptCheck.DESK_KINDS` | `java.util.Set.of("CurveChart", "DeskCurve", "DeskBars", "PathChart", "Buyback...` | The kinds of picture the bond desk draws, from the curve and the book (WG1-R). |
+| 9491 | `KeptCheck.TRADE_FOLDS_THAT_ADD` | `java.util.Set.of("month:ledger", "reserves:eight")` | The folds the Trade sections open that have to add to their page in any city that trades: the month's ledger and the eight moneys over the years. |
+| 9715 | `KeptCheck.PIN_CITY_MONTHS` | `12` | The most months the empty-book city is played, before it prices a GDP and a tax revenue, a few. |
+| 9718 | `KeptCheck.PIN_BISECTED_TO` | `4` | The overdraft the market's pin is bisected to, in dollars: a few. |
+| 9721 | `KeptCheck.PINNED_BAND` | `"The Treasury bill rate has reached its ceiling."` | The words of the band the ledger's pin raises (FinancesScreen.alertBands). |
+| 10269 | `KeptCheck.TRADE_FOLDS_IN_PANEL` | `java.util.Set.of("goods:all", "band:all", "partners:all", "partners:goods")` | The Trade folds the panel draws: where the wide page folds a table or a chart, the panel has the door to the wide page (UX12). |
+| 10552 | `KeptCheck.DIALS` | `KeptBench.CENTRAL_DIALS` | The central bank's The dials page (UX22): where the policy rate, the target, how strictly and the currency's reform are set. |
+| 12555 | `KeptCheck.CLOCK_MONTHS` | `3` | The months landed, each followed by the clock's redraw, on every screen in section 88. |
+| 13122 | `KeptCheck.PAPER_WAIT_MONTHS` | `CapitalFlows.PANIC_MONTHS + 6` | The months section 92 waits, at most, for a market that will take a piece: a world panic's length (PANIC_MONTHS) and half a year. |
+| 13360 | `KeptCheck.RANKINGS_READ_GUARD_MS` | `600_000` | How long a read of the saved cities is waited on before it is called hung (KRW1, FS5, the study's FS1-C): ten minutes, ten times the minute it had to land in. |
+| 13472 | `KeptCheck.SITE_COUNTS` | `{ 0, 1, 3 }` | The sites a state puts the city in: none, one (the tab says "1 site"), three (it says "3 sites"). |
+| 14050 | `KeptCheck.KEPT_HEAP_SHARE` | `.75` | A full KeptCheck's objects leave at least a quarter of its suite heap for the next pages (KP2c): the live heap after release, less the render targets the software renderer keeps on it (FS5, GB5's star 5: the box's Mon... |
+| 14366 | `KeptCheck.FAMILIES_CARDS` | `"THE FAMILIES' CARDS", FAMILIES_MORTGAGES = "THE FAMILIES' MORTGAGES"` | Lending's two cards of the families, by their titles (BankScreen.cardBookCard(), mortgageBookCard()). |
+| 14896 | `KeptCheck.BOOKS_MONTHS` | `3` | The months section 113 steps a page that has to stay the same node through: three, the brief's least. |
 
 ## Fields (state)
 
@@ -176,42 +176,42 @@
 | 1329 | `private static HealthcareCapture healthcareCapture` | FX-only scope; never holds signatures, Game or Nodes. |
 | 1534 | `static int blocks, blocksRepeated, blockReadings, sectionBlocks` | The redraws that made a block (more than a tenth of what they drew again), how many of them made a node again drawn unchanged, held still (KBP1), and how many a choice's month made that did not: the month's content, r... |
 | 2569 | `static int ux20ToggleChanges` |  |
-| 3755 | `private static int siteTurn` |  |
-| 7009 | `static int fundShortMonths` | The months, since fundHeld() began, that the fund's cash stood under FUND_HELD_DUES months' transfer after its top-up (WG1-R: none may). |
-| 7128 | `final Map<String, FundShare> shares` |  |
-| 7129 | `final Map<String, Double> purchased` |  |
-| 7130 | `final List<String> buys` |  |
-| 7131 | `final FundLedger.Activity handBond` |  |
-| 7132 | `double handBondPaid` |  |
-| 7133 | `boolean handBondClosed, handBondFilled` |  |
-| 7134 | `long sequence` |  |
-| 7135 | `int openRows, month` |  |
-| 7136 | `final long openingBuys` |  |
-| 7137 | `boolean covered` |  |
-| 8701 | `final KeptBench bench` |  |
-| 8702 | `final java.lang.reflect.Constructor<?> constructor` |  |
-| 8703 | `final java.lang.reflect.Method set, host, passes` |  |
-| 8704 | `final Pane kept, root` |  |
-| 8705 | `double width` |  |
-| 9475 | `static int checks` | The assertions made so far, for the count a stretch of the KP6 sections reports. |
-| 10870 | `String none, reading0, dragged, kept, differs, dropped, firstHeard` |  |
-| 10871 | `boolean sameReading, sameBar, heldPressed, heldStill, heldAfter, same, tray, trayGone, stagedMid, saysDragg...` |  |
-| 10872 | `int heardText, heardStyle, control, arrowsBefore, arrowsDragged, arrowsMid` |  |
-| 10874 | `final List<Double> takes` | What the thumb's rate would take over the city's, in dollars, each month the thumb was held through (the profit tax's dial alone). |
-| 10875 | `double shown, valueNow, thumb, cityAt, cityMid, cityAfter, cityBack, step, min` |  |
-| 10876 | `Double stagedAt` |  |
-| 10878 | `int epochAt` | The money's epoch at the press, and whether a reform of it landed under the hand (CUR1: the release lets go, as every draft does). |
-| 10879 | `boolean reformed` |  |
-| 10883 | `static boolean reformUnderHand` | Whether the next held dial has a reform of the city's money armed for the month that lands under the hand (REV-CUR1 delta 4, 6). |
-| 12960 | `String none, differs, dropped, reading` |  |
-| 12961 | `boolean heldPressed, heldGreyed, changingGreyed, sameBar, heldAfter` |  |
-| 12962 | `double value, want, back, city` |  |
+| 3761 | `private static int siteTurn` |  |
+| 7015 | `static int fundShortMonths` | The months, since fundHeld() began, that the fund's cash stood under FUND_HELD_DUES months' transfer after its top-up (WG1-R: none may). |
+| 7134 | `final Map<String, FundShare> shares` |  |
+| 7135 | `final Map<String, Double> purchased` |  |
+| 7136 | `final List<String> buys` |  |
+| 7137 | `final FundLedger.Activity handBond` |  |
+| 7138 | `double handBondPaid` |  |
+| 7139 | `boolean handBondClosed, handBondFilled` |  |
+| 7140 | `long sequence` |  |
+| 7141 | `int openRows, month` |  |
+| 7142 | `final long openingBuys` |  |
+| 7143 | `boolean covered` |  |
+| 8707 | `final KeptBench bench` |  |
+| 8708 | `final java.lang.reflect.Constructor<?> constructor` |  |
+| 8709 | `final java.lang.reflect.Method set, host, passes` |  |
+| 8710 | `final Pane kept, root` |  |
+| 8711 | `double width` |  |
+| 9481 | `static int checks` | The assertions made so far, for the count a stretch of the KP6 sections reports. |
+| 10876 | `String none, reading0, dragged, kept, differs, dropped, firstHeard` |  |
+| 10877 | `boolean sameReading, sameBar, heldPressed, heldStill, heldAfter, same, tray, trayGone, stagedMid, saysDragg...` |  |
+| 10878 | `int heardText, heardStyle, control, arrowsBefore, arrowsDragged, arrowsMid` |  |
+| 10880 | `final List<Double> takes` | What the thumb's rate would take over the city's, in dollars, each month the thumb was held through (the profit tax's dial alone). |
+| 10881 | `double shown, valueNow, thumb, cityAt, cityMid, cityAfter, cityBack, step, min` |  |
+| 10882 | `Double stagedAt` |  |
+| 10884 | `int epochAt` | The money's epoch at the press, and whether a reform of it landed under the hand (CUR1: the release lets go, as every draft does). |
+| 10885 | `boolean reformed` |  |
+| 10889 | `static boolean reformUnderHand` | Whether the next held dial has a reform of the city's money armed for the month that lands under the hand (REV-CUR1 delta 4, 6). |
+| 12966 | `String none, differs, dropped, reading` |  |
+| 12967 | `boolean heldPressed, heldGreyed, changingGreyed, sameBar, heldAfter` |  |
+| 12968 | `double value, want, back, city` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 109 | 15371 | **type** `public class KeptCheck` | The People page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): each month's redraw run over last month's nodes ends exactly where a page built new would, and costs a fraction of it. |
+| 109 | 15377 | **type** `public class KeptCheck` | The People page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): each month's redraw run over last month's nodes ends exactly where a page built new would, and costs a fraction of it. |
 | 113 | 5 | `static void check(String label, boolean ok)` |  |
 | 120 | 4 | `static void check(String label, boolean ok, String found)` | The same, with what was found printed under a failure (R3b, sections 99 to 101). |
 | 134 | 5 | `static<T> T fx(Callable<T> c) throws Exception` |  |
@@ -330,7 +330,7 @@
 | 3174 | 44 | `static void ux20Books(Game g, KeptBench bench, String form) throws Exception` | An open household's books and a tier's: the card, the flow's SankeyPane and its camera, the switch of the halves and the statement's lines, kept across a month (Wide; in the panel they dock beside it, HHS1, and sectio... |
 | 3220 | 103 | `static void ux20Book(Game g, KeptBench bench, KeptBench.Page money, String form, String what, String key) throws Exception` | One open books (a cell's or a tier's, by its key) across months: its flow half, then its statement half, then back to the flow. |
 
-### FB12: the landmass table reached and kept (KP2b-N) (lines 3324-3742)
+### FB12: the landmass table reached and kept (KP2b-N) (lines 3324-3748)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -342,466 +342,466 @@
 | 3427 | 48 | `static void land(Game g, KeptBench bench) throws Exception` | Sections 29 to 33: the land office kept - its sides, places, count, fold and way of paying, a plot bought, the funding page and the page for when the city fell short. |
 | 3483 | 9 | `static String buyTheBestOffer(Game g, KeptBench b) throws Exception` | The best offer bought through the bench (KeptBench.landBuy(), a row's Buy), the city first given the least that pays for it where it cannot (FC2): the played city reaches this section at month 1043 in a slump of its o... |
 | 3494 | 132 | `static void controls(Game g, KeptBench bench) throws Exception` | Section 34: Transit fare holds node/thumb/reading/ladder through a month, commits on release, follows external changes; History filter retains text/caret/focus. |
-| 3628 | 103 | `static void hover(Game g, KeptBench bench) throws Exception` | Section 35: the hover kept. |
-| 3733 | 9 | `private static void hoverLine(java.util.Map<String, Boolean> found, String where, String kind, String result)` | One hover result: printed, counted as found when the page had the node, and a check that it held. |
+| 3628 | 109 | `static void hover(Game g, KeptBench bench) throws Exception` | Section 35: the hover kept. |
+| 3739 | 9 | `private static void hoverLine(java.util.Map<String, Boolean> found, String where, String kind, String result)` | One hover result: printed, counted as found when the page had the node, and a check that it held. |
 
-### BUILD AND THE CONSTRUCTION PAGE (KP3), sections 36 to 46: each page kept, shown as a page built new shows it, (lines 3743-4542)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3758 | 12 | `static boolean buyGround(Game g, BuildingsTemplate t, int n) throws Exception` | Ground bought through the model for an order that found none: the cheapest offer that covers the shortfall, the cash it lacks borrowed on Build's bond; whether it was bought. |
-| 3772 | 30 | `static String ensureSites(Game g, int rows) throws Exception` | Orders through the model until the city has `rows` sites on (a row each on the Sites tab, a bar each on the timeline): what it did, in a line. |
-| 3804 | 9 | `static void keepSites(Game g)` | From now every month played tops the sites up to SITE_ROWS (the fixture holds while the pages are watched), until stopSites(). |
-| 3814 | 3 | `static void stopSites()` |  |
-| 3819 | 9 | `private static String pickAndType(KeptBench b, KeptBench.Page page, String at, int tile, String count) throws Exception` | A building's tile picked on a Build page and a count typed on its card, the page drawn between them as the click draws it: what went wrong, or null. |
-| 3833 | 9 | `static void build(Game g, KeptBench bench) throws Exception` | Build's pages, in the panel they stand in (UX7) and opened wide: the Overview, a city category and a market one with two orders dialled up (so that the order bar shows) and one's card at the foot, kept, as built new, ... |
-| 3843 | 119 | `private static void buildPages(Game g, KeptBench bench) throws Exception` |  |
-| 3964 | 33 | `static void constructionGaugeProof() throws Exception` | KCP1: a gauge drawn with both marks, then stalled or without foreign crews, is a fresh gauge's whole layout. |
-| 3999 | 9 | `static Pane constructionGaugeNode() throws Exception` | The actual private gauge, reached by reflection so this fixture adds no production test API. |
-| 4010 | 9 | `static void setConstructionGauge(Pane gauge, double queue, double foreign) throws Exception` | Primitive drawer inputs deliberately cross both hidden branches; the model's calculation is not copied. |
-| 4020 | 9 | `static int[] constructionGaugePixels(Pane gauge)` |  |
-| 4031 | 66 | `static void construction(Game g, KeptBench bench) throws Exception` | The construction page, with the city's sites on: the Sites tab kept, shown, reshaped by its tabs, a pick and the find box, and costed. |
-| 4102 | 118 | `static void stopped(Game g, KeptBench bench) throws Exception` | Section 44: caused buildRunStop, funding and shortfall/cap states (FUNDING_SHORT_BY); arrival and next month equal fresh. |
-| 4222 | 7 | `static String bytesOf(java.nio.file.Path file)` | A file's size as the trace prints it: its bytes, or "missing". |
-| 4237 | 21 | `static String workerThread(String name)` | A thread by its name, as the trace needs it: its state, its priority, the CPU it has had, the machine's CPU load, the top of its stack and its first frames in the game's own code (which file it reads); or that there i... |
-| 4260 | 3 | `static double cpuLoad()` | The machine's CPU load since the last call, 0 to 1, or -1 when the platform will not say (its first call answers 0: call it once to start). |
-| 4265 | 6 | `static boolean pageSays(KeptBench bench, String words)` | Whether a label on the page as drawn says these words (its whole text, or the start of it). |
-| 4273 | 228 | `static void buildControls(Game g, KeptBench bench) throws Exception` | Section 45: auto-build slider holds/commits; cap-yield and construction-find boxes retain node/text/caret/focus; a count typed refills the order bar in place. |
-| 4503 | 39 | `static void buildHover(Game g, KeptBench bench) throws Exception` | Section 46: the hover. |
-
-### SECTORS (KP4), sections 47 to 54: the list and a business's five pages, each page drawn kept from the screen's pool and (lines 4543-4624)
+### BUILD AND THE CONSTRUCTION PAGE (KP3), sections 36 to 46: each page kept, shown as a page built new shows it, (lines 3749-4548)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4554 | 1 | **type** `record SectorKinds(String plain, String materials)` | The businesses the Sectors sections take besides the shops, the landlords and Freight: a plain one with a plant standing, and a materials industry with works to draw. |
-| 4561 | 11 | `static SectorKinds sectorKinds(Game g)` | The plain business this city has, by the model's own reading of its plants, and the materials industry its works draw: wood products, which ensureWorks() puts up a sawmill for (null when it has none standing). |
-| 4578 | 18 | `static String ensureWorks(Game g) throws Exception` | A drawable materials month, with a sawmill supplied through BuildingManager when none stands. |
-| 4598 | 8 | `static void arrive(KeptBench bench, KeptBench.Page page) throws Exception` | A page arrived at: back on its home, drawn and laid out, as the bench's other pages are before their sections. |
-| 4608 | 6 | `static Hand on(String key, String page, boolean statement)` | The hand that opens a business's page in a view. |
-| 4616 | 3 | `static String called(Game g, String key)` | What a business is called on the screen. |
-| 4621 | 3 | `static String possessive(String name)` | A name's possessive as the lines say it: "Retail's", "Wood Products'". |
+| 3764 | 12 | `static boolean buyGround(Game g, BuildingsTemplate t, int n) throws Exception` | Ground bought through the model for an order that found none: the cheapest offer that covers the shortfall, the cash it lacks borrowed on Build's bond; whether it was bought. |
+| 3778 | 30 | `static String ensureSites(Game g, int rows) throws Exception` | Orders through the model until the city has `rows` sites on (a row each on the Sites tab, a bar each on the timeline): what it did, in a line. |
+| 3810 | 9 | `static void keepSites(Game g)` | From now every month played tops the sites up to SITE_ROWS (the fixture holds while the pages are watched), until stopSites(). |
+| 3820 | 3 | `static void stopSites()` |  |
+| 3825 | 9 | `private static String pickAndType(KeptBench b, KeptBench.Page page, String at, int tile, String count) throws Exception` | A building's tile picked on a Build page and a count typed on its card, the page drawn between them as the click draws it: what went wrong, or null. |
+| 3839 | 9 | `static void build(Game g, KeptBench bench) throws Exception` | Build's pages, in the panel they stand in (UX7) and opened wide: the Overview, a city category and a market one with two orders dialled up (so that the order bar shows) and one's card at the foot, kept, as built new, ... |
+| 3849 | 119 | `private static void buildPages(Game g, KeptBench bench) throws Exception` |  |
+| 3970 | 33 | `static void constructionGaugeProof() throws Exception` | KCP1: a gauge drawn with both marks, then stalled or without foreign crews, is a fresh gauge's whole layout. |
+| 4005 | 9 | `static Pane constructionGaugeNode() throws Exception` | The actual private gauge, reached by reflection so this fixture adds no production test API. |
+| 4016 | 9 | `static void setConstructionGauge(Pane gauge, double queue, double foreign) throws Exception` | Primitive drawer inputs deliberately cross both hidden branches; the model's calculation is not copied. |
+| 4026 | 9 | `static int[] constructionGaugePixels(Pane gauge)` |  |
+| 4037 | 66 | `static void construction(Game g, KeptBench bench) throws Exception` | The construction page, with the city's sites on: the Sites tab kept, shown, reshaped by its tabs, a pick and the find box, and costed. |
+| 4108 | 118 | `static void stopped(Game g, KeptBench bench) throws Exception` | Section 44: caused buildRunStop, funding and shortfall/cap states (FUNDING_SHORT_BY); arrival and next month equal fresh. |
+| 4228 | 7 | `static String bytesOf(java.nio.file.Path file)` | A file's size as the trace prints it: its bytes, or "missing". |
+| 4243 | 21 | `static String workerThread(String name)` | A thread by its name, as the trace needs it: its state, its priority, the CPU it has had, the machine's CPU load, the top of its stack and its first frames in the game's own code (which file it reads); or that there i... |
+| 4266 | 3 | `static double cpuLoad()` | The machine's CPU load since the last call, 0 to 1, or -1 when the platform will not say (its first call answers 0: call it once to start). |
+| 4271 | 6 | `static boolean pageSays(KeptBench bench, String words)` | Whether a label on the page as drawn says these words (its whole text, or the start of it). |
+| 4279 | 228 | `static void buildControls(Game g, KeptBench bench) throws Exception` | Section 45: auto-build slider holds/commits; cap-yield and construction-find boxes retain node/text/caret/focus; a count typed refills the order bar in place. |
+| 4509 | 39 | `static void buildHover(Game g, KeptBench bench) throws Exception` | Section 46: the hover. |
 
-### THE RESEARCH SCREENS ON THE SECTORS AND BUILD TABS (R5, slice B2): sections 96 and 97 (lines 4625-5679)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4633 | 5 | `static int occurrences(String whole, String part)` | How many times `part` is in `whole`. |
-| 4640 | 10 | `static void researchScreens(Game g, KeptBench played) throws Exception` | Sections 96/97: Investors equipment and Build NEW in ResearchViewCheck.researchTown() (1900) and the played city without either. |
-| 4652 | 124 | `static void researchEquipment(Game g, KeptBench played) throws Exception` | Section 96: equipment cards match model rows/verdicts; binder stays while tractor is unknown, then found card follows search. |
-| 4778 | 160 | `static void researchBuild(Game g, KeptBench played) throws Exception` | Section 97: Electric Arc Furnace NEW chip/edge/origin/strip/dots follow seen-month, not model age (find restored to month9); lab purpose and played-city absence. |
-| 4940 | 116 | `static void sectors(Game g, KeptBench bench) throws Exception` | Sections 47 to 54: the Sectors tab kept. |
-| 5066 | 47 | `static void sectorsWeigh(Game g, KeptBench bench, KeptBench.Page list, String ops) throws Exception` | Section 47: a draw weighs only the buildings it shows weighed (KT2): the list none, opened to its second row or not, a landlord's The month each kind its picture draws (UX25: the picture says what one more would face;... |
-| 5115 | 3 | **type** `record Weighed(long weighings, long forecasts)` | The buildings a draw weighs (BuildCard.weighings), and the housing forecasts it builds (HousingMarket.forecasts). |
-| 5116 | 1 | `public String toString()` _(in KeptCheck.Weighed)_ |  |
-| 5120 | 13 | `static Weighed weighedBy(KeptBench bench, KeptBench.Page page, Hand hand) throws Exception` | What one kept draw of a page weighs, the hand given put on it first. |
-| 5135 | 35 | `static void sectorsPictures(Game g, KeptBench bench, String works, String worksName) throws Exception` | Section 50: IndustryPane, LegBar, HousingPane (REU1) and RefineryPicture retain identity/nine-in-ten shapes, repaint only changed views and equal fresh without same-month repaint. |
-| 5172 | 74 | `static void picturesKept(Game g, KeptBench bench, KeptBench.Page page, String what, java.util.function.Function<KeptBench, List...` | Picture months: find may remove nodes; paints marks view-driven pictures, not retained bar parts. |
-| 5248 | 10 | `static String againstNewAsIs(KeptBench bench, KeptBench.Page page) throws Exception` | The page as it stands with no animation finished first, against the same page built new: the first difference, or null. |
-| 5265 | 6 | `private static boolean figuresMoved(String[][] words, boolean business)` | Whether the figures a Sectors page counts have moved between last month and this: on the list its KEPT and some card's, on a business's page the business's KEPT, the one figure there that counts (countingFigures). |
-| 5273 | 7 | `private static String stood(String[][] words, boolean business)` | Why no month in twelve moved the figures, by the twelfth month's words: the KEPT watched, last month's and this, and the cards that moved (R1g). |
-| 5289 | 3 | `static Runnable businessMoving(Game g, KeptBench bench, String key) throws Exception` | KS2: the plain business's month made to move while 51 is watched, and what puts it back. |
-| 5298 | 29 | `static Runnable businessMoving(Game g, KeptBench bench, String key, boolean list) throws Exception` | The swing on `key`, sized on the list's KEPT when `list` (R1g): the list's view waits on the city's total, printed a unit above any one business's when the city is large, and a swing sized on the business's own steps ... |
-| 5333 | 10 | `static double swungOffset(Game g, KeptBench bench, String key, double offset, boolean list)` | The property offset that moves a business's net income by SWING_STEPS of the steps it is printed in this month, from the offset it has (KS2): up where the tax allows it and down otherwise. |
-| 5345 | 5 | `static double swingStep(KeptBench bench, String key, boolean list)` | The step the swing is sized on: the business's net income's printed step, or the list's KEPT's when that is the larger and `list` (R1g). |
-| 5352 | 12 | `static String listMover(Game g)` | The business the list's view swings (R1g): the largest by assessed value, any business, so a swing of the list's steps is the fewest points of its tax. |
-| 5369 | 15 | `static double printedStep(String words)` | The step a figure is printed in, in the model's thousands: its unit's tenth ("$1.2B" moves in tenths of a billion), a thousand on "$418k", a dollar below. |
-| 5386 | 6 | `private static List<javafx.scene.control.Label> countingFigures(KeptBench bench, String key)` | The figures on a Sectors page that count up: the KEPT, and on the list every card's net income. |
-| 5398 | 67 | `static String countRung(Game g, KeptBench bench, String key, String page, int at, boolean paused, boolean expect) throws Exception` | One clock speed of section 51 on one page (`key` null for the list): the page is shown, a month lands and it is shown again; a count starts on each figure that moved exactly where `expect` says, the waterfall grows an... |
-| 5467 | 70 | `static void sectorsCountUp(Game g, KeptBench bench, String plain) throws Exception` | Section 51: Sectors counts/waterfall/ring at each clock rung and paused obey COUNT_UP_TOP, stop past it and read current words; businessMoving (KS2) causes movement. |
-| 5539 | 19 | `static Game seaTown() throws Exception` | The oil reserve's city: OilViewCheck's sea town (a platform with its wells, two land wells, a Strategic Reserve with FILL ordered), its fixture's report lines kept off this output. |
-| 5560 | 24 | `static void sectorsControls() throws Exception` | Section 53: real sea-town oil FILL/RELEASE dials retain held node/thumb/reading/ladder, commit on release, follow external changes and equal fresh. |
-| 5586 | 68 | `static void dial(Game sea, KeptBench bench, KeptBench.Page page, int which, String name, String key, java.util.function.DoubleF...` | One of the reserve's dials (the `which`th slider on the page), pressed, held across a month, released, and set outside a draw. |
-| 5656 | 23 | `static void sectorsHover(Game g, KeptBench bench, String plain) throws Exception` | Section 54: the hover. |
-
-### THE MONEY SCREENS (KP5), sections 55 to 68: the Bank tab, the Finances tab and the city's fund, each page drawn kept ... (lines 5680-5903)
+### SECTORS (KP4), sections 47 to 54: the list and a business's five pages, each page drawn kept from the screen's pool and (lines 4549-4630)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5687 | 3 | `private static boolean twoViews(String page)` | The Bank tab's pages that have two views, a Picture and a Statement: Its books (UX22; Profit and Balance sheet had a Summary and a Statement each). |
-| 5695 | 3 | `private static boolean onStatement(String page)` | The old pages that are parts of Its books (UX22) have their folds in its Statement view (wide): a check that opens one opens the page in that view. |
-| 5700 | 6 | `static Hand bankOn(String page, boolean statement)` | The hand that opens a Bank page, in a view (the Overview when `page` is null). |
-| 5715 | 94 | `static void bank(Game g, KeptBench bench) throws Exception` | Sections 55 to 57: the Bank tab kept. |
-| 5814 | 14 | `static Hand changing(KeptBench.Page page, Hand hand)` | A hand that has to change the page (the premise of a line opened that adds no node: a statement line's detail is built hidden and shown): the page drawn before and after, and the choice refused as made if the two are ... |
-| 5830 | 73 | `static void bankPicks(Game g, KeptBench bench) throws Exception` | Section 57: Bank Overview/open Profit have asserted scrolling room; picking same scope resets scroll to top, while another page/view opens its own scroller there. |
+| 4560 | 1 | **type** `record SectorKinds(String plain, String materials)` | The businesses the Sectors sections take besides the shops, the landlords and Freight: a plain one with a plant standing, and a materials industry with works to draw. |
+| 4567 | 11 | `static SectorKinds sectorKinds(Game g)` | The plain business this city has, by the model's own reading of its plants, and the materials industry its works draw: wood products, which ensureWorks() puts up a sawmill for (null when it has none standing). |
+| 4584 | 18 | `static String ensureWorks(Game g) throws Exception` | A drawable materials month, with a sawmill supplied through BuildingManager when none stands. |
+| 4604 | 8 | `static void arrive(KeptBench bench, KeptBench.Page page) throws Exception` | A page arrived at: back on its home, drawn and laid out, as the bench's other pages are before their sections. |
+| 4614 | 6 | `static Hand on(String key, String page, boolean statement)` | The hand that opens a business's page in a view. |
+| 4622 | 3 | `static String called(Game g, String key)` | What a business is called on the screen. |
+| 4627 | 3 | `static String possessive(String name)` | A name's possessive as the lines say it: "Retail's", "Wood Products'". |
 
-### The Bank's choice and the central bank (CBK1) (lines 5904-6163)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5907 | 3 | `static String centralName(String page)` | What the harness calls one of the central bank's pages: its Overview, or "the central bank's Income statement page". |
-| 5912 | 6 | `static Hand bankBondsOn()` | The hand that puts the Bank tab on its bond market (the switch's third place; the choice of the two banks until UX22). |
-| 5920 | 6 | `static Hand centralOn(String page)` | The hand that puts the Bank tab on one page of the central bank. |
-| 5928 | 34 | `static void central(Game g, KeptBench bench) throws Exception` | Sections 104 to 106: the Bank tab's choice of its two banks, and the central bank's pages, kept (CBK1). |
-| 5968 | 102 | `static void centralPicks(Game g, KeptBench bench) throws Exception` | Section 106: a chip of the central bank picked lands at the top of its page, as the commercial bank's does (bankPicks): the page's own chip keeps its scroller and puts it at the top, a month leaves it where the player... |
-| 6072 | 91 | `static void bankOfferViewportProof() throws Exception` | Section 106, BKH1: alternating native closes keep the actual offer card above a derived viewport boundary. |
-
-### Finances (lines 6164-6965)
+### THE RESEARCH SCREENS ON THE SECTORS AND BUILD TABS (R5, slice B2): sections 96 and 97 (lines 4631-5685)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6178 | 3 | `static String pieceWords(Debt d)` | A piece of paper in words: its kind, as the book writes it, and its maturity. |
-| 6186 | 14 | `static List<Debt> sellPaper(Game g, KeptBench bench) throws Exception` | One piece of every kind PAPER names, sold through the Borrow page's model handlers and settled by a month played. |
-| 6205 | 3 | `static Debt sellPiece(Game g, KeptBench bench, String[] paper, double face) throws Exception` | A real sale at the default cap, then Fill it if refused. |
-| 6210 | 68 | `static Debt sellPiece(Game g, KeptBench bench, String[] paper, double face, boolean fillOnly) throws Exception` | A prior-paper fixture can ask the same native Fill it handler directly; the proceeds and settle laws are identical. |
-| 6280 | 5 | `static void settledPaper(Debt d)` | The model's settle has paid for the paper and registered at least one actual holder. |
-| 6287 | 6 | `static Hand financesOn(String area, String page)` | The hand that puts the Finances tab on an area and a page. |
-| 6295 | 7 | `static Hand lineOf(Debt piece)` | The hand that opens a piece's own page, and the piece still on the books is its premise. |
-| 6304 | 7 | `static Hand closeOf(Debt piece)` | The hand that opens Close it now on a piece (from its line's page when that is open), the same premise. |
-| 6317 | 9 | `static Hand openedTicket(Hand hand)` | A hand, then the ticket's two folds opened as a click on each would (UX22): the price path is under "its price since it was sold" and the offers' ladder under "the offers, a bar a slice" in the book's ticket, closed u... |
-| 6328 | 120 | `static void finances(Game g, KeptBench bench) throws Exception` | Sections 58 to 60: the Finances tab kept. |
-| 6453 | 5 | `static void bothForms(List<Choice> out, String name, Hand hand, boolean acts)` | A page of Finances in the panel, then wide, then in the panel again. |
-| 6460 | 13 | `static void panelPaperLive(Game g, KeptBench bench, Debt term, Debt linked, String at, int months) throws Exception` | The two native panel sales must remain those same paid lines through the actual watched stretch. |
-| 6482 | 17 | `static void printBankPath(Game g, String at)` | The bank's book by borrower where the panel's paper is sold (MA3, 2026-12-08, the trace REV-MA3's P1 asked for: the bank entered the panel on 0.81% of its weighted book on MA3's path, 17.9% on main's): what is lent to... |
-| 6508 | 6 | `static double roomForThePanelsPaper(Game g, String at, int sales) throws Exception` | Cause the full paper batch's room through eligible households and debt-free businesses (KPB1). |
-| 6520 | 114 | `static void alertsKept() throws Exception` | Section 108: Alerts is kept (UX23). |
-| 6636 | 41 | `static void lettersStates(AlertsBench alerts, Game town) throws Exception` | Sections 11/12's two-notice laws moved to Letters: each insertion, reading, unfolding and removal caused on the native page. |
-| 6679 | 8 | `static void lettersEqualNew(AlertsBench alerts, String state) throws Exception` | The kept/native and genuinely fresh/native readings use exactly the common signature and pixel tolerances. |
-| 6689 | 13 | `private static void causeAlerts(AlertsBench a, Game town) throws Exception` | The kinds the page is checked on, caused where they do not hold (AlertsCheck's causeMore on this city). |
-| 6708 | 132 | `static void financesInThePanel(Game g, KeptBench bench) throws Exception` | Sections 58 to 63 in the panel (UX11): the hub, every area's pages, the book on a year, a line and Close it now, the issues and a bond's book, and the fund's pages with a security, drawn in their panel form month afte... |
-| 6845 | 18 | `static Game borrowCity() throws Exception` | Borrow's own city, with a finite bank bid that clears the normal ask and leaves the fortyfold ask short. |
-| 6865 | 70 | `static List<Choice> borrowChoices(Game g, KeptBench bench) throws Exception` | Borrow's choices on the finite-bid fixture. |
-| 6937 | 28 | `static void financesMenus(Game g, KeptBench bench) throws Exception` | Sections 60's last part: the foreign default menu and the debt result menu, each an arrival and a month later. |
+| 4639 | 5 | `static int occurrences(String whole, String part)` | How many times `part` is in `whole`. |
+| 4646 | 10 | `static void researchScreens(Game g, KeptBench played) throws Exception` | Sections 96/97: Investors equipment and Build NEW in ResearchViewCheck.researchTown() (1900) and the played city without either. |
+| 4658 | 124 | `static void researchEquipment(Game g, KeptBench played) throws Exception` | Section 96: equipment cards match model rows/verdicts; binder stays while tractor is unknown, then found card follows search. |
+| 4784 | 160 | `static void researchBuild(Game g, KeptBench played) throws Exception` | Section 97: Electric Arc Furnace NEW chip/edge/origin/strip/dots follow seen-month, not model age (find restored to month9); lab purpose and played-city absence. |
+| 4946 | 116 | `static void sectors(Game g, KeptBench bench) throws Exception` | Sections 47 to 54: the Sectors tab kept. |
+| 5072 | 47 | `static void sectorsWeigh(Game g, KeptBench bench, KeptBench.Page list, String ops) throws Exception` | Section 47: a draw weighs only the buildings it shows weighed (KT2): the list none, opened to its second row or not, a landlord's The month each kind its picture draws (UX25: the picture says what one more would face;... |
+| 5121 | 3 | **type** `record Weighed(long weighings, long forecasts)` | The buildings a draw weighs (BuildCard.weighings), and the housing forecasts it builds (HousingMarket.forecasts). |
+| 5122 | 1 | `public String toString()` _(in KeptCheck.Weighed)_ |  |
+| 5126 | 13 | `static Weighed weighedBy(KeptBench bench, KeptBench.Page page, Hand hand) throws Exception` | What one kept draw of a page weighs, the hand given put on it first. |
+| 5141 | 35 | `static void sectorsPictures(Game g, KeptBench bench, String works, String worksName) throws Exception` | Section 50: IndustryPane, LegBar, HousingPane (REU1) and RefineryPicture retain identity/nine-in-ten shapes, repaint only changed views and equal fresh without same-month repaint. |
+| 5178 | 74 | `static void picturesKept(Game g, KeptBench bench, KeptBench.Page page, String what, java.util.function.Function<KeptBench, List...` | Picture months: find may remove nodes; paints marks view-driven pictures, not retained bar parts. |
+| 5254 | 10 | `static String againstNewAsIs(KeptBench bench, KeptBench.Page page) throws Exception` | The page as it stands with no animation finished first, against the same page built new: the first difference, or null. |
+| 5271 | 6 | `private static boolean figuresMoved(String[][] words, boolean business)` | Whether the figures a Sectors page counts have moved between last month and this: on the list its KEPT and some card's, on a business's page the business's KEPT, the one figure there that counts (countingFigures). |
+| 5279 | 7 | `private static String stood(String[][] words, boolean business)` | Why no month in twelve moved the figures, by the twelfth month's words: the KEPT watched, last month's and this, and the cards that moved (R1g). |
+| 5295 | 3 | `static Runnable businessMoving(Game g, KeptBench bench, String key) throws Exception` | KS2: the plain business's month made to move while 51 is watched, and what puts it back. |
+| 5304 | 29 | `static Runnable businessMoving(Game g, KeptBench bench, String key, boolean list) throws Exception` | The swing on `key`, sized on the list's KEPT when `list` (R1g): the list's view waits on the city's total, printed a unit above any one business's when the city is large, and a swing sized on the business's own steps ... |
+| 5339 | 10 | `static double swungOffset(Game g, KeptBench bench, String key, double offset, boolean list)` | The property offset that moves a business's net income by SWING_STEPS of the steps it is printed in this month, from the offset it has (KS2): up where the tax allows it and down otherwise. |
+| 5351 | 5 | `static double swingStep(KeptBench bench, String key, boolean list)` | The step the swing is sized on: the business's net income's printed step, or the list's KEPT's when that is the larger and `list` (R1g). |
+| 5358 | 12 | `static String listMover(Game g)` | The business the list's view swings (R1g): the largest by assessed value, any business, so a swing of the list's steps is the fewest points of its tax. |
+| 5375 | 15 | `static double printedStep(String words)` | The step a figure is printed in, in the model's thousands: its unit's tenth ("$1.2B" moves in tenths of a billion), a thousand on "$418k", a dollar below. |
+| 5392 | 6 | `private static List<javafx.scene.control.Label> countingFigures(KeptBench bench, String key)` | The figures on a Sectors page that count up: the KEPT, and on the list every card's net income. |
+| 5404 | 67 | `static String countRung(Game g, KeptBench bench, String key, String page, int at, boolean paused, boolean expect) throws Exception` | One clock speed of section 51 on one page (`key` null for the list): the page is shown, a month lands and it is shown again; a count starts on each figure that moved exactly where `expect` says, the waterfall grows an... |
+| 5473 | 70 | `static void sectorsCountUp(Game g, KeptBench bench, String plain) throws Exception` | Section 51: Sectors counts/waterfall/ring at each clock rung and paused obey COUNT_UP_TOP, stop past it and read current words; businessMoving (KS2) causes movement. |
+| 5545 | 19 | `static Game seaTown() throws Exception` | The oil reserve's city: OilViewCheck's sea town (a platform with its wells, two land wells, a Strategic Reserve with FILL ordered), its fixture's report lines kept off this output. |
+| 5566 | 24 | `static void sectorsControls() throws Exception` | Section 53: real sea-town oil FILL/RELEASE dials retain held node/thumb/reading/ladder, commit on release, follow external changes and equal fresh. |
+| 5592 | 68 | `static void dial(Game sea, KeptBench bench, KeptBench.Page page, int which, String name, String key, java.util.function.DoubleF...` | One of the reserve's dials (the `which`th slider on the page), pressed, held across a month, released, and set outside a draw. |
+| 5662 | 23 | `static void sectorsHover(Game g, KeptBench bench, String plain) throws Exception` | Section 54: the hover. |
 
-### the city's fund (lines 6966-8284)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 6969 | 6 | `static Hand fundOn(String page)` | The fund's pages by name (Portfolio, Search, Activity, Rules & cash). |
-| 6977 | 6 | `static Hand securityOf(String key, String from)` | The hand that opens a security's page by its lot key, from a page of the fund. |
-| 6985 | 6 | `static Hand ticket(boolean buy, boolean byAmount, double amount, String kind, int steps, boolean review)` | The hand that sets the ticket on the security open. |
-| 6993 | 4 | `static String lotOf(List<String> from, String prefix, List<String> not, boolean rescue)` | The first lot key in `from` that starts with `prefix` and is not in `not` (and has no ":rescue" in it unless `rescue`), or null. |
-| 7015 | 32 | `static Runnable fundHeld(Game g) throws Exception` | KF63: hold the rule over its default withdrawal and keep cash over FUND_HELD_DUES transfers. |
-| 7049 | 3 | `static void fundRule(Game g, boolean letGo)` | Under fundHeld(), the rule let go (the default withdrawal: it buys) or held again (a step over it: it buys nothing), KF63. |
-| 7054 | 16 | `static String lastingBond(Game g, List<String> from, List<String> not) throws Exception` | The bond among `from` and not in `not` that runs the longest (none of the rescue's), or null: a bond's page watched for a run of months must not be repaid in it (KF63). |
-| 7072 | 16 | `static String soldBond(Game g, List<String> from, List<String> not) throws Exception` | The bond among `from` and not in `not` that runs the longest and that the world or the bank holds (none of the rescue's), or null: one a holder can sell into the fund's hand (KBM1, as KF63's). |
-| 7090 | 6 | `static int monthsLeft(Game g, String key) throws Exception` | How many months the bond under `key` runs from now, 0 when it is gone. |
-| 7098 | 6 | `static long automaticFundBuys(Game g)` | Automatic bids already committed before a rule hold: the following market step must drain both books. |
-| 7106 | 6 | `static int cancelAutomaticFundOrders(Game g)` | Explicitly cancel the automatic strategy's outstanding commitments, leaving the hand's orders alone. |
-| 7114 | 1 | **type** `record FundShare(double units, double total, double split)` | Raw ownership, including a holding below the screen's DUST, and its share-unit denomination. |
-| 7117 | 8 | `static boolean heldFundShare(FundShare before, double units, double total, double splitSince)` | A split may expose old dust; it cannot explain an increase in the fund's economic holding. |
-| 7127 | 110 | **type** `static final class HeldFundWatch` | Section 63's held watch: physical ownership and every appended ledger row, observed before trimming can hide a buy. |
-| 7139 | 3 | `HeldFundWatch(Game g)` _(in KeptCheck.HeldFundWatch)_ |  |
-| 7143 | 17 | `HeldFundWatch(Game g, String handBondKey)` _(in KeptCheck.HeldFundWatch)_ |  |
-| 7161 | 46 | `void observe(Game g)` _(in KeptCheck.HeldFundWatch)_ |  |
-| 7208 | 28 | `List<String> unexplained(Game g, List<String> opening, List<String> closing)` _(in KeptCheck.HeldFundWatch)_ |  |
-| 7239 | 92 | `static void heldFundOwnershipFixture() throws Exception` | Native register splits cross the UI threshold without buying; real buys and an unbooked increase remain red. |
-| 7333 | 348 | `static void fund(Game g, KeptBench bench) throws Exception` | Sections 61 to 63: the city's fund kept. |
-| 7683 | 10 | `static List<OrderBook.Fill> settleFundBid(BondMarket market, CorporateBond bond, TreasuryFund.HandOrder bid)` | FS5/KFP1: isolate the posted hand bid from rival bids, then cause its counterparty through the book's real settlement. |
-| 7695 | 5 | `static int fundDial(String name) throws Exception` | The screen's own paging dials, also used by the bench's package-private hands. |
-| 7702 | 9 | `static List<javafx.scene.layout.HBox> fundResultRows(KeptBench bench)` | Search rows in their on-screen order, leaving section heads and the paging control out. |
-| 7713 | 15 | `static void fundSearchPage(Game g, KeptBench bench, int limit)` | The names in Search have the market's original order, including a held lot repeated in its market section. |
-| 7730 | 43 | `static void fundYearNet(Game g) throws Exception` | FP1's real sale, income and contribution in one older year cause the summary's different money columns. |
-| 7782 | 3 | `static int searchPagesLong(Game g, int rows) throws Exception` | FB6 (LX1's two Search lines): the fund's Search list made longer than two of its pages. |
-| 7792 | 11 | `static int olderYears(Game g) throws Exception` | FB6 (LX1's Activity line): the fund's record given lines in two older years. |
-| 7807 | 5 | `static CorporateBond searchIssue(Game g, String key)` | A normal minimum-size issue, paid by native bidders and credited once, as Game.sectorInvestor() credits its returned proceeds (KeptBondMarket.issue, its books closed around it). |
-| 7814 | 5 | `static void searchFixtureMonth(Game g)` | This independent city's native month must not invoke the played city's afterMonth cash maintenance. |
-| 7821 | 17 | `static Game searchFixture(int rows)` | Cause the long named query at the probe's fixed early month; funding every minimum issue remains a hard native premise. |
-| 7840 | 1 | **type** `record SearchContract(String issuer, int maturity, double face, double writtenOff)` | Every query-matching live contract is followed by id, including Luxury Retail and any native shortfall issues. |
-| 7843 | 44 | `static void searchInventory(Game g, String named, int through, Map<Integer, SearchContract> tracked, java.util.Set<String> prev...` | Inventory actual hits and matching live contracts; no maturity or lost hit may supply growth, and native face moves stay visible. |
-| 7894 | 88 | `static void searchShowMoreBounded(Game played, int rows) throws Exception` | Section 63 (RES3): Show more on the longest issuer's search hands back every row on show and makes only the next SEARCH_ROWS, and over SHOW_MORE_MONTHS months the expanded rows stay the same nodes, as many as the pres... |
-| 7984 | 150 | `static void fundLists(Game g, KeptBench bench, KeptBench.Page tab) throws Exception` | Section 63 opens and shuts the paging controls and each older year, kept against a page built new. |
-| 8144 | 99 | `static void fundWriteDowns() throws Exception` | Section 63 (FAR1): a month's write-downs of one sector's bonds are one line of Activity, every figure its lots' sum, that opens to its lots; the record keeps its row a lot, and so does each security's own page. |
-| 8245 | 3 | `private static double scrollRoom(javafx.scene.control.ScrollPane scroller)` | How far a scroller's content can travel (px), as laid out now. |
-| 8250 | 34 | `static void fundWarrantRow() throws Exception` | A loaded preferred block's warrants give a reused Search row an empty move after a wrapped value. |
-
-### the pictures (64) (lines 8285-9015)
+### THE MONEY SCREENS (KP5), sections 55 to 68: the Bank tab, the Finances tab and the city's fund, each page drawn kept ... (lines 5686-5909)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 8293 | 9 | **type** `record Spot(String label, KeptBench.Page page, Hand setup, MonthHand month, OwnCity own, java.util.Set<Stri...` | A place a picture is seen: its label, the page, the hand that sets the page for it after the page's home, and what the player does on the page in each month it is watched, after the month and before the draw (null: no... |
-| 8294 | 3 | `Spot(String label, KeptBench.Page page, Hand setup, MonthHand month)` _(in KeptCheck.Spot)_ |  |
-| 8298 | 3 | `Spot(String label, KeptBench.Page page, Hand setup)` _(in KeptCheck.Spot)_ |  |
-| 8304 | 1 | **type** `record OwnCity(Game game, KeptBench bench, List<Boolean> sold)` | A city a spot is watched on of its own (RES3, 2026-11-26): its game and bench, and whether its Borrow quote sold in each month watched. |
-| 8307 | 3 | **type** `interface MonthHand` | What the player does on a page in a month of the watch (the first month is 1). |
-| 8308 | 1 | `void on(KeptBench bench, int month) throws Exception` _(in KeptCheck.MonthHand)_ |  |
-| 8318 | 5 | `static Debt longestPiece(KeptBench bench) throws Exception` | The piece of paper on the books that falls due last: the one a line's page and Close it now are drawn on (null when the city has none). |
-| 8336 | 16 | `static Debt paperLasting(Game g, KeptBench bench, String what) throws Exception` | KS2: the piece of paper sections 66 and 67 draw on, caused. |
-| 8354 | 72 | `static List<Spot> pictureSpots(Game g, KeptBench bench, Debt piece) throws Exception` | The places the money screens' pictures are: one page of each tab that holds some, and the pages behind them. |
-| 8428 | 83 | `static void moneyPictures(Game g, KeptBench bench) throws Exception` | Section 64: census money pictures on their first two pages retain nodes/nine-in-ten parts, repaint only changed figures, never repaint an unchanged draw, and equal fresh. |
-| 8516 | 6 | `static double[] deskFigures(Game g)` | What those pictures read of the model, to the bit (WG1-R): the curve at 12 and 120 months and what the book is worth today. |
-| 8524 | 119 | `static void pictureKept(Game g, KeptBench bench, Spot spot, String kind) throws Exception` | One kind of picture on one page, watched for PICTURE_MONTHS months. |
-| 8645 | 5 | `static Auction.Result auctionChartSale(Pane chart) throws ReflectiveOperationException` | AU1: the exact sale the chart was told, for the red-on-main face/paint evidence. |
-| 8652 | 9 | `static int[] auctionChartPixels(Pane chart)` | AU1: a chart's actual raster, including its dimensions, rather than the signature's rounded coordinates. |
-| 8663 | 17 | `static String auctionChartAgainstNew(Game g, KeptBench bench, KeptBench.Page page) throws Exception` | AU1: retain the full-page comparison and also compare the kept/fresh chart pixels, without signature rounding. |
-| 8683 | 13 | `static<T> T auctionWith(T record, String name, Object value) throws ReflectiveOperationException` | AU1: change one record component without reproducing either the auction or the screen's comparison scheme. |
-| 8697 | 1 | **type** `record AuctionTelling(Auction.Result sale, Auction.Bidders bidders, java.util.function.DoubleFunction<Strin...` |  |
-| 8700 | 39 | **type** `static final class AuctionProbe` | AU1's standalone chart on the same themed, fixed host and CSS/layout passes as the bench's existing controlled probes. |
-| 8707 | 12 | `AuctionProbe(KeptBench bench, AuctionTelling initial) throws Exception` _(in KeptCheck.AuctionProbe)_ |  |
-| 8720 | 1 | `Pane host(Pane chart) throws Exception` _(in KeptCheck.AuctionProbe)_ |  |
-| 8722 | 4 | `void layout(Pane chart, Pane parent) throws Exception` _(in KeptCheck.AuctionProbe)_ |  |
-| 8727 | 4 | `void tell(AuctionTelling telling) throws Exception` _(in KeptCheck.AuctionProbe)_ |  |
-| 8732 | 6 | `Pane fresh(AuctionTelling telling) throws Exception` _(in KeptCheck.AuctionProbe)_ |  |
-| 8741 | 6 | `static List<String> auctionWords(javafx.scene.Node node)` | Words actually installed on nodes, for the text-only/subpixel controls and the actual SFP1 output rows. |
-| 8748 | 4 | `static javafx.scene.shape.Circle auctionDot(Pane chart)` |  |
-| 8754 | 25 | `static void auctionMutation(AuctionProbe probe, AuctionTelling base, String name, AuctionTelling changed, boolean moves, boolea...` | Each positive premise is a changed fresh raster, and each negative premise is an exactly equal fresh raster. |
-| 8780 | 4 | `static AuctionTelling auctionTelling(Auction.Ask ask, Auction.Bidders bidders, Auction.Cap cap, java.util.function.DoubleFuncti...` |  |
-| 8786 | 5 | `static double auctionChartConstant(String name) throws ReflectiveOperationException` | AU1 N2: one of AuctionChart's static constants (SAMPLES, PATH_GRID, FACE_AT_TOP), read off the class. |
-| 8794 | 12 | `static List<Double> auctionPathCoordinates(Pane chart) throws ReflectiveOperationException` | AU1 N2: every coordinate the kept chart's prepared drawing hands a shape (a Stroke's ends, a Band's and the Total's points, the stop dot's centre); the Words' layout is no shape's and is left out. |
-| 8809 | 10 | `static List<List<Double>> auctionBandTops(Pane chart) throws ReflectiveOperationException` | AU1 N2: the y of every vertex along each band's top edge in the kept chart's prepared drawing, the foot's band first (a Band's points run its top edge, then the edge under it back). |
-| 8821 | 8 | `static Object auctionChartCall(String name, Object...args) throws ReflectiveOperationException` | AU1 N2: one of AuctionChart's static methods (yieldRange, heightOf), called by name on these arguments. |
-| 8836 | 16 | `static double[][] auctionRawTops(AuctionTelling t) throws ReflectiveOperationException` | AU1 N2: each band's top edge at the chart's even sample yields (SAMPLES + 1 of them across the axis), before any projection to a shape peer's precision: what no prepared drawing can say once it has been put on a grid. |
-| 8854 | 5 | `static boolean auctionOnGrid(Pane chart) throws ReflectiveOperationException` | AU1 N2: the kept chart's prepared drawing keeps every shape coordinate on the grid of 1/PATH_GRID pixel, each exactly the float the shape peer draws. |
-| 8866 | 51 | `static void auctionMidHeightDust(KeptBench bench, java.util.function.DoubleFunction<String> money) throws Exception` | AU1 N2 (FPA1's review of SFP1/AU1): in a played city the face moved 9 in 4,313,910,641 from one month to the next with every raster identical, and a band standing at mid-height moves a vertex's y by about 1e-7 pixel, ... |
-| 8919 | 65 | `static void auctionChartMutations(KeptBench bench) throws Exception` | AU1: exact raster controls for drawn/unused fields, real subpixel geometry, current formatters, tooltip-only changes and resizing. |
-| 8986 | 29 | `static void sectorOutputRows(KeptBench bench) throws Exception` | SFP1: invoke the actual row and its caption in a Kept draw; power revenue is work with no Good to dereference. |
+| 5693 | 3 | `private static boolean twoViews(String page)` | The Bank tab's pages that have two views, a Picture and a Statement: Its books (UX22; Profit and Balance sheet had a Summary and a Statement each). |
+| 5701 | 3 | `private static boolean onStatement(String page)` | The old pages that are parts of Its books (UX22) have their folds in its Statement view (wide): a check that opens one opens the page in that view. |
+| 5706 | 6 | `static Hand bankOn(String page, boolean statement)` | The hand that opens a Bank page, in a view (the Overview when `page` is null). |
+| 5721 | 94 | `static void bank(Game g, KeptBench bench) throws Exception` | Sections 55 to 57: the Bank tab kept. |
+| 5820 | 14 | `static Hand changing(KeptBench.Page page, Hand hand)` | A hand that has to change the page (the premise of a line opened that adds no node: a statement line's detail is built hidden and shown): the page drawn before and after, and the choice refused as made if the two are ... |
+| 5836 | 73 | `static void bankPicks(Game g, KeptBench bench) throws Exception` | Section 57: Bank Overview/open Profit have asserted scrolling room; picking same scope resets scroll to top, while another page/view opens its own scroller there. |
 
-### the count-up (65) (lines 9016-9241)
+### The Bank's choice and the central bank (CBK1) (lines 5910-6169)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 9019 | 10 | `static int[] started(KeptBench bench, java.util.Set<Animation> before)` | The animations a draw has started since `before` that are running now: {pops, counts and growths, others}. |
-| 9031 | 5 | `static java.util.Set<Animation> animationsNow(KeptBench bench)` | The animations on the page now, as a set by identity. |
-| 9038 | 5 | `static int running(KeptBench bench, Class<? extends Animation> kind)` | How many animations of a kind run on the page now. |
-| 9045 | 7 | `static String stillOrNot(KeptBench bench)` | What is wrong with a page on which nothing may animate: a running animation, a figure not at rest. |
-| 9058 | 29 | `static String bankRung(Game g, KeptBench bench, String page, int at, boolean paused, boolean expect) throws Exception` | One clock speed of section 65 on the Bank tab (the Overview when `page` is null): the page is shown, a month lands (one that moved the capital ratio, on the Overview) and it is shown again; the PROFIT figure pops and ... |
-| 9089 | 4 | `static void steerGauge(Game g)` | The Bank's risk-weighted ratio made the one that binds (see bankRung()): the book weighed for risk set to twenty times what the bank holds. |
-| 9095 | 15 | `private static String bankRungChecks(Game g, KeptBench bench, String page, int at, boolean paused, boolean expect, java.util.Se...` | ...what the month that landed started, once shown (the weighted book still steered on the Overview, so that the page built new beside it is drawn on the same bank). |
-| 9115 | 10 | `static void fundPaymentMonth(Game g)` | A holding and a payment settled into the model fields the Portfolio reads, after the real month has landed. |
-| 9127 | 29 | `static String fundRung(Game g, KeptBench bench, int at, boolean paused, boolean expect) throws Exception` | ...and the fund's Portfolio, through the tab's real show method: the worth counts on and a payment pops. |
-| 9158 | 83 | `static void moneyCountUp(Game g, KeptBench bench) throws Exception` | Section 65: Bank profit/capital and Fund worth/payment animations obey paused/COUNT_UP_TOP at every rung, stop above it and show current figures. |
+| 5913 | 3 | `static String centralName(String page)` | What the harness calls one of the central bank's pages: its Overview, or "the central bank's Income statement page". |
+| 5918 | 6 | `static Hand bankBondsOn()` | The hand that puts the Bank tab on its bond market (the switch's third place; the choice of the two banks until UX22). |
+| 5926 | 6 | `static Hand centralOn(String page)` | The hand that puts the Bank tab on one page of the central bank. |
+| 5934 | 34 | `static void central(Game g, KeptBench bench) throws Exception` | Sections 104 to 106: the Bank tab's choice of its two banks, and the central bank's pages, kept (CBK1). |
+| 5974 | 102 | `static void centralPicks(Game g, KeptBench bench) throws Exception` | Section 106: a chip of the central bank picked lands at the top of its page, as the commercial bank's does (bankPicks): the page's own chip keeps its scroller and puts it at the top, a month leaves it where the player... |
+| 6078 | 91 | `static void bankOfferViewportProof() throws Exception` | Section 106, BKH1: alternating native closes keep the actual offer card above a derived viewport boundary. |
 
-### the boxes (66) (lines 9242-9405)
+### Finances (lines 6170-6971)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 9249 | 63 | `static void boxHeld(Game g, KeptBench bench, String name, KeptBench.Page page, Hand setup, Runnable show, java.util.function.Su...` | One box on a page, given the focus and typed into (a node's `setFocused` when this scene has no window to give the focus: the line says which): a month landed through the real show method twice - the same node, its te... |
-| 9314 | 52 | `static void boxEnter(Game g, KeptBench bench, String name, KeptBench.Page page, Hand setup, Runnable show, java.util.function.S...` | Section 66 Enter (KP2b/KP5): focused yield "4.5" commits and redraws as "4.500" on the same node/caret/focus; putBack restores the cap around the test. |
-| 9368 | 37 | `static void moneyControls(Game g, KeptBench bench) throws Exception` | Section 66: the boxes keep the player's hand - Close it now's two, the ask's, the yield boxes of Borrow's and the rollover's chips (typed into, a chip pressed, and Enter), the fund's search box. |
+| 6184 | 3 | `static String pieceWords(Debt d)` | A piece of paper in words: its kind, as the book writes it, and its maturity. |
+| 6192 | 14 | `static List<Debt> sellPaper(Game g, KeptBench bench) throws Exception` | One piece of every kind PAPER names, sold through the Borrow page's model handlers and settled by a month played. |
+| 6211 | 3 | `static Debt sellPiece(Game g, KeptBench bench, String[] paper, double face) throws Exception` | A real sale at the default cap, then Fill it if refused. |
+| 6216 | 68 | `static Debt sellPiece(Game g, KeptBench bench, String[] paper, double face, boolean fillOnly) throws Exception` | A prior-paper fixture can ask the same native Fill it handler directly; the proceeds and settle laws are identical. |
+| 6286 | 5 | `static void settledPaper(Debt d)` | The model's settle has paid for the paper and registered at least one actual holder. |
+| 6293 | 6 | `static Hand financesOn(String area, String page)` | The hand that puts the Finances tab on an area and a page. |
+| 6301 | 7 | `static Hand lineOf(Debt piece)` | The hand that opens a piece's own page, and the piece still on the books is its premise. |
+| 6310 | 7 | `static Hand closeOf(Debt piece)` | The hand that opens Close it now on a piece (from its line's page when that is open), the same premise. |
+| 6323 | 9 | `static Hand openedTicket(Hand hand)` | A hand, then the ticket's two folds opened as a click on each would (UX22): the price path is under "its price since it was sold" and the offers' ladder under "the offers, a bar a slice" in the book's ticket, closed u... |
+| 6334 | 120 | `static void finances(Game g, KeptBench bench) throws Exception` | Sections 58 to 60: the Finances tab kept. |
+| 6459 | 5 | `static void bothForms(List<Choice> out, String name, Hand hand, boolean acts)` | A page of Finances in the panel, then wide, then in the panel again. |
+| 6466 | 13 | `static void panelPaperLive(Game g, KeptBench bench, Debt term, Debt linked, String at, int months) throws Exception` | The two native panel sales must remain those same paid lines through the actual watched stretch. |
+| 6488 | 17 | `static void printBankPath(Game g, String at)` | The bank's book by borrower where the panel's paper is sold (MA3, 2026-12-08, the trace REV-MA3's P1 asked for: the bank entered the panel on 0.81% of its weighted book on MA3's path, 17.9% on main's): what is lent to... |
+| 6514 | 6 | `static double roomForThePanelsPaper(Game g, String at, int sales) throws Exception` | Cause the full paper batch's room through eligible households and debt-free businesses (KPB1). |
+| 6526 | 114 | `static void alertsKept() throws Exception` | Section 108: Alerts is kept (UX23). |
+| 6642 | 41 | `static void lettersStates(AlertsBench alerts, Game town) throws Exception` | Sections 11/12's two-notice laws moved to Letters: each insertion, reading, unfolding and removal caused on the native page. |
+| 6685 | 8 | `static void lettersEqualNew(AlertsBench alerts, String state) throws Exception` | The kept/native and genuinely fresh/native readings use exactly the common signature and pixel tolerances. |
+| 6695 | 13 | `private static void causeAlerts(AlertsBench a, Game town) throws Exception` | The kinds the page is checked on, caused where they do not hold (AlertsCheck's causeMore on this city). |
+| 6714 | 132 | `static void financesInThePanel(Game g, KeptBench bench) throws Exception` | Sections 58 to 63 in the panel (UX11): the hub, every area's pages, the book on a year, a line and Close it now, the issues and a bond's book, and the fund's pages with a security, drawn in their panel form month afte... |
+| 6851 | 18 | `static Game borrowCity() throws Exception` | Borrow's own city, with a finite bank bid that clears the normal ask and leaves the fortyfold ask short. |
+| 6871 | 70 | `static List<Choice> borrowChoices(Game g, KeptBench bench) throws Exception` | Borrow's choices on the finite-bid fixture. |
+| 6943 | 28 | `static void financesMenus(Game g, KeptBench bench) throws Exception` | Sections 60's last part: the foreign default menu and the debt result menu, each an arrival and a month later. |
 
-### the hover (67) and the cost (68) (lines 9406-9467)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 9409 | 30 | `static void moneyHover(Game g, KeptBench bench) throws Exception` | Section 67: the hover. |
-| 9441 | 19 | `static void money(Game g, KeptBench bench) throws Exception` | Sections 55 to 67, and 104 to 106 (the Bank's choice and the central bank): the money screens kept (68, their cost, is KeptTimingCheck's since FS4). |
-| 9462 | 5 | `private static long took(String what, long since)` | What a stretch of the money sections took, in a line; the clock's reading for the next. |
-
-### GOVERNMENT, TRADE & THE WORLD AND POLICY (KP6), sections 69 to 81: the three screens KP6 keeps, each page drawn kept ... (lines 9468-10114)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 9478 | 5 | `private static long tookWith(String what, long since, int checksSince)` | What a stretch of the KP6 sections took and how many assertions it made, in a line; the clock's reading for the next. |
-| 9492 | 21 | `static double[] makeDeficit(Game g) throws Exception` | The taxes cut to nothing, the central bank printing for the treasury and two lines of arrears owed; what the dials were. |
-| 9515 | 10 | `static void endDeficit(Game g, double[] was)` | The dials put back where makeDeficit() found them. |
-| 9527 | 5 | `static int linesSaying(KeptBench bench, String marker)` | How many lines of the page's signature hold a marker (a card the page draws only in some states). |
-| 9534 | 5 | `static List<Choice> asActing(List<Choice> choices)` | Acting choices (Choice.acts): model ranking/budget changes may replace cards; print their share without asserting retention, but still require every redraw equal fresh. |
-| 9541 | 27 | `static List<Choice> governmentChoices(boolean debt)` | The Government tab's pages, folds and lines as choices (the folds that must add to their page only where the city has what they fold). |
-| 9570 | 21 | `static int[] linesThatAdd(KeptBench bench, KeptBench.Page tab, String page) throws Exception` | How many of a Government page's lines add to it when opened into who pays: {added, tried}. |
-| 9593 | 3 | `static void governmentComparisonsReleased(KeptBench bench) throws Exception` | FS5: drain callbacks from the non-FX driver, then judge the fresh graph's lifetime without another draw. |
-| 9597 | 27 | `private static void comparisonsReleased(KeptBench bench, boolean bank) throws Exception` |  |
-| 9626 | 3 | `private static boolean comparisonFreshReleased(KeptBench.ReleasedComparison r)` | The identical lifetime law for the ordinary restore and its real leaked-page negative control. |
-| 9631 | 15 | `static void governmentGutterProof(Game g) throws Exception` | The native scrollbar boundary is checked before the long played-page sequence. |
-| 9654 | 33 | `static void walkAxisProof(Game g) throws Exception` | KPZ1: the Bank's Profit waterfall (WalkRows) draws a one-pixel axis at the walk's zero line. |
-| 9689 | 8 | `private static void walkAxisDetail(String move, KeptBench.WalkAxisMove m)` | One move's axis and first differences, as indented detail lines. |
-| 9698 | 9 | `private static void walkAxisChecks(String move, KeptBench.WalkAxisMove m)` |  |
-| 9718 | 12 | **type** `private record BookDraw(RateRead before, List<RateRead> bandsRead, RateRead after, boolean says, int made, ...` | What one kept draw of the empty book saw: the rate before it, at each reading of its bands, and after it; whether the page says the pin; the nodes it made; KBQ1's receipt of them. |
-| 9720 | 3 | `boolean readPosted()` _(in KeptCheck.BookDraw)_ | Whether the bands read the rate that was already posted when the draw began. |
-| 9725 | 4 | `String reading()` _(in KeptCheck.BookDraw)_ | Where the bands' last reading stood and where the draw left the rate, as a label's words. |
-| 9732 | 11 | `private static long[] postedBookMarket(String draw, Game city, double cash, boolean pinned)` | Prove the empty book's rate and overdraft are already published, then capture the entire saved price. |
-| 9744 | 3 | `private static long[] bookMarketBits(DebtManager ledger)` |  |
-| 9748 | 4 | `private static void bookMarketUnchanged(String draw, DebtManager ledger, long[] before)` |  |
-| 9754 | 19 | `private static BookDraw drawBook(String draw, KeptBench bench, KeptBench.Page page, Game city, double cash, boolean pinned) thr...` | One kept draw of the empty book's page, the hook on its bands for the draw's length only. |
-| 9775 | 4 | `private static void bookDrawDetail(String draw, BookDraw d)` | A draw's detail line: the rate less the ceiling before it, at each reading of the bands, and after it, each pinned or not, and whether the band's words are on the page. |
-| 9781 | 17 | `private static String[] bookAgainstNew(String of, KeptBench bench, KeptBench.Page page, Game city, double cash, boolean pinned)...` | The kept page against the page built new in its place, as pageShows sets them: the first difference of their signatures, and of their pictures (null for none). |
-| 9800 | 4 | `private static void bookEqualsNew(String of, String[] differ)` | The two checks that a redraw equals the page built new: its signature, and its pixels. |
-| 9810 | 111 | `static void emptyBookPinProof() throws Exception` | FPA1 and KBQ1: a stale rate once left the empty book's alert band a draw late. |
-| 9926 | 60 | `static void booksInThePanel(Game g, KeptBench bench) throws Exception` | Sections 49 and 71 in the panel (UX10): the Sectors tab's list and businesses, and the Government tab's pages, drawn in their panel form month after month, shown, reshaped, and drawn wide and back: each redraw equal t... |
-| 9988 | 126 | `static void kp6Government(Game g, KeptBench bench) throws Exception` | Sections 69 to 71: the Government tab kept. |
-
-### Trade (lines 10115-10534)
+### the city's fund (lines 6972-8290)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 10118 | 6 | `static Hand tradeOn(String page)` | The hand that puts the Trade tab on a page. |
-| 10126 | 6 | `static Hand tradeNationOn(int nation)` | The hand that puts the Trade tab on a nation's page behind Partners (0 is the table). |
-| 10134 | 6 | `static Hand tradeFold(String key, boolean open)` | A fold or a line of the Trade tab opened or closed. |
-| 10142 | 3 | **type** `interface Verify` | What a scenario of 74b checks of the warning's three texts (title, line, what is behind its (i)), null under the bound. |
-| 10143 | 1 | `void on(String[] words)` _(in KeptCheck.Verify)_ |  |
-| 10153 | 20 | `static void boundRun(Game g, KeptBench bench, KeptBench.Page tab, double annual, String name, ForeignAccounts.Regime regime, bo...` | One scenario of 74b (XI2): the regime is entered (a peg struck, a band centred, at the rate of the day), the treasury has dealt the pieces (shares of a year's output; the vault only, no month's cash), and the exchange... |
-| 10180 | 73 | `static void kp6TradeBound(Game g, KeptBench bench, KeptBench.Page tab, String reservesName) throws Exception` | Section 74b (XI2): Trade's warning past the bound reads the month's dealing and not the deal in hand, and says what the regime does with it. |
-| 10255 | 6 | `static List<Choice> tradePicks(List<String> names)` | Trade's pages picked in turn, and the first again. |
-| 10266 | 17 | `static List<Choice> tradeFoldWalk(List<String> names, boolean panel)` | Every page's folds and lines, opened outermost first and closed innermost first; on the wide pages the ones that must add to their page say so. |
-| 10285 | 14 | `static List<Choice> tradeToggles(String monthName, String goodsName, boolean panel)` | The Month page on the river and on the steps (and its ledger, wide); What we trade by business and by good. |
-| 10301 | 30 | `static List<Choice> tradeTable(String partnersName, List<Integer> partners, List<Good> goods, boolean panel)` | Partners: the span, the goods, the nations' pages and back to the table. |
-| 10333 | 25 | `static List<Choice> tradeVault(Game g, String reservesName)` | The reserves: the exchange's ask, buying and selling, the eight moneys and the mix of the vault, put back at the end. |
-| 10363 | 68 | `static void moneyInThePanel(Game g, KeptBench bench) throws Exception` | Sections 55, 57, 72, 74 and 104 to 106 in the panel (UX12): Trade's six pages and a nation's, the Bank and the central bank drawn in their panel form month after month, reshaped, and drawn wide and back: each redraw e... |
-| 10433 | 101 | `static void kp6Trade(Game g, KeptBench bench) throws Exception` | Sections 72 to 74: Trade & the World kept. |
+| 6975 | 6 | `static Hand fundOn(String page)` | The fund's pages by name (Portfolio, Search, Activity, Rules & cash). |
+| 6983 | 6 | `static Hand securityOf(String key, String from)` | The hand that opens a security's page by its lot key, from a page of the fund. |
+| 6991 | 6 | `static Hand ticket(boolean buy, boolean byAmount, double amount, String kind, int steps, boolean review)` | The hand that sets the ticket on the security open. |
+| 6999 | 4 | `static String lotOf(List<String> from, String prefix, List<String> not, boolean rescue)` | The first lot key in `from` that starts with `prefix` and is not in `not` (and has no ":rescue" in it unless `rescue`), or null. |
+| 7021 | 32 | `static Runnable fundHeld(Game g) throws Exception` | KF63: hold the rule over its default withdrawal and keep cash over FUND_HELD_DUES transfers. |
+| 7055 | 3 | `static void fundRule(Game g, boolean letGo)` | Under fundHeld(), the rule let go (the default withdrawal: it buys) or held again (a step over it: it buys nothing), KF63. |
+| 7060 | 16 | `static String lastingBond(Game g, List<String> from, List<String> not) throws Exception` | The bond among `from` and not in `not` that runs the longest (none of the rescue's), or null: a bond's page watched for a run of months must not be repaid in it (KF63). |
+| 7078 | 16 | `static String soldBond(Game g, List<String> from, List<String> not) throws Exception` | The bond among `from` and not in `not` that runs the longest and that the world or the bank holds (none of the rescue's), or null: one a holder can sell into the fund's hand (KBM1, as KF63's). |
+| 7096 | 6 | `static int monthsLeft(Game g, String key) throws Exception` | How many months the bond under `key` runs from now, 0 when it is gone. |
+| 7104 | 6 | `static long automaticFundBuys(Game g)` | Automatic bids already committed before a rule hold: the following market step must drain both books. |
+| 7112 | 6 | `static int cancelAutomaticFundOrders(Game g)` | Explicitly cancel the automatic strategy's outstanding commitments, leaving the hand's orders alone. |
+| 7120 | 1 | **type** `record FundShare(double units, double total, double split)` | Raw ownership, including a holding below the screen's DUST, and its share-unit denomination. |
+| 7123 | 8 | `static boolean heldFundShare(FundShare before, double units, double total, double splitSince)` | A split may expose old dust; it cannot explain an increase in the fund's economic holding. |
+| 7133 | 110 | **type** `static final class HeldFundWatch` | Section 63's held watch: physical ownership and every appended ledger row, observed before trimming can hide a buy. |
+| 7145 | 3 | `HeldFundWatch(Game g)` _(in KeptCheck.HeldFundWatch)_ |  |
+| 7149 | 17 | `HeldFundWatch(Game g, String handBondKey)` _(in KeptCheck.HeldFundWatch)_ |  |
+| 7167 | 46 | `void observe(Game g)` _(in KeptCheck.HeldFundWatch)_ |  |
+| 7214 | 28 | `List<String> unexplained(Game g, List<String> opening, List<String> closing)` _(in KeptCheck.HeldFundWatch)_ |  |
+| 7245 | 92 | `static void heldFundOwnershipFixture() throws Exception` | Native register splits cross the UI threshold without buying; real buys and an unbooked increase remain red. |
+| 7339 | 348 | `static void fund(Game g, KeptBench bench) throws Exception` | Sections 61 to 63: the city's fund kept. |
+| 7689 | 10 | `static List<OrderBook.Fill> settleFundBid(BondMarket market, CorporateBond bond, TreasuryFund.HandOrder bid)` | FS5/KFP1: isolate the posted hand bid from rival bids, then cause its counterparty through the book's real settlement. |
+| 7701 | 5 | `static int fundDial(String name) throws Exception` | The screen's own paging dials, also used by the bench's package-private hands. |
+| 7708 | 9 | `static List<javafx.scene.layout.HBox> fundResultRows(KeptBench bench)` | Search rows in their on-screen order, leaving section heads and the paging control out. |
+| 7719 | 15 | `static void fundSearchPage(Game g, KeptBench bench, int limit)` | The names in Search have the market's original order, including a held lot repeated in its market section. |
+| 7736 | 43 | `static void fundYearNet(Game g) throws Exception` | FP1's real sale, income and contribution in one older year cause the summary's different money columns. |
+| 7788 | 3 | `static int searchPagesLong(Game g, int rows) throws Exception` | FB6 (LX1's two Search lines): the fund's Search list made longer than two of its pages. |
+| 7798 | 11 | `static int olderYears(Game g) throws Exception` | FB6 (LX1's Activity line): the fund's record given lines in two older years. |
+| 7813 | 5 | `static CorporateBond searchIssue(Game g, String key)` | A normal minimum-size issue, paid by native bidders and credited once, as Game.sectorInvestor() credits its returned proceeds (KeptBondMarket.issue, its books closed around it). |
+| 7820 | 5 | `static void searchFixtureMonth(Game g)` | This independent city's native month must not invoke the played city's afterMonth cash maintenance. |
+| 7827 | 17 | `static Game searchFixture(int rows)` | Cause the long named query at the probe's fixed early month; funding every minimum issue remains a hard native premise. |
+| 7846 | 1 | **type** `record SearchContract(String issuer, int maturity, double face, double writtenOff)` | Every query-matching live contract is followed by id, including Luxury Retail and any native shortfall issues. |
+| 7849 | 44 | `static void searchInventory(Game g, String named, int through, Map<Integer, SearchContract> tracked, java.util.Set<String> prev...` | Inventory actual hits and matching live contracts; no maturity or lost hit may supply growth, and native face moves stay visible. |
+| 7900 | 88 | `static void searchShowMoreBounded(Game played, int rows) throws Exception` | Section 63 (RES3): Show more on the longest issuer's search hands back every row on show and makes only the next SEARCH_ROWS, and over SHOW_MORE_MONTHS months the expanded rows stay the same nodes, as many as the pres... |
+| 7990 | 150 | `static void fundLists(Game g, KeptBench bench, KeptBench.Page tab) throws Exception` | Section 63 opens and shuts the paging controls and each older year, kept against a page built new. |
+| 8150 | 99 | `static void fundWriteDowns() throws Exception` | Section 63 (FAR1): a month's write-downs of one sector's bonds are one line of Activity, every figure its lots' sum, that opens to its lots; the record keeps its row a lot, and so does each security's own page. |
+| 8251 | 3 | `private static double scrollRoom(javafx.scene.control.ScrollPane scroller)` | How far a scroller's content can travel (px), as laid out now. |
+| 8256 | 34 | `static void fundWarrantRow() throws Exception` | A loaded preferred block's warrants give a reused Search row an empty move after a wrapped value. |
 
-### Policy (lines 10535-10804)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 10538 | 6 | `static Hand policyOn(String area, String page)` | The hand that puts Policy on an area and a page (the hub when `area` is null). |
-| 10549 | 3 | `static Choice policyPage(String area, String page)` | A choice that opens a page of Policy. |
-| 10554 | 3 | `static Choice stage(String name, String key, double value)` | A choice that stages a change under a lever's key. |
-| 10559 | 3 | `static Choice drop(String name)` | A choice that drops everything staged. |
-| 10564 | 3 | `static Choice policyFold(String name, String key, boolean open, boolean adds)` | A fold or a line of Policy, opened or closed, as a choice (`opens` for a fold that has to add to its page). |
-| 10569 | 3 | `static Choice landZoningPage(String name, String page)` | A choice that puts the Land office's Zoning tab on a page (null: the ground; a zone's, "zone:Agriculture"), as its door would (UX21 S8a). |
-| 10574 | 3 | `static Choice landZoningFold(String name, String key, boolean open, boolean adds)` | A line of the Land office's Zoning tab (its sector picker) unfolded or folded, as a choice (UX21 S8a; `adds` for a line that has to add to its page). |
-| 10579 | 6 | `static Choice policyAllClosed(String name)` | Every fold and line of Policy closed. |
-| 10587 | 180 | `static void kp6Policy(Game g, KeptBench bench) throws Exception` | Sections 75 to 77: Policy and zoning kept. |
-| 10773 | 31 | `static void peopleShort(Game g, KeptBench bench, String[] hunger) throws Exception` | People's WHO GOES SHORT list and card (sections 1 to 5 draw the page): with people short of food the card says so and draws its bar, the People page kept for a stretch of months equals a page built new, and Policy's F... |
-
-### the controls (78) (lines 10805-11265)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 10811 | 1 | **type** `record AtOnce(java.util.function.Supplier<Double> now, Runnable putBack)` | A dial that applies at once and stages nothing (the policy rate page's target and HOW STRICT): what the model reads at the dial now, and how it is put back (KP2b: the held dials were all staged ones). |
-| 10814 | 4 | `static java.util.function.Function<List<javafx.scene.control.Slider>, javafx.scene.control.Slider> sliderAt(int index, double m...` | The slider at a place in a page's sliders, when it has these ends - else null (the page is not the page this expects). |
-| 10820 | 7 | `static java.util.function.Function<List<javafx.scene.control.Slider>, javafx.scene.control.Slider> offsetDial(int index)` | The slider at a place among a page's sliders that run under nothing (a tax offset's dial, which reaches below zero), else null. |
-| 10829 | 12 | `static String whoSet()` | The few frames of the code that made a change just heard by a listener (skipping this harness and the listener's own plumbing): who set it. |
-| 10846 | 21 | `static String taxDialMoving(KeptBench bench, int index) throws Exception` | The first sector whose zone page has a tax dial (the `index`th that runs under nothing) that moves what the ITS TAXES card says it would do when it is dragged two steps, the dial put back after - or null. |
-| 10869 | 12 | **type** `static final class Held` | What one held dial did, for holdDial to judge. |
-| 10886 | 6 | `static void holdDial(Game g, KeptBench bench, String what, String area, String page, java.util.function.Function<List<javafx.sc...` | Section 78: Policy dials write unchanged readings once, retain held identity/thumb/reading/effects through months, then stage/apply/drop and equal fresh (KP2b). |
-| 10894 | 8 | `static void holdDial(Game g, KeptBench bench, String what, String area, String page, String[] open, java.util.function.Function...` | ...on a page opened with the lines `open` open (Taxes' TOGETHER: the together row's card open under it). |
-| 10908 | 7 | `static void dialsDial(Game g, KeptBench bench, String what, java.util.function.Function<List<javafx.scene.control.Slider>, java...` | Section 78's dial on The dials (UX22: the policy rate and the target's ladder moved there from Policy's Money page), held as holdDial holds one: the same press, drag, month, release and drop, on the Bank tab drawn thr... |
-| 10924 | 6 | `static void landZoningDial(Game g, KeptBench bench, String what, String page, java.util.function.Function<List<javafx.scene.con...` | Section 78's dial on the land office's Zoning tab (UX21: a zone's page moved there from Policy), held as holdDial holds one on the office drawn through its own show method (bench.showLand). |
-| 10932 | 154 | `private static void holdDialOn(Game g, KeptBench bench, String what, KeptBench.Page p, Runnable show, boolean trayed, java.util...` | holdDial's body on a page and the show method that draws it (`trayed`: the page is Policy's or the land office's, with the tray under the page). |
-| 11088 | 72 | `static void heldWithCardInFront(Game g, KeptBench bench, String what, KeptBench.Page p, Hand setup, Hand front, int least, Stri...` | Section 78: setup then front inserts a keyed card before a held dial; the original node/thumb/reading/ladder stay with their payer/course, not list position. |
-| 11162 | 30 | `static void policyDialsKeep(Game g, KeptBench bench) throws Exception` | Section 78's last part: a card in front of a held dial, on the Schools page (a course's own price in front of the loan's) and on a tax page (a payer's own move in front of another's). |
-| 11198 | 33 | `static void strictChips(Game g, KeptBench bench, int was) throws Exception` | Section 78's HOW STRICT (KP2b): a slider on the policy rate page until UX22, and on The dials a choice of five chips, which cannot be held. |
-| 11233 | 32 | `static void kp6Controls(Game g, KeptBench bench) throws Exception` | Section 78: the controls on Policy - a tax page's rate dial, a zone's ground dial (on the land office's Zoning since UX21), and a card coming in front of a held dial - and the central bank's dials, the policy rate's, ... |
-
-### the count-up (79) (lines 11266-11556)
+### the pictures (64) (lines 8291-9021)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 11269 | 3 | `private static boolean moved(String[] words)` | Whether a counted figure's words moved between last month and this. |
-| 11274 | 5 | **type** `record TradeCountHistory(List<List<Number>> series, int[] at, Number[] before) implements AutoCloseable` | The exact prior saved-month entries used by TradeScreen.countFrom, restored before another model month. |
-| 11275 | 3 | `public void close()` _(in KeptCheck.TradeCountHistory)_ |  |
-| 11287 | 33 | `static TradeCountHistory tradeCountHistory(Game g, KeptBench bench, boolean changed)` | KP6-N/FS5: stagnant real trade is valid. |
-| 11322 | 4 | `static boolean tradeCountMatches(javafx.scene.control.Label figure, Animation before, boolean wanted)` | The actual started-animation predicate, shared by positive counts and the no-move controls. |
-| 11333 | 68 | `static String tradeRung(Game g, KeptBench bench, String page, boolean bars, int at, boolean paused, boolean expect, boolean cha...` | One clock speed of section 79 on a Trade page: one real month lands, with both prior saved-month words caused by tradeCountHistory. |
-| 11406 | 21 | `static String quietRung(Game g, KeptBench bench, KeptBench.Page page, Runnable open, Runnable show, int at, boolean paused, boo...` | One clock speed on a page that has no animation to run (a Government or Policy page): a month lands and the page is shown through its real show method; nothing starts at any rung, nothing is running or off its rest, a... |
-| 11429 | 127 | `static void kp6CountUp(Game g, KeptBench bench) throws Exception` | Section 79: Trade SOLD/BOUGHT counts and Overview/What-we-trade bars obey paused/COUNT_UP_TOP, stop past it and show current words; Government/Policy never animate. |
+| 8299 | 9 | **type** `record Spot(String label, KeptBench.Page page, Hand setup, MonthHand month, OwnCity own, java.util.Set<Stri...` | A place a picture is seen: its label, the page, the hand that sets the page for it after the page's home, and what the player does on the page in each month it is watched, after the month and before the draw (null: no... |
+| 8300 | 3 | `Spot(String label, KeptBench.Page page, Hand setup, MonthHand month)` _(in KeptCheck.Spot)_ |  |
+| 8304 | 3 | `Spot(String label, KeptBench.Page page, Hand setup)` _(in KeptCheck.Spot)_ |  |
+| 8310 | 1 | **type** `record OwnCity(Game game, KeptBench bench, List<Boolean> sold)` | A city a spot is watched on of its own (RES3, 2026-11-26): its game and bench, and whether its Borrow quote sold in each month watched. |
+| 8313 | 3 | **type** `interface MonthHand` | What the player does on a page in a month of the watch (the first month is 1). |
+| 8314 | 1 | `void on(KeptBench bench, int month) throws Exception` _(in KeptCheck.MonthHand)_ |  |
+| 8324 | 5 | `static Debt longestPiece(KeptBench bench) throws Exception` | The piece of paper on the books that falls due last: the one a line's page and Close it now are drawn on (null when the city has none). |
+| 8342 | 16 | `static Debt paperLasting(Game g, KeptBench bench, String what) throws Exception` | KS2: the piece of paper sections 66 and 67 draw on, caused. |
+| 8360 | 72 | `static List<Spot> pictureSpots(Game g, KeptBench bench, Debt piece) throws Exception` | The places the money screens' pictures are: one page of each tab that holds some, and the pages behind them. |
+| 8434 | 83 | `static void moneyPictures(Game g, KeptBench bench) throws Exception` | Section 64: census money pictures on their first two pages retain nodes/nine-in-ten parts, repaint only changed figures, never repaint an unchanged draw, and equal fresh. |
+| 8522 | 6 | `static double[] deskFigures(Game g)` | What those pictures read of the model, to the bit (WG1-R): the curve at 12 and 120 months and what the book is worth today. |
+| 8530 | 119 | `static void pictureKept(Game g, KeptBench bench, Spot spot, String kind) throws Exception` | One kind of picture on one page, watched for PICTURE_MONTHS months. |
+| 8651 | 5 | `static Auction.Result auctionChartSale(Pane chart) throws ReflectiveOperationException` | AU1: the exact sale the chart was told, for the red-on-main face/paint evidence. |
+| 8658 | 9 | `static int[] auctionChartPixels(Pane chart)` | AU1: a chart's actual raster, including its dimensions, rather than the signature's rounded coordinates. |
+| 8669 | 17 | `static String auctionChartAgainstNew(Game g, KeptBench bench, KeptBench.Page page) throws Exception` | AU1: retain the full-page comparison and also compare the kept/fresh chart pixels, without signature rounding. |
+| 8689 | 13 | `static<T> T auctionWith(T record, String name, Object value) throws ReflectiveOperationException` | AU1: change one record component without reproducing either the auction or the screen's comparison scheme. |
+| 8703 | 1 | **type** `record AuctionTelling(Auction.Result sale, Auction.Bidders bidders, java.util.function.DoubleFunction<Strin...` |  |
+| 8706 | 39 | **type** `static final class AuctionProbe` | AU1's standalone chart on the same themed, fixed host and CSS/layout passes as the bench's existing controlled probes. |
+| 8713 | 12 | `AuctionProbe(KeptBench bench, AuctionTelling initial) throws Exception` _(in KeptCheck.AuctionProbe)_ |  |
+| 8726 | 1 | `Pane host(Pane chart) throws Exception` _(in KeptCheck.AuctionProbe)_ |  |
+| 8728 | 4 | `void layout(Pane chart, Pane parent) throws Exception` _(in KeptCheck.AuctionProbe)_ |  |
+| 8733 | 4 | `void tell(AuctionTelling telling) throws Exception` _(in KeptCheck.AuctionProbe)_ |  |
+| 8738 | 6 | `Pane fresh(AuctionTelling telling) throws Exception` _(in KeptCheck.AuctionProbe)_ |  |
+| 8747 | 6 | `static List<String> auctionWords(javafx.scene.Node node)` | Words actually installed on nodes, for the text-only/subpixel controls and the actual SFP1 output rows. |
+| 8754 | 4 | `static javafx.scene.shape.Circle auctionDot(Pane chart)` |  |
+| 8760 | 25 | `static void auctionMutation(AuctionProbe probe, AuctionTelling base, String name, AuctionTelling changed, boolean moves, boolea...` | Each positive premise is a changed fresh raster, and each negative premise is an exactly equal fresh raster. |
+| 8786 | 4 | `static AuctionTelling auctionTelling(Auction.Ask ask, Auction.Bidders bidders, Auction.Cap cap, java.util.function.DoubleFuncti...` |  |
+| 8792 | 5 | `static double auctionChartConstant(String name) throws ReflectiveOperationException` | AU1 N2: one of AuctionChart's static constants (SAMPLES, PATH_GRID, FACE_AT_TOP), read off the class. |
+| 8800 | 12 | `static List<Double> auctionPathCoordinates(Pane chart) throws ReflectiveOperationException` | AU1 N2: every coordinate the kept chart's prepared drawing hands a shape (a Stroke's ends, a Band's and the Total's points, the stop dot's centre); the Words' layout is no shape's and is left out. |
+| 8815 | 10 | `static List<List<Double>> auctionBandTops(Pane chart) throws ReflectiveOperationException` | AU1 N2: the y of every vertex along each band's top edge in the kept chart's prepared drawing, the foot's band first (a Band's points run its top edge, then the edge under it back). |
+| 8827 | 8 | `static Object auctionChartCall(String name, Object...args) throws ReflectiveOperationException` | AU1 N2: one of AuctionChart's static methods (yieldRange, heightOf), called by name on these arguments. |
+| 8842 | 16 | `static double[][] auctionRawTops(AuctionTelling t) throws ReflectiveOperationException` | AU1 N2: each band's top edge at the chart's even sample yields (SAMPLES + 1 of them across the axis), before any projection to a shape peer's precision: what no prepared drawing can say once it has been put on a grid. |
+| 8860 | 5 | `static boolean auctionOnGrid(Pane chart) throws ReflectiveOperationException` | AU1 N2: the kept chart's prepared drawing keeps every shape coordinate on the grid of 1/PATH_GRID pixel, each exactly the float the shape peer draws. |
+| 8872 | 51 | `static void auctionMidHeightDust(KeptBench bench, java.util.function.DoubleFunction<String> money) throws Exception` | AU1 N2 (FPA1's review of SFP1/AU1): in a played city the face moved 9 in 4,313,910,641 from one month to the next with every raster identical, and a band standing at mid-height moves a vertex's y by about 1e-7 pixel, ... |
+| 8925 | 65 | `static void auctionChartMutations(KeptBench bench) throws Exception` | AU1: exact raster controls for drawn/unused fields, real subpixel geometry, current formatters, tooltip-only changes and resizing. |
+| 8992 | 29 | `static void sectorOutputRows(KeptBench bench) throws Exception` | SFP1: invoke the actual row and its caption in a Kept draw; power revenue is work with no Good to dereference. |
 
-### the hover (80) and the cost (81) (lines 11557-11706)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 11560 | 14 | `private static void hoverKP6(Game g, KeptBench bench, java.util.Map<String, Boolean> found, String where, KeptBench.Page page, ...` | The pointer put over a node of each kind on a page (its `setup` made first), hoverLine() saying what came of it; `found` notes where a node was found. |
-| 11576 | 42 | `static void kp6Hover(Game g, KeptBench bench) throws Exception` | Section 80: Government/Trade/Policy doors, cells and rows retain node and mouse-entered look under a still pointer; mouse-exited restores their rest look. |
-| 11620 | 56 | `static void kp6Tips(Game g, KeptBench bench) throws Exception` | Section 80: surviving nodes on all three screens (including Trade river) keep the same Tooltip across a month; Kept.tip updates its words/delay. |
-| 11678 | 28 | `static void screensKP6(Game g, KeptBench bench) throws Exception` | Sections 69 to 80: Government, Trade & the World and Policy kept (81, their cost, is KeptTimingCheck's since FS4). |
-
-### POLICY > RESEARCH'S OVERVIEW AND FUNDING (R3b, slice B), sections 99 to 101: the two pages, the hub's Research card, ... (lines 11707-12344)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 11717 | 6 | `static Game researchFundingTown() throws Exception` | The city of sections 99 to 101: ResearchViewCheck.fundedTown() - a 1900 city with two Universities, an Institute of technology and a Medical school, and grants in engineering, medicine and business that bought posts -... |
-| 11725 | 12 | `static Game researchDefaultTown() throws Exception` | A city founded the default way with a University and a grant in engineering that bought posts (ResearchViewCheck's section 15 city), played three months. |
-| 11740 | 8 | `static ResearchView.Card syntheticCard(boolean researching, int room, int inReach, double idle, double total, boolean grantMove...` | A Funding card made by hand: the read that ResearchScreen.sayWords() chooses a sentence from. |
-| 11754 | 19 | `static void sayCases() throws Exception` | The sentence under a Funding card for every case the model's reads can make, in the order the screen chooses among them: a city founded the default way; no school; nothing in reach; a prize that brings labs; one under... |
-| 11774 | 4 | `static String fieldWord(ResearchCatalog.Field f)` | A field as the screens read it: "Engineering". |
-| 11779 | 6 | `private static String hubDiscoveries(ResearchView.Overview ov)` |  |
-| 11787 | 3 | `static String researchersWord(double n)` | "412 researchers", "1 researcher". |
-| 11792 | 10 | `static List<String> shownWith(KeptBench bench, KeptBench.Page page, Hand hand) throws Exception` | The page home, a hand on it, drawn and laid out: its signature. |
-| 11807 | 25 | `static void monthsAgainstNew(Game town, KeptBench bench, KeptBench.Page page, String what, int months, Hand hand) throws Exception` | A page, after a hand on it, kept over last month's nodes for `months` months: the signature equal to a page built new at each, and nine in ten of its nodes handed back on average (the share section 96 holds a page to). |
-| 11834 | 60 | `static void researchFundingNoReach() throws Exception` | A real founding before the catalogue opens business in month 18 and medicine in month 66. |
-| 11896 | 25 | `static void researchFunding(Game g, KeptBench defaultBench) throws Exception` | Sections 99-101 (R3b, UX23): Research's one page in default and funded 1900 cities equal fresh; model reads, staged/held/applied dials are checked. |
-| 11923 | 117 | `static void researchDefaultWay(Game g, KeptBench defaultBench) throws Exception` | Section 99, the first part: in a city founded the default way (UX23: the Overview and Funding are the one Research page). |
-| 12042 | 44 | `static void researchOverview(Game town, KeptBench bench) throws Exception` | Section 99, the second part: the Research page's figures and field cards, and the hub's Research card, in the 1900 town (UX23: the Overview is the one Research page). |
-| 12088 | 184 | `static void researchFundingPage(Game town, KeptBench bench) throws Exception` | Section 100: the field cards' grant and prize dials in the 1900 town (UX23: the Funding page is the Research page's field cards). |
-| 12274 | 70 | `static void researchSchoolsAndBooks(Game town, KeptBench bench) throws Exception` | Section 101: the schools' research posts on Services, the research line on Government's Spending list, and the wage floor's payroll. |
-
-### THE RESEARCH AREA (R5, slice B1), section 95: the Found page kept, and what City History's flags and the stacking of ... (lines 12345-12635)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 12350 | 8 | `static boolean has(List<String> signature, String...words)` | Whether some line of a signature has all of these words in it. |
-| 12360 | 3 | `static String label(String text)` | A label's line in a signature: `Label "text"`. |
-| 12365 | 179 | `static void researchFound(Game g, KeptBench defaultBench) throws Exception` | Section 95 (R5): default quiet Found card versus researchTown finds/recipe/equipment/template/charts, kept and reshaped; pure timeline stacking/ticks/flags/colours/decisions. |
-| 12546 | 1 | **type** `private record RailScreen(String label, String name, java.util.function.Consumer<KeptBench> show)` | A rail screen the clock is held to in section 88: how it is called here, the name its show method gives the window, and the call that shows it. |
-| 12552 | 83 | `static void kp7Clock(Game g, KeptBench bench) throws Exception` | Section 88: prove rebuiltInPlace counts old redraws but not arrivals; all real rail screens retain tops, screen name and handed-back nodes through CLOCK_MONTHS. |
-
-### HOUSEHOLD MONEY AND THE RANKINGS TAB (KP7), sections 82 to 90: the last two screens on the rail kept - each page draw... (lines 12636-12955)
+### the count-up (65) (lines 9022-9247)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 12643 | 62 | `static void kp7Household(Game g, KeptBench bench) throws Exception` | Sections 82 to 84: Household money kept, shown as a page built new shows it, and kept right through what reshapes it. |
-| 12707 | 97 | `static void kp7Rankings(Game g, KeptBench bench) throws Exception` | Sections 85 to 87: the Rankings tab kept, shown as a page built new shows it, and kept right through what reshapes it - to the pixel, since its table is painted. |
-| 12810 | 57 | `static int[] tipsAcrossMonth(Game g, KeptBench bench, KeptBench.Page page) throws Exception` | KHT1/FS5: hold FamilyModel and ledger cell counts across one month so grid cells stay open. |
-| 12869 | 25 | `static void kp7Hover(Game g, KeptBench bench) throws Exception` | Section 89: Household doors/cells and Rankings rows retain identity/hover while still and clear on exit; surviving tooltips keep identity across open cells/drawers/measures. |
-| 12896 | 40 | `static void kp7Tips(Game g, KeptBench bench) throws Exception` | Section 89's last part: the tooltips are kept on Household money and the Rankings tab. |
-| 12938 | 17 | `static void screensKP7(Game g, KeptBench bench) throws Exception` | Sections 82 to 89: Household money and the Rankings tab kept, and the clock never rebuilding a rail screen (88); 90, their cost, is KeptTimingCheck's since FS4. |
+| 9025 | 10 | `static int[] started(KeptBench bench, java.util.Set<Animation> before)` | The animations a draw has started since `before` that are running now: {pops, counts and growths, others}. |
+| 9037 | 5 | `static java.util.Set<Animation> animationsNow(KeptBench bench)` | The animations on the page now, as a set by identity. |
+| 9044 | 5 | `static int running(KeptBench bench, Class<? extends Animation> kind)` | How many animations of a kind run on the page now. |
+| 9051 | 7 | `static String stillOrNot(KeptBench bench)` | What is wrong with a page on which nothing may animate: a running animation, a figure not at rest. |
+| 9064 | 29 | `static String bankRung(Game g, KeptBench bench, String page, int at, boolean paused, boolean expect) throws Exception` | One clock speed of section 65 on the Bank tab (the Overview when `page` is null): the page is shown, a month lands (one that moved the capital ratio, on the Overview) and it is shown again; the PROFIT figure pops and ... |
+| 9095 | 4 | `static void steerGauge(Game g)` | The Bank's risk-weighted ratio made the one that binds (see bankRung()): the book weighed for risk set to twenty times what the bank holds. |
+| 9101 | 15 | `private static String bankRungChecks(Game g, KeptBench bench, String page, int at, boolean paused, boolean expect, java.util.Se...` | ...what the month that landed started, once shown (the weighted book still steered on the Overview, so that the page built new beside it is drawn on the same bank). |
+| 9121 | 10 | `static void fundPaymentMonth(Game g)` | A holding and a payment settled into the model fields the Portfolio reads, after the real month has landed. |
+| 9133 | 29 | `static String fundRung(Game g, KeptBench bench, int at, boolean paused, boolean expect) throws Exception` | ...and the fund's Portfolio, through the tab's real show method: the worth counts on and a payment pops. |
+| 9164 | 83 | `static void moneyCountUp(Game g, KeptBench bench) throws Exception` | Section 65: Bank profit/capital and Fund worth/payment animations obey paused/COUNT_UP_TOP at every rung, stop above it and show current figures. |
 
-### a slider greyed while held (91) (lines 12956-13062)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 12959 | 5 | **type** `static final class Greyed` | What one greying of a held slider did, for greyedWhileHeld to judge. |
-| 12966 | 61 | `static void greyedWhileHeld(Game g, KeptBench bench) throws Exception` | Section 91 (KP2b/KP2c): disabled policy-rate dial (on The dials since UX22) releases at scene (pressed/dragged), clears held/valueChanging, follows a new staged value and returns when dropped. |
-| 13029 | 33 | `static void doorsStyledOnce(Game g, KeptBench bench) throws Exception` | Section 91 (KP2b): Policy hub/tax door cards set whole hand style once per draw; unchanged redraw fires no style changes, manual mutation proves the counter. |
-
-### THE KEPT SCREENS' COST SWEEP (KP2b), section 92: a style, a text, a graphic, a padding or a width set again on a node... (lines 13063-13460)
+### the boxes (66) (lines 9248-9411)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 13073 | 20 | `static void nothingSet(KeptBench bench, KeptBench.Page page, String name, Hand hand) throws Exception` | A page home, a hand on it, drawn and laid out, drawn once more with a listener on every style, text, graphic, padding and width on it (KeptBench.redrawSets), no month between: how many of them the second draw wrote, a... |
-| 13094 | 3 | `static void nothingSet(KeptBench bench, KeptBench.Page page, String name) throws Exception` |  |
-| 13099 | 15 | `static List<Debt> piecesOnTheBooks(Game g, KeptBench bench) throws Exception` | The pieces on the books, or a real sale settled through the model; a refusal leaves the nonempty premise hard red. |
-| 13130 | 13 | `static List<Debt> piecesOnTheBooksAfterAPanic(Game g, KeptBench bench) throws Exception` | Section 92's premise with the wait a city would make: piecesOnTheBooks, and while the books stay empty because the world is in a panic, a month played and the sale asked again, at most PAPER_WAIT_MONTHS. |
-| 13145 | 8 | `static boolean tooThin(Game g)` | The market takes less than the least issue the city may sell: a Term 10 of minimumIssueSize() at Fill it sells under it (HF1). |
-| 13158 | 7 | `static void letGo(KeptBench bench, java.util.function.Consumer<KeptBench> forget) throws Exception` | Section 92 lets one tab's pages go before it opens the next (KP2b): the tab forgotten, as another city opened leaves it, and the pages built new released (KeptBench.release). |
-| 13167 | 129 | `static void kp2bSets(Game g, KeptBench bench) throws Exception` | Section 92: the pages the sweep mended, each redrawn with nothing new in the city. |
-| 13298 | 34 | `static void kp2bHouseholdMoney(Game g, KeptBench bench) throws Exception` | Section 92 on Household money (KP7, taken into KP2b): the page as it opens, each view, every cell of the grid opened, the statement and the books stacked under the grid. |
-| 13337 | 11 | `static int rankingsSavedCities(KeptBench bench) throws Exception` | The city saved into slot 10 of the harness's own folder and read back, so that the Rankings tab has a saved city on its board: section 87 does it, and does nothing here where it has run. |
-| 13361 | 9 | `static boolean rankingsReadAwaited(KeptBench bench) throws Exception` | The Rankings tab's read of the saved cities waited on to its own end: the screen's worker hands its answer to the FX thread, which clears its reading flag and keeps the snapshot (rankingsReadLanded), asked between sle... |
-| 13377 | 24 | `static void kp2bRowsPicture(Game g, KeptBench bench) throws Exception` | Section 93: the Rankings table's picture (KP2b), the one node on the page that paints its rows. |
-| 13407 | 53 | `static void kp2bRankings(Game g, KeptBench bench) throws Exception` | Section 92 on the Rankings tab (KP7, taken into KP2b): the page as it opens, each board, money, prices and conversion, some measures (every tenth, the last and the first no real place is ranked on), each filter, Aroun... |
+| 9255 | 63 | `static void boxHeld(Game g, KeptBench bench, String name, KeptBench.Page page, Hand setup, Runnable show, java.util.function.Su...` | One box on a page, given the focus and typed into (a node's `setFocused` when this scene has no window to give the focus: the line says which): a month landed through the real show method twice - the same node, its te... |
+| 9320 | 52 | `static void boxEnter(Game g, KeptBench bench, String name, KeptBench.Page page, Hand setup, Runnable show, java.util.function.S...` | Section 66 Enter (KP2b/KP5): focused yield "4.5" commits and redraws as "4.500" on the same node/caret/focus; putBack restores the cap around the test. |
+| 9374 | 37 | `static void moneyControls(Game g, KeptBench bench) throws Exception` | Section 66: the boxes keep the player's hand - Close it now's two, the ask's, the yield boxes of Borrow's and the rollover's chips (typed into, a chip pressed, and Enter), the fund's search box. |
 
-### THE DRAWER'S BAR, THE CONSTRUCTION TAB AND THE SPEED'S READING (UP7): sections 94 and 98 (lines 13461-14353)
+### the hover (67) and the cost (68) (lines 9412-9473)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 13473 | 4 | `static void putSitesOn(BuildingManager buildings, int n)` | Puts the played city's building stacks in a state with this many sites on (the stacks' own setter, the one a loaded save uses): the first n stacks under construction, the rest not, so the tab's count and its tooltip a... |
-| 13479 | 4 | `static boolean cityIsScratch(Game g)` | Whether the scratch city's folder is under this JVM's TempDirs folder: then a click that saves the prefs writes nothing of the player's. |
-| 13485 | 196 | `static void up7Frame(Game g, KeptBench bench) throws Exception` | Section 94 (UP7): the construction tab kept and fresh across fold/screen/site states, with spoil/redraw/hover/tooltip/clicks (the drawer's bar beside it went with the drawer, UX3). |
-| 13683 | 17 | `static ClockPace paceFor(double rung, boolean short_)` | A pace on a clock moved by hand, run past a full window: at pace, or short of the rung (a rung of 50 by months of 120 ms as ClockCheck's falls, the rest by a city that runs at two fifths of it). |
-| 13702 | 4 | `static void drawHeader(KeptBench bench) throws Exception` | The header drawn kept and laid out, as the clock's redraw leaves it. |
-| 13708 | 183 | `static void up7Speed(Game g, KeptBench bench) throws Exception` | Section 98 (UP7): real header pace at/short of every rung uses speed-only amber or rung colour, fixed unclipped width, stationary neighbours and one changed write. |
-| 13893 | 9 | `static boolean onceEach(KeptBench.Sets s)` | Whether a draw wrote the reading's words once and its style once, and nothing else. |
-| 13904 | 134 | `static void fb2Repairs(Game g, KeptBench bench) throws Exception` | Section 103 (FB2): cause KL1 quote, KS1-UI header/bar, BF1-K Partners/Search and KS1-Gov recurring-line regressions independently of the played city path. |
-| 14047 | 60 | `private static void rendererCacheControls(KeptBench bench) throws Exception` | Return this diagnostic frame before the final GC, so its roots cannot inflate the heap reading. |
-| 14113 | 45 | `static void buildOpened(Game g, KeptBench bench) throws Exception` | Section 107: what UX7 added to Build's pages, last of the pages so that no section above is at another month for it: the pages opened wide (the Overview's columns, the catalogue's one table), the card put away, every ... |
-| 14160 | 100 | `static void kp2cMends(Game g, KeptBench bench) throws Exception` | Section 102: the kept sweep's remaining draw, drag and retention conditions, each caused here. |
-| 14261 | 70 | `public static void main(String[] args) throws Exception` |  |
-| 14341 | 12 | `static Game playedCity(GameFiles files) throws Exception` | KeptCheck's city, Danzik: LongPlaytest's probe city, today's (probeTodayCity(); R1g: the playtest founds the 1900 city since, and this one's sections assert what a city founded the default way has, every discovery kno... |
+| 9415 | 30 | `static void moneyHover(Game g, KeptBench bench) throws Exception` | Section 67: the hover. |
+| 9447 | 19 | `static void money(Game g, KeptBench bench) throws Exception` | Sections 55 to 67, and 104 to 106 (the Bank's choice and the central bank): the money screens kept (68, their cost, is KeptTimingCheck's since FS4). |
+| 9468 | 5 | `private static long took(String what, long since)` | What a stretch of the money sections took, in a line; the clock's reading for the next. |
 
-### Section 115 (HO5): the households' homes, kept - THEIR HOMES on Household money (its four figures, its stage rows and... (lines 14354-14544)
+### GOVERNMENT, TRADE & THE WORLD AND POLICY (KP6), sections 69 to 81: the three screens KP6 keeps, each page drawn kept ... (lines 9474-10120)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 14363 | 6 | `static boolean saysFigure(List<String> words, String[] figure)` | Whether a page says a figure as the screen words it (PeopleScreen.homeFigures): its label, and close after the label its value and its note. |
-| 14371 | 3 | `static String scrollLost(javafx.scene.control.ScrollPane before, javafx.scene.Node content, KeptScrollReading reading, javafx.s...` | What a month did to the words in view: same scroller and content, with the surviving anchor held (KAN1). |
-| 14380 | 5 | `static void homesMonths(Game g, KeptBench bench, KeptBench.Page page, java.util.function.Supplier<javafx.scene.control.ScrollPa...` | A page held across UX20_MONTHS months, scrolled to its foot first (where the homes stand): after each month's redraw `fault` finds the page's words not what the view of that month gives (null when they are), the nodes... |
-| 14387 | 58 | `static void homesMonths(Game g, KeptBench bench, KeptBench.Page page, java.util.function.Supplier<javafx.scene.control.ScrollPa...` | ...each month's redraw made by `redraw`: the Bank's through its real show path (bankDraw, GSS1), the hold on the place a month's redraw has in the game. |
-| 14447 | 29 | `static void homesOnMoney(Game g, KeptBench bench, String form, boolean panel, int[] scrolls) throws Exception` | THEIR HOMES on Household money in one form: what the page carries of the view, then held across a month. |
-| 14478 | 21 | `static void homesOnLending(Game g, KeptBench bench, String form, int[] scrolls) throws Exception` | The families' two books on Lending in one form: the two titles and their figures, then held across a month. |
-| 14507 | 37 | `static void homesKept(Game g, KeptBench bench) throws Exception` | Section 115 (HO5): the households' homes are kept. |
+| 9484 | 5 | `private static long tookWith(String what, long since, int checksSince)` | What a stretch of the KP6 sections took and how many assertions it made, in a line; the clock's reading for the next. |
+| 9498 | 21 | `static double[] makeDeficit(Game g) throws Exception` | The taxes cut to nothing, the central bank printing for the treasury and two lines of arrears owed; what the dials were. |
+| 9521 | 10 | `static void endDeficit(Game g, double[] was)` | The dials put back where makeDeficit() found them. |
+| 9533 | 5 | `static int linesSaying(KeptBench bench, String marker)` | How many lines of the page's signature hold a marker (a card the page draws only in some states). |
+| 9540 | 5 | `static List<Choice> asActing(List<Choice> choices)` | Acting choices (Choice.acts): model ranking/budget changes may replace cards; print their share without asserting retention, but still require every redraw equal fresh. |
+| 9547 | 27 | `static List<Choice> governmentChoices(boolean debt)` | The Government tab's pages, folds and lines as choices (the folds that must add to their page only where the city has what they fold). |
+| 9576 | 21 | `static int[] linesThatAdd(KeptBench bench, KeptBench.Page tab, String page) throws Exception` | How many of a Government page's lines add to it when opened into who pays: {added, tried}. |
+| 9599 | 3 | `static void governmentComparisonsReleased(KeptBench bench) throws Exception` | FS5: drain callbacks from the non-FX driver, then judge the fresh graph's lifetime without another draw. |
+| 9603 | 27 | `private static void comparisonsReleased(KeptBench bench, boolean bank) throws Exception` |  |
+| 9632 | 3 | `private static boolean comparisonFreshReleased(KeptBench.ReleasedComparison r)` | The identical lifetime law for the ordinary restore and its real leaked-page negative control. |
+| 9637 | 15 | `static void governmentGutterProof(Game g) throws Exception` | The native scrollbar boundary is checked before the long played-page sequence. |
+| 9660 | 33 | `static void walkAxisProof(Game g) throws Exception` | KPZ1: the Bank's Profit waterfall (WalkRows) draws a one-pixel axis at the walk's zero line. |
+| 9695 | 8 | `private static void walkAxisDetail(String move, KeptBench.WalkAxisMove m)` | One move's axis and first differences, as indented detail lines. |
+| 9704 | 9 | `private static void walkAxisChecks(String move, KeptBench.WalkAxisMove m)` |  |
+| 9724 | 12 | **type** `private record BookDraw(RateRead before, List<RateRead> bandsRead, RateRead after, boolean says, int made, ...` | What one kept draw of the empty book saw: the rate before it, at each reading of its bands, and after it; whether the page says the pin; the nodes it made; KBQ1's receipt of them. |
+| 9726 | 3 | `boolean readPosted()` _(in KeptCheck.BookDraw)_ | Whether the bands read the rate that was already posted when the draw began. |
+| 9731 | 4 | `String reading()` _(in KeptCheck.BookDraw)_ | Where the bands' last reading stood and where the draw left the rate, as a label's words. |
+| 9738 | 11 | `private static long[] postedBookMarket(String draw, Game city, double cash, boolean pinned)` | Prove the empty book's rate and overdraft are already published, then capture the entire saved price. |
+| 9750 | 3 | `private static long[] bookMarketBits(DebtManager ledger)` |  |
+| 9754 | 4 | `private static void bookMarketUnchanged(String draw, DebtManager ledger, long[] before)` |  |
+| 9760 | 19 | `private static BookDraw drawBook(String draw, KeptBench bench, KeptBench.Page page, Game city, double cash, boolean pinned) thr...` | One kept draw of the empty book's page, the hook on its bands for the draw's length only. |
+| 9781 | 4 | `private static void bookDrawDetail(String draw, BookDraw d)` | A draw's detail line: the rate less the ceiling before it, at each reading of the bands, and after it, each pinned or not, and whether the band's words are on the page. |
+| 9787 | 17 | `private static String[] bookAgainstNew(String of, KeptBench bench, KeptBench.Page page, Game city, double cash, boolean pinned)...` | The kept page against the page built new in its place, as pageShows sets them: the first difference of their signatures, and of their pictures (null for none). |
+| 9806 | 4 | `private static void bookEqualsNew(String of, String[] differ)` | The two checks that a redraw equals the page built new: its signature, and its pixels. |
+| 9816 | 111 | `static void emptyBookPinProof() throws Exception` | FPA1 and KBQ1: a stale rate once left the empty book's alert band a draw late. |
+| 9932 | 60 | `static void booksInThePanel(Game g, KeptBench bench) throws Exception` | Sections 49 and 71 in the panel (UX10): the Sectors tab's list and businesses, and the Government tab's pages, drawn in their panel form month after month, shown, reshaped, and drawn wide and back: each redraw equal t... |
+| 9994 | 126 | `static void kp6Government(Game g, KeptBench bench) throws Exception` | Sections 69 to 71: the Government tab kept. |
 
-### UX21 S8a, sections 108 to 112: the pages the batch redrew, kept - Sectors' three tabs, a sector's The month and Inves... (lines 14545-15479)
+### Trade (lines 10121-10540)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 14551 | 10 | `static List<String> holdPlants(Game g)` | The sectors' plants held (BusinessInvestment.holdSector) so that no industry arrives mid-section; the keys held, to release. |
-| 14563 | 1 | **type** `interface Put` | A scroll put to a pixel. |
-| 14563 | 1 | `void to(double px) throws Exception` _(in KeptCheck.Put)_ |  |
-| 14570 | 82 | `static void dockedKept() throws Exception` | Section 114 (UX23, slice 18): the pages docked beside the panel, each drawn in the panel (a window short enough that its cards are taller than the room beside the panel, so the dock scrolls), a month played and drawn ... |
-| 14659 | 69 | `static void ux20Docked(ham.citybuildersim.ui.PanelBench h, String what, String key) throws Exception` | UX20's comparisons of one book (a cell's or a tier's, by its key) on the docked books (REV-HHS1 8; ux20Book's on the dock, PanelBench's frame): its flow half across months - the card and the pane the same nodes, the s... |
-| 14730 | 3 | `static void dockHeld(String what, String key, Callable<String> docked, Callable<double[]> scroll, Put put, Callable<int[]> keep...` | One docked page: docked under its key, kept across a month as the same nodes, its scroll (where it has a run) at its pixel. |
-| 14735 | 18 | `static void dockHeld(String what, String key, Callable<String> docked, Callable<double[]> scroll, Put put, Callable<int[]> keep...` | The same, with a failed count printing the dock's nodes that were new after the month (the page's own reader of them: class, words, style classes). |
-| 14755 | 23 | `static void ux21Pages(Game g, KeptBench bench) throws Exception` | Sections 108 to 112 (UX21 S8a) and 113 (S8b). |
-| 14780 | 46 | `static void sectorTabs(Game g, KeptBench bench) throws Exception` | Section 108: Sectors' three tabs - The economy (a door), The list in each of its three orders, The chain on By stage - kept, and what moves between them. |
-| 14828 | 60 | `static void sectorPagesOfOne(Game g, KeptBench bench) throws Exception` | Section 109: one business's The month and Investors, wide and in the panel - the share's ladder and its Order book fold kept across a month - and the three pages between each other. |
-| 14893 | 5 | `static Sankey booksSankey(Game g, String key)` | The Sankey SectorStatements draws for a business's month: what the Picture's pane has to be set to. |
-| 14905 | 38 | `static void sectorBooksKept(Game g, KeptBench bench) throws Exception` | Section 113 (UX21 S8b): a business's The books, its Picture and its Statement view, wide and in the panel. |
-| 14945 | 36 | `static void booksPicture(Game g, KeptBench bench, String key, KeptBench.Page picture) throws Exception` | Section 113, the Picture: its Sankey is one pane through the months, set to each month's Sankey and painted again where that moved. |
-| 14986 | 46 | `static void booksStatement(Game g, KeptBench bench, String key, KeptBench.Page unfolded) throws Exception` | Section 113, the Statement view with its cash flows unfolded: through the months the cards are the same nodes, the cash flows still unfold to every line of the model's statement, and each line's figure is the month's. |
-| 15034 | 25 | `static void booksScrollHeld(Game g, KeptBench bench, KeptBench.Page page) throws Exception` | Section 113: a page shown through the real show method with the player scrolled down it keeps the scroller, and the scroll, when a month lands. |
-| 15064 | 52 | `static void booksDoors(Game g, KeptBench bench, String key, String from) throws Exception` | Section 113, the doors by an old name ("Income", "Balance sheet", "Cash & debt"): each lands The books at its statement in the Statement view, its scroll goes there, and the player scrolled away from it stays away acr... |
-| 15121 | 33 | `static void booksPicks(Game g, KeptBench bench, String key, String name, String form, boolean panel) throws Exception` | Section 113, the switch's pick and what stays open behind it: the Picture and the Statement view picked in turn, the cash flows unfolded and folded, a note and every note opened and closed, an open statement carried t... |
-| 15156 | 28 | `static void infrastructureModes(Game g, KeptBench bench) throws Exception` | Section 110: Infrastructure's four modes (Roads, Transit, Freight, Ports), each kept and as the page built new, wide and in the panel, and the strip between them. |
-| 15186 | 97 | `static void landTabs(Game g, KeptBench bench) throws Exception` | Sections 111 and 112: the land office's two tabs - Buy ground with a row's funding unfolded, and Zoning's ground with its picker open - kept, wide and in the panel. |
-| 15285 | 194 | `static void mainSections(Game g, KeptBench bench) throws Exception` | Every section, in order, on the played city. |
+| 10124 | 6 | `static Hand tradeOn(String page)` | The hand that puts the Trade tab on a page. |
+| 10132 | 6 | `static Hand tradeNationOn(int nation)` | The hand that puts the Trade tab on a nation's page behind Partners (0 is the table). |
+| 10140 | 6 | `static Hand tradeFold(String key, boolean open)` | A fold or a line of the Trade tab opened or closed. |
+| 10148 | 3 | **type** `interface Verify` | What a scenario of 74b checks of the warning's three texts (title, line, what is behind its (i)), null under the bound. |
+| 10149 | 1 | `void on(String[] words)` _(in KeptCheck.Verify)_ |  |
+| 10159 | 20 | `static void boundRun(Game g, KeptBench bench, KeptBench.Page tab, double annual, String name, ForeignAccounts.Regime regime, bo...` | One scenario of 74b (XI2): the regime is entered (a peg struck, a band centred, at the rate of the day), the treasury has dealt the pieces (shares of a year's output; the vault only, no month's cash), and the exchange... |
+| 10186 | 73 | `static void kp6TradeBound(Game g, KeptBench bench, KeptBench.Page tab, String reservesName) throws Exception` | Section 74b (XI2): Trade's warning past the bound reads the month's dealing and not the deal in hand, and says what the regime does with it. |
+| 10261 | 6 | `static List<Choice> tradePicks(List<String> names)` | Trade's pages picked in turn, and the first again. |
+| 10272 | 17 | `static List<Choice> tradeFoldWalk(List<String> names, boolean panel)` | Every page's folds and lines, opened outermost first and closed innermost first; on the wide pages the ones that must add to their page say so. |
+| 10291 | 14 | `static List<Choice> tradeToggles(String monthName, String goodsName, boolean panel)` | The Month page on the river and on the steps (and its ledger, wide); What we trade by business and by good. |
+| 10307 | 30 | `static List<Choice> tradeTable(String partnersName, List<Integer> partners, List<Good> goods, boolean panel)` | Partners: the span, the goods, the nations' pages and back to the table. |
+| 10339 | 25 | `static List<Choice> tradeVault(Game g, String reservesName)` | The reserves: the exchange's ask, buying and selling, the eight moneys and the mix of the vault, put back at the end. |
+| 10369 | 68 | `static void moneyInThePanel(Game g, KeptBench bench) throws Exception` | Sections 55, 57, 72, 74 and 104 to 106 in the panel (UX12): Trade's six pages and a nation's, the Bank and the central bank drawn in their panel form month after month, reshaped, and drawn wide and back: each redraw e... |
+| 10439 | 101 | `static void kp6Trade(Game g, KeptBench bench) throws Exception` | Sections 72 to 74: Trade & the World kept. |
+
+### Policy (lines 10541-10810)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 10544 | 6 | `static Hand policyOn(String area, String page)` | The hand that puts Policy on an area and a page (the hub when `area` is null). |
+| 10555 | 3 | `static Choice policyPage(String area, String page)` | A choice that opens a page of Policy. |
+| 10560 | 3 | `static Choice stage(String name, String key, double value)` | A choice that stages a change under a lever's key. |
+| 10565 | 3 | `static Choice drop(String name)` | A choice that drops everything staged. |
+| 10570 | 3 | `static Choice policyFold(String name, String key, boolean open, boolean adds)` | A fold or a line of Policy, opened or closed, as a choice (`opens` for a fold that has to add to its page). |
+| 10575 | 3 | `static Choice landZoningPage(String name, String page)` | A choice that puts the Land office's Zoning tab on a page (null: the ground; a zone's, "zone:Agriculture"), as its door would (UX21 S8a). |
+| 10580 | 3 | `static Choice landZoningFold(String name, String key, boolean open, boolean adds)` | A line of the Land office's Zoning tab (its sector picker) unfolded or folded, as a choice (UX21 S8a; `adds` for a line that has to add to its page). |
+| 10585 | 6 | `static Choice policyAllClosed(String name)` | Every fold and line of Policy closed. |
+| 10593 | 180 | `static void kp6Policy(Game g, KeptBench bench) throws Exception` | Sections 75 to 77: Policy and zoning kept. |
+| 10779 | 31 | `static void peopleShort(Game g, KeptBench bench, String[] hunger) throws Exception` | People's WHO GOES SHORT list and card (sections 1 to 5 draw the page): with people short of food the card says so and draws its bar, the People page kept for a stretch of months equals a page built new, and Policy's F... |
+
+### the controls (78) (lines 10811-11271)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 10817 | 1 | **type** `record AtOnce(java.util.function.Supplier<Double> now, Runnable putBack)` | A dial that applies at once and stages nothing (the policy rate page's target and HOW STRICT): what the model reads at the dial now, and how it is put back (KP2b: the held dials were all staged ones). |
+| 10820 | 4 | `static java.util.function.Function<List<javafx.scene.control.Slider>, javafx.scene.control.Slider> sliderAt(int index, double m...` | The slider at a place in a page's sliders, when it has these ends - else null (the page is not the page this expects). |
+| 10826 | 7 | `static java.util.function.Function<List<javafx.scene.control.Slider>, javafx.scene.control.Slider> offsetDial(int index)` | The slider at a place among a page's sliders that run under nothing (a tax offset's dial, which reaches below zero), else null. |
+| 10835 | 12 | `static String whoSet()` | The few frames of the code that made a change just heard by a listener (skipping this harness and the listener's own plumbing): who set it. |
+| 10852 | 21 | `static String taxDialMoving(KeptBench bench, int index) throws Exception` | The first sector whose zone page has a tax dial (the `index`th that runs under nothing) that moves what the ITS TAXES card says it would do when it is dragged two steps, the dial put back after - or null. |
+| 10875 | 12 | **type** `static final class Held` | What one held dial did, for holdDial to judge. |
+| 10892 | 6 | `static void holdDial(Game g, KeptBench bench, String what, String area, String page, java.util.function.Function<List<javafx.sc...` | Section 78: Policy dials write unchanged readings once, retain held identity/thumb/reading/effects through months, then stage/apply/drop and equal fresh (KP2b). |
+| 10900 | 8 | `static void holdDial(Game g, KeptBench bench, String what, String area, String page, String[] open, java.util.function.Function...` | ...on a page opened with the lines `open` open (Taxes' TOGETHER: the together row's card open under it). |
+| 10914 | 7 | `static void dialsDial(Game g, KeptBench bench, String what, java.util.function.Function<List<javafx.scene.control.Slider>, java...` | Section 78's dial on The dials (UX22: the policy rate and the target's ladder moved there from Policy's Money page), held as holdDial holds one: the same press, drag, month, release and drop, on the Bank tab drawn thr... |
+| 10930 | 6 | `static void landZoningDial(Game g, KeptBench bench, String what, String page, java.util.function.Function<List<javafx.scene.con...` | Section 78's dial on the land office's Zoning tab (UX21: a zone's page moved there from Policy), held as holdDial holds one on the office drawn through its own show method (bench.showLand). |
+| 10938 | 154 | `private static void holdDialOn(Game g, KeptBench bench, String what, KeptBench.Page p, Runnable show, boolean trayed, java.util...` | holdDial's body on a page and the show method that draws it (`trayed`: the page is Policy's or the land office's, with the tray under the page). |
+| 11094 | 72 | `static void heldWithCardInFront(Game g, KeptBench bench, String what, KeptBench.Page p, Hand setup, Hand front, int least, Stri...` | Section 78: setup then front inserts a keyed card before a held dial; the original node/thumb/reading/ladder stay with their payer/course, not list position. |
+| 11168 | 30 | `static void policyDialsKeep(Game g, KeptBench bench) throws Exception` | Section 78's last part: a card in front of a held dial, on the Schools page (a course's own price in front of the loan's) and on a tax page (a payer's own move in front of another's). |
+| 11204 | 33 | `static void strictChips(Game g, KeptBench bench, int was) throws Exception` | Section 78's HOW STRICT (KP2b): a slider on the policy rate page until UX22, and on The dials a choice of five chips, which cannot be held. |
+| 11239 | 32 | `static void kp6Controls(Game g, KeptBench bench) throws Exception` | Section 78: the controls on Policy - a tax page's rate dial, a zone's ground dial (on the land office's Zoning since UX21), and a card coming in front of a held dial - and the central bank's dials, the policy rate's, ... |
+
+### the count-up (79) (lines 11272-11562)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 11275 | 3 | `private static boolean moved(String[] words)` | Whether a counted figure's words moved between last month and this. |
+| 11280 | 5 | **type** `record TradeCountHistory(List<List<Number>> series, int[] at, Number[] before) implements AutoCloseable` | The exact prior saved-month entries used by TradeScreen.countFrom, restored before another model month. |
+| 11281 | 3 | `public void close()` _(in KeptCheck.TradeCountHistory)_ |  |
+| 11293 | 33 | `static TradeCountHistory tradeCountHistory(Game g, KeptBench bench, boolean changed)` | KP6-N/FS5: stagnant real trade is valid. |
+| 11328 | 4 | `static boolean tradeCountMatches(javafx.scene.control.Label figure, Animation before, boolean wanted)` | The actual started-animation predicate, shared by positive counts and the no-move controls. |
+| 11339 | 68 | `static String tradeRung(Game g, KeptBench bench, String page, boolean bars, int at, boolean paused, boolean expect, boolean cha...` | One clock speed of section 79 on a Trade page: one real month lands, with both prior saved-month words caused by tradeCountHistory. |
+| 11412 | 21 | `static String quietRung(Game g, KeptBench bench, KeptBench.Page page, Runnable open, Runnable show, int at, boolean paused, boo...` | One clock speed on a page that has no animation to run (a Government or Policy page): a month lands and the page is shown through its real show method; nothing starts at any rung, nothing is running or off its rest, a... |
+| 11435 | 127 | `static void kp6CountUp(Game g, KeptBench bench) throws Exception` | Section 79: Trade SOLD/BOUGHT counts and Overview/What-we-trade bars obey paused/COUNT_UP_TOP, stop past it and show current words; Government/Policy never animate. |
+
+### the hover (80) and the cost (81) (lines 11563-11712)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 11566 | 14 | `private static void hoverKP6(Game g, KeptBench bench, java.util.Map<String, Boolean> found, String where, KeptBench.Page page, ...` | The pointer put over a node of each kind on a page (its `setup` made first), hoverLine() saying what came of it; `found` notes where a node was found. |
+| 11582 | 42 | `static void kp6Hover(Game g, KeptBench bench) throws Exception` | Section 80: Government/Trade/Policy doors, cells and rows retain node and mouse-entered look under a still pointer; mouse-exited restores their rest look. |
+| 11626 | 56 | `static void kp6Tips(Game g, KeptBench bench) throws Exception` | Section 80: surviving nodes on all three screens (including Trade river) keep the same Tooltip across a month; Kept.tip updates its words/delay. |
+| 11684 | 28 | `static void screensKP6(Game g, KeptBench bench) throws Exception` | Sections 69 to 80: Government, Trade & the World and Policy kept (81, their cost, is KeptTimingCheck's since FS4). |
+
+### POLICY > RESEARCH'S OVERVIEW AND FUNDING (R3b, slice B), sections 99 to 101: the two pages, the hub's Research card, ... (lines 11713-12350)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 11723 | 6 | `static Game researchFundingTown() throws Exception` | The city of sections 99 to 101: ResearchViewCheck.fundedTown() - a 1900 city with two Universities, an Institute of technology and a Medical school, and grants in engineering, medicine and business that bought posts -... |
+| 11731 | 12 | `static Game researchDefaultTown() throws Exception` | A city founded the default way with a University and a grant in engineering that bought posts (ResearchViewCheck's section 15 city), played three months. |
+| 11746 | 8 | `static ResearchView.Card syntheticCard(boolean researching, int room, int inReach, double idle, double total, boolean grantMove...` | A Funding card made by hand: the read that ResearchScreen.sayWords() chooses a sentence from. |
+| 11760 | 19 | `static void sayCases() throws Exception` | The sentence under a Funding card for every case the model's reads can make, in the order the screen chooses among them: a city founded the default way; no school; nothing in reach; a prize that brings labs; one under... |
+| 11780 | 4 | `static String fieldWord(ResearchCatalog.Field f)` | A field as the screens read it: "Engineering". |
+| 11785 | 6 | `private static String hubDiscoveries(ResearchView.Overview ov)` |  |
+| 11793 | 3 | `static String researchersWord(double n)` | "412 researchers", "1 researcher". |
+| 11798 | 10 | `static List<String> shownWith(KeptBench bench, KeptBench.Page page, Hand hand) throws Exception` | The page home, a hand on it, drawn and laid out: its signature. |
+| 11813 | 25 | `static void monthsAgainstNew(Game town, KeptBench bench, KeptBench.Page page, String what, int months, Hand hand) throws Exception` | A page, after a hand on it, kept over last month's nodes for `months` months: the signature equal to a page built new at each, and nine in ten of its nodes handed back on average (the share section 96 holds a page to). |
+| 11840 | 60 | `static void researchFundingNoReach() throws Exception` | A real founding before the catalogue opens business in month 18 and medicine in month 66. |
+| 11902 | 25 | `static void researchFunding(Game g, KeptBench defaultBench) throws Exception` | Sections 99-101 (R3b, UX23): Research's one page in default and funded 1900 cities equal fresh; model reads, staged/held/applied dials are checked. |
+| 11929 | 117 | `static void researchDefaultWay(Game g, KeptBench defaultBench) throws Exception` | Section 99, the first part: in a city founded the default way (UX23: the Overview and Funding are the one Research page). |
+| 12048 | 44 | `static void researchOverview(Game town, KeptBench bench) throws Exception` | Section 99, the second part: the Research page's figures and field cards, and the hub's Research card, in the 1900 town (UX23: the Overview is the one Research page). |
+| 12094 | 184 | `static void researchFundingPage(Game town, KeptBench bench) throws Exception` | Section 100: the field cards' grant and prize dials in the 1900 town (UX23: the Funding page is the Research page's field cards). |
+| 12280 | 70 | `static void researchSchoolsAndBooks(Game town, KeptBench bench) throws Exception` | Section 101: the schools' research posts on Services, the research line on Government's Spending list, and the wage floor's payroll. |
+
+### THE RESEARCH AREA (R5, slice B1), section 95: the Found page kept, and what City History's flags and the stacking of ... (lines 12351-12641)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 12356 | 8 | `static boolean has(List<String> signature, String...words)` | Whether some line of a signature has all of these words in it. |
+| 12366 | 3 | `static String label(String text)` | A label's line in a signature: `Label "text"`. |
+| 12371 | 179 | `static void researchFound(Game g, KeptBench defaultBench) throws Exception` | Section 95 (R5): default quiet Found card versus researchTown finds/recipe/equipment/template/charts, kept and reshaped; pure timeline stacking/ticks/flags/colours/decisions. |
+| 12552 | 1 | **type** `private record RailScreen(String label, String name, java.util.function.Consumer<KeptBench> show)` | A rail screen the clock is held to in section 88: how it is called here, the name its show method gives the window, and the call that shows it. |
+| 12558 | 83 | `static void kp7Clock(Game g, KeptBench bench) throws Exception` | Section 88: prove rebuiltInPlace counts old redraws but not arrivals; all real rail screens retain tops, screen name and handed-back nodes through CLOCK_MONTHS. |
+
+### HOUSEHOLD MONEY AND THE RANKINGS TAB (KP7), sections 82 to 90: the last two screens on the rail kept - each page draw... (lines 12642-12961)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 12649 | 62 | `static void kp7Household(Game g, KeptBench bench) throws Exception` | Sections 82 to 84: Household money kept, shown as a page built new shows it, and kept right through what reshapes it. |
+| 12713 | 97 | `static void kp7Rankings(Game g, KeptBench bench) throws Exception` | Sections 85 to 87: the Rankings tab kept, shown as a page built new shows it, and kept right through what reshapes it - to the pixel, since its table is painted. |
+| 12816 | 57 | `static int[] tipsAcrossMonth(Game g, KeptBench bench, KeptBench.Page page) throws Exception` | KHT1/FS5: hold FamilyModel and ledger cell counts across one month so grid cells stay open. |
+| 12875 | 25 | `static void kp7Hover(Game g, KeptBench bench) throws Exception` | Section 89: Household doors/cells and Rankings rows retain identity/hover while still and clear on exit; surviving tooltips keep identity across open cells/drawers/measures. |
+| 12902 | 40 | `static void kp7Tips(Game g, KeptBench bench) throws Exception` | Section 89's last part: the tooltips are kept on Household money and the Rankings tab. |
+| 12944 | 17 | `static void screensKP7(Game g, KeptBench bench) throws Exception` | Sections 82 to 89: Household money and the Rankings tab kept, and the clock never rebuilding a rail screen (88); 90, their cost, is KeptTimingCheck's since FS4. |
+
+### a slider greyed while held (91) (lines 12962-13068)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 12965 | 5 | **type** `static final class Greyed` | What one greying of a held slider did, for greyedWhileHeld to judge. |
+| 12972 | 61 | `static void greyedWhileHeld(Game g, KeptBench bench) throws Exception` | Section 91 (KP2b/KP2c): disabled policy-rate dial (on The dials since UX22) releases at scene (pressed/dragged), clears held/valueChanging, follows a new staged value and returns when dropped. |
+| 13035 | 33 | `static void doorsStyledOnce(Game g, KeptBench bench) throws Exception` | Section 91 (KP2b): Policy hub/tax door cards set whole hand style once per draw; unchanged redraw fires no style changes, manual mutation proves the counter. |
+
+### THE KEPT SCREENS' COST SWEEP (KP2b), section 92: a style, a text, a graphic, a padding or a width set again on a node... (lines 13069-13466)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 13079 | 20 | `static void nothingSet(KeptBench bench, KeptBench.Page page, String name, Hand hand) throws Exception` | A page home, a hand on it, drawn and laid out, drawn once more with a listener on every style, text, graphic, padding and width on it (KeptBench.redrawSets), no month between: how many of them the second draw wrote, a... |
+| 13100 | 3 | `static void nothingSet(KeptBench bench, KeptBench.Page page, String name) throws Exception` |  |
+| 13105 | 15 | `static List<Debt> piecesOnTheBooks(Game g, KeptBench bench) throws Exception` | The pieces on the books, or a real sale settled through the model; a refusal leaves the nonempty premise hard red. |
+| 13136 | 13 | `static List<Debt> piecesOnTheBooksAfterAPanic(Game g, KeptBench bench) throws Exception` | Section 92's premise with the wait a city would make: piecesOnTheBooks, and while the books stay empty because the world is in a panic, a month played and the sale asked again, at most PAPER_WAIT_MONTHS. |
+| 13151 | 8 | `static boolean tooThin(Game g)` | The market takes less than the least issue the city may sell: a Term 10 of minimumIssueSize() at Fill it sells under it (HF1). |
+| 13164 | 7 | `static void letGo(KeptBench bench, java.util.function.Consumer<KeptBench> forget) throws Exception` | Section 92 lets one tab's pages go before it opens the next (KP2b): the tab forgotten, as another city opened leaves it, and the pages built new released (KeptBench.release). |
+| 13173 | 129 | `static void kp2bSets(Game g, KeptBench bench) throws Exception` | Section 92: the pages the sweep mended, each redrawn with nothing new in the city. |
+| 13304 | 34 | `static void kp2bHouseholdMoney(Game g, KeptBench bench) throws Exception` | Section 92 on Household money (KP7, taken into KP2b): the page as it opens, each view, every cell of the grid opened, the statement and the books stacked under the grid. |
+| 13343 | 11 | `static int rankingsSavedCities(KeptBench bench) throws Exception` | The city saved into slot 10 of the harness's own folder and read back, so that the Rankings tab has a saved city on its board: section 87 does it, and does nothing here where it has run. |
+| 13367 | 9 | `static boolean rankingsReadAwaited(KeptBench bench) throws Exception` | The Rankings tab's read of the saved cities waited on to its own end: the screen's worker hands its answer to the FX thread, which clears its reading flag and keeps the snapshot (rankingsReadLanded), asked between sle... |
+| 13383 | 24 | `static void kp2bRowsPicture(Game g, KeptBench bench) throws Exception` | Section 93: the Rankings table's picture (KP2b), the one node on the page that paints its rows. |
+| 13413 | 53 | `static void kp2bRankings(Game g, KeptBench bench) throws Exception` | Section 92 on the Rankings tab (KP7, taken into KP2b): the page as it opens, each board, money, prices and conversion, some measures (every tenth, the last and the first no real place is ranked on), each filter, Aroun... |
+
+### THE DRAWER'S BAR, THE CONSTRUCTION TAB AND THE SPEED'S READING (UP7): sections 94 and 98 (lines 13467-14359)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 13479 | 4 | `static void putSitesOn(BuildingManager buildings, int n)` | Puts the played city's building stacks in a state with this many sites on (the stacks' own setter, the one a loaded save uses): the first n stacks under construction, the rest not, so the tab's count and its tooltip a... |
+| 13485 | 4 | `static boolean cityIsScratch(Game g)` | Whether the scratch city's folder is under this JVM's TempDirs folder: then a click that saves the prefs writes nothing of the player's. |
+| 13491 | 196 | `static void up7Frame(Game g, KeptBench bench) throws Exception` | Section 94 (UP7): the construction tab kept and fresh across fold/screen/site states, with spoil/redraw/hover/tooltip/clicks (the drawer's bar beside it went with the drawer, UX3). |
+| 13689 | 17 | `static ClockPace paceFor(double rung, boolean short_)` | A pace on a clock moved by hand, run past a full window: at pace, or short of the rung (a rung of 50 by months of 120 ms as ClockCheck's falls, the rest by a city that runs at two fifths of it). |
+| 13708 | 4 | `static void drawHeader(KeptBench bench) throws Exception` | The header drawn kept and laid out, as the clock's redraw leaves it. |
+| 13714 | 183 | `static void up7Speed(Game g, KeptBench bench) throws Exception` | Section 98 (UP7): real header pace at/short of every rung uses speed-only amber or rung colour, fixed unclipped width, stationary neighbours and one changed write. |
+| 13899 | 9 | `static boolean onceEach(KeptBench.Sets s)` | Whether a draw wrote the reading's words once and its style once, and nothing else. |
+| 13910 | 134 | `static void fb2Repairs(Game g, KeptBench bench) throws Exception` | Section 103 (FB2): cause KL1 quote, KS1-UI header/bar, BF1-K Partners/Search and KS1-Gov recurring-line regressions independently of the played city path. |
+| 14053 | 60 | `private static void rendererCacheControls(KeptBench bench) throws Exception` | Return this diagnostic frame before the final GC, so its roots cannot inflate the heap reading. |
+| 14119 | 45 | `static void buildOpened(Game g, KeptBench bench) throws Exception` | Section 107: what UX7 added to Build's pages, last of the pages so that no section above is at another month for it: the pages opened wide (the Overview's columns, the catalogue's one table), the card put away, every ... |
+| 14166 | 100 | `static void kp2cMends(Game g, KeptBench bench) throws Exception` | Section 102: the kept sweep's remaining draw, drag and retention conditions, each caused here. |
+| 14267 | 70 | `public static void main(String[] args) throws Exception` |  |
+| 14347 | 12 | `static Game playedCity(GameFiles files) throws Exception` | KeptCheck's city, Danzik: LongPlaytest's probe city, today's (probeTodayCity(); R1g: the playtest founds the 1900 city since, and this one's sections assert what a city founded the default way has, every discovery kno... |
+
+### Section 115 (HO5): the households' homes, kept - THEIR HOMES on Household money (its four figures, its stage rows and... (lines 14360-14550)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 14369 | 6 | `static boolean saysFigure(List<String> words, String[] figure)` | Whether a page says a figure as the screen words it (PeopleScreen.homeFigures): its label, and close after the label its value and its note. |
+| 14377 | 3 | `static String scrollLost(javafx.scene.control.ScrollPane before, javafx.scene.Node content, KeptScrollReading reading, javafx.s...` | What a month did to the words in view: same scroller and content, with the surviving anchor held (KAN1). |
+| 14386 | 5 | `static void homesMonths(Game g, KeptBench bench, KeptBench.Page page, java.util.function.Supplier<javafx.scene.control.ScrollPa...` | A page held across UX20_MONTHS months, scrolled to its foot first (where the homes stand): after each month's redraw `fault` finds the page's words not what the view of that month gives (null when they are), the nodes... |
+| 14393 | 58 | `static void homesMonths(Game g, KeptBench bench, KeptBench.Page page, java.util.function.Supplier<javafx.scene.control.ScrollPa...` | ...each month's redraw made by `redraw`: the Bank's through its real show path (bankDraw, GSS1), the hold on the place a month's redraw has in the game. |
+| 14453 | 29 | `static void homesOnMoney(Game g, KeptBench bench, String form, boolean panel, int[] scrolls) throws Exception` | THEIR HOMES on Household money in one form: what the page carries of the view, then held across a month. |
+| 14484 | 21 | `static void homesOnLending(Game g, KeptBench bench, String form, int[] scrolls) throws Exception` | The families' two books on Lending in one form: the two titles and their figures, then held across a month. |
+| 14513 | 37 | `static void homesKept(Game g, KeptBench bench) throws Exception` | Section 115 (HO5): the households' homes are kept. |
+
+### UX21 S8a, sections 108 to 112: the pages the batch redrew, kept - Sectors' three tabs, a sector's The month and Inves... (lines 14551-15485)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 14557 | 10 | `static List<String> holdPlants(Game g)` | The sectors' plants held (BusinessInvestment.holdSector) so that no industry arrives mid-section; the keys held, to release. |
+| 14569 | 1 | **type** `interface Put` | A scroll put to a pixel. |
+| 14569 | 1 | `void to(double px) throws Exception` _(in KeptCheck.Put)_ |  |
+| 14576 | 82 | `static void dockedKept() throws Exception` | Section 114 (UX23, slice 18): the pages docked beside the panel, each drawn in the panel (a window short enough that its cards are taller than the room beside the panel, so the dock scrolls), a month played and drawn ... |
+| 14665 | 69 | `static void ux20Docked(ham.citybuildersim.ui.PanelBench h, String what, String key) throws Exception` | UX20's comparisons of one book (a cell's or a tier's, by its key) on the docked books (REV-HHS1 8; ux20Book's on the dock, PanelBench's frame): its flow half across months - the card and the pane the same nodes, the s... |
+| 14736 | 3 | `static void dockHeld(String what, String key, Callable<String> docked, Callable<double[]> scroll, Put put, Callable<int[]> keep...` | One docked page: docked under its key, kept across a month as the same nodes, its scroll (where it has a run) at its pixel. |
+| 14741 | 18 | `static void dockHeld(String what, String key, Callable<String> docked, Callable<double[]> scroll, Put put, Callable<int[]> keep...` | The same, with a failed count printing the dock's nodes that were new after the month (the page's own reader of them: class, words, style classes). |
+| 14761 | 23 | `static void ux21Pages(Game g, KeptBench bench) throws Exception` | Sections 108 to 112 (UX21 S8a) and 113 (S8b). |
+| 14786 | 46 | `static void sectorTabs(Game g, KeptBench bench) throws Exception` | Section 108: Sectors' three tabs - The economy (a door), The list in each of its three orders, The chain on By stage - kept, and what moves between them. |
+| 14834 | 60 | `static void sectorPagesOfOne(Game g, KeptBench bench) throws Exception` | Section 109: one business's The month and Investors, wide and in the panel - the share's ladder and its Order book fold kept across a month - and the three pages between each other. |
+| 14899 | 5 | `static Sankey booksSankey(Game g, String key)` | The Sankey SectorStatements draws for a business's month: what the Picture's pane has to be set to. |
+| 14911 | 38 | `static void sectorBooksKept(Game g, KeptBench bench) throws Exception` | Section 113 (UX21 S8b): a business's The books, its Picture and its Statement view, wide and in the panel. |
+| 14951 | 36 | `static void booksPicture(Game g, KeptBench bench, String key, KeptBench.Page picture) throws Exception` | Section 113, the Picture: its Sankey is one pane through the months, set to each month's Sankey and painted again where that moved. |
+| 14992 | 46 | `static void booksStatement(Game g, KeptBench bench, String key, KeptBench.Page unfolded) throws Exception` | Section 113, the Statement view with its cash flows unfolded: through the months the cards are the same nodes, the cash flows still unfold to every line of the model's statement, and each line's figure is the month's. |
+| 15040 | 25 | `static void booksScrollHeld(Game g, KeptBench bench, KeptBench.Page page) throws Exception` | Section 113: a page shown through the real show method with the player scrolled down it keeps the scroller, and the scroll, when a month lands. |
+| 15070 | 52 | `static void booksDoors(Game g, KeptBench bench, String key, String from) throws Exception` | Section 113, the doors by an old name ("Income", "Balance sheet", "Cash & debt"): each lands The books at its statement in the Statement view, its scroll goes there, and the player scrolled away from it stays away acr... |
+| 15127 | 33 | `static void booksPicks(Game g, KeptBench bench, String key, String name, String form, boolean panel) throws Exception` | Section 113, the switch's pick and what stays open behind it: the Picture and the Statement view picked in turn, the cash flows unfolded and folded, a note and every note opened and closed, an open statement carried t... |
+| 15162 | 28 | `static void infrastructureModes(Game g, KeptBench bench) throws Exception` | Section 110: Infrastructure's four modes (Roads, Transit, Freight, Ports), each kept and as the page built new, wide and in the panel, and the strip between them. |
+| 15192 | 97 | `static void landTabs(Game g, KeptBench bench) throws Exception` | Sections 111 and 112: the land office's two tabs - Buy ground with a row's funding unfolded, and Zoning's ground with its picker open - kept, wide and in the panel. |
+| 15291 | 194 | `static void mainSections(Game g, KeptBench bench) throws Exception` | Every section, in order, on the played city. |
 

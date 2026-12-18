@@ -1,4 +1,4 @@
-# FundingBench.java - 545 lines · 68 methods · 0 constants · interface
+# FundingBench.java - 576 lines · 68 methods · 0 constants · interface
 
 `ham/citybuildersim/ui/FundingBench.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -10,7 +10,7 @@
 > its card shows. This is FrameBench's window with the pages' own handles: what each screen computes for a card (BuildScreen.runOffers(),
 > LandScreen.offers() and cardOffers()), where it opens (placeRun(), buyOrFund()), the terms it holds, and the words of the sheet.
 
-**Uses:** [BorrowBench](BorrowBench.md) (18), [FrameBench](FrameBench.md) (17), [GapFunding](GapFunding.md) (11), [BuildingsTemplate](BuildingsTemplate.md) (11), [PagePictures](PagePictures.md) (9), [Pieces](Pieces.md) (9), [BuildScreen](BuildScreen.md) (4), [BuildAdvice](BuildAdvice.md) (4), [LandScreen](LandScreen.md) (4), [DebtQuote](DebtQuote.md) (2), [Money](Money.md) (2), [UserInterface](UserInterface.md) (1), [Game](Game.md) (1), [FollowBench](FollowBench.md) (1), [BuildingType](BuildingType.md) (1), [Auction](Auction.md) (1), [MapView](MapView.md) (1), [LandQuickPicks](LandQuickPicks.md) (1), [MapFrame](MapFrame.md) (1), [Borrowing](Borrowing.md) (1)
+**Uses:** [FrameBench](FrameBench.md) (19), [BorrowBench](BorrowBench.md) (18), [GapFunding](GapFunding.md) (11), [BuildingsTemplate](BuildingsTemplate.md) (11), [PagePictures](PagePictures.md) (10), [Pieces](Pieces.md) (9), [BuildScreen](BuildScreen.md) (4), [BuildAdvice](BuildAdvice.md) (4), [LandScreen](LandScreen.md) (4), [DebtQuote](DebtQuote.md) (2), [MapView](MapView.md) (2), [Money](Money.md) (2), [UserInterface](UserInterface.md) (1), [Game](Game.md) (1), [FollowBench](FollowBench.md) (1), [BuildingType](BuildingType.md) (1), [Auction](Auction.md) (1), [MapFrame](MapFrame.md) (1), [Borrowing](Borrowing.md) (1)
 
 **Used by (2):** [FundingPageCheck](FundingPageCheck.md), [SoundCheck](SoundCheck.md)
 
@@ -25,7 +25,7 @@
 | 242 | · the hand |
 | 303 | · a press drawn before a reform (REV-CUR1 delta 4, 1 and 2) |
 | 349 | · a press held across a reform, and the map's own controls (REV-CUR1 delta 5) |
-| 525 | · Finances' Borrow page |
+| 556 | · Finances' Borrow page |
 
 ## Enum constants
 
@@ -47,7 +47,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 34 | 512 | **type** `public final class FundingBench` | The two funding pages in the game's own window, for FundingPageCheck (UX16): Build's page, which every short run opens, and the land office's, which every short purchase does - read as the player reads them (the words... |
+| 34 | 543 | **type** `public final class FundingBench` | The two funding pages in the game's own window, for FundingPageCheck (UX16): Build's page, which every short run opens, and the land office's, which every short purchase does - read as the player reads them (the words... |
 | 37 | 1 | **type** `public enum Press` | The buttons a funding page carries, in the order they stand on it: the bond's card, the bill's, the overdraft's, and "only what the cash covers". |
 | 40 | 1 | **type** `public record Card(GapFunding.Way way, int term, String name, DebtQuote quote, String rate, String ending, ...` | One paper card as its screen computes it: its way and term, its name, quote, rate line, ending and the button's words. |
 | 43 | 1 | **type** `public record Look(String main, String sub, boolean held)` | One action button as it stands on the page: its words, the line under them, and whether it is held (no press does anything). |
@@ -125,7 +125,7 @@
 | 330 | 15 | `public Runnable doorAction(String says) throws Exception` | What carries these words does when clicked, as drawn now: the handler itself, so a page drawn again before the release does not renew it. |
 | 347 | 1 | `public void letGo(Runnable press) throws Exception` | A press kept from an earlier draw let go now, as the hand lets go of it. |
 
-### a press held across a reform, and the map's own controls (REV-CUR1 delta 5) (lines 349-524)
+### a press held across a reform, and the map's own controls (REV-CUR1 delta 5) (lines 349-555)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -143,20 +143,20 @@
 | 471 | 7 | `public boolean mapTools() throws Exception` | The land office's tools on the map, as its Expand opens them (MapView.expand()): whether they are on. |
 | 480 | 1 | `public boolean onMap() throws Exception` | Whether the land office's tools are on the map. |
 | 483 | 3 | `public List<Integer> mapPicks() throws Exception` | The parcels in the active map pick, empty when nothing is picked (LND1-B). |
-| 488 | 7 | `public List<Integer> pickLargestQuick() throws Exception` | Lays the largest quick pick onto the main map (LND1-B): returns the parcel ids picked. |
-| 497 | 1 | `public void leaveLandOffice() throws Exception` | Closes the Land office panel back onto plain ground (LND1-B). |
-| 500 | 13 | `public List<String> mapPresses(long waitMs) throws Exception` | What the panel's Buy / funding buttons say once fields are ready (MWT2). |
-| 515 | 6 | `public double[] mapView() throws Exception` | The map's view on the plane, {x, y, scale}; null on the globe. |
-| 523 | 1 | `public void mapLookAt(double x, double y, double scale) throws Exception` | The map's view put on a point at a scale. |
+| 491 | 35 | `public List<Integer> pickLargestQuick() throws Exception` | Clicks the actual rendered largest "Pick it for me" button node in the Land office panel and waits deterministically for draft pricing and ground fields to finish before sampling parcel IDs (REV-LND1-B #23). |
+| 528 | 1 | `public void leaveLandOffice() throws Exception` | Closes the Land office panel back onto plain ground (LND1-B). |
+| 531 | 13 | `public List<String> mapPresses(long waitMs) throws Exception` | What the panel's Buy / funding buttons say once fields are ready (MWT2). |
+| 546 | 6 | `public double[] mapView() throws Exception` | The map's view on the plane, {x, y, scale}; null on the globe. |
+| 554 | 1 | `public void mapLookAt(double x, double y, double scale) throws Exception` | The map's view put on a point at a scale. |
 
-### Finances' Borrow page (lines 525-545)
+### Finances' Borrow page (lines 556-576)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 528 | 1 | `public String financesPage() throws Exception` | The page Finances shows: its area and page, "Borrow / At home". |
-| 531 | 1 | `public Borrowing.Ask borrowAsk() throws Exception` | The ask the borrow screen holds (BorrowScreen.ask()). |
-| 534 | 3 | `public DebtQuote borrowShown() throws Exception` | The quote the borrow screen showed at its last draw; null for none. |
-| 539 | 1 | `public static String money(double thousands)` | The window's money as the pages write it. |
-| 541 | 1 | `public static String pct2(double rate)` |  |
-| 544 | 1 | `public void shut() throws Exception` | Closes the window: its nodes leave the scene (FrameBench.shut()). |
+| 559 | 1 | `public String financesPage() throws Exception` | The page Finances shows: its area and page, "Borrow / At home". |
+| 562 | 1 | `public Borrowing.Ask borrowAsk() throws Exception` | The ask the borrow screen holds (BorrowScreen.ask()). |
+| 565 | 3 | `public DebtQuote borrowShown() throws Exception` | The quote the borrow screen showed at its last draw; null for none. |
+| 570 | 1 | `public static String money(double thousands)` | The window's money as the pages write it. |
+| 572 | 1 | `public static String pct2(double rate)` |  |
+| 575 | 1 | `public void shut() throws Exception` | Closes the window: its nodes leave the scene (FrameBench.shut()). |
 

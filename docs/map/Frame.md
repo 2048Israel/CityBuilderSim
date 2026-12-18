@@ -1,4 +1,4 @@
-# Frame.java - 995 lines · 47 methods · 8 constants · interface
+# Frame.java - 999 lines · 47 methods · 8 constants · interface
 
 `ham/citybuildersim/ui/Frame.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -34,10 +34,10 @@
 | line | section |
 |---:|---|
 | 388 | · the layers |
-| 524 | · going places |
-| 702 | · the path |
-| 866 | · the path line, drawn kept |
-| 960 | · the zoom, made once |
+| 528 | · going places |
+| 706 | · the path |
+| 870 | · the path line, drawn kept |
+| 964 | · the zoom, made once |
 
 ## Constants
 
@@ -95,7 +95,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 50 | 946 | **type** `final class Frame` | The window's frame (UX2): the city's map as the ground of every screen, and the page laid over it - in the panel, {@link #PANEL_WIDTH} px beside the rail, or in the wide sheet from the rail to the map's gutter - with ... |
+| 50 | 950 | **type** `final class Frame` | The window's frame (UX2): the city's map as the ground of every screen, and the page laid over it - in the panel, {@link #PANEL_WIDTH} px beside the rail, or in the wide sheet from the rail to the map's gutter - with ... |
 | 115 | 1 | `boolean narrowPage()` | Whether the page on show has a narrow form: its screen is one of {@link #narrow}, or it is Finances on Borrow (UX15). |
 | 118 | 3 | `boolean borrowing()` | Whether the page on show is the borrow screen. |
 | 123 | 3 | `boolean policyPanel()` | Whether the page on show is Policy's hub or a page of one of its areas (PolicyScreen.AREAS), drawn in the panel (UX23): an old door's page (Money's currency page, PolicyScreen.OLD_DOORS) stays wide, as today, until wh... |
@@ -109,7 +109,7 @@
 | 366 | 1 | `boolean layersOpen()` |  |
 | 369 | 18 | `void syncLayers()` | Refreshes the layers popover's visible switches, toggle positions and door highlight. |
 
-### the layers (lines 388-523)
+### the layers (lines 388-527)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -117,56 +117,56 @@
 | 400 | 4 | `void layGround(Region pane)` | The map's pane laid on the ground (MapView, as it expands or comes back): the one child the ground has. |
 | 406 | 3 | `void liftGround(Region pane)` | ...and taken off it, for the office's hero (MapView.collapse()). |
 | 414 | 3 | `private MapView groundMap()` | The land office's map, made if it is not yet: the ground's. |
-| 423 | 53 | `void place()` | The frame laid for the screen on show, with the rest of the frame at every draw: the sheet as the panel, wide, over the whole stage for the menu's own pages, or away for the ground; the map on the ground or in the off... |
-| 478 | 25 | `private void lay(int now)` | The sheet laid for a mode, when the mode changes. |
-| 505 | 9 | `String modeName()` | How the sheet is laid now, for the checks (FrameBench): "ground", "wide", "panel", "menu", or "" before the first place(). |
-| 516 | 1 | `boolean filming()` | Whether a replay is filming the map's picture alone. |
-| 519 | 4 | `void cinematic(boolean on)` | Cinematic mode on or off (UserInterface.replayCinematic()): the zoom goes with the chrome. |
+| 423 | 57 | `void place()` | The frame laid for the screen on show, with the rest of the frame at every draw: the sheet as the panel, wide, over the whole stage for the menu's own pages, or away for the ground; the map on the ground or in the off... |
+| 482 | 25 | `private void lay(int now)` | The sheet laid for a mode, when the mode changes. |
+| 509 | 9 | `String modeName()` | How the sheet is laid now, for the checks (FrameBench): "ground", "wide", "panel", "menu", or "" before the first place(). |
+| 520 | 1 | `boolean filming()` | Whether a replay is filming the map's picture alone. |
+| 523 | 4 | `void cinematic(boolean on)` | Cinematic mode on or off (UserInterface.replayCinematic()): the zoom goes with the chrome. |
 
-### going places (lines 524-701)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 527 | 3 | `void showGround()` | The page put away: the ground, the map alone. |
-| 532 | 3 | `boolean closes(String tabKey)` | Whether a rail button pressed now closes the frame: its page is open (the panel or the sheet, not the map's own head). |
-| 537 | 4 | `void leaveMapTools()` | A rail button pressed puts the land office's buying tools away if open. |
-| 543 | 13 | `boolean railKey(KeyCode code)` | The number keys: 1 to 9 and 0 press the first ten rail buttons. |
-| 558 | 7 | `boolean escapeTakes()` | Whether Esc is the frame's now: closes the layers popover, a mark's card, console card, borrow ticket, folds wide, or steps/closes the panel. |
-| 569 | 21 | `boolean escape()` | Esc: closes the layers menu first, then alert card, console card, borrow ticket, wide sheet, or panel. |
-| 592 | 4 | `void widen(boolean on)` | A page with a narrow form shown wide (the path line's Wide, and a page's own "Open wide"), or in the panel again. |
-| 598 | 6 | `void up()` | Back: the level above the page on show, or the map when the page is at its top. |
-| 610 | 12 | `void jump(Crumb c)` | A crumb's level opened, the page at the scroll it had when it was left: a pulse later, once the page is laid, and only while that level is still the one on show in the same city (another navigation first, Follow's cat... |
-| 626 | 20 | `void forget(boolean keepsCards)` | Another city (a load, a founding: UserInterface.anotherCity()): the last one's scrolls, its Wide and any scroll still to be put back are forgotten, so none lands on the new city's pages; and what its map had open and ... |
-| 651 | 5 | `void file()` | The page's scroll filed under its level. |
-| 661 | 8 | `ScrollPane scroller()` | The page's own scroller: the largest one on show in the sheet that has a run (an inner one where the page holds a fixed head over its body, as Finances and Government do), else the sheet's. |
-| 670 | 11 | `private static void find(Node n, ScrollPane[] best, double[] area)` |  |
-| 682 | 4 | `static double run(ScrollPane page)` |  |
-| 687 | 4 | `static double scrollPx(ScrollPane page)` |  |
-| 692 | 9 | `private void restore(double px)` |  |
-
-### the path (lines 702-865)
+### going places (lines 528-705)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 708 | 1 | **type** `record Crumb(String words, String key, Runnable go)` | One level of the path: its words, its key (the state it lands on), and the hand that opens it, or null for the page's own last level where nothing else opens it. |
-| 711 | 9 | `static Crumb parent(List<Crumb> path)` | The parent of the page on show: the nearest level above it that lands somewhere else, or null at the top. |
-| 721 | 3 | `private static String key(List<Crumb> path)` |  |
-| 729 | 136 | `List<Crumb> path()` | The path to the page on show, read from the screens' fields: the rail's area, then its levels as the page's own chips name them. |
+| 531 | 3 | `void showGround()` | The page put away: the ground, the map alone. |
+| 536 | 3 | `boolean closes(String tabKey)` | Whether a rail button pressed now closes the frame: its page is open (the panel or the sheet, not the map's own head). |
+| 541 | 4 | `void leaveMapTools()` | A rail button pressed puts the land office's buying tools away if open. |
+| 547 | 13 | `boolean railKey(KeyCode code)` | The number keys: 1 to 9 and 0 press the first ten rail buttons. |
+| 562 | 7 | `boolean escapeTakes()` | Whether Esc is the frame's now: closes the layers popover, a mark's card, console card, borrow ticket, folds wide, or steps/closes the panel. |
+| 573 | 21 | `boolean escape()` | Esc: closes the layers menu first, then alert card, console card, borrow ticket, wide sheet, or panel. |
+| 596 | 4 | `void widen(boolean on)` | A page with a narrow form shown wide (the path line's Wide, and a page's own "Open wide"), or in the panel again. |
+| 602 | 6 | `void up()` | Back: the level above the page on show, or the map when the page is at its top. |
+| 614 | 12 | `void jump(Crumb c)` | A crumb's level opened, the page at the scroll it had when it was left: a pulse later, once the page is laid, and only while that level is still the one on show in the same city (another navigation first, Follow's cat... |
+| 630 | 20 | `void forget(boolean keepsCards)` | Another city (a load, a founding: UserInterface.anotherCity()): the last one's scrolls, its Wide and any scroll still to be put back are forgotten, so none lands on the new city's pages; and what its map had open and ... |
+| 655 | 5 | `void file()` | The page's scroll filed under its level. |
+| 665 | 8 | `ScrollPane scroller()` | The page's own scroller: the largest one on show in the sheet that has a run (an inner one where the page holds a fixed head over its body, as Finances and Government do), else the sheet's. |
+| 674 | 11 | `private static void find(Node n, ScrollPane[] best, double[] area)` |  |
+| 686 | 4 | `static double run(ScrollPane page)` |  |
+| 691 | 4 | `static double scrollPx(ScrollPane page)` |  |
+| 696 | 9 | `private void restore(double px)` |  |
 
-### the path line, drawn kept (lines 866-959)
+### the path (lines 706-869)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 868 | 51 | `private void drawPath()` |  |
-| 921 | 22 | `private HBox crumb(Crumb c, boolean separated, boolean last, boolean link)` | One crumb: a separator before it but the first, its words as a link to its level, the page's own in the heading's colour. |
-| 945 | 14 | `private Label button(String svg, String words, String tip, Runnable go)` | A button of the path line: an outline icon, its words if any, its tip, and what it does. |
+| 712 | 1 | **type** `record Crumb(String words, String key, Runnable go)` | One level of the path: its words, its key (the state it lands on), and the hand that opens it, or null for the page's own last level where nothing else opens it. |
+| 715 | 9 | `static Crumb parent(List<Crumb> path)` | The parent of the page on show: the nearest level above it that lands somewhere else, or null at the top. |
+| 725 | 3 | `private static String key(List<Crumb> path)` |  |
+| 733 | 136 | `List<Crumb> path()` | The path to the page on show, read from the screens' fields: the rail's area, then its levels as the page's own chips name them. |
 
-### the zoom, made once (lines 960-995)
+### the path line, drawn kept (lines 870-963)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 962 | 16 | `private static Label zoomButton(String svg, String tip)` |  |
-| 980 | 3 | `private void lightLegendDoor(boolean out)` | The legend's door lit while the legend is out. |
-| 985 | 3 | `private void lightLayersDoor(boolean out)` | The layers door lit while the layers popover is out. |
-| 989 | 6 | `private static void lightZoomDoor(Label door, boolean out)` |  |
+| 872 | 51 | `private void drawPath()` |  |
+| 925 | 22 | `private HBox crumb(Crumb c, boolean separated, boolean last, boolean link)` | One crumb: a separator before it but the first, its words as a link to its level, the page's own in the heading's colour. |
+| 949 | 14 | `private Label button(String svg, String words, String tip, Runnable go)` | A button of the path line: an outline icon, its words if any, its tip, and what it does. |
+
+### the zoom, made once (lines 964-999)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 966 | 16 | `private static Label zoomButton(String svg, String tip)` |  |
+| 984 | 3 | `private void lightLegendDoor(boolean out)` | The legend's door lit while the legend is out. |
+| 989 | 3 | `private void lightLayersDoor(boolean out)` | The layers door lit while the layers popover is out. |
+| 993 | 6 | `private static void lightZoomDoor(Label door, boolean out)` |  |
 

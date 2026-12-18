@@ -1,4 +1,4 @@
-# NeedsBarCheck.java - 925 lines · 37 methods · 3 constants · harnesses
+# NeedsBarCheck.java - 933 lines · 37 methods · 3 constants · harnesses
 
 `ham/citybuildersim/NeedsBarCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -69,9 +69,9 @@
 | 492 | · 5. the bar |
 | 578 | · 10. the first goal |
 | 694 | · 6. the pages |
-| 736 | · 7. one reading |
-| 803 | · 9. who the city does not reach |
-| 890 | · 8. still |
+| 744 | · 7. one reading |
+| 811 | · 9. who the city does not reach |
+| 898 | · 8. still |
 
 ## Constants
 
@@ -92,7 +92,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 66 | 860 | **type** `public class NeedsBarCheck` | The needs sidebar says what the city's needs are: every need's ring, colour, word and figure agree with how much of it is met, and the sidebar, Build's rings and the Services rings say the same (UX4). |
+| 66 | 868 | **type** `public class NeedsBarCheck` | The needs sidebar says what the city's needs are: every need's ring, colour, word and figure agree with how much of it is met, and the sidebar, Build's rings and the Services rings say the same (UX4). |
 | 71 | 1 | `static void check(String label, boolean ok)` |  |
 | 73 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 87 | 16 | `public static void main(String[] args) throws Exception` |  |
@@ -171,30 +171,30 @@
 | 677 | 5 | `static long people(Game g) throws Exception` _(in NeedsBarCheck.OnFx)_ |  |
 | 683 | 9 | `static String lastStop(Game g) throws Exception` _(in NeedsBarCheck.OnFx)_ |  |
 
-### 6. the pages (lines 694-735)
+### 6. the pages (lines 694-743)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 696 | 39 | `static void thePages(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
+| 696 | 47 | `static void thePages(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
 
-### 7. one reading (lines 736-802)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 738 | 64 | `static void theOneReading(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
-
-### 9. who the city does not reach (lines 803-889)
+### 7. one reading (lines 744-810)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 805 | 80 | `static void theUnreached(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
-| 886 | 3 | `static String same(String what, NeedsBench.Seen a, NeedsBench.Seen b)` |  |
+| 746 | 64 | `static void theOneReading(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
 
-### 8. still (lines 890-925)
+### 9. who the city does not reach (lines 811-897)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 892 | 16 | `static void theStill(FrameBench f, NeedsBench b) throws Exception` |  |
-| 910 | 9 | `static boolean alike(List<NeedsBench.Drawn> a, List<NeedsBench.Drawn> b)` | Drawn the same: the arcs, the colours and the words. |
-| 920 | 5 | `static boolean still(List<NeedsBench.Drawn> a, List<NeedsBench.Drawn> b)` |  |
+| 813 | 80 | `static void theUnreached(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
+| 894 | 3 | `static String same(String what, NeedsBench.Seen a, NeedsBench.Seen b)` |  |
+
+### 8. still (lines 898-933)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 900 | 16 | `static void theStill(FrameBench f, NeedsBench b) throws Exception` |  |
+| 918 | 9 | `static boolean alike(List<NeedsBench.Drawn> a, List<NeedsBench.Drawn> b)` | Drawn the same: the arcs, the colours and the words. |
+| 928 | 5 | `static boolean still(List<NeedsBench.Drawn> a, List<NeedsBench.Drawn> b)` |  |
 
