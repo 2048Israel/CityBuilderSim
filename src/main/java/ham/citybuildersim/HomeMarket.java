@@ -184,6 +184,8 @@ public final class HomeMarket {
         public double ask;
         public Cohort() { }
         private transient Key key;
+        /** The next row in the same bucket of the price index. Never follows a copy into a save. */
+        private transient Cohort next;
         /** The posting it was last settled in. */
         private transient Posting settled;
         /** Whether this month's listing offered it (markdown() cuts only what was offered and stayed unsold). */
@@ -227,7 +229,78 @@ public final class HomeMarket {
     }
 
     /** A row's identity: its seller, class, insurance and ask, so two rows meet only when they ask the same (rekey()). */
-    private record CohortKey(Kind kind, String cell, int recipe, String dwelling, boolean insured, double ask) { }
+    private record CohortKey(Kind kind, String cell, int recipe, String dwelling, boolean insured, double ask) {
+        boolean matches(Cohort c) {
+            return Double.compare(ask, c.ask) == 0 && kind == c.kind && insured == c.insured
+                    && recipe == c.recipe && dwelling.equals(c.dwelling) && java.util.Objects.equals(cell, c.cell);
+        }
+    }
+
+    /**
+     * Sale rows in intake order, with a separate index for the price they currently ask. WHY (LST1): a markdown
+     * used to copy the entire book and allocate a new map entry and key per row each month. Only the index changes.
+     * Its chains are scratch, never the order of a sum, a sale or a save. Rows have identity equality.
+     */
+    private static final class CohortBook {
+        final Set<Cohort> rows = new java.util.LinkedHashSet<>();
+        private Cohort[] heads = new Cohort[16];
+
+        private int bucket(CohortKey key) {
+            int h = key.hashCode();
+            return (h ^ (h >>> 16)) & (heads.length - 1);
+        }
+
+        Cohort find(CohortKey key) {
+            for (Cohort c = heads[bucket(key)]; c != null; c = c.next) if (key.matches(c)) return c;
+            return null;
+        }
+
+        /** Link once, unless the seller already has a row at precisely this ask. */
+        Cohort index(Cohort c) {
+            CohortKey key = c.cohortKey();
+            int b = bucket(key);
+            for (Cohort there = heads[b]; there != null; there = there.next) if (key.matches(there)) return there;
+            c.next = heads[b];
+            heads[b] = c;
+            return null;
+        }
+
+        void clearIndex() {
+            int length = 16;
+            while (length < rows.size()) length *= 2;
+            if (heads.length != length) heads = new Cohort[length];
+            else java.util.Arrays.fill(heads, null);
+        }
+
+        void rebuild() {
+            clearIndex();
+            for (Cohort c : rows) index(c);
+        }
+
+        Cohort receiving(CohortKey key) {
+            Cohort c = find(key);
+            if (c != null) return c;
+            c = new Cohort();
+            c.kind = key.kind(); c.cell = key.cell(); c.recipe = key.recipe(); c.dwelling = key.dwelling();
+            c.insured = key.insured(); c.ask = key.ask();
+            rows.add(c);
+            if (rows.size() > heads.length) rebuild();
+            else index(c);
+            return c;
+        }
+
+        void remove(Cohort c) {
+            if (!rows.remove(c)) return;                         // a destroyed home settled directly at intake
+            int b = bucket(c.cohortKey());
+            if (heads[b] == c) heads[b] = c.next;
+            else {
+                Cohort prev = heads[b];
+                while (prev.next != c) prev = prev.next;
+                prev.next = c.next;
+            }
+            c.next = null;
+        }
+    }
 
     /**
      * RES5: Real Estate's homes of a class it has decided to sell (an exit: its spare-capacity or distress rule), by intent and ask:
@@ -473,7 +546,8 @@ public final class HomeMarket {
     /* ===================== the state ===================== */
 
     private final Map<Key, ClassRow> classes = new LinkedHashMap<>();
-    private final Map<CohortKey, Cohort> cohorts = new LinkedHashMap<>();
+    private final CohortBook book = new CohortBook();
+    private final Set<Cohort> cohorts = book.rows;
     private final Map<Integer, Account> accounts = new TreeMap<>();
     private Map<String, Double> flows = new TreeMap<>();
     /**
@@ -533,7 +607,7 @@ public final class HomeMarket {
     public double exitHomes() { double s = 0; for (Exit e : exits.values()) s += e.homes; return s; }
     public double exitValue() { double s = 0; for (Exit e : exits.values()) s += e.homes * e.ask; return s; }
     /** What the cohorts' homes ask in all (an unstruck row at nothing). */
-    public double cohortValue() { double s = 0; for (Cohort c : cohorts.values()) s += c.homes * c.ask; return s; }
+    public double cohortValue() { double s = 0; for (Cohort c : cohorts) s += c.homes * c.ask; return s; }
     /** The least an ask falls to, in today's money. */
     public double tick() { return tick; }
     public double markdown() { return markdown; }
@@ -582,7 +656,7 @@ public final class HomeMarket {
     /** What is still owed on the homes the seller cohorts hold, insured or not: the bank's, until each is sold (Game.refreshBank() reads it beside the households' own). The late principal is in it (LP1: contractLoans() is the contracts' part). */
     public double cohortLoans(boolean insured) {
         double s = 0;
-        for (Cohort c : cohorts.values()) if (c.insured == insured) s += c.balance;
+        for (Cohort c : cohorts) if (c.insured == insured) s += c.balance;
         return s;
     }
 
@@ -592,7 +666,7 @@ public final class HomeMarket {
      */
     double contractLoans(boolean insured) {
         double s = 0;
-        for (Cohort c : cohorts.values()) if (c.insured == insured) s += Math.max(0, c.balance - c.lateLoan);
+        for (Cohort c : cohorts) if (c.insured == insured) s += Math.max(0, c.balance - c.lateLoan);
         return s;
     }
 
@@ -605,7 +679,7 @@ public final class HomeMarket {
     /** ...and the kind's loans written off: the uninsured shortfall of the contracts' part (the arrears are paid first) and the loans with no title left (an insured shortfall is the treasury's claim). */
     public double writtenOff(boolean insured) { return pkgWrittenOff[insured ? 1 : 0]; }
 
-    public List<Cohort> cohorts() { List<Cohort> out = new ArrayList<>(); for (Cohort c : cohorts.values()) out.add(c.copy()); return out; }
+    public List<Cohort> cohorts() { List<Cohort> out = new ArrayList<>(); for (Cohort c : cohorts) out.add(c.copy()); return out; }
     public Account account(int recipe) { Account a = accounts.get(recipe); return a == null ? null : a.copy(); }
     public List<Account> accounts() { List<Account> out = new ArrayList<>(); for (Account a : accounts.values()) out.add(a.copy()); return out; }
     /** What the common accounts hold: money on deposit that is nobody's till, for the audit's pools. */
@@ -1198,13 +1272,9 @@ public final class HomeMarket {
             // seller at that point or at most JOIN_STEPS under it (entering()), never one over it: no fresh homes lift a marked-down row's ask
             // (REV-RES5 3), and each home's ask stays within JOIN_STEPS + 1 steps of its own schedule (the delta looks on 1553f908f and 80cfab01a), or the market's point once that falls under it (WRS1, markAsksDown()).
             double struckAt = struck(new Key(f.key().recipe(), f.key().dwelling()));
-            double fresh = !(struckAt > 0) ? 0 : entering(struckAt, a -> cohorts.containsKey(
-                new CohortKey(kind, cell, f.key().recipe(), f.key().dwelling(), f.key().insured(), a)));
-            Cohort c = cohorts.computeIfAbsent(new CohortKey(kind, cell, f.key().recipe(), f.key().dwelling(), f.key().insured(), fresh), k -> {
-                Cohort n = new Cohort();
-                n.kind = kind; n.cell = cell; n.recipe = k.recipe(); n.dwelling = k.dwelling(); n.insured = k.insured(); n.ask = k.ask();
-                return n;
-            });
+            double fresh = !(struckAt > 0) ? 0 : entering(struckAt, a -> book.find(
+                new CohortKey(kind, cell, f.key().recipe(), f.key().dwelling(), f.key().insured(), a)) != null);
+            Cohort c = book.receiving(new CohortKey(kind, cell, f.key().recipe(), f.key().dwelling(), f.key().insured(), fresh));
             // ...and what they cost and owe whole: a title short by a rounding takes no loan off the bank's book; the row's months listed its
             // homes' mean, the fresh ones none (monthsOf), not the oldest's.
             c.age = monthsOf(c.homes, c.age, homes, 0);
@@ -1234,7 +1304,7 @@ public final class HomeMarket {
 
     /** Each cohort owes a month more: the interest on its balance, and the charges on its homes, all of it owed to be paid from the sale. Step b. (Its months listed are counted by markAsksDown().) */
     void accrue() {
-        for (Cohort c : cohorts.values()) {
+        for (Cohort c : cohorts) {
             ClassRow r = classes.get(c.key());
             c.owedLoan += c.rateWeight / 12;
             c.lateInterest += c.lateRate / 12;                                   // LP1: ...of which the arrears' own is the bank's, first
@@ -1321,7 +1391,7 @@ public final class HomeMarket {
      */
     void markAsksDown() {
         double cut = 1 - markdown;
-        for (Cohort c : cohorts.values()) {
+        for (Cohort c : cohorts) {
             if (c.offered && c.homes > 0) {
                 c.age++;                                                     // a month listed, as an exit's
                 if (c.ask > tick) {
@@ -1358,11 +1428,14 @@ public final class HomeMarket {
      * on a seller's asks met the nearest two at the lower, and cut the same homes again and again, as far as the asks lay apart.
      */
     void rekey() {
-        List<Cohort> rows = new ArrayList<>(cohorts.values());
-        cohorts.clear();
-        for (Cohort c : rows) {
-            Cohort there = cohorts.putIfAbsent(c.cohortKey(), c);
-            if (there != null) merged(there.absorb(c), MARKDOWN_COHORTS, COHORT_VALUE_IN);
+        book.clearIndex();
+        for (var it = cohorts.iterator(); it.hasNext();) {
+            Cohort c = it.next(), there = book.index(c);
+            if (there != null) {
+                merged(there.absorb(c), MARKDOWN_COHORTS, COHORT_VALUE_IN);
+                it.remove();
+                c.next = null;
+            }
         }
         List<Exit> rowsOfExits = new ArrayList<>(exits.values());
         exits.clear();
@@ -1583,6 +1656,7 @@ public final class HomeMarket {
         final Map<String, Double> heirs = new LinkedHashMap<>(), defaulted = new LinkedHashMap<>(), spare = new LinkedHashMap<>(), trade = new LinkedHashMap<>();
         /** What the sales of whole rows left of their titles, less than a rounding of each, by whose they are: Real Estate's, as what a remnant leaves is (settleRemnants()). */
         final Map<TitleKey, Double> rest = new LinkedHashMap<>();
+        final List<Cohort> sold = new ArrayList<>();
         int calls, cohorts;
     }
 
@@ -1664,6 +1738,7 @@ public final class HomeMarket {
             net(game.getHouseholdBalance(), c, paid.left(), p);
         }
         c.scale(1 - f);
+        if (!(c.homes > 0)) p.sold.add(c);
         if (c.settled != p) { c.settled = p; p.cohorts++; }
         p.calls++;
     }
@@ -1750,7 +1825,8 @@ public final class HomeMarket {
             double title = Math.min(e.getValue(), inv.vacant(e.getKey().key(), e.getKey().from()));
             if (title > 0) inv.transfer(e.getKey().key(), e.getKey().from(), Owner.REAL_ESTATE, title, 0);
         }
-        cohorts.values().removeIf(x -> !(x.homes > 0) && x.settled == p);
+        for (Cohort c : p.sold) book.remove(c);
+        p.sold.clear();
     }
 
     /**
@@ -1765,7 +1841,7 @@ public final class HomeMarket {
         double cash = 0, homes = 0;
         TreeSet<Integer> recipes = new TreeSet<>();
         Map<TitleKey, double[]> titles = new LinkedHashMap<>();
-        for (Cohort c : cohorts.values()) if (c.homes <= DUST) {
+        for (Cohort c : cohorts) if (c.homes <= DUST) {
             Key key = c.key();
             ClassRow r = classes.get(key);
             double gross = c.homes * (c.ask > 0 ? c.ask : r == null ? 0 : Math.max(0, r.quote));      // RES5: at its own ask
@@ -1822,7 +1898,7 @@ public final class HomeMarket {
         for (HousingRecipe.Dwelling d : t.getHousingRecipe().mix()) plotOf.put(d.id(), plots / structures * titleShare(form, t.getHousingRecipe(), d, capital));
         Posting p = new Posting();
         p.physical = true;
-        for (Cohort c : new ArrayList<>(cohorts.values())) if (c.recipe == t.getId() && c.homes > 0) {
+        for (Cohort c : new ArrayList<>(cohorts)) if (c.recipe == t.getId() && c.homes > 0) {
             double q = c.homes * x, plot = q * plotOf.getOrDefault(c.dwelling, 0.0);
             lost += q; owners += plot;
             settle(game, c, q, plot, p, monthRules(game));
@@ -2563,10 +2639,10 @@ public final class HomeMarket {
             e.ask = entering(gridFloor(row(i).quote), a -> exits.containsKey(new ExitKey(e.recipe, e.dwelling, e.intent, a)));
             add(EXIT_VALUE_IN, e.homes * e.ask); struckNow = true;
         }
-        for (Cohort c : cohorts.values()) {
+        for (Cohort c : cohorts) {
             Info i = infos.get(c.key());
             if (i == null || !(c.homes > 0) || c.ask > 0) continue;
-            c.ask = entering(gridFloor(row(i).quote), a -> cohorts.containsKey(new CohortKey(c.kind, c.cell, c.recipe, c.dwelling, c.insured, a)));
+            c.ask = entering(gridFloor(row(i).quote), a -> book.find(new CohortKey(c.kind, c.cell, c.recipe, c.dwelling, c.insured, a)) != null);
             add(COHORT_VALUE_IN, c.homes * c.ask); struckNow = true;                              // ...or a save from before RES5
         }
         if (struckNow) rekey();
@@ -2604,7 +2680,7 @@ public final class HomeMarket {
         }
         for (Owner o : new Owner[] {Owner.ESTATE, Owner.OUTBOUND}) {
             Map<Key, Double> held = new LinkedHashMap<>();
-            for (Cohort c : cohorts.values()) if (c.owner() == o) held.merge(c.key(), c.homes, Double::sum);
+            for (Cohort c : cohorts) if (c.owner() == o) held.merge(c.key(), c.homes, Double::sum);
             for (Info i : infos.values()) {
                 double v = Math.min(held.getOrDefault(i.key, 0.0), m.held.get(i.key).vacant(o));
                 setListed(inv, i.key, o, v, 0);
@@ -2613,7 +2689,7 @@ public final class HomeMarket {
         // RES5: a lot is a seller kind's rows of a class at one ask (each row's own, struck at its intake or at its first listing, marked
         // down since): rows of household cells taken in the same month at the class's quote, and marked down as one
         Map<LotKey, List<Cohort>> lots = new LinkedHashMap<>();
-        for (Cohort c : cohorts.values()) {
+        for (Cohort c : cohorts) {
             Info i = infos.get(c.key());
             if (i == null || !(c.homes > 0)) continue;
             ClassRow r = row(i);
@@ -3035,7 +3111,7 @@ public final class HomeMarket {
     public Snapshot snapshot() {
         Snapshot s = new Snapshot();
         for (ClassRow r : classes.values()) s.classes.add(r.copy());
-        for (Cohort c : cohorts.values()) s.cohorts.add(c.copy());
+        for (Cohort c : cohorts) s.cohorts.add(c.copy());
         for (Account a : accounts.values()) s.accounts.add(a.copy());
         s.flows = new TreeMap<>(flows);
         s.struck = struck;
@@ -3115,7 +3191,8 @@ public final class HomeMarket {
             struck0 = s.struck;
         }
         classes.clear(); classes.putAll(rows);
-        cohorts.clear(); cohorts.putAll(held);
+        cohorts.clear(); cohorts.addAll(held.values());
+        book.rebuild();
         accounts.clear(); accounts.putAll(accts);
         flows = fl;
         struck = struck0;
@@ -3141,12 +3218,12 @@ public final class HomeMarket {
         int[] cohortSteps = new int[cohorts.size()], exitSteps = new int[exits.size()];
         boolean[] cohortOn = new boolean[cohortSteps.length], exitOn = new boolean[exitSteps.length];
         int i = 0;
-        for (Cohort c : cohorts.values()) { cohortSteps[i] = stepOf(c.ask); cohortOn[i] = c.ask > 0 && c.ask == askAt(cohortSteps[i]); i++; }
+        for (Cohort c : cohorts) { cohortSteps[i] = stepOf(c.ask); cohortOn[i] = c.ask > 0 && c.ask == askAt(cohortSteps[i]); i++; }
         i = 0;
         for (Exit e : exits.values()) { exitSteps[i] = stepOf(e.ask); exitOn[i] = e.ask > 0 && e.ask == askAt(exitSteps[i]); i++; }
         tick *= scale;
         i = 0;
-        for (Cohort c : cohorts.values()) { c.money(scale); if (cohortOn[i]) c.ask = askAt(cohortSteps[i]); i++; }
+        for (Cohort c : cohorts) { c.money(scale); if (cohortOn[i]) c.ask = askAt(cohortSteps[i]); i++; }
         i = 0;
         for (Exit e : exits.values()) { e.ask = exitOn[i] ? askAt(exitSteps[i]) : e.ask * scale; i++; }
         for (Account a : accounts.values()) { a.cash *= scale; a.callDue *= scale; a.callService *= scale; a.due *= scale; a.received *= scale; a.paid *= scale; a.facility *= scale; a.drawn *= scale; }
