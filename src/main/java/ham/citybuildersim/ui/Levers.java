@@ -141,9 +141,13 @@ public final class Levers {
         VBox right = Kept.column(6);
         if (d.effectsAt() != null) {
             right.getChildren().add(Kept.scope("what", () -> {
-                Label what = Kept.label("WHAT IT WOULD DO");
+                boolean compact = d.ladder() != null && d.ladder().isCompact();
+                Label what = Kept.label(compact ? "ESTIMATE" : "WHAT IT WOULD DO");
                 what.setStyle(Palette.strong(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
-                return what;
+                if (!compact || d.caveat() != null || d.caveatWhole() == null) return what;
+                HBox estimate = Kept.row(6, what, infoButton(d.caveatWhole(), true));
+                estimate.setAlignment(Pos.CENTER_LEFT);
+                return estimate;
             }));
             right.getChildren().add(effects);
         }

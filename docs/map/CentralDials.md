@@ -1,4 +1,4 @@
-# CentralDials.java - 729 lines · 37 methods · 11 constants · interface
+# CentralDials.java - 722 lines · 37 methods · 11 constants · interface
 
 `ham/citybuildersim/ui/CentralDials.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -34,12 +34,12 @@
 | line | section |
 |---:|---|
 | 143 | THE VERDICT, THE MARKET'S PATH AND THE REFORM (UX22, mockup 13) |
-| 388 | THE POLICY RATE |
-| 514 | THE TARGET, AND HOW STRICTLY IT IS HELD |
-| 562 | ITS HOLDINGS, AND THE TREASURY'S ADVANCES |
-| 602 | THE CURRENCY |
-| 638 | THE RULES IT SETS |
-| 696 | · the pieces |
+| 381 | THE POLICY RATE |
+| 507 | THE TARGET, AND HOW STRICTLY IT IS HELD |
+| 555 | ITS HOLDINGS, AND THE TREASURY'S ADVANCES |
+| 595 | THE CURRENCY |
+| 631 | THE RULES IT SETS |
+| 689 | · the pieces |
 
 ## Constants
 
@@ -53,9 +53,9 @@
 | 83 | `CentralDials.JUMPS` | `{ "The rate", "The rule", "The currency", "Holdings", "Advances", "Reform" }` | The jump chips' words, the card each lands on and its icon, in the page's order (mockup 13). |
 | 84 | `CentralDials.JUMP_KEYS` | `{ RATE, TARGET, CURRENCY, HOLDINGS, ADVANCES, REFORM }` |  |
 | 85 | `CentralDials.JUMP_ICONS` | `{ Icons.PERCENT, Icons.SCALES, Icons.EXCHANGE, Icons.VAULT, Icons.CEILING, Ic...` |  |
-| 91 | `CentralDials.YOU` | `"You set it", RULE = "The rule sets it"` | Who can hold the policy rate: the player, or the rule. |
-| 94 | `CentralDials.YOURS` | `"In your hand", RULES = "In the rule's hand"` | ...where the currency ties the rate and neither sets it: whose hand it is in (handWords() says whose the spread is). |
-| 519 | `CentralDials.TARGET_INFO` | `"The rate of rise the city holds prices to.The rule aims the policy rate at i...` | The target's (i). |
+| 91 | `CentralDials.YOU` | `"Manual", RULE = "Automatic"` | Who can hold the policy rate: the player, or the rule. |
+| 94 | `CentralDials.YOURS` | `YOU, RULES = RULE` | ...where the currency ties the rate and neither sets it: whose hand it is in (handWords() says whose the spread is). |
+| 512 | `CentralDials.TARGET_INFO` | `"The rate of rise the city holds prices to.The rule aims the policy rate at i...` | The target's (i). |
 
 ## Fields (state)
 
@@ -69,13 +69,13 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 64 | 666 | **type** `final class CentralDials` | The dials of the central bank, all of them on its page and each drawn one way (UX12): the policy rate, the inflation target, how strictly it is held, the share of the term paper it aims at, how far it advances the tre... |
+| 64 | 659 | **type** `final class CentralDials` | The dials of the central bank, all of them on its page and each drawn one way (UX12): the policy rate, the inflation target, how strictly it is held, the share of the term paper it aims at, how far it advances the tre... |
 | 99 | 4 | `CentralDials(UserInterface ui, BankScreen bank)` |  |
 | 109 | 17 | `void page(VBox p, boolean narrow)` | The page (UX22, mockup 13): the jump chips, the verdict on the rate line, then the dials - the rate, the market's path beside it (docked in the panel, a card of the wide page's column), the target and how strictly, th... |
 | 127 | 4 | `private<N extends Node> N target(String key, N node)` |  |
 | 133 | 9 | `private static Region columns(boolean narrow, List<Node> cards)` | Cards down the panel, or down two columns of the wide page, each as tall as it is. |
 
-### THE VERDICT, THE MARKET'S PATH AND THE REFORM (UX22, mockup 13) (lines 143-387)
+### THE VERDICT, THE MARKET'S PATH AND THE REFORM (UX22, mockup 13) (lines 143-380)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -86,62 +86,62 @@
 | 202 | 12 | `static Node scaled(List<Pieces.ScaleRow> rows, double scale, List<Mark> marks, double nameWidth, double figureWidth)` | Rows on one scale with rates marked across them (Pieces.scaleRows()), each rate named in a key under the scale, in the order they stand on it. |
 | 219 | 12 | `private Node rateLine(double rate, double want, boolean moved)` | THE RATE LINE: the dial as a bar, every other rate in the city a rule across it, named in the key under it (PolicyScreen.rateMarks(), the same marks as Policy's own line), on 0 to a quarter past the highest, never und... |
 | 233 | 18 | `private VBox verdictCard()` | THE VERDICT: who holds the dial and how far it is from its rule, over every rate in the city on one line (PolicyScreen.rateLine()). |
-| 256 | 27 | `VBox expectDock(boolean docked)` | WHAT THE MARKET EXPECTS OF THE DIAL (Finances' expectCard(), moved here): the dial today and where it expects it in a year, in five and at last, as four bars; the rule's own rate; and what that says. |
-| 285 | 11 | `private static VBox pathBar(String name, double value, double top, boolean today)` | One of the path's four bars: the rate over a column as tall as it is against the tallest, and when it is. |
-| 302 | 76 | `VBox reformCard()` | CURRENCY REFORM (Policy's, moved here): a new unit worth a round number of the old, as a row with its confirm. |
-| 380 | 1 | `static String factorWords(double factor)` | A factor's chip: "1,000 to 1". |
-| 383 | 4 | `private static int pickedAt(double[] all, double factor)` | Where a factor staged stands among those offered, or -1 for none. |
+| 256 | 25 | `VBox expectDock(boolean docked)` | WHAT THE MARKET EXPECTS OF THE DIAL (Finances' expectCard(), moved here): the dial today and where it expects it in a year, in five and at last, as four bars; the rule's own rate; and what that says. |
+| 283 | 11 | `private static VBox pathBar(String name, double value, double top, boolean today)` | One of the path's four bars: the rate over a column as tall as it is against the tallest, and when it is. |
+| 300 | 71 | `VBox reformCard()` | CURRENCY REFORM (Policy's, moved here): a new unit worth a round number of the old, as a row with its confirm. |
+| 373 | 1 | `static String factorWords(double factor)` | A factor's chip: "1,000 to 1". |
+| 376 | 4 | `private static int pickedAt(double[] all, double factor)` | Where a factor staged stands among those offered, or -1 for none. |
 
-### THE POLICY RATE (lines 388-513)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 396 | 8 | `double wanted(DebtManager market, boolean known)` | What the rule in force wants of the rate: the inflation rule's, or in a band whose rule aims at the currency or at both, that one's (DebtManager.currencyRate(), mixRate()). |
-| 406 | 4 | `private DebtManager.Aim bandAim(DebtManager market)` | What the rule aims at where that is not prices alone: the currency or both, in a band, in the rule's hand; null elsewhere. |
-| 415 | 25 | `List<PanelPieces.Figure> rateFigures()` | What the rule in force wants, where the dial stops, who holds what and the inflation it answers: the key fact, in figures. |
-| 442 | 4 | `String holder(DebtManager market)` | Who holds the rate, over the rate: "You hold", "The rule holds", "The peg holds", "Gold holds". |
-| 452 | 8 | `static String handWords(DebtManager market, boolean gold)` | A rate with no slider: whose hand it is in, and whose the spread over the money it is tied to is - as the model strikes it (DebtManager.tiedRate() under a peg, where an aim at prices or gold leaves the player's spread... |
-| 462 | 8 | `private static String aimed(DebtManager.Aim aim)` | What the rule aims at, inside a sentence. |
-| 472 | 4 | `private static boolean spreadIsTheRules(DebtManager market, boolean gold)` | Whether the rule sets the spread of a tied rate: an aim at the currency or both, or at gold while the city is on it. |
-| 482 | 31 | `VBox rateCard()` | The rate: what the rule wants in figures, who holds it, the slider. |
-
-### THE TARGET, AND HOW STRICTLY IT IS HELD (lines 514-561)
+### THE POLICY RATE (lines 381-506)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 524 | 22 | `VBox targetCard()` | The target: a slider by half points, and what the rule would set at each. |
-| 548 | 13 | `VBox strictCard()` | How strictly: five steps, chips - a choice of five is not a slider. |
+| 389 | 8 | `double wanted(DebtManager market, boolean known)` | What the rule in force wants of the rate: the inflation rule's, or in a band whose rule aims at the currency or at both, that one's (DebtManager.currencyRate(), mixRate()). |
+| 399 | 4 | `private DebtManager.Aim bandAim(DebtManager market)` | What the rule aims at where that is not prices alone: the currency or both, in a band, in the rule's hand; null elsewhere. |
+| 408 | 25 | `List<PanelPieces.Figure> rateFigures()` | What the rule in force wants, where the dial stops, who holds what and the inflation it answers: the key fact, in figures. |
+| 435 | 4 | `String holder(DebtManager market)` | Who holds the rate, over the rate: "You hold", "The rule holds", "The peg holds", "Gold holds". |
+| 445 | 8 | `static String handWords(DebtManager market, boolean gold)` | A rate with no slider: whose hand it is in, and whose the spread over the money it is tied to is - as the model strikes it (DebtManager.tiedRate() under a peg, where an aim at prices or gold leaves the player's spread... |
+| 455 | 8 | `private static String aimed(DebtManager.Aim aim)` | What the rule aims at, inside a sentence. |
+| 465 | 4 | `private static boolean spreadIsTheRules(DebtManager market, boolean gold)` | Whether the rule sets the spread of a tied rate: an aim at the currency or both, or at gold while the city is on it. |
+| 475 | 31 | `VBox rateCard()` | The rate: what the rule wants in figures, who holds it, the slider. |
 
-### ITS HOLDINGS, AND THE TREASURY'S ADVANCES (lines 562-601)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 567 | 17 | `VBox holdingsCard()` | The share of the term paper it aims at: a slider by tenths. |
-| 586 | 15 | `VBox advancesCard()` | How far it advances the treasury: a slider by months. |
-
-### THE CURRENCY (lines 602-637)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 607 | 25 | `VBox currencyCard()` | How the currency is set: the five ways as chips, what the one picked does, and its Apply. |
-| 634 | 3 | `static boolean open(ForeignAccounts fx, ForeignAccounts.Regime now, ForeignAccounts.Regime r)` | Whether a way can be entered this month: gold only while it has a price, or is in force (the model's setRegime refuses it otherwise). |
-
-### THE RULES IT SETS (lines 638-695)
+### THE TARGET, AND HOW STRICTLY IT IS HELD (lines 507-554)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 643 | 26 | `VBox holdingsRules(boolean narrow)` | The rules for its holdings (CBK2): its pace, how it shrinks, its auction share - closed while the law is - and the law. |
-| 671 | 1 | `static boolean isSwitch(HoldingsRules.Dial d)` | Whether a dial has two settings only, and is chips: how it shrinks, and the law. |
-| 674 | 14 | `VBox bankRules(boolean narrow)` | The rules it sets the commercial bank (CBK3), each a slider. |
-| 690 | 5 | `private static VBox rule(String name, String info, Node control, String refused)` | One rule: its name with what it does behind the (i), its control, and what refuses it (null: nothing). |
+| 517 | 22 | `VBox targetCard()` | The target: a slider by half points, and what the rule would set at each. |
+| 541 | 13 | `VBox strictCard()` | How strictly: five steps, chips - a choice of five is not a slider. |
 
-### the pieces (lines 696-729)
+### ITS HOLDINGS, AND THE TREASURY'S ADVANCES (lines 555-594)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 699 | 1 | `private void again()` | What a set does once it is the model's: the page drawn again, its scroll where it is. |
-| 702 | 3 | `private static FlowPane choice(String[] names, int now, java.util.function.IntConsumer pick, String info)` | A choice of a few: chips, the one in force lit, with its (i) after them (null: none). |
-| 707 | 14 | `private static FlowPane choiceOf(String[] names, int now, java.util.function.IntConsumer pick, String info, java.util.function....` | ...some of them shut this month: dimmed, and a press on one does nothing. |
-| 723 | 1 | `static String exactShare(double share)` | A share in as few places as say it, one at most: "20%", "12.5%". |
-| 726 | 3 | `static String exactMonths(double months)` | Months in as few places as say them, one at most: "6 months", "7.5 months". |
+| 560 | 17 | `VBox holdingsCard()` | The share of the term paper it aims at: a slider by tenths. |
+| 579 | 15 | `VBox advancesCard()` | How far it advances the treasury: a slider by months. |
+
+### THE CURRENCY (lines 595-630)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 600 | 25 | `VBox currencyCard()` | How the currency is set: the five ways as chips, what the one picked does, and its Apply. |
+| 627 | 3 | `static boolean open(ForeignAccounts fx, ForeignAccounts.Regime now, ForeignAccounts.Regime r)` | Whether a way can be entered this month: gold only while it has a price, or is in force (the model's setRegime refuses it otherwise). |
+
+### THE RULES IT SETS (lines 631-688)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 636 | 26 | `VBox holdingsRules(boolean narrow)` | The rules for its holdings (CBK2): its pace, how it shrinks, its auction share - closed while the law is - and the law. |
+| 664 | 1 | `static boolean isSwitch(HoldingsRules.Dial d)` | Whether a dial has two settings only, and is chips: how it shrinks, and the law. |
+| 667 | 14 | `VBox bankRules(boolean narrow)` | The rules it sets the commercial bank (CBK3), each a slider. |
+| 683 | 5 | `private static VBox rule(String name, String info, Node control, String refused)` | One rule: its name with what it does behind the (i), its control, and what refuses it (null: nothing). |
+
+### the pieces (lines 689-722)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 692 | 1 | `private void again()` | What a set does once it is the model's: the page drawn again, its scroll where it is. |
+| 695 | 3 | `private static FlowPane choice(String[] names, int now, java.util.function.IntConsumer pick, String info)` | A choice of a few: chips, the one in force lit, with its (i) after them (null: none). |
+| 700 | 14 | `private static FlowPane choiceOf(String[] names, int now, java.util.function.IntConsumer pick, String info, java.util.function....` | ...some of them shut this month: dimmed, and a press on one does nothing. |
+| 716 | 1 | `static String exactShare(double share)` | A share in as few places as say it, one at most: "20%", "12.5%". |
+| 719 | 3 | `static String exactMonths(double months)` | Months in as few places as say them, one at most: "6 months", "7.5 months". |
 

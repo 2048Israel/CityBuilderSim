@@ -106,6 +106,124 @@ import javafx.scene.control.Labeled;
  */
 public class MoneyPagesCheck {
 
+    // REV-WRD1-B: an independent contract for the captions next to the figures. Key by account,
+    // since the same words can occur twice and the row order can change with the city.
+    private static final java.util.Map<String, String> EXPECTED = java.util.Map.ofEntries(
+            java.util.Map.entry(CentralBankStatements.I_INCOME_HEAD, "Interest and gains"),
+            java.util.Map.entry(CentralBankStatements.I_WINDOW, "Window interest"),
+            java.util.Map.entry(CentralBankStatements.I_ADVANCES, "Interest on treasury advances"),
+            java.util.Map.entry(CentralBankStatements.I_COUPONS, "City bond coupons"),
+            java.util.Map.entry(CentralBankStatements.I_ACCRETED, "Discount accretion less premium amortisation"),
+            java.util.Map.entry(CentralBankStatements.I_GAINS, "Realised bond gains"),
+            java.util.Map.entry(CentralBankStatements.I_INCOME, "Total income"),
+            java.util.Map.entry(CentralBankStatements.I_EXPENSE_HEAD, "Interest expense"),
+            java.util.Map.entry(CentralBankStatements.I_RESERVES, "Interest on bank reserves"),
+            java.util.Map.entry(CentralBankStatements.I_EXPENSE, "Total interest expense"),
+            java.util.Map.entry(CentralBankStatements.I_PROFIT, "NET PROFIT"),
+            java.util.Map.entry(CentralBankStatements.I_USE_HEAD, "Profit allocation"),
+            java.util.Map.entry(CentralBankStatements.I_RECOVERED, "Prior losses covered"),
+            java.util.Map.entry(CentralBankStatements.I_TO_REMIT, "Due to treasury next month"),
+            java.util.Map.entry(CentralBankStatements.I_CARRIED, "New loss carried forward"),
+            java.util.Map.entry(CentralBankStatements.I_KEPT, "RETAINED PROFIT"),
+            java.util.Map.entry(CentralBankStatements.I_MEMO_HEAD, "Outside net profit"),
+            java.util.Map.entry(CentralBankStatements.I_REMITTED, "Prior profit remitted to treasury"),
+            java.util.Map.entry(CentralBankStatements.I_LOSS_CARRIED, "Loss carried forward"),
+            java.util.Map.entry(CentralBankStatements.I_VAULT_INTEREST, "Interest retained in foreign reserves"),
+            java.util.Map.entry(CentralBankStatements.S_WINDOW, "Bank advances"),
+            java.util.Map.entry(CentralBankStatements.S_WINDOW_INTEREST_DUE, "Window interest receivable"),
+            java.util.Map.entry(CentralBankStatements.S_TREASURY, "Treasury advances"),
+            java.util.Map.entry(CentralBankStatements.S_PAPER, "City bonds at face value"),
+            java.util.Map.entry(CentralBankStatements.S_PREMIUM, "Unamortised premiums less discounts"),
+            java.util.Map.entry(CentralBankStatements.S_REDEMPTION, "Bond buybacks receivable"),
+            java.util.Map.entry(CentralBankStatements.S_VAULT, "Foreign reserves at current rates"),
+            java.util.Map.entry(CentralBankStatements.S_RESERVES, "Commercial bank reserves"),
+            java.util.Map.entry(CentralBankStatements.S_EQUITY_LINE, "Net assets"),
+            java.util.Map.entry(CentralBankStatements.S_MEMO_HEAD, "Additional information"),
+            java.util.Map.entry(CentralBankStatements.S_DUE, "Due to treasury next month"),
+            java.util.Map.entry(CentralBankStatements.S_LOSS, "Loss carried forward"),
+            java.util.Map.entry(CentralBankStatements.S_AT_MARKET, "City bonds at market value"),
+            java.util.Map.entry(CentralBankStatements.S_MARK, "Unrealised bond gain or loss"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.ADVANCED_TO_BANK), "Bank advances"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.ADVANCED_TO_TREASURY), "Treasury advances"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.RESERVES_INTEREST), "Interest on bank reserves"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.REMITTED), "Prior profit remitted to treasury"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.BOUGHT_FROM_BANK), "Bonds bought from commercial bank"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.BOUGHT_FROM_HOUSEHOLDS), "Bonds bought from households"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.BOUGHT_FROM_WORLD), "Bonds bought abroad"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.BOUGHT_AT_ISSUE), "Bond purchases at rollover"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.BOUGHT_AT_AUCTION), "Bond purchases at auction"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.DOLLARS_BOUGHT), "Dollar purchases"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.GOLD_MINTED), "Domestic gold purchases"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.REPAID_BY_BANK), "Bank advance repayments"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.WINDOW_INTEREST), "Window interest collected"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.REPAID_BY_TREASURY), "Treasury advance repayments"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.ADVANCES_INTEREST), "Interest on treasury advances"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.SOLD_PAPER), "Bonds sold to commercial bank"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.PAPER_COUPONS), "City bond coupons"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.PAPER_REDEEMED), "Bond principal repaid"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.BOUGHT_BACK), "Treasury bond buybacks"),
+            java.util.Map.entry(CentralBankStatements.moneyId(CentralBank.Line.GOLD_REDEEMED), "Gold redemptions"),
+            java.util.Map.entry(CentralBankStatements.M_MADE_HEAD, "MONEY CREATED"),
+            java.util.Map.entry(CentralBankStatements.M_MADE, "Money created"),
+            java.util.Map.entry(CentralBankStatements.M_DESTROYED_HEAD, "MONEY RETIRED"),
+            java.util.Map.entry(CentralBankStatements.M_DESTROYED, "Money retired"),
+            java.util.Map.entry(CentralBankStatements.M_MOVED, "CHANGE IN M0"),
+            java.util.Map.entry(CentralBankStatements.M_OPENED, "Opening M0"),
+            java.util.Map.entry(CentralBankStatements.M_CLOSED, "CLOSING M0"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.FROM_BUSINESSES), "Business loans"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.FROM_BONDS), "Corporate bonds"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.FROM_HOUSEHOLDS), "Household loans"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.FROM_CITY), "City securities"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.DISCOUNT), "Earned discount on city securities"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.FROM_CARRY), "Carry trade"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.FROM_RESERVES), "Central bank reserves"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.ACCOUNT_FEES), "Household accounts"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.LOAN_FEES_PAID), "Business loan fees"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.LOAN_FEES_OWED), "Household loan fees added to principal"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.UNDERWRITING), "Corporate bond underwriting"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.SERVICING), "Loan servicing"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.WINDOW), "Overnight borrowing"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.WHOLESALE_ABROAD), "Foreign term borrowing"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.PASSED_INTEREST), "Interest passed to loan buyers"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.TRADING), "Trading income"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.PAPER_GAINS), "City securities gains"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.BOND_GAINS), "Corporate bond gains"),
+            java.util.Map.entry(SectorStatements.bankId(Bank.Line.PACKAGE_GAINS), "Gains on loan sales"),
+            java.util.Map.entry(SectorStatements.B_PROVISIONS, "Loan loss provisions"),
+            java.util.Map.entry(SectorStatements.B_PAYROLL, "Payroll"),
+            java.util.Map.entry(SectorStatements.B_UPKEEP, "Branch upkeep"),
+            java.util.Map.entry(SectorStatements.B_TAX, "Tax on prior month's profit"),
+            java.util.Map.entry(SectorStatements.B_PROFIT, "NET PROFIT"),
+            java.util.Map.entry(SectorStatements.B_DIVIDENDS, "Dividends"),
+            java.util.Map.entry(SectorStatements.B_BUYBACKS, "Buybacks"),
+            java.util.Map.entry(SectorStatements.B_KEPT, "RETAINED PROFIT"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.RESERVES), "Central bank reserves"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.CITY_PAPER), "City securities"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.BONDS), "Corporate bonds"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.BUSINESS_LOANS), "Business loans"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.MORTGAGES), "Insured rental mortgages"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.FAMILIES), "Household loans"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.CARRY), "Carry trade loans"),
+            java.util.Map.entry(SectorStatements.BS_GROSS, "Gross loans and advances"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.ALLOWANCE), "Less loan loss allowance"),
+            java.util.Map.entry(SectorStatements.BS_NET, "Net loans and advances"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.DESK), "Trading shares at carrying value"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.WINDOW), "Overnight borrowing"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.WINDOW_INTEREST_DUE), "Window interest payable"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.WHOLESALE_ABROAD), "Foreign term borrowing"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.FOREIGN_DEPOSITS), "Foreign deposits"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.DESK_SHORT), "Shares sold short"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.UNEARNED_DISCOUNT), "Unearned discount on city securities"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.PREFERRED), "City preferred shares"),
+            java.util.Map.entry(SectorStatements.BS_EQUITY_WHOLE, "Equity (older save, no breakdown)"),
+            java.util.Map.entry(SectorStatements.BS_MEMO_HEAD, "Off-balance-sheet deposits"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.HOUSEHOLD_DEPOSITS), "Household deposits"),
+            java.util.Map.entry(SectorStatements.sheetId(Bank.Sheet.SECTOR_DEPOSITS), "Business deposits"));
+
+    static String expectedCaption(SectorStatements.Row row) {
+        return EXPECTED.getOrDefault(row.id(), row.label());
+    }
+
     static int fails = 0;
     static PrintStream out = System.out;
 
@@ -246,7 +364,7 @@ public class MoneyPagesCheck {
         check("a door to Holdings lands on it all the same", MoneyBench.HOLDS.equals(b.bankAt()), b.bankAt());
         words = b.words();
         check("Holdings with nothing held says so in one line, with the dial's door",
-                words.contains("It holds none of the city's paper, and has never bought any.") && words.stream().anyMatch(w -> w.startsWith("Its share of the term paper")), words.toString());
+                words.contains("No city bonds held or purchased") && words.stream().anyMatch(w -> w.startsWith("Term bond target")), words.toString());
         check("...and no line of it is $0", words.stream().noneMatch("$0"::equals), words.toString());
         // The income statement, on Its books' Statement (UX22, where the sheet and the money are statements too, so it is the income's own title that is looked for): a central bank that has earned and paid nothing.
         double[] was = cb.toSaveArray();
@@ -255,11 +373,35 @@ public class MoneyPagesCheck {
         words = b.pageWords();   // under the switch: the head and the switch name "The central bank" themselves (UX22)
         String incomeTitle = b.centralTable(0).title();
         check("fixture: it has earned and paid nothing", cb.getStruckProfit() == 0 && cb.getLossCarried() == 0 && cb.getRemittedLifetime() == 0);
-        check("an income of nothing is one line and no statement", words.contains("Nothing earned or paid yet.") && !words.contains(incomeTitle), words.toString());
+        check("an income of nothing is one line and no statement", words.contains("No income or expenses yet") && !words.contains(incomeTitle), words.toString());
         change(back);
         b.open(MoneyBench.STATEMENT);
         check("...and one with a month to it is the statement", b.pageWords().contains(incomeTitle), b.pageWords().toString());
         check("...and the dials are there all the same", lands(MoneyBench.RATE));
+
+        // A first loss has no opening loss. Two rollovers a month apart and an auction have distinct costs and face amounts.
+        Runnable restore = put(cb, new double[was.length]);
+        change(() -> {
+            cb.buyAtIssue(42, 40);
+            cb.startMonth();
+            cb.payInterestOnReserves(12);
+            cb.closeMonth();
+            cb.buyAtIssue(105, 100);
+            cb.buyAtAuction(48, 50);
+        });
+        b.open("central/Overview");
+        words = b.words();
+        check("a first loss is new and carried forward, never prior", cb.getLossAdded() == 12 && cb.getLossCarried() == 12
+                && words.stream().anyMatch(s -> s.contains("New loss " + MoneyBench.money(12))
+                        && s.contains("Loss carried forward " + MoneyBench.money(12))), words.toString());
+        b.open(MoneyBench.HOLDS);
+        words = b.words();
+        int first = words.indexOf("Rollover face value"), last = words.lastIndexOf("Rollover face value");
+        check("both rollover face amounts exclude the auction and are distinct from the price",
+                cb.getBoughtPaper() == 153 && cb.getParAtIssue() == 100 && cb.getParAtIssueLifetime() == 140
+                        && first >= 0 && last > first && last + 1 < words.size()
+                        && words.get(first + 1).equals(MoneyBench.money(100)) && words.get(last + 1).equals(MoneyBench.money(140)), words.toString());
+        change(restore);
     }
 
     /** The central bank put as an array says; what it returns puts it back (its two dials are kept outside the array). */
@@ -379,8 +521,8 @@ public class MoneyPagesCheck {
         Dial d = b.dial(MoneyBench.RATE, null);
         check("the policy rate: a step up is staged and moves nothing of the model's", market.getPolicyRate() == was
                 && b.staged("policy") != null && Math.abs(b.staged("policy") - was - MoneyBench.rateStep()) < SAME, b.staged("policy") + " of " + was);
-        check("...its reading is the staged value, and the line under it the city's", MoneyBench.pct2(was + MoneyBench.rateStep()).equals(d.reads())
-                && d.ends().contains("it is " + MoneyBench.pct2(was)), d.reads() + " / " + d.ends());
+        check("...its reading is the staged value, and its tooltip shows the city's", MoneyBench.pct2(was + MoneyBench.rateStep()).equals(d.reads())
+                && d.ends().contains("Current " + MoneyBench.pct2(was)), d.reads() + " / " + d.ends());
         b.stage(MoneyBench.regimeKey(), (fx.getRegime().ordinal() + 1) % 3);
         Double regime = b.staged(MoneyBench.regimeKey());
         check("...Leave it as it is drops it", b.press(MoneyBench.RATE, "Leave it as it is") && b.staged("policy") == null && market.getPolicyRate() == was);
@@ -446,7 +588,7 @@ public class MoneyPagesCheck {
         d = b.dial(MoneyBench.HOLDINGS_RULES, auction.label);
         was = rules.get(auction);
         check("the law forbidding direct purchases shuts the auction share, and says why", !rules.directPurchasesAllowed() && d.shut() && !d.less() && !d.more()
-                && b.cardWords(MoneyBench.HOLDINGS_RULES).contains("Closed while the law forbids direct purchases."));
+                && b.cardWords(MoneyBench.HOLDINGS_RULES).contains("Direct purchases prohibited by law"));
 
         out.println("--- 3. the commercial bank's rules ---");
         BankRules of = g.getBank().rules();
@@ -482,7 +624,7 @@ public class MoneyPagesCheck {
         boolean priced = fx.hasRate(ForeignAccounts.GOLD) && fx.getMoneyUsd(ForeignAccounts.GOLD) > 0;
         List<String> chips = b.chips(MoneyBench.CURRENCY, null);
         check("gold with no price this month is shut, and says so", !priced && chips.contains("x" + ForeignAccounts.Regime.GOLD.words)
-                && b.cardWords(MoneyBench.CURRENCY).contains("Gold has no price this month, so it cannot be entered."), chips.toString());
+                && b.cardWords(MoneyBench.CURRENCY).contains("Gold unavailable · No price this month"), chips.toString());
         b.chip(MoneyBench.CURRENCY, null, ForeignAccounts.Regime.GOLD.words);
         check("...a press on it stages nothing", b.staged(MoneyBench.regimeKey()) == null);
         day[ForeignAccounts.GOLD] = ounce;
@@ -495,7 +637,11 @@ public class MoneyPagesCheck {
         out.println("--- 3. a rate tied to another's ---");
         check("fixture: the peg ties the rate", market.isTied());
         check("a tied rate has no slider and no step: it says whose rate it is tied to", b.sliders(MoneyBench.RATE) == 0
-                && b.cardWords(MoneyBench.RATE).stream().anyMatch(w -> w.startsWith("No dial: it is tied to")), b.cardWords(MoneyBench.RATE).toString());
+                && b.cardWords(MoneyBench.RATE).stream().anyMatch(w -> w.startsWith("Linked to")), b.cardWords(MoneyBench.RATE).toString());
+        b.open("central/Overview");
+        check("the policy rate tile names the rate the peg follows", b.words().stream()
+                .anyMatch(s -> s.startsWith("Linked to ") && s.endsWith(" rate")), b.words().toString());
+        b.openDial(MoneyBench.RATE);
         boolean auto = market.isAutopilot();
         DebtManager.Aim aim = market.getAim();
         double spread = market.getPegSpread();
@@ -511,7 +657,7 @@ public class MoneyPagesCheck {
             change(() -> market.setAim(a));
             double wants = a == DebtManager.Aim.CURRENCY ? market.currencyRate(gap) : a == DebtManager.Aim.MIX ? market.mixRate(core, gap) : market.ruleRate(core);
             check("fixture: what each aim wants reads differently", a == DebtManager.Aim.INFLATION || !MoneyBench.rate(wants).equals(MoneyBench.rate(market.ruleRate(core))), MoneyBench.rate(wants));
-            check("in a band, aiming at " + a.words.toLowerCase() + ", the rule wants " + MoneyBench.rate(wants), MoneyBench.rate(wants).equals(b.figure("The rule wants")), b.figure("The rule wants"));
+            check("in a band, aiming at " + a.words.toLowerCase() + ", the rule wants " + MoneyBench.rate(wants), MoneyBench.rate(wants).equals(b.figure("Rule rate")), b.figure("Rule rate"));
             double stops = Math.max(DebtManager.MIN_POLICY_RATE, Math.min(DebtManager.MAX_POLICY_RATE, wants));
             check("...and the slider's mark of the rule is there, where the dial stops it", Math.abs(b.ruleMark(MoneyBench.RATE) - stops) < 1e-12, b.ruleMark(MoneyBench.RATE) + " for " + stops);
         }
@@ -530,6 +676,9 @@ public class MoneyPagesCheck {
         boolean gold = way == ForeignAccounts.Regime.GOLD;
         change(() -> g.setCurrencyRegime(way));
         check("fixture: the regime is " + way.words, fx.getRegime() == way);
+        String owner = gold || fx.getPegAnchor() == 0 ? "the US's" : ForeignAccounts.MONEY_NAME[fx.getPegAnchor()] + "'s";
+        String base = owner + " rate";
+        check("Mix adds its spread to the anchor under " + way.words, b.mixWords().startsWith(base + " + "), b.mixWords());
         for (DebtManager.Aim a : DebtManager.Aim.values()) {
             change(() -> market.setAim(a));
             for (boolean rules : new boolean[] {true, false}) {
@@ -541,8 +690,8 @@ public class MoneyPagesCheck {
                 check("...no slider, and no button that sets a rate", b.sliders(MoneyBench.RATE) == 0 && words.stream().noneMatch(w -> w.startsWith("Set the policy rate")), words.toString());
                 if (gold && rules && a == DebtManager.Aim.INFLATION) {
                     check("fixture: the one case gold does not tie", !market.isTied());
-                    check("...says the rule sets its rate, and that a hand would tie it", words.stream().anyMatch(w -> w.startsWith("No dial: the city is on gold"))
-                            && words.stream().anyMatch(w -> w.contains("In your hand gold ties it")), words.toString());
+                    check("...says the rule sets its rate, and that a hand would tie it", words.stream().anyMatch(w -> w.startsWith("Gold · Inflation rule sets the rate"))
+                            && words.stream().anyMatch(w -> w.contains("Manual control restores the gold link")), words.toString());
                     continue;
                 }
                 double was = market.getPegSpread(), gap = fx.currencyGap(), cover = g.getGoldCover();
@@ -550,9 +699,9 @@ public class MoneyPagesCheck {
                 market.setPegSpread(was > 0 ? was - .01 : was + .01);
                 boolean yours = Math.abs((gold ? market.goldRate(gap, cover) : market.tiedRate(gap)) - here) > SAME;
                 market.setPegSpread(was);
-                check("...it is tied, with no figure of a rule's or of a dial's", market.isTied() && words.stream().noneMatch(w -> w.startsWith("THE RULE WANTS") || w.startsWith("THE DIAL STOPS")), words.toString());
-                check("...the spread is said to be " + (yours ? "the player's" : "the rule's") + ", as the model strikes it", words.stream().anyMatch(w -> w.endsWith("the spread is yours.")) == yours
-                        && words.stream().anyMatch(w -> w.contains("it sets the spread")) != yours, words.toString());
+                check("...it is tied, with no figure of a rule's or of a dial's", market.isTied() && words.stream().noneMatch(w -> w.startsWith("RULE RATE") || w.startsWith("RATE LIMIT")), words.toString());
+                check("...the spread is said to be " + (yours ? "the player's" : "the rule's") + ", as the model strikes it", words.stream().anyMatch(w -> w.endsWith("Manual spread")) == yours
+                        && words.stream().anyMatch(w -> w.contains("Automatic spread by ")) != yours, words.toString());
             }
         }
     }
@@ -850,7 +999,7 @@ public class MoneyPagesCheck {
         }
         b.open("bank/Funding");
         check("the funding's legend has the capital under nothing, in red, in the panel", bank.equity() < 0 && b.inPanel() && b.tonesOf(MoneyBench.money(bank.equity())).contains(MoneyBench.BAD)
-                && b.words().contains("its own capital"), b.words().toString());
+                && b.words().contains("Equity"), b.words().toString());
         for (String page : b.pages()) {
             if (!page.startsWith("central/") && !page.startsWith("trade/")) continue;
             b.open(page);
@@ -965,8 +1114,8 @@ public class MoneyPagesCheck {
         if (earnsOrPays(centralIncome(city))) return null;
         // A central-bank sheet row identifies the actual Statement; an empty sentence on another screen cannot opt in.
         if (nodes.stream().noneMatch(n -> CentralBankStatements.S_ASSETS.equals(n.getProperties().get("statement.row")))) return null;
-        for (Node n : nodes) if (n instanceof Labeled l && (l.getText().equals("Nothing earned or paid yet.")
-                || l.getText().equals("Nothing earned or paid, this month or last."))) {
+        for (Node n : nodes) if (n instanceof Labeled l && (l.getText().equals("No income or expenses yet")
+                || l.getText().equals("No income or expenses in either month"))) {
             // folded(): the sentence's box, inside the summary's column; its parent is the retained profit part.
             Node summary = n.getParent().getParent();
             return new IncomeOpening(Set.copyOf(nodes), nodes.stream().filter(x -> under(x, summary)).collect(java.util.stream.Collectors.toSet()), summary.getParent());
@@ -987,7 +1136,7 @@ public class MoneyPagesCheck {
         check("old summary nodes retire or are reused inside the real income statement", reusedInside);
         List<Node> part = after.stream().filter(n -> under(n, opening.part())).toList();
         List<String> said = words(opening.part());
-        boolean title = said.contains(t.title()) && said.stream().noneMatch(s -> s.startsWith("Nothing earned or paid"));
+        boolean title = said.contains(t.title()) && said.stream().noneMatch(s -> s.startsWith("No income or expenses"));
         check("first income replaces the summary with the actual statement title", title);
         List<String> expected = new ArrayList<>(), drawn = new ArrayList<>();
         boolean figures = true;
@@ -1001,7 +1150,7 @@ public class MoneyPagesCheck {
             Node drawnRow = part.stream().filter(n -> row.id().equals(n.getProperties().get("statement.row"))).findFirst().orElse(null);
             if (drawnRow == null) { figures = false; continue; }
             List<String> rowWords = words(drawnRow);
-            int at = rowWords.indexOf(row.label());
+            int at = rowWords.indexOf(expectedCaption(row));
             if (row.kind() != SectorStatements.Kind.HEAD) figures &= at >= 0 && at + 2 < rowWords.size()
                     && rowWords.get(at + 1).equals(MoneyBench.figure(t, row.now()))
                     && rowWords.get(at + 2).equals(MoneyBench.figure(t, t.thenKnown() ? row.then() : Double.NaN));
@@ -1249,7 +1398,7 @@ public class MoneyPagesCheck {
             String money = "the central bank's Money" + form;
             b.open(MoneyBench.BOOKS_PAGE);
             if (wide) b.wide();
-            check(money + ": M2 is written as the model's figure is", MoneyBench.money(g.getM2()).equals(b.figure("M2: what the public holds")), b.figure("M2: what the public holds"));
+            check(money + ": M2 is written as the model's figure is", MoneyBench.money(g.getM2()).equals(b.figure("Money supply · M2")), b.figure("Money supply · M2"));
             check(money + ": M0 is written as the model's figure is", MoneyBench.money(cb.m0()).equals(b.figure("M0")), b.figure("M0"));
             check(money + ": its equity is written as the model's figure is", MoneyBench.money(cb.equity()).equals(b.figure("EQUITY")), b.figure("EQUITY"));
             check(money + ": what the households hold on deposit is the model's", MoneyBench.money(g.getHouseholdDeposits()).equals(b.figure("Households' deposits")), b.figure("Households' deposits"));
@@ -1338,7 +1487,7 @@ public class MoneyPagesCheck {
         check("...and only the rows that have it", t.rows() == has, t.rows() + " of " + has);
         check("...with no totals row, whose totals are the whole market's", t.total() == null);
         d.type("no business is called this");
-        check("a word no bond has says so", d.says("No bond has"));
+        check("a search with no matching bond says so", d.says("No bonds match"));
         CorporateBond one = market.getBonds().get(0);
         int sold = CityCalendar.yearOf(one.issueMonth());
         check("fixture: a bond sold in a year it does not fall due in", CityCalendar.yearOf(one.maturityMonth()) != sold);
@@ -1529,8 +1678,8 @@ public class MoneyPagesCheck {
         b.open("bank/Its books");
         if (wide) b.wide();
         List<String> words = b.words();
-        check("the Picture is on show, with the waterfall and the sheet's flow and no statement" + form, !b.statementView() && words.contains("FROM WHAT IT EARNED TO WHAT IT KEPT")
-                && words.contains("WHERE ITS MONEY COMES FROM, AND WHERE IT IS") && b.rowIds().isEmpty(), words.toString());
+        check("the Picture is on show, with the waterfall and the sheet's flow and no statement" + form, !b.statementView() && words.contains("PROFIT AND DISTRIBUTIONS")
+                && words.contains("BALANCE SHEET") && b.rowIds().isEmpty(), words.toString());
         ham.citybuildersim.Sankey want = BankSheetFlow.of(SectorStatements.bankSheet(bank));
         List<ham.citybuildersim.Sankey> drawn = b.sankeys(false);
         check("the sheet is one Sankey" + form, drawn.size() >= 1 && !want.empty(), String.valueOf(drawn.size()));
@@ -1554,7 +1703,7 @@ public class MoneyPagesCheck {
         List<String> side = wide ? b.words() : b.dockedWords();
         if (wide) check("the wide page docks nothing, and draws the same cards in its own column" + form, b.docked() == null && side.contains("A YEAR AGO") && side.contains("RESCUES"), String.valueOf(b.docked()));
         else check("the panel docks the sheet a year ago, its owners and its record" + form, MoneyBench.BOOKS_DOCK.equals(b.docked()) && side.contains("A YEAR AGO")
-                && side.contains("ITS OWNERS") && side.contains("ITS RECORD") && !b.words().contains("A YEAR AGO"), b.docked() + " " + side);
+                && side.contains("OWNERSHIP") && side.contains("RESOLUTION HISTORY") && !b.words().contains("A YEAR AGO"), b.docked() + " " + side);
         check("...a year ago is on file here, so it is the model's year ago and not an empty card" + form, !before.empty(), String.valueOf(before.empty()));
         SectorStatements.Table sheetNow = SectorStatements.bankSheet(bank);
         if (!before.empty() && wide) {
@@ -1573,8 +1722,8 @@ public class MoneyPagesCheck {
             check("...and its lines say the statement's year ago: the bank, funded from abroad, funded at home, lent to the businesses" + form, says, side.toString());
         }
         if (!wide) check("the docked cards have no words cut short, over other words or past the dock's side" + form, b.dockFaults().isEmpty(), b.dockFaults().toString());
-        if (!wide) check("the owners' share price and its order book's door are on the page, the dock being narrower than a chart" + form, b.words().contains("the order book, bids and asks, best first")
-                && b.words().contains("WHAT A SHARE HAS BEEN WORTH"), b.words().toString());
+        if (!wide) check("the owners' share price and its order book's door are on the page, the dock being narrower than a chart" + form, b.words().contains("Order book · Bids and asks")
+                && b.words().contains("SHARE PRICE"), b.words().toString());
         // Both capital ratios, on the model's lines.
         for (boolean leverage : new boolean[] {false, true}) {
             String name = leverage ? "leverage" : "risk-weighted";
@@ -1620,7 +1769,7 @@ public class MoneyPagesCheck {
             for (String id : kept) {
                 SectorStatements.Row r = t.row(id);
                 List<String> words = b.rowWords(id);
-                int at = words.indexOf(r.label());
+                int at = words.indexOf(expectedCaption(r));
                 if (r.kind() == SectorStatements.Kind.HEAD) continue;
                 String now = MoneyBench.figure(t, r.now());
                 if (!(at >= 0 && at + 1 < words.size() && words.get(at + 1).equals(now))) { wrong++; first = id + " " + words + " now " + now; }
@@ -1639,7 +1788,7 @@ public class MoneyPagesCheck {
         }
         // The lines at nothing: closed they are off, open every row of both tables is drawn, and dimmed where it is at nothing.
         check("the lines at nothing are closed by default" + form, !b.nilOpen(MoneyBench.NIL_INCOME) && !b.nilOpen(MoneyBench.NIL_SHEET));
-        check("both folds are pressed" + form, b.pressButton("lines at nothing", 0) && b.pressButton("lines at nothing", 1) && b.nilOpen(MoneyBench.NIL_INCOME) && b.nilOpen(MoneyBench.NIL_SHEET));
+        check("both folds are pressed" + form, b.pressButton("Zero rows", 0) && b.pressButton("Zero rows", 1) && b.nilOpen(MoneyBench.NIL_INCOME) && b.nilOpen(MoneyBench.NIL_SHEET));
         List<String> drawn = b.rowIds();
         for (boolean isIncome : new boolean[] {true, false}) {
             List<String> every = b.statementRows(isIncome, true), kept = b.statementRows(isIncome, false);
@@ -1653,7 +1802,7 @@ public class MoneyPagesCheck {
             }
             check("...the ones it leaves off are dimmed, and the others are not: " + which, badDim.isEmpty(), badDim);
         }
-        check("pressed again they close, and the rows at nothing go" + form, b.pressButton("lines at nothing", 0) && b.pressButton("lines at nothing", 1) && !b.nilOpen(MoneyBench.NIL_INCOME)
+        check("pressed again they close, and the rows at nothing go" + form, b.pressButton("Zero rows", 0) && b.pressButton("Zero rows", 1) && !b.nilOpen(MoneyBench.NIL_INCOME)
                 && !b.nilOpen(MoneyBench.NIL_SHEET) && b.rowIds().size() < drawn.size(), b.rowIds().size() + " against " + drawn.size());
     }
 
@@ -1670,12 +1819,12 @@ public class MoneyPagesCheck {
         check("fixture: the switch is on the Picture", !b.statementView());
         b.pickView(true);
         check("the switch is pressed: the Statement", b.statementView() && "bank/Its books".equals(b.bankAt()) && !b.rowIds().isEmpty());
-        b.pressButton("lines at nothing", 0);
+        b.pressButton("Zero rows", 0);
         month();
         check("a month's redraw keeps the switch on the Statement and the fold open", b.statementView()
                 && b.nilOpen(MoneyBench.NIL_INCOME) && "bank/Its books".equals(b.bankAt()), b.statementView() + " " + b.nilOpen(MoneyBench.NIL_INCOME));
         b.pickView(false);
-        check("...and pressing Picture draws the Picture again", !b.statementView() && b.rowIds().isEmpty() && b.words().contains("FROM WHAT IT EARNED TO WHAT IT KEPT"));
+        check("...and pressing Picture draws the Picture again", !b.statementView() && b.rowIds().isEmpty() && b.words().contains("PROFIT AND DISTRIBUTIONS"));
         b.pageChip("The sheet");
         month();
         check("a month's redraw keeps the part last jumped to lit", MoneyBench.SHEET_PART.equals(b.partLit()));
@@ -1709,6 +1858,9 @@ public class MoneyPagesCheck {
             check("the verdict is the model's own sentence" + form, words.contains(bank.status()), bank.status());
             check("...with the stance's chip" + form, words.contains(MoneyBench.stanceWord(bank)), MoneyBench.stanceWord(bank));
             check("...on the capital gauge, whose figure is the ratio that binds" + form, words.contains(MoneyBench.capital(bank)), MoneyBench.capital(bank));
+            String key = "Minimum " + MoneyBench.share1(bank.bindingMinimum()) + " · Target " + MoneyBench.share1(bank.bindingTarget())
+                    + " · Upper threshold " + MoneyBench.share1(bank.bindingTop());
+            check("the overview shows all three binding thresholds" + form, words.contains(key), key);
             check("the four figures: PROFIT is the month's" + form, MoneyBench.money(bank.getNetIncome()).equals(b.figure("PROFIT")), b.figure("PROFIT"));
             check("...RETURN ON EQUITY is the year's" + form, MoneyBench.rate(bank.returnOnEquityOverYear()).equals(b.figure("RETURN ON EQUITY")), b.figure("RETURN ON EQUITY"));
             check("...LENT OUT is the book" + form, MoneyBench.money(bank.getBook()).equals(b.figure("LENT OUT")), b.figure("LENT OUT"));
@@ -1777,10 +1929,10 @@ public class MoneyPagesCheck {
             b.open("bank/Lending");
             b.unpick();
             if (wide) b.wide();
-            check("Lending's four figures: ON THE BOOK is the book" + form, MoneyBench.money(bank.getBook()).equals(b.figure("ON THE BOOK")), b.figure("ON THE BOOK"));
-            check("...SET ASIDE is the allowance" + form, MoneyBench.money(bank.getAllowance()).equals(b.figure("SET ASIDE")), b.figure("SET ASIDE"));
-            check("...CREDIT LOSSES is the year's rate" + form, MoneyBench.rate(bank.provisionRateOverYear()).equals(b.figure("CREDIT LOSSES")), b.figure("CREDIT LOSSES"));
-            check("...IT LENDS is the stance's word" + form, lends.equals(b.figure("IT LENDS")), b.figure("IT LENDS"));
+            check("Lending's four figures: PORTFOLIO is the book" + form, MoneyBench.money(bank.getBook()).equals(b.figure("PORTFOLIO")), b.figure("PORTFOLIO"));
+            check("...ALLOWANCE is the allowance" + form, MoneyBench.money(bank.getAllowance()).equals(b.figure("ALLOWANCE")), b.figure("ALLOWANCE"));
+            check("...PROVISIONS is the year's rate" + form, MoneyBench.rate(bank.provisionRateOverYear()).equals(b.figure("PROVISIONS")), b.figure("PROVISIONS"));
+            check("...LOAN POLICY is the stance's word" + form, lends.equals(b.figure("LOAN POLICY")), b.figure("LOAN POLICY"));
 
             List<String> rows = b.borrowerRows();
             int shown = wide ? owing.size() : Math.min(owing.size(), MoneyBench.BORROWERS_LISTED);
@@ -1803,15 +1955,15 @@ public class MoneyPagesCheck {
             }
 
             // The worst's card: docked beside the panel, a card beside the rows wide; a row pressed docks its own.
-            String title = ", WHAT IT OWES THE BANK";
+            String title = " · BANK DEBT";
             String worst = rows.get(0), other = rows.size() > 1 ? rows.get(1) : null;
             if (wide) {
-                check("the worst borrower's card is in the page's own column, and docks nothing" + form, b.docked() == null && b.words().contains(worst.toUpperCase(java.util.Locale.ROOT) + title), b.docked() + " " + b.words().stream().filter(w -> w.contains("OWES THE BANK")).toList());
+                check("the worst borrower's card is in the page's own column, and docks nothing" + form, b.docked() == null && b.words().contains(worst.toUpperCase(java.util.Locale.ROOT) + title), b.docked() + " " + b.words().stream().filter(w -> w.contains("BANK DEBT")).toList());
             } else {
                 check("the worst borrower's card is docked beside the panel" + form, MoneyBench.LENDING_DOCK.equals(b.docked()) && b.dockedWords().contains(worst.toUpperCase(java.util.Locale.ROOT) + title), String.valueOf(b.docked()));
-                check("...its stage on a scale of three: sound, the share of its firms past the line, shut out" + form, b.dockedWords().containsAll(List.of("1 · sound", "3 · shut out",
-                        String.format("2 · %.0f%% of its firms", bank.getStageTwoShare(worst) * 100))), b.dockedWords().toString());
-                check("...what is set aside for it, and its door to its sector" + form, b.dockedWords().contains(MoneyBench.full(bank.getSectorAllowance(worst))) && b.dockedWords().contains("Its sector"),
+                check("...its stage on a scale of three: sound, the share of its firms past the line, shut out" + form, b.dockedWords().containsAll(List.of("1 · Performing", "3 · Blocked",
+                        String.format("2 · %.0f%% of firms", bank.getStageTwoShare(worst) * 100))), b.dockedWords().toString());
+                check("...what is set aside for it, and its door to its sector" + form, b.dockedWords().contains(MoneyBench.full(bank.getSectorAllowance(worst))) && b.dockedWords().contains("Cash & debt"),
                         b.dockedWords().toString());
             }
             if (other != null) {
@@ -1844,8 +1996,8 @@ public class MoneyPagesCheck {
     /** The map by credit stage: the switch lights the stage-2 sectors' buildings in amber and puts them out; with none in stage 2 it lights nothing. */
     static void mapByStage(Bank bank, String staged) throws Exception {
         b.open("bank/Lending");
-        check("the map is lit by nothing of Lending's until the switch is on", b.pageSet() == null && b.words().contains("Its buildings lit"));
-        check("pressing \"Its buildings lit\" asks the map for a set", b.press("Its buildings lit") && b.pageSet() != null);
+        check("the map is lit by nothing of Lending's until the switch is on", b.pageSet() == null && b.words().contains("Highlight stage 2 borrowers"));
+        check("pressing \"Highlight stage 2 borrowers\" asks the map for a set", b.press("Highlight stage 2 borrowers") && b.pageSet() != null);
         MapBuildings.Lit set = b.pageSet();
         java.util.Set<String> two = stageTwo(bank);
         java.util.Set<Integer> want = new java.util.TreeSet<>(), sound = new java.util.TreeSet<>(), lit = new java.util.TreeSet<>();
@@ -1860,24 +2012,24 @@ public class MoneyPagesCheck {
         check("...its title is the map by credit stage", set != null && MoneyBench.CREDIT_TITLE.equals(set.title()), set == null ? "none" : set.title());
         List<String> legend = b.legendWords();
         check("the legend says which sectors are lit and that the sound ones are not, and draws no stage 3 (the model has none)", legend.contains(MoneyBench.CREDIT_TITLE)
-                && legend.contains("stage 2: the buildings of " + String.join(", ", two)) && legend.contains("stage 1: the rest, unlit") && legend.stream().noneMatch(w -> w.startsWith("stage 3")),
+                && legend.contains("Stage 2 · " + String.join(", ", two)) && legend.contains("Stage 1 · Unmarked") && legend.stream().noneMatch(w -> w.startsWith("Stage 3") || w.startsWith("stage 3")),
                 legend.toString());
         b.open("bank/Its books");
         check("another page of the bank lights nothing", b.pageSet() == null);
         b.open("bank/Lending");
         check("...and Lending lights it again, the switch kept", b.pageSet() != null);
-        check("pressing the switch again puts the set out", b.press("Its buildings lit") && b.pageSet() == null && b.legendWords().isEmpty(), b.legendWords().toString());
+        check("pressing the switch again puts the set out", b.press("Highlight stage 2 borrowers") && b.pageSet() == null && b.legendWords().isEmpty(), b.legendWords().toString());
 
         // With no borrower in stage 2 the switch has nothing to light, and says so.
         change(() -> bank.provide(java.util.Map.of(staged, new double[] {100_000, 1_000_000}), bank.getHouseholdAllowance(), bank.getHouseholdWatchedDebt()));
         check("fixture: no borrower is in stage 2", stageTwo(bank).isEmpty(), stageTwo(bank).toString());
         b.open("bank/Lending");
-        check("with no borrower in stage 2 the switch lights nothing, and the page says so", b.press("Its buildings lit") && b.pageSet() == null && b.legendWords().isEmpty()
-                && b.words().contains("no borrower is in stage 2: nothing is lit"), b.words().toString());
-        b.press("Its buildings lit");
-        check("...and put out again it says what it would do", b.pageSet() == null && b.words().contains("lights the buildings of the borrowers in stage 2 on the map"));
+        check("with no borrower in stage 2 the switch lights nothing, and the page says so", b.press("Highlight stage 2 borrowers") && b.pageSet() == null && b.legendWords().isEmpty()
+                && b.words().contains("No stage 2 borrowers"), b.words().toString());
+        b.press("Highlight stage 2 borrowers");
+        check("...and put out again it says what it would do", b.pageSet() == null && b.words().contains("Map off"));
         b.wide();
-        check("wide the switch is not drawn: a page over the map lights nothing", !b.words().contains("Its buildings lit") && b.pageSet() == null);
+        check("wide the switch is not drawn: a page over the map lights nothing", !b.words().contains("Highlight stage 2 borrowers") && b.pageSet() == null);
         b.panel();
     }
 
@@ -1929,8 +2081,8 @@ public class MoneyPagesCheck {
                         && v[3].contains(MoneyBench.pct2(market.getPolicyRate())) && v[3].contains(MoneyBench.rate(g.getExpectedInflation())), v[3]);
                 check("the four figures say inflation, trust, the dial and the real rate" + at + form, words.contains(MoneyBench.rate(px.inflation())) && words.contains(MoneyBench.trust(e.getCredibility()))
                         && words.contains(MoneyBench.pct2(market.getPolicyRate())) && words.contains(MoneyBench.points(g.realPolicyRate())));
-                check("...and every line the Inflation & trust page had stands on the card" + at + form, says(words, "The target it aims for", "Off the target, in points", "What people expect, a year",
-                        "Inflation smoothed over a year", "The real rate", "The real rate against the world's", MoneyBench.rate(e.getSmoothedInflation()),
+                check("...and every line the Inflation & trust page had stands on the card" + at + form, says(words, "Inflation target", "Gap (points)", "Expected annual inflation",
+                        "Smoothed annual inflation", "Real rate", "Real rate vs world", MoneyBench.rate(e.getSmoothedInflation()),
                         MoneyBench.points(g.realRateDifferential())));
             }
             change(() -> px.restore(prices));
@@ -1938,18 +2090,18 @@ public class MoneyPagesCheck {
             if (wide) b.wide();
             List<String> words = b.words();
             String eq = Danger.equity(cb);
-            String eqWords = "equity " + MoneyBench.money(cb.equity()) + (cb.totalAssets() > 0 ? ", " + MoneyBench.share1(cb.equity() / cb.totalAssets()) + " of what it holds" : ", it holds nothing");
-            check("its sheet and its month are three lines: what it holds, what it owes and its month, each the model's" + form, says(words, "It holds", "It owes: M0", "Its month",
+            String eqWords = "Equity " + MoneyBench.money(cb.equity()) + (cb.totalAssets() > 0 ? " · " + MoneyBench.share1(cb.equity() / cb.totalAssets()) + " of assets" : " · No assets");
+            check("its sheet and its month are three lines: what it holds, what it owes and its month, each the model's" + form, says(words, "Assets", "Liabilities · M0", "Net profit",
                     MoneyBench.money(cb.totalAssets()), MoneyBench.money(cb.m0()), MoneyBench.moved(cb.getStruckProfit())), words.toString());
             check("...its equity is at its head, the model's" + form, words.contains(eqWords), eqWords);
-            check("four doors for its other pages: its dials, its books and its history, each with its headline" + form, says(words, "The dials", "Its books", "History", "the rule, the target, the currency",
-                    "its income, its sheet, money", "the rate, prices, trust", CityCalendar.formatShort(g.getMonth())), words.toString());
+            check("four doors for its other pages: its dials, its books and its history, each with its headline" + form, says(words, "The dials", "Its books", "History", "Policy rate",
+                    "Total assets", "Latest month", CityCalendar.formatShort(g.getMonth())), words.toString());
             double[] poor = cb.toSaveArray().clone();
             poor[CURRENCY] += Math.max(0, cb.equity()) + 1000;
             Runnable back = put(cb, poor);
             b.open("central/Overview");
             if (wide) b.wide();
-            String owed = "equity " + MoneyBench.money(cb.equity()) + (cb.totalAssets() > 0 ? ", " + MoneyBench.share1(cb.equity() / cb.totalAssets()) + " of what it holds" : ", it holds nothing");
+            String owed = "Equity " + MoneyBench.money(cb.equity()) + (cb.totalAssets() > 0 ? " · " + MoneyBench.share1(cb.equity() / cb.totalAssets()) + " of assets" : " · No assets");
             check("...an equity under nothing is red, by Danger.equity" + form, cb.equity() < 0 && MoneyBench.BAD.equals(Danger.equity(cb)) && b.tonesOf(owed).contains(MoneyBench.BAD), owed);
             change(back);
             check("...and over nothing it is not red" + form, Danger.equity(cb).equals(eq) && !b.tonesOf(eqWords).contains(MoneyBench.BAD));
@@ -1958,8 +2110,8 @@ public class MoneyPagesCheck {
             b.open("central/Overview");
             if (wide) b.wide();
             words = b.words();
-            check("the six cells: the rate, the target, how strictly, the term paper, what it lends the city and the currency" + form, says(words, "THE POLICY RATE", "THE TARGET", "HOW STRICTLY", "THE TERM PAPER",
-                    "LENDS THE CITY", "THE CURRENCY", MoneyBench.pct2(market.getPolicyRate()), DebtManager.targetWords(target), market.getStrictness().words, MoneyBench.share(cb.getTargetShare()),
+            check("the six cells: the rate, the target, how strictly, the term paper, what it lends the city and the currency" + form, says(words, "THE POLICY RATE", "INFLATION TARGET", "STRICTNESS", "BOND TARGET",
+                    "ADVANCES", "CURRENCY", MoneyBench.pct2(market.getPolicyRate()), DebtManager.targetWords(target), market.getStrictness().words, MoneyBench.share(cb.getTargetShare()),
                     fx.getRegime().words), words.toString());
             String lends = MoneyBench.money(cb.getAdvancesToTreasury()) + " of " + MoneyBench.money(cb.ceiling());
             check("...it lends the city " + lends + " against its ceiling, " + MoneyBench.months(cb.getAdvancesCeilingMonths()) + " of revenue" + form,
@@ -1973,10 +2125,12 @@ public class MoneyPagesCheck {
             if (wide) b.wide();
             String full = MoneyBench.money(cb.getAdvancesToTreasury()) + " of " + MoneyBench.money(cb.ceiling());
             check("...at its ceiling it is red, by Danger.advances" + form, cb.ceilingBound() && MoneyBench.BAD.equals(Danger.advances(cb)) && b.tonesOf(full).contains(MoneyBench.BAD), full);
+            check("treasury advances are labelled separately from the amount" + form,
+                    b.words().stream().anyMatch(s -> s.contains("Treasury advances " + MoneyBench.money(cb.getAdvancesToTreasury()))), full);
             change(unlent);
             change(() -> cb.setAdvancesCeilingMonths(months));
-            for (String[] door : new String[][] {{"THE POLICY RATE", MoneyBench.RATE}, {"THE TARGET", MoneyBench.TARGET}, {"HOW STRICTLY", MoneyBench.STRICT}, {"THE TERM PAPER", MoneyBench.HOLDINGS},
-                    {"LENDS THE CITY", MoneyBench.ADVANCES}, {"THE CURRENCY", MoneyBench.CURRENCY}}) {
+            for (String[] door : new String[][] {{"THE POLICY RATE", MoneyBench.RATE}, {"INFLATION TARGET", MoneyBench.TARGET}, {"STRICTNESS", MoneyBench.STRICT}, {"BOND TARGET", MoneyBench.HOLDINGS},
+                    {"ADVANCES", MoneyBench.ADVANCES}, {"CURRENCY", MoneyBench.CURRENCY}}) {
                 b.open("central/Overview");
                 if (wide) b.wide();
                 b.frame.pageButton(door[0]);
@@ -1992,10 +2146,10 @@ public class MoneyPagesCheck {
             if (wide) check("Money is a card of the wide page's own column, and docks nothing", b.docked() == null && words.contains("MONEY"), String.valueOf(b.docked()));
             else check("Money is docked beside the panel, and is no card of the page", MoneyBench.CENTRAL_DOCK.equals(b.docked()) && b.dockedWords().contains("MONEY") && !words.contains("MONEY"), String.valueOf(b.docked()));
             check("...what the public holds, what it has made and the month's M0 moved are the model's" + form, says(money, MoneyBench.money(g.getM2()), MoneyBench.money(cb.m0()), MoneyBench.moved(cb.getM0Moved()),
-                    "WHAT THE PUBLIC HOLDS", "M0 THIS MONTH"), money.toString());
+                    "MONEY SUPPLY · M2", "M0 THIS MONTH"), money.toString());
             check("...M0 made and destroyed are the money statement's own" + form, says(money, "Made", "Destroyed", MoneyBench.moved(t.now(CentralBankStatements.M_MADE)),
                     MoneyBench.moved(t.now(CentralBankStatements.M_DESTROYED)),
-                    "Since founding: printed for the treasury " + MoneyBench.money(cb.getPrintedLifetime()) + ", remitted to it " + MoneyBench.money(cb.getRemittedLifetime()) + "."), money.toString());
+                    "Since founding · Treasury advances " + MoneyBench.money(cb.getPrintedLifetime()) + " · Remitted " + MoneyBench.money(cb.getRemittedLifetime())), money.toString());
             check("...and the Money page itself stays, as the Money part of the central bank's Its books, one page of it" + form, KeptBench.centralPages().contains("Its books") && !KeptBench.centralPages().contains("Money") && b.pages().contains(MoneyBench.BOOKS_PAGE) && b.pages().contains(MoneyBench.STATEMENT));
             if (wide) b.panel();
         }
@@ -2027,14 +2181,14 @@ public class MoneyPagesCheck {
             String[] v = b.dialsVerdict();
             List<String> words = b.words();
             double rule = market.ruleRate(px.ruleInflation());
-            check("the verdict says who holds the dial and the rule's rate as the model has them" + form, v[0].startsWith(market.isAutopilot() ? "The rule holds" : "You hold") && words.contains(v[0])
-                    && v[2].equals(market.isAutopilot() ? "by the rule" : "by hand") && v[3].contains(MoneyBench.rate(rule)) && v[3].contains(MoneyBench.rate(Math.abs(px.inflation()))), v[0] + " | " + v[3]);
+            check("the verdict says who holds the dial and the rule's rate as the model has them" + form, v[0].startsWith(market.isAutopilot() ? "Automatic" : "Manual") && words.contains(v[0])
+                    && v[2].equals(market.isAutopilot() ? "automatic" : "manual") && v[3].contains(MoneyBench.rate(rule)) && v[3].contains(MoneyBench.rate(Math.abs(px.inflation()))), v[0] + " | " + v[3]);
             check("...with every rate in the city on one line under it: the dial's own mark" + form, words.contains("dial " + MoneyBench.pct2(market.getPolicyRate())) && b.dialInView(MoneyBench.VERDICT), words.toString());
             // The market's path: where it expects the dial, as Finances' card said it.
             List<String> path = wide ? b.cardWords(MoneyBench.EXPECT) : b.dockedWords();
             if (wide) check("the market's path is a card of the wide page's own column, and docks nothing", b.docked() == null && !path.isEmpty(), String.valueOf(b.docked()));
-            else check("the market's path is docked beside the panel, and is no card of the page", MoneyBench.DIALS_DOCK.equals(b.docked()) && !words.contains("WHAT THE MARKET EXPECTS OF THE DIAL"), String.valueOf(b.docked()));
-            check("...the dial today, in a year, in five and where it settles are the model's, the rule's rate and what that says" + form, says(path, "WHAT THE MARKET EXPECTS OF THE DIAL", MoneyBench.pct2(market.getPolicyRate()),
+            else check("the market's path is docked beside the panel, and is no card of the page", MoneyBench.DIALS_DOCK.equals(b.docked()) && !words.contains("EXPECTED POLICY RATE"), String.valueOf(b.docked()));
+            check("...the dial today, in a year, in five and where it settles are the model's, the rule's rate and what that says" + form, says(path, "EXPECTED POLICY RATE", MoneyBench.pct2(market.getPolicyRate()),
                     MoneyBench.pct2(market.expectedDialIn(12)), MoneyBench.pct2(market.expectedDialIn(60)), MoneyBench.pct2(market.settledDial()), MoneyBench.pct2(market.ruleNow()),
                     MoneyBench.expectWords(market, g.getCredibility())), path.toString());
             check("the regime is the model's: the five ways, the one in force lit" + form, b.chips(MoneyBench.CURRENCY, null).contains("*" + now.words) && b.chips(MoneyBench.CURRENCY, null).size() == ForeignAccounts.Regime.values().length,
@@ -2058,7 +2212,7 @@ public class MoneyPagesCheck {
 
         // Currency reform: a row with its confirm and a preview struck by Game.afterReform().
         b.open(MoneyBench.DIALS);
-        check("fixture: before prices have risen tenfold the reform says it is not yet", !g.canReformCurrency() && b.cardWords(MoneyBench.REFORM).stream().anyMatch(w -> w.startsWith("Not yet:")),
+        check("fixture: before prices have risen tenfold the reform says it is not yet", !g.canReformCurrency() && b.cardWords(MoneyBench.REFORM).stream().anyMatch(w -> w.equals("Locked until 10× founding prices")),
                 b.cardWords(MoneyBench.REFORM).toString());
         double[] risen = prices.clone();
         int seen = (int) Math.round(prices[MONTHS_SEEN]);
@@ -2075,7 +2229,7 @@ public class MoneyPagesCheck {
                 b.open(MoneyBench.DIALS);
                 if (wide) b.wide();
                 b.dropStaged();
-                check("with none picked the row asks which, and nothing is struck" + form, b.cardWords(MoneyBench.REFORM).stream().anyMatch(w -> w.startsWith("Pick how many of today's")), b.cardWords(MoneyBench.REFORM).toString());
+                check("with none picked the row asks which, and nothing is struck" + form, b.cardWords(MoneyBench.REFORM).stream().anyMatch(w -> w.equals("Old units per new unit")), b.cardWords(MoneyBench.REFORM).toString());
                 b.chip(MoneyBench.REFORM, null, MoneyBench.factor(f));
                 List<String> row = b.cardWords(MoneyBench.REFORM);
                 String at = " at " + MoneyBench.factor(f) + form;
@@ -2189,8 +2343,8 @@ public class MoneyPagesCheck {
         check("the Picture is on show, with its jump chips and its three parts, and no statement row" + form, !b.statementView() && words.containsAll(MoneyBench.CB_PICTURE_JUMPS)
                 && words.contains("ITS PROFIT") && words.contains("ITS SHEET") && words.contains("MONEY MADE AND DESTROYED") && b.rowIds().isEmpty(), words.toString());
         // The ratios are the old pages' own; in the panel a ratio of nothing is left out, as it was.
-        Object[][] ratios = {{"Return on its assets", cb.getStruckProfit()}, {"Equity, of its assets", cb.equity()}, {"Made, of the M0 it opened with", cb.getIssued()},
-            {"Destroyed, of the M0 it opened with", cb.getRetired()}, {"M0 moved by", cb.getM0Moved()}, {"Reserves, of M0", cb.getReserves()}};
+        Object[][] ratios = {{"Return on assets", cb.getStruckProfit()}, {"Equity / assets", cb.equity()}, {"Created / opening M0", cb.getIssued()},
+            {"Retired / opening M0", cb.getRetired()}, {"Net money creation", cb.getM0Moved()}, {"Reserves / M0", cb.getReserves()}};
         String missing = "";
         for (Object[] r : ratios) {
             boolean there = wide || !Money.nothing((double) r[1]);
@@ -2199,8 +2353,8 @@ public class MoneyPagesCheck {
         check("the old pages' ratios are on the Picture, each of what the model holds" + form, missing.isEmpty(), missing);
         check("the money's cards are on the Picture: M0 in its parts, M2 against M0, what the public holds, since founding" + form, words.contains("M0 IN ITS PARTS") && words.contains("M2 AGAINST M0")
                 && words.contains("WHAT THE PUBLIC HOLDS - M2") && words.contains("SINCE FOUNDING"), words.toString());
-        check("...with M2 and M0 as the model has them" + form, MoneyBench.money(g.getM2()).equals(b.figure("M2: what the public holds")) && MoneyBench.money(cb.m0()).equals(b.figure("M0")),
-                b.figure("M2: what the public holds") + " " + b.figure("M0"));
+        check("...with M2 and M0 as the model has them" + form, MoneyBench.money(g.getM2()).equals(b.figure("Money supply · M2")) && MoneyBench.money(cb.m0()).equals(b.figure("M0")),
+                b.figure("Money supply · M2") + " " + b.figure("M0"));
     }
 
     /** The Statement: the three statements, each row the statement keeps drawn with today's figure, each against its comparison, and the lines at nothing. */
@@ -2231,7 +2385,7 @@ public class MoneyPagesCheck {
             for (String id : kept) {
                 SectorStatements.Row r = t.row(id);
                 List<String> row = b.rowWords(id);
-                int at = row.indexOf(r.label());
+                int at = row.indexOf(expectedCaption(r));
                 if (r.kind() == SectorStatements.Kind.HEAD) continue;
                 String now = MoneyBench.figure(t, r.now());
                 if (!(at >= 0 && at + 1 < row.size() && row.get(at + 1).equals(now))) { wrong++; first = id + " " + row + " now " + now; }
@@ -2308,18 +2462,18 @@ public class MoneyPagesCheck {
             if (wide) b.wide();
             check("fixture: half their book is insured mortgages and a fifth is not" + form, Math.abs(bank.getCardBook() + bank.getHomeMortgageBook() - book) < 1e-6 * book
                     && bank.getHomeMortgageBook() > bank.getInsuredHomeMortgageBook() && bank.getCardBook() > 0);
-            check("Lending says what is owed on credit lines" + form, MoneyBench.full(bank.getCardBook()).equals(after("...on their credit lines")), after("...on their credit lines"));
-            check("...on homes", MoneyBench.full(bank.getHomeMortgageBook()).equals(after("...on their homes")), after("...on their homes"));
-            check("...and what of it is insured", MoneyBench.full(bank.getInsuredHomeMortgageBook()).equals(after("...insured by the city")), after("...insured by the city"));
-            check("...and the card is not of credit lines alone", b.words().contains("owed on their credit lines and their homes"));
-            String note = "What the households owe: " + MoneyBench.full(bank.getCardBook()) + " on their credit lines and " + MoneyBench.full(bank.getHomeMortgageBook())
-                    + " on their homes, " + MoneyBench.full(bank.getInsuredHomeMortgageBook()) + " of that insured by the city.";
+            check("Lending says what is owed on credit lines" + form, MoneyBench.full(bank.getCardBook()).equals(after("Credit lines")), after("Credit lines"));
+            check("...on homes", MoneyBench.full(bank.getHomeMortgageBook()).equals(after("Mortgage debt")), after("Mortgage debt"));
+            check("...and what of it is insured", MoneyBench.full(bank.getInsuredHomeMortgageBook()).equals(after("City-insured mortgages")), after("City-insured mortgages"));
+            check("...and the card is not of credit lines alone", b.words().contains("Credit lines and mortgages"));
+            String note = "Credit lines " + MoneyBench.full(bank.getCardBook()) + " · Mortgages " + MoneyBench.full(bank.getHomeMortgageBook())
+                    + " · City-insured portion " + MoneyBench.full(bank.getInsuredHomeMortgageBook());
             sheetNote(wide, note, "the two parts and what of them is insured", form);
             change(() -> bank.setHomeMortgageBook(0, 0));
             b.open("bank/Lending");
-            check("with no home loan it is of credit lines alone, and has no line of them" + form, b.words().contains("owed on their credit lines")
-                    && b.words().stream().noneMatch(w -> w.startsWith("...on their") || w.equals("...insured by the city")));
-            if (wide) sheetNote(true, "What the households owe on their credit lines.", "the credit lines alone", form);
+            check("with no home loan it is of credit lines alone, and has no line of them" + form, b.words().contains("Credit lines only")
+                    && b.words().stream().noneMatch(w -> w.equals("Credit lines") || w.equals("Mortgage debt") || w.equals("City-insured mortgages")));
+            if (wide) sheetNote(true, "Household credit lines", "the credit lines alone", form);
             if (wide) b.panel();
         }
         change(() -> bank.setHomeMortgageBook(insured, all - insured));
@@ -2332,7 +2486,7 @@ public class MoneyPagesCheck {
     static void sheetNote(boolean wide, String note, String what, String form) throws Exception {
         if (!wide) {
             b.open("bank/Its books/statement");
-            check("the panel's statement names the families' line as its key does" + form, b.words().contains("Lent to the families")
+            check("the panel's statement names the families' line as its key does" + form, b.rowWords(SectorStatements.sheetId(Bank.Sheet.FAMILIES)).contains("Household loans")
                     && !b.words().contains("The families' credit lines"), families());
             return;
         }
@@ -2342,7 +2496,7 @@ public class MoneyPagesCheck {
         b.open("bank/Its books/statement");
         b.wide();
         b.openFold("sheet:statement");
-        boolean opened = !b.inPanel(), pressed = opened && b.pressLine("Lent to the families");
+        boolean opened = !b.inPanel(), pressed = opened && b.pressLine("Household loans");
         check("the wide sheet's line of the families opens on " + what, pressed && b.words().contains(note), opened + " " + pressed + " " + families());
     }
 
@@ -2359,7 +2513,7 @@ public class MoneyPagesCheck {
     /* ===== 17. the families' two books on Lending (HO5) ===== */
 
     /** The two cards' titles on Lending, and the caption under the big figure of each (BankScreen.cardBookCard(), mortgageBookCard()). */
-    static final String CARDS = "THE FAMILIES' CARDS", CARDS_OWED = "owed on the families' cards", MORTGAGES = "THE FAMILIES' MORTGAGES", MORTGAGES_OWED = "owed on the families' homes";
+    static final String CARDS = "CREDIT CARDS", CARDS_OWED = "Card balance", MORTGAGES = "HOME MORTGAGES", MORTGAGES_OWED = "Mortgage balance";
 
     /** A figure over this is something on any card; one under SAME is nothing; between, the card's own line of nothing decides and this check asserts only the words of the line if it is drawn. */
     static final double SOMETHING = .01;
@@ -2386,42 +2540,42 @@ public class MoneyPagesCheck {
     /** The card's lines as the view's figures give them. */
     static List<Say> cardSays(HousingView.Credit k) {
         return List.of(
-                new Say("Its rate today", Money.ratePerYear(k.cardRate()) + " · the cap " + Money.ratePct(k.cardCap()), Shows.ALWAYS, 1, true),
-                new Say("Late on their minimums", MoneyBench.full(k.cardLate()) + " · " + Money.share1(k.lateShare()) + " of the book", Shows.WORDS, k.cardLate(), true),
-                new Say("Set aside against it", MoneyBench.full(k.cardAllowance()), Shows.MONEY, k.cardAllowance(), true),
+                new Say("Card rate", Money.ratePerYear(k.cardRate()) + " · Cap " + Money.ratePct(k.cardCap()), Shows.ALWAYS, 1, true),
+                new Say("Late minimum payments", MoneyBench.full(k.cardLate()) + " · " + Money.share1(k.lateShare()) + " of balances", Shows.WORDS, k.cardLate(), true),
+                new Say("Card allowance", MoneyBench.full(k.cardAllowance()), Shows.MONEY, k.cardAllowance(), true),
                 new Say("Drawn this month", MoneyBench.full(k.cardDrawn()), Shows.MONEY, k.cardDrawn(), true),
                 new Say("Repaid this month", MoneyBench.full(k.cardRepaid()), Shows.MONEY, k.cardRepaid(), true),
-                new Say("Discharged in bankruptcy this month", MoneyBench.full(k.chargedOff()), Shows.ABOVE, k.chargedOff(), true));
+                new Say("Bankruptcy discharges this month", MoneyBench.full(k.chargedOff()), Shows.ABOVE, k.chargedOff(), true));
     }
 
     /** ...and the mortgage book's. */
     static List<Say> mortgageSays(HousingView.Credit k, HousingView.Owning o) {
         return List.of(
                 new Say("Insured by the city", MoneyBench.full(k.insuredBook()), Shows.MONEY, k.insuredBook(), false),
-                new Say("Not insured", MoneyBench.full(k.uninsuredBook()), Shows.MONEY, k.uninsuredBook(), true),
-                new Say("Owed by the owners", MoneyBench.full(o.owed()), Shows.MONEY, o.owed(), true),
-                new Say("Owed on homes for sale", MoneyBench.full(k.cohortsOwe()), Shows.MONEY, k.cohortsOwe(), true),
-                new Say("Its rate", Money.ratePerYear(o.bookRate()), Shows.ALWAYS, 1, true),
+                new Say("Uninsured", MoneyBench.full(k.uninsuredBook()), Shows.MONEY, k.uninsuredBook(), true),
+                new Say("Owner balances", MoneyBench.full(o.owed()), Shows.MONEY, o.owed(), true),
+                new Say("Homes for sale", MoneyBench.full(k.cohortsOwe()), Shows.MONEY, k.cohortsOwe(), true),
+                new Say("Average rate", Money.ratePerYear(o.bookRate()), Shows.ALWAYS, 1, true),
                 new Say("Loan to value", Money.share1(o.loanToValue()), Shows.ABOVE, o.homeValue(), true),
-                new Say("Homes behind", MoneyBench.homeCount(o.homesBehind()) + " · " + Money.share1(o.behindShare()), Shows.WORDS, o.homesBehind(), true),
+                new Say("Homes in arrears", MoneyBench.homeCount(o.homesBehind()) + " · " + Money.share1(o.behindShare()), Shows.WORDS, o.homesBehind(), true),
                 new Say("In arrears", MoneyBench.full(o.arrears()), Shows.MONEY, o.arrears(), true),
-                new Say("Lent on homes this month", MoneyBench.full(k.lent()), Shows.DESK, k.lent(), true),
-                new Say("Repaid on homes this month", MoneyBench.full(k.repaid()), Shows.DESK, k.repaid(), true),
-                new Say("Interest on homes this month", MoneyBench.full(k.interest()), Shows.DESK, k.interest(), true),
-                new Say("Homes sold in default this month", MoneyBench.homeCount(k.defaultsSold()), Shows.COUNT, k.defaultsSold(), true),
-                new Say("Lost on homes not insured", MoneyBench.full(k.writtenOff()), Shows.DESK, k.writtenOff(), true),
-                new Say("Claimed from the city's insurance", MoneyBench.full(k.claimed()), Shows.DESK, k.claimed(), true));
+                new Say("Mortgages issued this month", MoneyBench.full(k.lent()), Shows.DESK, k.lent(), true),
+                new Say("Mortgage repayments this month", MoneyBench.full(k.repaid()), Shows.DESK, k.repaid(), true),
+                new Say("Mortgage interest this month", MoneyBench.full(k.interest()), Shows.DESK, k.interest(), true),
+                new Say("Default sales this month", MoneyBench.homeCount(k.defaultsSold()), Shows.COUNT, k.defaultsSold(), true),
+                new Say("Uninsured losses", MoneyBench.full(k.writtenOff()), Shows.DESK, k.writtenOff(), true),
+                new Say("City insurance claims", MoneyBench.full(k.claimed()), Shows.DESK, k.claimed(), true));
     }
 
     /** The mortgage card's two lines of words with no label of their own: a new loan's two rates, and under the loan to value what it divides, the debt on the homes standing over what they are worth. */
     static void mortgageLinesSaid(String state, String form, List<String> card, HousingView.Homes h) {
-        String rates = "· a new loan today: " + Money.ratePerYear(h.market().rateInsured()) + " insured, " + Money.ratePerYear(h.market().rateUninsured()) + " not";
+        String rates = "New loan · Insured " + Money.ratePerYear(h.market().rateInsured()) + " · Uninsured " + Money.ratePerYear(h.market().rateUninsured());
         check("the families' mortgages say a new loan's two rates as the view has them" + state + form, card.contains(rates), rates + " in " + card);
-        String worth = MoneyBench.money(h.owning().owedOnStanding()) + " owed on homes worth " + MoneyBench.money(h.owning().homeValue());
+        String worth = MoneyBench.money(h.owning().owedOnStanding()) + " owed · Home value " + MoneyBench.money(h.owning().homeValue());
         if (h.owning().homeValue() > 0)
             check("...and under the loan to value, the debt on the homes standing and what they are worth" + state + form, card.contains(worth), worth + " in " + card);
         else
-            check("...and with no home worth anything, no loan to value and no worth under it" + state + form, card.stream().noneMatch(w -> w.contains(" owed on homes worth ")), String.valueOf(card));
+            check("...and with no home worth anything, no loan to value and no worth under it" + state + form, card.stream().noneMatch(w -> w.contains(" owed · Home value ")), String.valueOf(card));
     }
 
     /** The words of a card: from its title to the next card's (or the page's end). */
@@ -2464,7 +2618,7 @@ public class MoneyPagesCheck {
         check("Lending carries both titles, the cards' and the mortgages'" + state + form, page.contains(CARDS) && page.contains(MORTGAGES) && page.indexOf(CARDS) < page.indexOf(MORTGAGES),
                 page.contains(CARDS) + " " + page.contains(MORTGAGES));
         cardSaid("the families' cards", state, form, wide, page, cardWords(page, CARDS, MORTGAGES), CARDS_OWED, MoneyBench.money(k.cardBook()), cardSays(k));
-        List<String> mortgages = cardWords(page, MORTGAGES, SOLD, "SET ASIDE", "WRITTEN OFF");
+        List<String> mortgages = cardWords(page, MORTGAGES, SOLD, "LOAN LOSS ALLOWANCE", "WRITE-OFFS");
         cardSaid("the families' mortgages", state, form, wide, page, mortgages, MORTGAGES_OWED, MoneyBench.money(k.mortgageBook()), mortgageSays(k, h.owning()));
         mortgageLinesSaid(state, form, mortgages, h);
     }
@@ -2545,12 +2699,12 @@ public class MoneyPagesCheck {
     /* ===== 18. the loans the bank sold, on Lending (LP1) ===== */
 
     /** The card's title and the caption under its big figure (BankScreen.soldLoansCard()). */
-    static final String SOLD = "LOANS THE BANK SOLD", SOLD_OWED = "still owed to the buyers of what it sold";
+    static final String SOLD = "LOANS SOLD", SOLD_OWED = "Due to buyers";
 
     /** What the card's line of words says of a kind of loan whose buyers stay away (appetite nothing), or take less (BankScreen.buyersSay()). */
-    static String away(String loans) { return "Buyers of " + loans + " are staying away: their defaults are running past half again what they are used to"; }
+    static String away(String loans) { return "Demand · " + loans + " · No buyers · Expected defaults ≥ 150% of normal"; }
 
-    static String less(String loans) { return "Buyers of " + loans + " are taking less: their defaults are running above what they are used to"; }
+    static String less(String loans) { return "Demand · " + loans + " · Reduced · Expected defaults above normal"; }
 
     /** What a state of the bank adds (thousands): a balance of each kind held by each buyer (the fund's, and half of it abroad's), and the month's sale, gain, servicing, interest passed on and losses borne. */
     static final double SOLD_BALANCE = 40, SOLD_FOR = 25, SOLD_GAIN = 2, SOLD_SERVICING = 1, SOLD_PASSED = 3, SOLD_LOSSES = .5;
@@ -2561,16 +2715,16 @@ public class MoneyPagesCheck {
         double insured = s.soldBalance(LoanPackage.Kind.INSURED), uninsured = s.soldBalance(LoanPackage.Kind.UNINSURED), cards = s.soldBalance(LoanPackage.Kind.CARDS);
         double fund = s.heldBy(LoanPackage.Buyer.FUND), abroad = s.heldBy(LoanPackage.Buyer.ABROAD);
         return List.of(
-                new Say("Owed on insured mortgages", MoneyBench.full(insured), Shows.MONEY, insured, true),
-                new Say("Owed on uninsured mortgages", MoneyBench.full(uninsured), Shows.MONEY, uninsured, true),
-                new Say("Owed on cards", MoneyBench.full(cards), Shows.MONEY, cards, true),
-                new Say("Held by the city's fund", MoneyBench.full(fund), Shows.MONEY, fund, true),
-                new Say("Held by investors abroad", MoneyBench.full(abroad), Shows.MONEY, abroad, true),
-                new Say("Sold this month, for", MoneyBench.full(s.proceedsAll()), Shows.MONEY, s.proceedsAll(), true),
-                new Say("Gain on this month's sales", MoneyBench.full(bank.getPackageGains()), Shows.MONEY, bank.getPackageGains(), true),
-                new Say("Servicing earned this month", MoneyBench.full(bank.getServicingFees()), Shows.MONEY, bank.getServicingFees(), true),
-                new Say("Interest passed on this month", MoneyBench.full(bank.getPassedInterest()), Shows.MONEY, bank.getPassedInterest(), true),
-                new Say("Losses the buyers bore this month", MoneyBench.full(bank.getPassedLosses()), Shows.MONEY, bank.getPassedLosses(), true));
+                new Say("Insured mortgages sold", MoneyBench.full(insured), Shows.MONEY, insured, true),
+                new Say("Uninsured mortgages sold", MoneyBench.full(uninsured), Shows.MONEY, uninsured, true),
+                new Say("Card debt sold", MoneyBench.full(cards), Shows.MONEY, cards, true),
+                new Say("Fund holdings", MoneyBench.full(fund), Shows.MONEY, fund, true),
+                new Say("Foreign holdings", MoneyBench.full(abroad), Shows.MONEY, abroad, true),
+                new Say("Sale proceeds this month", MoneyBench.full(s.proceedsAll()), Shows.MONEY, s.proceedsAll(), true),
+                new Say("Gain on sales this month", MoneyBench.full(bank.getPackageGains()), Shows.MONEY, bank.getPackageGains(), true),
+                new Say("Servicing fees this month", MoneyBench.full(bank.getServicingFees()), Shows.MONEY, bank.getServicingFees(), true),
+                new Say("Interest transferred this month", MoneyBench.full(bank.getPassedInterest()), Shows.MONEY, bank.getPassedInterest(), true),
+                new Say("Buyer losses this month", MoneyBench.full(bank.getPassedLosses()), Shows.MONEY, bank.getPassedLosses(), true));
     }
 
     /** The bank's month lines with LP1's four set: they are the last four of Bank.monthLinesToSave(), and a fixture line below says so if a later line moves them. */
@@ -2598,7 +2752,7 @@ public class MoneyPagesCheck {
         double most = Math.max(Math.max(s.soldBalanceAll(), s.proceedsAll()), Math.max(bank.getServicingFees(), Math.max(bank.getPassedInterest(), bank.getPassedLosses())));
         boolean drawn = page.contains(SOLD);
         if (most < SAME) {
-            check("Lending draws no card of the loans sold, from a bank that has sold none" + state + form, !drawn && !page.contains(SOLD_OWED) && page.stream().noneMatch(w -> w.startsWith("Buyers of ")),
+            check("Lending draws no card of the loans sold, from a bank that has sold none" + state + form, !drawn && !page.contains(SOLD_OWED) && page.stream().noneMatch(w -> w.startsWith("Demand · ")),
                     drawn + " " + most);
             return;
         }
@@ -2608,11 +2762,11 @@ public class MoneyPagesCheck {
         } else {
             check("Lending draws the card of the loans the bank sold, which has something to say" + state + form, drawn, String.valueOf(most));
         }
-        List<String> card = cardWords(page, SOLD, "SET ASIDE", "WRITTEN OFF");
+        List<String> card = cardWords(page, SOLD, "LOAN LOSS ALLOWANCE", "WRITE-OFFS");
         out.println("  the card as drawn" + state + form + ": " + card);
         int at = page.indexOf(SOLD);
-        check("...under the families' books and over what is set aside" + state + form, at > Math.max(page.indexOf(CARDS), page.indexOf(MORTGAGES)) && at < page.lastIndexOf("SET ASIDE"),
-                page.indexOf(CARDS) + " " + page.indexOf(MORTGAGES) + " " + at + " " + page.lastIndexOf("SET ASIDE"));
+        check("...under the families' books and over what is set aside" + state + form, at > Math.max(page.indexOf(CARDS), page.indexOf(MORTGAGES)) && at < page.lastIndexOf("LOAN LOSS ALLOWANCE"),
+                page.indexOf(CARDS) + " " + page.indexOf(MORTGAGES) + " " + at + " " + page.lastIndexOf("LOAN LOSS ALLOWANCE"));
         double kinds = 0, holders = 0, proceeds = 0;
         for (LoanPackage.Kind k : LoanPackage.Kind.values()) { kinds += s.soldBalance(k); proceeds += s.proceeds(k); }
         for (LoanPackage.Buyer who : LoanPackage.Buyer.values()) holders += s.heldBy(who);
@@ -2721,10 +2875,10 @@ public class MoneyPagesCheck {
         {MoneyBench.GOODS, "Each good's gap", "details ▾  each good's gap"}, {MoneyBench.PARTNERS, "Each nation's money", ""}, {MoneyBench.THE_RATE, "The rule the rate follows", "details ▾  the rule the rate follows"},
         {MoneyBench.RESERVES, "The move this month", "details ▾  the eight over the years"}, {MoneyBench.RESERVES, "The two claims", "details ▾  the two claims"},
         {"trade/nation", "# more goods, and each good's bars", "details ▾  # more goods"}, 
-        {"bank/Lending", "the businesses one by one", "details ▾  the businesses' bonds it holds"},
-        {"bank/Funding", "what is banked", "details ▾  what is banked"},
-        {"bank/Its books/statement", "its capital, against", "details ▾  its capital, against"}, {"bank/Its books", "the order book", ""},
-        {"bonds", "All ", ""}};
+        {"bank/Lending", "Borrowers, risk and bonds", "details ▾  Corporate bond holdings"},
+        {"bank/Funding", "Funding and branches", "details ▾  Funding and branches"},
+        {"bank/Its books/statement", "Capital, payouts and ownership", "details ▾  Capital, payouts and ownership"}, {"bank/Its books", "Order book · Bids and asks", ""},
+        {"bonds", "# bonds · Prices and holders", ""}, {"bonds", "One bond · Price and holders", ""}};
 
     static void trade() throws Exception {
         ForeignAccounts fx = g.getForeignAccounts();
@@ -2811,6 +2965,15 @@ public class MoneyPagesCheck {
                 String fold = w[2].replace("#", n);
                 check("...it opens the page wide" + (fold.isEmpty() ? "" : ", its table on show"), shut && opened && (fold.isEmpty() || words.stream().anyMatch(x -> x.startsWith(fold))),
                         words.stream().filter(x -> x.startsWith("details")).toList().toString());
+                if (page.equals("bank/Lending"))
+                    check("pricing assumptions stay visible beside the quote table", words.contains("Prime term")
+                            && words.contains(Bank.PRIME_TERM_MONTHS + " months") && words.contains("Loss given default")
+                            && words.contains("Required return") && words.contains("Expected losses in prime"), words.toString());
+                if (page.equals("bank/Its books/statement"))
+                    check("the statement retains the payout limits and the rescue-share exception",
+                            words.contains("Listed rescue shares · Manual sales only") && words.contains("+ 1/12 of excess monthly")
+                            && words.contains(Bank.RESTORATION_MONTHS + " months at or above minimum")
+                            && words.contains(String.format("%.0f%% of net profit", Bank.PAYOUT_IN_BAND * 100)), words.toString());
                 met.add(w[0] + "/" + w[1]);
                 b.panel();
             }
