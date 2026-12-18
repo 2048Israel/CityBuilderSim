@@ -2032,7 +2032,9 @@ final class GovernmentScreen {
 
     /** P21: the mortgage insurance. */
     static String insuranceInfo() {
-        return String.format("Mortgage insurance · Rental premium %.2f%% added to loans. Buyers pay with less than 20% down. The treasury covers insured losses even when short of cash. Premiums count on receipt.", Mortgage.premiumRate() * 100);
+        return String.format("Mortgage insurance · Rental premium %.2f%% added to loans. Buyers pay a premium below %.0f%% down. "
+                + "The treasury covers insured losses even when short of cash. Premiums count on receipt.",
+                Mortgage.premiumRate() * 100, HomeLoan.INSURED_BELOW * 100);
     }
 
     /**

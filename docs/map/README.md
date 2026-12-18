@@ -4,7 +4,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 879 files, 957,460 lines, 45,259 methods, 9,595 constants. `GameVersion.VERSION` is "0.9.353", `SAVE_FORMAT` 69.
+**The tree:** 879 files, 957,467 lines, 45,259 methods, 9,595 constants. `GameVersion.VERSION` is "0.9.353", `SAVE_FORMAT` 69.
 
 ## model (364 files)
 
@@ -466,7 +466,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [GhostLayer.java](GhostLayer.md) | 141 | 11 | The ghost cursor (TR2, 2026-11-09): a see-through pointer arrow drawn at a scene point over the replay's window, in {@link Palette#GHOST}, with a r... | 1 |
 | [GoalCard.java](GoalCard.md) | 212 | 9 | The city's first goal on the map (FG1, Jerus 2026-12-11): a card under the needs sidebar, its width, naming the next city region of the Rankings to... | 2 |
 | [GovernmentPanel.java](GovernmentPanel.md) | 225 | 9 | The Government tab drawn in the panel beside the map (UX10, mockup 4): the five figures, the three pages' chips, and the page in one column, each o... | 1 |
-| [GovernmentScreen.java](GovernmentScreen.md) | 2,687 | 136 | The government tab: where the city's money came from and went, the road from what it EARNED through the budget's SURPLUS to what the cash BANKED, w... | 11 |
+| [GovernmentScreen.java](GovernmentScreen.md) | 2,689 | 136 | The government tab: where the city's money came from and went, the road from what it EARNED through the budget's SURPLUS to what the cash BANKED, w... | 11 |
 | [HeadlineRow.java](HeadlineRow.md) | 138 | 8 | The tiles, side by side: equal shares of the row, except that a tile never gets less than its least width - its figure until 0.7.24, the widest of ... | 2 |
 | [HeadlineTile.java](HeadlineTile.md) | 235 | 17 | One figure's inside in the strip (UX2; a tile of three rows with a sparkline from 0.7.24 until then): the label in its area's colour on the top row... | 7 |
 | [HistoryScreen.java](HistoryScreen.md) | 3,381 | 138 | City History: the city as a shape over time. | 17 |
@@ -528,7 +528,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [SchoolingProbe.java](SchoolingProbe.md) | 63 | 2 | Reads the qualification ladder's actual drawing inputs without starting a JavaFX window. | 1 |
 | [SectorPanel.java](SectorPanel.md) | 180 | 11 | The Sectors tab drawn in the panel beside the map (UX10, mockup 2): the list, and a business's five pages under its five figures. | 2 |
 | [SectorScreen.java](SectorScreen.md) | 8,750 | 421 | The sector economy: every business in the city as a card, and each one's five pages - what goes in and what comes out, the income statement with la... | 20 |
-| [ServicesScreen.java](ServicesScreen.md) | 5,179 | 303 | The services tab: the four systems the city runs for its people - health, education, utilities and safety - each opening on an Overview whose one p... | 16 |
+| [ServicesScreen.java](ServicesScreen.md) | 5,180 | 303 | The services tab: the four systems the city runs for its people - health, education, utilities and safety - each opening on an Overview whose one p... | 16 |
 | [Settings.java](Settings.md) | 163 | 7 | A setting drawn as a setting (batch UX11): a choice of a few as rows with a ring, the one chosen filled, and what each does under its name; and a s... | 9 |
 | [SheetTable.java](SheetTable.md) | 569 | 41 | The wide sheet's table (batch UX11, mockup 3): a first column that stays where it is, the others in named groups with their unit under their headin... | 4 |
 | [SignFont.java](SignFont.md) | 71 | 4 | Which signs for the city's money the interface's own faces can draw. | 2 |
@@ -756,7 +756,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [MoneyPagesCheck.java](MoneyPagesCheck.md) | 3,146 | 116 | The Bank, the central bank and Trade hold in the panel: every page fits, every dial says the value the model holds and no other, and what is in dan... | 9 |
 | [MoneyReformCheck.java](MoneyReformCheck.md) | 2,733 | 88 | The moneys reforming themselves (CUR1, MoneyReform): the rule, the units and how often it fires on the real world, without a city. | 1 |
 | [MoneySignCheck.java](MoneySignCheck.md) | 410 | 10 | The money's sign is the city's to choose and place (FM1). | 0 |
-| [MoneyWordsCheck.java](MoneyWordsCheck.md) | 1,201 | 38 | The words of every page, read off the nodes, in a city whose money is written after the figure (FM1). | 1 |
+| [MoneyWordsCheck.java](MoneyWordsCheck.md) | 1,200 | 38 | The words of every page, read off the nodes, in a city whose money is written after the figure (FM1). | 1 |
 | [MonthPostsCheck.java](MonthPostsCheck.md) | 23 | 2 | Proves the labour figures held for a pass and across a month survive every writer, with the original walks compared as raw bits (AP5/AP6). | 0 |
 | [MortgageCheck.java](MortgageCheck.md) | 1,358 | 30 | The landlords' insured mortgages (0.7.11): the instrument, the lender's tests, the city's insurance and the bank's book. | 1 |
 | [NationsCheck.java](NationsCheck.md) | 680 | 23 | The nations beyond the city and the path they are on (batch WN1; the project's spec-nations.md 7): Nations' year - output, people, prices and the r... | 0 |
@@ -839,7 +839,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [SectorPictureCheck.java](SectorPictureCheck.md) | 2,185 | 65 | The picture every sector without one now gets (UX25: SectorView's figures and SectorPicture's layout of them), checked: its figures held to the mod... | 0 |
 | [SectorStatementCheck.java](SectorStatementCheck.md) | 1,544 | 35 | The sector statements (0.7.74, batch S1): SectorStatements' formal statements held to the model's own figures, every sector and the bank, every mon... | 4 |
 | [SectorsViewCheck.java](SectorsViewCheck.md) | 661 | 21 | The Sectors list's model, checked (UX21): SectorsView's rows are the getters' figures, its three orders are permutations in their orders, the gate ... | 1 |
-| [ShortSellingCheck.java](ShortSellingCheck.md) | 1,520 | 53 | Verifies a share's price as its quote, and the short selling that brings a bubble down (EM2, 2026-10-30) - each claim on a fixture that causes it, ... | 7 |
+| [ShortSellingCheck.java](ShortSellingCheck.md) | 1,525 | 53 | Verifies a share's price as its quote, and the short selling that brings a bubble down (EM2, 2026-10-30) - each claim on a fixture that causes it, ... | 7 |
 | [SicknessCheck.java](SicknessCheck.md) | 426 | 7 | The long sick: who stays sick, and who it kills. | 0 |
 | [SkipReportCheck.java](SkipReportCheck.md) | 323 | 5 | Verifies the fast-forward summary. | 0 |
 | [SlopeCheck.java](SlopeCheck.md) | 990 | 34 | Buildable by slope, checked (ET2, slice D; docs/studies/spec-earth2-terrain.md 3.2, 3.4, 4.1, 4.2, 4.4): a building stands on flat and foothill gro... | 1 |

@@ -780,7 +780,7 @@ public class MoneyWordsCheck {
         bench.passes();
         check("the real redraw keeps the same scroller and its position", scroll == bench.householdScroller() && scroll.getVvalue() == .43);
         boolean named = false;
-        for (String w : pageWords(bench)) named |= w.startsWith("Nothing this month: ") && w.contains("estate cash passed to heirs");
+        for (String w : pageWords(bench)) named |= w.startsWith("Zero · ") && w.contains("estate cash passed to heirs");
         check("the redraw updates the estate line to the new month's model: with nothing in it, out of the rows and named in the one line",
                 bal.getEstatePassed() == 0 && named && !pageWords(bench).contains(labels[0]));
         amounts = new double[] {bal.getEstatePassed(), bal.getEstateRepaid(), bal.getEstateWrittenOff(), bal.getCapitalGainsTax(), bal.getDividendTax()};
@@ -845,8 +845,7 @@ public class MoneyWordsCheck {
                 Set<String> household = pageWords(bench);
                 check(stage + ": a plan of 75 founding cents still shows its capped row and savings draw",
                         household.contains("Drawn from savings")
-                                && (household.contains("Planned, capped")
-                                    || household.contains("What they planned to spend, capped at what they could pay for")));
+                                && household.contains("Planned, capped"));
 
                 bench.home(trade);
                 bench.tradeLine("month:ledger", true);

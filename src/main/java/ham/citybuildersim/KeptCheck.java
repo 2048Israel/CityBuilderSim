@@ -5577,7 +5577,7 @@ public class KeptCheck {
         check("the oil industry's page has the reserve's two dials to hold (" + dials + " sliders)", dials >= 2);
         if (dials < 2) return;
         dial(sea, seaBench, oil, 0, "FILL", "reserveFill", RefineryView::tonnes);
-        dial(sea, seaBench, oil, 1, "RELEASE", "reserveRelease", t -> RefineryView.tonnes(t) + " a month");
+        dial(sea, seaBench, oil, 1, "RELEASE", "reserveRelease", t -> RefineryView.tonnes(t) + "/month");
     }
 
     /** One of the reserve's dials (the `which`th slider on the page), pressed, held across a month, released, and set outside a draw. */

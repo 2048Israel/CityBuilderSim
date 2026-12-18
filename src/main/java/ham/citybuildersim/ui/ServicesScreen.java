@@ -4053,7 +4053,8 @@ final class ServicesScreen {
                         pct(service.getCostRecovery()) + " comes back in fees", Palette.TEXT_HEAD))));
         page.getChildren().add(Kept.scope("priced out", () -> infoLine(service.getPricedOutTotal() >= PRICED_OUT_SHOWN
                         ? people(service.getPricedOutTotal()) + " priced out this month"
-                        : "Nobody priced out this month", pricedOutWords(), false,
+                        : "Nobody priced out this month", pricedOutWords() + (service.getPricedOutTotal() >= PRICED_OUT_SHOWN
+                        ? "\nHouseholds without enough savings, shares or credit prioritise food over care." : ""), false,
                 Palette.SIZE_BODY, Palette.TEXT_HEAD, narrow() ? PanelPieces.WIDE : 900)));
         // UX9: the books themselves are on the page, not behind "details": every line, with its amount.
         page.getChildren().add(Kept.scope("statement", this::healthBooksStatement));
@@ -4069,12 +4070,12 @@ final class ServicesScreen {
     String pricedOutWords() {
         Healthcare service = ui.game.getHealthcare();
         return service.getPricedOutTotal() >= PRICED_OUT_SHOWN
-                ? String.format("Fees x%.2f the founding fee · Priced out this month %s\nChildcare %s · General %s · Senior %s\nHouseholds without enough savings, shares or credit prioritise food over care.",
+                ? String.format("Fees ×%.2f founding rate · Priced out this month %s\nChildcare %s · General %s · Senior %s",
                         service.getFeeScale(), people(service.getPricedOutTotal()),
                         people(service.getPricedOut(CareType.CHILDCARE)),
                         people(service.getPricedOut(CareType.GENERAL)),
                         people(service.getPricedOut(CareType.SENIOR)))
-                : String.format("Fees x%.2f the founding fee · Nobody priced out this month",
+                : String.format("Fees ×%.2f founding rate · Nobody priced out this month",
                         service.getFeeScale());
     }
 

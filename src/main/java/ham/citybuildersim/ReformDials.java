@@ -265,7 +265,7 @@ final class ReformDials {
                 Math.abs(estimate - target) < .0000005, "" + estimate);
         fresh(bench, bench.sectors("Forestry Investors", Sectors.FORESTRY, "Investors", false));
         check("the Forestry Investors page shows the live 0.363 kr estimate",
-                MoneyWordsCheck.pageWords(bench).stream().anyMatch(words -> words.contains("its investors reckon 0.363 kr a month")));
+                MoneyWordsCheck.pageWords(bench).stream().anyMatch(words -> words.contains("Est. profit 0.363 kr/month")));
     }
 
     private static void quoteGoldAtOneDollar(ForeignAccounts exchange) {

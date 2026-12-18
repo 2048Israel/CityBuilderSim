@@ -756,12 +756,17 @@ public class ShortSellingCheck {
         // ...and the Trade screen says what that month was: a valuation against the city, not a gain (the words said a gain only).
         assertTrue("fixture: the month's valuation nets under nothing, the short closed being more than the world's shares wiped: " + String.format("%.2f", fx.valuationChange()),
                 fx.valuationChange() < -MoneyAudit.CENT);
-        String[] loss = KeptBench.tradeValuationWords(fx.valuationChange(), "D$" + String.format("%.2f", -fx.valuationChange()));
-        assertTrue("the Trade screen's chip for it says the claims were lost, not written off in the city's favour: " + loss[0], loss[0].startsWith("claims lost abroad ")
-                && !loss[1].contains("improves") && loss[1].contains("against the city") && !loss[2].contains("improves the position") && loss[2].contains("against the city"));
+        String lost = "D$" + String.format("%.2f", -fx.valuationChange());
+        String[] loss = KeptBench.tradeValuationWords(fx.valuationChange(), lost);
+        assertTrue("the Trade chip names lost claims and the note says assets fell without a payment: " + loss[0],
+                loss[0].equals("claims lost abroad " + lost)
+                && loss[1].equals("Foreign claims lost this month " + lost + ". No cash payment.")
+                && loss[2].equals("Losses on foreign claims reduce assets without a payment."));
         String[] gain = KeptBench.tradeValuationWords(5, "D$5");
-        assertTrue("...a month that wrote claims off in its favour still says it improves what the city owes: " + gain[0], gain[0].equals("claims written off D$5")
-                && gain[1].contains("improves what the city owes") && gain[2].contains("improves the position"));
+        assertTrue("...a write-off by foreign creditors reduces liabilities without adding income: " + gain[0],
+                gain[0].equals("claims written off D$5")
+                && gain[1].equals("Foreign creditors wrote off D$5 this month. No cash income.")
+                && gain[2].equals("Creditors' losses reduce liabilities without adding income."));
         assertTrue("...and the chip for what was written off since founding says forgiven or settled for a gain and against the city for a loss",
                 KeptBench.tradeForgivenWords(3, "D$3")[0].equals("forgiven or settled D$3") && KeptBench.tradeForgivenWords(-3, "D$3")[0].equals("written off against the city D$3")
                         && !KeptBench.tradeForgivenWords(-3, "D$3")[1].contains("improved"));

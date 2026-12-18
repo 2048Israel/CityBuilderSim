@@ -6436,17 +6436,17 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1652 | `GovernmentScreen.LIST_DOOR` | `96` | ...and the door's at the end of a row: "set it ›", "Land office ›". |
 | 1777 | `GovernmentScreen.DIVIDEND_RATE_WORDS` | `"per holder"` | What the dividend tax's rate cell says: it has no rate of its own, each holder's being their wage rate less the company's profit tax (TaxPolicy.dividendTaxRate()). |
 | 2013 | `GovernmentScreen.FUND_INFO` | `String.format("Monthly withdrawal from fund assets.Default %.0f%% annually, paid from c...` | P20: the fund's transfer. |
-| 2332 | `GovernmentScreen.CLAIMS_INFO` | `"Capital gains tax is assessed on sale.Only cash collected counts as revenue.Unclaimed ...` | What the claims fold says of itself. |
-| 2450 | `GovernmentScreen.PRINCIPAL_INFO` | `"Principal repayments reduce debt and cash equally.Only interest counts as an expense."` | P27: principal is not spending. |
-| 2453 | `GovernmentScreen.TERM_INFO` | `"Monthly coupon.Principal is due at maturity."` | P28: term loans. |
-| 2456 | `GovernmentScreen.SERIAL_INFO` | `"Annual principal payments lower future interest."` | P29: serial bonds. |
-| 2459 | `GovernmentScreen.FLOATING_INFO` | `"The coupon resets monthly to the policy rate plus a fixed margin."` | Floating-rate notes (CD5, spec-city-debt.md 2.4). |
-| 2462 | `GovernmentScreen.LINKED_INFO` | `"Coupons use inflation-adjusted principal.Redemption cannot fall below face value."` | Inflation-linked bonds (CD5, spec-city-debt.md 2.5). |
-| 2465 | `GovernmentScreen.NOTES_INFO` | `"Bills pay no coupon.The discount accrues as interest until maturity."` | P31: notes. |
-| 2468 | `GovernmentScreen.COUPON_INFO` | `"Cash coupons can differ from current obligations just after loading or issuing or reti...` | P30: the coupon and the budget disagreeing. |
-| 2644 | `GovernmentScreen.BOTH_DEFICIT_INFO` | `"Fees cover part of healthcare and education costs."` | P32, as it is true: both cost the city more than they charge. |
-| 2647 | `GovernmentScreen.NOT_BOTH_INFO` | `"Founding services can collect fees at no cost to the city."` | ...and when one does not (B16: fees with no bill). |
-| 2686 | `GovernmentScreen.PENSIONS_INFO` | `"Current contributions pay current pensions.A shortfall is flagged when the budget also...` | P33: pay-as-you-go. |
+| 2334 | `GovernmentScreen.CLAIMS_INFO` | `"Capital gains tax is assessed on sale.Only cash collected counts as revenue.Unclaimed ...` | What the claims fold says of itself. |
+| 2452 | `GovernmentScreen.PRINCIPAL_INFO` | `"Principal repayments reduce debt and cash equally.Only interest counts as an expense."` | P27: principal is not spending. |
+| 2455 | `GovernmentScreen.TERM_INFO` | `"Monthly coupon.Principal is due at maturity."` | P28: term loans. |
+| 2458 | `GovernmentScreen.SERIAL_INFO` | `"Annual principal payments lower future interest."` | P29: serial bonds. |
+| 2461 | `GovernmentScreen.FLOATING_INFO` | `"The coupon resets monthly to the policy rate plus a fixed margin."` | Floating-rate notes (CD5, spec-city-debt.md 2.4). |
+| 2464 | `GovernmentScreen.LINKED_INFO` | `"Coupons use inflation-adjusted principal.Redemption cannot fall below face value."` | Inflation-linked bonds (CD5, spec-city-debt.md 2.5). |
+| 2467 | `GovernmentScreen.NOTES_INFO` | `"Bills pay no coupon.The discount accrues as interest until maturity."` | P31: notes. |
+| 2470 | `GovernmentScreen.COUPON_INFO` | `"Cash coupons can differ from current obligations just after loading or issuing or reti...` | P30: the coupon and the budget disagreeing. |
+| 2646 | `GovernmentScreen.BOTH_DEFICIT_INFO` | `"Fees cover part of healthcare and education costs."` | P32, as it is true: both cost the city more than they charge. |
+| 2649 | `GovernmentScreen.NOT_BOTH_INFO` | `"Founding services can collect fees at no cost to the city."` | ...and when one does not (B16: fees with no bill). |
+| 2688 | `GovernmentScreen.PENSIONS_INFO` | `"Current contributions pay current pensions.A shortfall is flagged when the budget also...` | P33: pay-as-you-go. |
 
 ### HeadlineTile.java ([map](map/HeadlineTile.md))
 
@@ -7999,13 +7999,13 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 3839 | `ServicesScreen.STOLEN_INFO` | `"Offenders' households receive stolen funds.Homicides count toward next month's adult d...` | What is stolen, and the injured (the old "what it did" note). |
 | 3842 | `ServicesScreen.CAUGHT_INFO` | `"Without staffed cells, those caught remain free to reoffend.Released prisoners seek wo...` | Anybody caught with no cell (the prisons' note). |
 | 3846 | `ServicesScreen.OFFICERS_INFO` | `crime -> String.format("Officers per 100,000 · City %s · Canada %s · Full coverage twic...` | The officers against Canada, and the founding constabulary. |
-| 4063 | `ServicesScreen.PRICE_DOOR` | `120` | What a "Set the fee" door and its gap take of a price line's width in the panel. |
-| 4066 | `ServicesScreen.PRICED_OUT_SHOWN` | `.5` | The fewest people priced out that the books say so of: half a person, which people() writes as one (a figure under it wrote "0 priced out"). |
-| 4230 | `ServicesScreen.EDUCATION_BOOKS_NOTHING` | `"No school stands; nothing is spent.", EDUCATION_BOOKS_FOUNDING = "Founding schools · N...` | ...and the one line it is: no school standing, the founding schools alone, or a school standing in a loaded city that has not run a month. |
-| 4331 | `ServicesScreen.UTILITY_BOOKS_NOTHING` | `"No utility sales or costs this month"` | ...and the one line it is. |
-| 4392 | `ServicesScreen.SAFETY_BOOKS_NOTHING` | `"No stations or prisons · No costs", SAFETY_BOOKS_NOT_RUN = "No police or prison spendi...` |  |
-| 4444 | `ServicesScreen.POWER_PAGE` | `"Power", WATER_PAGE = "Water"` | Utilities' pages after the overview (UX20): the power's and the water's. |
-| 4447 | `ServicesScreen.HOMES_ALARM_SHARE` | `.25` | The share of the month's crimes that a reason homes mend (no home, crowding) must make before Safety raises an alarm of its own: a quarter of them. |
+| 4064 | `ServicesScreen.PRICE_DOOR` | `120` | What a "Set the fee" door and its gap take of a price line's width in the panel. |
+| 4067 | `ServicesScreen.PRICED_OUT_SHOWN` | `.5` | The fewest people priced out that the books say so of: half a person, which people() writes as one (a figure under it wrote "0 priced out"). |
+| 4231 | `ServicesScreen.EDUCATION_BOOKS_NOTHING` | `"No school stands; nothing is spent.", EDUCATION_BOOKS_FOUNDING = "Founding schools · N...` | ...and the one line it is: no school standing, the founding schools alone, or a school standing in a loaded city that has not run a month. |
+| 4332 | `ServicesScreen.UTILITY_BOOKS_NOTHING` | `"No utility sales or costs this month"` | ...and the one line it is. |
+| 4393 | `ServicesScreen.SAFETY_BOOKS_NOTHING` | `"No stations or prisons · No costs", SAFETY_BOOKS_NOT_RUN = "No police or prison spendi...` |  |
+| 4445 | `ServicesScreen.POWER_PAGE` | `"Power", WATER_PAGE = "Water"` | Utilities' pages after the overview (UX20): the power's and the water's. |
+| 4448 | `ServicesScreen.HOMES_ALARM_SHARE` | `.25` | The share of the month's crimes that a reason homes mend (no home, crowding) must make before Safety raises an alarm of its own: a quarter of them. |
 
 ### Settings.java ([map](map/Settings.md))
 
@@ -12591,9 +12591,9 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 155 | `ShortSellingCheck.SHARES` | `1_000, YEARLY = 30` |  |
 | 238 | `ShortSellingCheck.LAST` | `1.5` | What the last trade of the lines below was, fair value's $1 being neither it nor the middle of anything they rest. |
 | 353 | `ShortSellingCheck.BUBBLE_MONTHS` | `24` |  |
-| 1093 | `ShortSellingCheck.RUN_START` | `60, RUN_MONTHS = 1000` |  |
-| 1101 | `ShortSellingCheck.TRADE_ABROAD_MONTH` | `RUN_START + 1` | SX2 (FS14): the month of the run in which the cells' trades with the world are caused, as section 9 causes them, the run's first: the ordinary cell holding the most of the company the cells hold mo... |
-| 1375 | `ShortSellingCheck.OVER_THE_MONTH` | `5` | ★ How many times the month before's financial inflow and outflow section 9's sale and purchase are, at least: so a line the audit left out would show past the town's own flows. |
+| 1098 | `ShortSellingCheck.RUN_START` | `60, RUN_MONTHS = 1000` |  |
+| 1106 | `ShortSellingCheck.TRADE_ABROAD_MONTH` | `RUN_START + 1` | SX2 (FS14): the month of the run in which the cells' trades with the world are caused, as section 9 causes them, the run's first: the ordinary cell holding the most of the company the cells hold mo... |
+| 1380 | `ShortSellingCheck.OVER_THE_MONTH` | `5` | ★ How many times the month before's financial inflow and outflow section 9's sale and purchase are, at least: so a line the audit left out would show past the town's own flows. |
 
 ### SlopeCheck.java ([map](map/SlopeCheck.md))
 

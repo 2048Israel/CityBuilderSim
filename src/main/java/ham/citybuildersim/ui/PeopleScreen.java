@@ -6388,7 +6388,7 @@ final class PeopleScreen {
         rows.add(lineRow("Desired spending", WANTED, bookMoney(wanted), Palette.TEXT_MUTED, wanted));
         double unit = ui.game.getDenomination().getUnit();
         boolean capped = activity != null && activity.planCapped(cell, unit);
-        rows.add(lineRow(capped ? "Affordable spending plan" : "Planned spending",
+        rows.add(lineRow(capped ? CAPPED_PLAN : "Planned spending",
                 capped ? CAPPED_PLAN : PLANNED, bookMoney(spent),
                 HouseholdBooks.planBelowWant(cell, unit) ? Palette.BAD : Palette.GOOD, spent));
         if (!Double.isNaN(shopping)) {
