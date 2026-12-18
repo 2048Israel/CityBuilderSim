@@ -18,6 +18,26 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.359 — WRD1-B, few words on the money screens — 2026-12-18, ready, see docs/queue/WRD1-B-notes.md
+Policy, Finances, Bank and the city's fund use shorter labels in the panel and in Wide.
+Figures, costs, limits and warnings stay with the decisions they affect.
+Hover over a slider's number for its range and step. Information buttons explain estimates.
+Transfers shows each programme's outcome once. The position puts its four jumps on one row.
+The banks use shorter statement headings. The fund distinguishes a holdings search from a security search.
+The debt card shows face, carrying and market values. Fund orders show how much free cash can buy.
+Across 43 quick-start visits the full panels and Wide each have 46% fewer words.
+No change to play or saves. The default LongPlaytest trace is byte-identical.
+Cost at the gate: on box: month 13.98 yardsticks (main 14.22, -1.7%), -0.5% at matched load (main scaled to 14.05, the yardstick 6.06 ms against 6.29), 84.7 ms (main 89.4, -5.3%), at 3849646 people, 25 sectors, 449 home-market rows; 315 harnesses, 32.6 s a harness (main 31.8, +2.4%), 10257 s summed, 2459 s wall; ## cost says the model is untouched, and it is not (src/main/java/ham/citybuildersim/ReformDials.java). model: untouched No added harness or played months. One extra unplayed city checks missing food data. The existing console scroll test uses two real bill terms.
+
+### GDV1 — why the city's monthly GDP swings so much, a study — 2026-12-18, ready, see docs/queue/GDV1-notes.md
+A study only: nothing in the game changes (Jerus, 12-18: "Yes, in the queue but non urgent"; the
+itch.io "too volatile"). On main a grown city's GDP swings 19% a month (Canada's 0.34%), a young
+one's 38-41%. About 90% of it is the builders: their idle crews' work sold abroad is priced by
+whatever site is open at home (a road makes the same month's work sell for a tenth) and stops in
+full once nine months are queued, and home orders come in bursts. Inventories carry none of it;
+the founding years' swings in people and demand are growth, not noise. The fix, proposed the way
+agencies book and publish, waits on Jerus: docs/studies/GDV1.md.
+
 ### 0.9.358 — CUR2, the city's starting currency — 2026-12-18, ready, see docs/queue/CUR2-notes.md
 Pick a place on Earth and the city starts with its own version of the
 country's money at the latest rate in the game. Bogotá starts in pesos.

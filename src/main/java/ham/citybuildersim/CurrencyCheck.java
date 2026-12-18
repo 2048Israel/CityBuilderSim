@@ -1284,8 +1284,8 @@ public class CurrencyCheck {
             for (int i = 0; i < north.getFund().getHandOrders().size(); i++) {
                 String row = ham.citybuildersim.ui.KeptBench.orderWords(north, i);
                 rows.append(" | ").append(row);
-                if (row.contains(" at 10,001 kr ")) at[0]++;
-                if (row.contains(" at 10,049 kr ")) at[1]++;
+                if (row.contains(" · 10,001 kr · placed ")) at[0]++;
+                if (row.contains(" · 10,049 kr · placed ")) at[1]++;
             }
             assertTrue("...and as two rows of the fund's orders" + rows, at[0] == 1 && at[1] == 1);
             while (!north.getFund().getHandOrders().isEmpty()) north.fundCancelOrder(0);

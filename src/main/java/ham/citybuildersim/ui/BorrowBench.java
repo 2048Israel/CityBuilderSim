@@ -501,7 +501,7 @@ public final class BorrowBench {
     public String faceBox() throws Exception { return fx(() -> ui.financesScreen.closeFaceField == null ? null : ui.financesScreen.closeFaceField.getText()); }
 
     private static boolean buyBack(Node n) { return n instanceof Button b && b.getText() != null && b.getText().startsWith("Buy back ") && !b.isDisabled(); }
-    private static boolean placeIt(Node n) { return n instanceof Pieces.ActionButton b && b.press() != null && b.press().main() != null && b.press().main().startsWith("Place it:"); }
+    private static boolean placeIt(Node n) { return n instanceof Pieces.ActionButton b && b.press() != null && b.press().main() != null && b.press().main().startsWith("Place order ·"); }
     private static boolean pegStep(Node n) { return n instanceof Labeled l && l.getText() != null && l.getText().startsWith("+ ") && l.getText().endsWith("devalue"); }
 
     private Node book() { return ui.frame.dock.showing() ? ui.frame.dock.box : ui.rootMenu; }
@@ -1406,7 +1406,7 @@ public final class BorrowBench {
     private static boolean ticketPress(Node n) {
         if (!(n instanceof Pieces.ActionButton b) || b.press() == null || b.press().main() == null) return false;
         String m = b.press().main();
-        return m.startsWith("Place it:") || m.startsWith("Review:") || m.equals("Choose an amount") || m.startsWith("The fund's free cash is");
+        return m.startsWith("Place order ·") || m.startsWith("Review ·") || m.equals("Choose an amount") || m.startsWith("No free cash ·");
     }
 
     /** Whether the fund's order is at its review. */

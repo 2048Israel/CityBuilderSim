@@ -112,21 +112,11 @@ final class CentralBankScreen {
 
     /** Each page's (i), in PAGES' order. */
     static final String[] PAGE_INFO = {
-        "The central bank at a glance: inflation against its target on one scale with the policy rate, how far people trust it and the "
-                + "real rate; what it holds and owes and its month; and what it sets. Its money is beside it. The pages behind it take each "
-                + "figure apart.",
-        "Every dial it sets, one control each: the policy rate with its rule and the market's path, the target, how the currency is set "
-                + "and a reform of it. The policy rate and the currency are proposed and then applied, and the rest apply at once. What each "
-                + "does is drawn under it before it is set.",
-        "Its books on one page, as a picture or as statements. Its profit or loss for the month - the interest and gains it earned, the interest it "
-                + "paid on reserves, and what the month's strike did with the profit - against last month; what it owns and owes - M0, every dollar it has "
-                + "made and not taken back - and its equity, as the month closed against a year ago; and every dollar it made and every dollar it took "
-                + "back in the month, from M0 as the month opened to M0 as it closed, with M0 in its parts against M2, what the public holds, the vault and "
-                + "the gold when it has any, and what it has made and destroyed since founding.",
-        "The city's paper it holds, by when each piece matures, at face and at market; what it bought and sold, and what its "
-                + "holdings take off the long rates.",
-        "Its money, its reserves, what it advanced the treasury and remitted to it, the policy rate, what people expected and "
-                + "how far they trusted it, over the city's life.",
+        "Inflation, policy rate, credibility, assets and money supply.",
+        "Apply changes to the policy rate and currency. Other settings take effect immediately.",
+        "Monthly income, balance sheet and changes in the monetary base.",
+        "City bonds by maturity, trades and the effect on long rates.",
+        "Money, reserves, treasury advances, rates, expectations and credibility.",
     };
 
     /** Which page is open, one of PAGES; the rail's bank icon resets it to the Overview. */
@@ -236,21 +226,21 @@ final class CentralBankScreen {
         double assets = cb.totalAssets(), profit = cb.getStruckProfit(), target = market.getInflationTarget();
         boolean known = px.hasRate();
         String month = something(cb.getLossCarried()) ? "carries a loss of " + m(cb.getLossCarried())
-                : something(cb.getToRemit()) ? m(cb.getToRemit()) + " to the treasury" : "nothing to remit";
-        String holds = market.isTied() ? "tied to " + PolicyScreen.tieOwner(ui.game.getForeignAccounts()) : market.isAutopilot() ? "the rule holds it" : "you hold it";
+                : something(cb.getToRemit()) ? m(cb.getToRemit()) + " to treasury" : "No remittance";
+        String holds = market.isTied() ? "Linked to " + PolicyScreen.tieOwner(ui.game.getForeignAccounts()) + " rate" : market.isAutopilot() ? "Automatic" : "Manual";
         return List.of(
                 PanelPieces.Figure.of("M0", m(cb.m0()), Danger.NONE, mv(cb.getM0Moved()) + " this month")
-                        .to("Every dollar it has made and not taken back.", () -> openBooks(MONEY_PART)),
-                PanelPieces.Figure.of("Equity", m(cb.equity()), Danger.equity(cb), assets > 0 ? share1(cb.equity() / assets) + " of what it holds" : "it holds nothing")
-                        .to("What it holds, less the money it has made and not taken back.", () -> openBooks(SHEET_PART)),
+                        .to("Monetary base.", () -> openBooks(MONEY_PART)),
+                PanelPieces.Figure.of("Equity", m(cb.equity()), Danger.equity(cb), assets > 0 ? share1(cb.equity() / assets) + " of assets" : "No assets")
+                        .to("Assets less liabilities.", () -> openBooks(SHEET_PART)),
                 PanelPieces.Figure.of("Its month", m(profit), Danger.centralProfit(profit), month)
-                        .to("What it earned less what it paid this month; a profit goes to the treasury once a loss carried is made good.", () -> openBooks(PROFIT_PART)),
+                        .to("Profit goes to the treasury after covering past losses.", () -> openBooks(PROFIT_PART)),
                 PanelPieces.Figure.of("Policy rate", pct2(market.getPolicyRate()), Danger.NONE, holds)
                         .to("The rate it sets.", () -> bank.openCentral(DIALS, CentralDials.RATE)),
-                PanelPieces.Figure.of("Inflation", known ? ratePct(px.inflation()) : "—", Danger.inflation(px, target), "aims at " + DebtManager.targetWords(target))
+                PanelPieces.Figure.of("Inflation", known ? ratePct(px.inflation()) : "—", Danger.inflation(px, target), "Target " + DebtManager.targetWords(target))
                         .to("Over the last twelve months, against the target.", this::openInflation),
-                PanelPieces.Figure.of("Trust", trust(e.getCredibility()), Danger.trust(e), "expect " + ratePct(ui.game.getExpectedInflation()))
-                        .to("How far people trust it to hold its target, and the inflation they expect.", this::openInflation));
+                PanelPieces.Figure.of("Trust", trust(e.getCredibility()), Danger.trust(e), "Expected " + ratePct(ui.game.getExpectedInflation()))
+                        .to("Credibility and expected inflation.", this::openInflation));
     }
 
     /** Figures with their labels in capitals, as every strip of the panel's has them. */
@@ -349,18 +339,17 @@ final class CentralBankScreen {
         double target = market.getInflationTarget(), rate = market.getPolicyRate(), expected = ui.game.getExpectedInflation();
         boolean known = px.hasRate();
         double rule = dials.wanted(market, known);
-        String head = known ? "Prices " + (px.inflation() < 0 ? "fall " : "rise ") + ratePct(Math.abs(px.inflation())) + " a year, against a "
-                + DebtManager.targetWords(target) + " target"
-                : "A year of prices is not struck yet, against a " + DebtManager.targetWords(target) + " target";
-        String tag = known ? BankScreen.pts(CentralBankStatements.inflationGap(px.inflation(), market)) : "no year yet";
+        String head = (known ? "Prices " + (px.inflation() < 0 ? "down " : "up ") + ratePct(Math.abs(px.inflation())) + " a year"
+                : "Annual inflation pending") + " · Target " + DebtManager.targetWords(target);
+        String tag = known ? BankScreen.pts(CentralBankStatements.inflationGap(px.inflation(), market)) : "Needs 12 months";
         String says;
-        if (market.isTied()) says = "The dial is tied to another's rate, " + pct2(rate) + "; people expect " + ratePct(expected) + ".";
-        else if (Double.isNaN(rule)) says = "The rule reads a year of prices first. The dial is at " + pct2(rate) + "; people expect " + ratePct(expected) + ".";
+        if (market.isTied()) says = "Linked rate " + pct2(rate) + " · Expected inflation " + ratePct(expected) + "";
+        else if (Double.isNaN(rule)) says = "Policy rate " + pct2(rate) + " · Expected inflation " + ratePct(expected) + "";
         else {
             double gap = rate - rule;
-            says = "The rule wants " + ratePct(rule) + " and the dial is at " + pct2(rate)
-                    + (Math.abs(gap) < CentralDials.RATE_STEP / 2 ? "" : ", " + points(Math.abs(gap)).replace("+", "") + (gap < 0 ? " under" : " over"))
-                    + "; people expect " + ratePct(expected) + ".";
+            says = "Rule " + ratePct(rule) + " · Policy rate " + pct2(rate)
+                    + (Math.abs(gap) < CentralDials.RATE_STEP / 2 ? "" : " · " + points(Math.abs(gap)).replace("+", "") + (gap < 0 ? " below" : " above"))
+                    + " · Expected inflation " + ratePct(expected) + "";
         }
         return new Verdict(head, Danger.inflation(px, target), tag, says);
     }
@@ -416,8 +405,8 @@ final class CentralBankScreen {
         if (!Double.isNaN(rule)) top = Math.max(top, rule);
         Pieces.ScaleRow prices = Pieces.ScaleRow.of("prices", known ? ratePct(infl) : "—",
                 known && infl > 0 ? List.of(Pieces.Run.of(0, infl, ink).tip("Inflation over the last twelve months: " + ratePct(infl))) : List.of());
-        if (!(known && infl > 0)) prices = prices.empty(!known ? "a year of prices first" : infl < 0 ? "falling " + ratePct(-infl) + " a year" : "no change");
-        Pieces.ScaleRow dial = Pieces.ScaleRow.of("the rate", pct2(rate), List.of(Pieces.Run.of(0, rate, Palette.MONEY).tip("The policy rate " + pct2(rate))));
+        if (!(known && infl > 0)) prices = prices.empty(!known ? "Requires 12 months" : infl < 0 ? "Down " + ratePct(-infl) + " a year" : "Unchanged");
+        Pieces.ScaleRow dial = Pieces.ScaleRow.of("Policy rate", pct2(rate), List.of(Pieces.Run.of(0, rate, Palette.MONEY).tip("Policy rate " + pct2(rate))));
         return CentralDials.scaled(List.of(prices, dial), Math.max(.03, top * 1.25), rules, 70, 80);
     }
 
@@ -427,11 +416,11 @@ final class CentralBankScreen {
         Expectations e = ui.game.getExpectations();
         String tone = Danger.trust(e);
         List<Tick> ticks = List.of(
-                new Tick(Expectations.KMIN, Palette.TEXT_MUTED, 2, trust(Expectations.KMIN) + " the least", null),
-                new Tick(Expectations.KMAX, Palette.TEXT_MUTED, 2, trust(Expectations.KMAX) + " the most", null));
+                new Tick(Expectations.KMIN, Palette.TEXT_MUTED, 2, trust(Expectations.KMIN) + " min", null),
+                new Tick(Expectations.KMAX, Palette.TEXT_MUTED, 2, trust(Expectations.KMAX) + " max", null));
         Node gauge = segmentBar(List.of(new Segment(w.trust(), Danger.NONE.equals(tone) ? Palette.MONEY : tone, false, null, null,
-                "How far people trust the bank: " + trust(w.trust()), null)), 1, ticks, 0, 10);
-        return Kept.column(6, cardLine("How far people trust it", trust(ui.game.getCredibility()), tone, PolicyScreen.ANCHOR_INFO), gauge,
+                "Credibility " + trust(w.trust()), null)), 1, ticks, 0, 10);
+        return Kept.column(6, cardLine("Credibility", trust(ui.game.getCredibility()), tone, PolicyScreen.ANCHOR_INFO), gauge,
                 words(FinancesScreen.upFirst(w.move()) + ".", Palette.SIZE_LABEL + 1, w.moveTone()));
     }
 
@@ -445,18 +434,18 @@ final class CentralBankScreen {
         double struck = ledger.getStruckInflation();
         String tone = Danger.inflation(px, ledger.getInflationTarget());
         return Kept.column(6,
-                cardLine("This year's, over the last twelve months", known ? ratePct(px.inflation()) : "—", tone),
-                cardLine("The target it aims for", DebtManager.targetWords(ledger.getInflationTarget()), null),
-                cardLine("Off the target, in points", known ? points(CentralBankStatements.inflationGap(px.inflation(), ledger)) : "—", tone),
-                cardLine("Struck for the policy rule, at the month's top", Double.isNaN(struck) ? "—" : ratePct(struck), null),
-                cardLine("What people expect, a year", ratePct(ui.game.getExpectedInflation()), null),
-                cardLine("Inflation smoothed over a year", ratePct(e.getSmoothedInflation()), Danger.smoothed(e, px, ledger.getInflationTarget())),
+                cardLine("Annual inflation", known ? ratePct(px.inflation()) : "—", tone),
+                cardLine("Inflation target", DebtManager.targetWords(ledger.getInflationTarget()), null),
+                cardLine("Gap (points)", known ? points(CentralBankStatements.inflationGap(px.inflation(), ledger)) : "—", tone),
+                cardLine("Rule input at month start", Double.isNaN(struck) ? "—" : ratePct(struck), null),
+                cardLine("Expected annual inflation", ratePct(ui.game.getExpectedInflation()), null),
+                cardLine("Smoothed annual inflation", ratePct(e.getSmoothedInflation()), Danger.smoothed(e, px, ledger.getInflationTarget())),
                 line(FinancesScreen.upFirst(w.lean()) + "."),
                 muted(w.judged()),
-                cardLine("The policy rate, the dial", ratePerYear(ledger.getPolicyRate()), null, PolicyScreen.REAL_DIAL_INFO),
-                cardLine("...less what people expect", ratePct(ui.game.getExpectedInflation()), Palette.TEXT_MUTED),
-                cardLine("The real rate", points(ui.game.realPolicyRate()), null),
-                cardLine("The real rate against the world's", points(ui.game.realRateDifferential()), null, PolicyScreen.REAL_INFO));
+                cardLine("Policy rate", ratePerYear(ledger.getPolicyRate()), null, PolicyScreen.REAL_DIAL_INFO),
+                cardLine("Less expected inflation", ratePct(ui.game.getExpectedInflation()), Palette.TEXT_MUTED),
+                cardLine("Real rate", points(ui.game.realPolicyRate()), null),
+                cardLine("Real rate vs world", points(ui.game.realRateDifferential()), null, PolicyScreen.REAL_INFO));
     }
 
     /** Four figures: prices, trust, the dial and the real rate it makes. */
@@ -466,16 +455,16 @@ final class CentralBankScreen {
         Expectations e = ui.game.getExpectations();
         PolicyScreen.AnchorWords w = ui.policyScreen.anchorWords();
         double diff = ui.game.realRateDifferential();
-        String holds = market.isTied() ? "tied" : market.isAutopilot() ? "the rule sets it" : "you set it";
+        String holds = market.isTied() ? "Linked" : market.isAutopilot() ? "Automatic" : "Manual";
         return PanelPieces.figures(capitals(List.of(
-                PanelPieces.Figure.of("Inflation", px.hasRate() ? ratePct(px.inflation()) : "—", Danger.inflation(px, market.getInflationTarget()), "the last twelve months")
+                PanelPieces.Figure.of("Inflation", px.hasRate() ? ratePct(px.inflation()) : "—", Danger.inflation(px, market.getInflationTarget()), "12 months")
                         .to("Over the last twelve months, against the target.", null),
                 PanelPieces.Figure.of("Trust", trust(e.getCredibility()), Danger.trust(e), w.move())
                         .to(PolicyScreen.ANCHOR_INFO, null),
-                PanelPieces.Figure.of("The dial", pct2(market.getPolicyRate()), Danger.NONE, holds)
-                        .to("The policy rate, the one number under every other rate.", () -> bank.openCentral(DIALS, CentralDials.RATE)),
-                PanelPieces.Figure.of("The real rate", points(ui.game.realPolicyRate()), Danger.NONE,
-                        points(Math.abs(diff)).replace("+", "") + (diff >= 0 ? " over" : " under") + " the world's")
+                PanelPieces.Figure.of("Policy rate", pct2(market.getPolicyRate()), Danger.NONE, holds)
+                        .to("Central bank policy rate.", () -> bank.openCentral(DIALS, CentralDials.RATE)),
+                PanelPieces.Figure.of("Real rate", points(ui.game.realPolicyRate()), Danger.NONE,
+                        points(Math.abs(diff)).replace("+", "") + (diff >= 0 ? " above" : " below") + " world rate")
                         .to(PolicyScreen.REAL_DIAL_INFO, null))));
     }
 
@@ -507,54 +496,52 @@ final class CentralBankScreen {
         double assets = cb.totalAssets(), profit = cb.getStruckProfit();
         double used = CentralBankStatements.ceilingUsed(cb);
         List<String> holds = new ArrayList<>(), owes = new ArrayList<>(), month = new ArrayList<>();
-        part(holds, "advances to the commercial bank", cb.getAdvancesToBank());
+        part(holds, "Bank advances", cb.getAdvancesToBank());
         if (something(cb.getAdvancesToTreasury())) {
-            holds.add("advances to the treasury " + m(cb.getAdvancesToTreasury()) + (Double.isNaN(used) ? "" : ", " + share1(used) + " of its ceiling"));
+            holds.add("Treasury advances " + m(cb.getAdvancesToTreasury()) + (Double.isNaN(used) ? "" : " · " + share1(used) + " of limit"));
         }
-        part(holds, "the city's paper", cb.getPaperHeld());
-        part(holds, "the vault", cb.getVault());
-        part(owes, "reserves: the commercial bank's account here", cb.getReserves());
-        part(owes, "currency in circulation", cb.getCurrency());
+        part(holds, "City bonds", cb.getPaperHeld());
+        part(holds, "Foreign reserves", cb.getVault());
+        part(owes, "Bank reserves", cb.getReserves());
+        part(owes, "Currency", cb.getCurrency());
         SectorStatements.Table t = incomeTable(cb);
-        part(month, "earned", t.now(CentralBankStatements.I_INCOME));
-        part(month, "paid on reserves", t.now(CentralBankStatements.I_EXPENSE));
-        part(month, "owed to the treasury at the next press", cb.getToRemit());
-        part(month, "a loss added to carry", cb.getLossAdded());
-        part(month, "a loss still carried, made good first", cb.getLossCarried());
+        part(month, "Income", t.now(CentralBankStatements.I_INCOME));
+        part(month, "Reserve interest", t.now(CentralBankStatements.I_EXPENSE));
+        part(month, "Due to treasury next month", cb.getToRemit());
+        part(month, "New loss", cb.getLossAdded());
+        part(month, "Loss carried forward", cb.getLossCarried());
         String eq = Danger.equity(cb);
-        Label equity = words("equity " + m(cb.equity()) + (assets > 0 ? ", " + share1(cb.equity() / assets) + " of what it holds" : ", it holds nothing"),
+        Label equity = words("Equity " + m(cb.equity()) + (assets > 0 ? " · " + share1(cb.equity() / assets) + " of assets" : " · No assets"),
                 Palette.SIZE_LABEL, Danger.NONE.equals(eq) ? Palette.TEXT_LABEL : eq);
-        return card(cardHead(Icons.SAFE, Palette.MONEY, "ITS SHEET, AND ITS MONTH",
-                        "What it holds, what it owes and what the month made of its profit or loss: a profit goes to the treasury once a loss carried is made good. "
-                                + "M0 is every dollar the central bank has made and not taken back; a central bank is not closed by owing more than it holds - it makes "
-                                + "the money it owes - but what is missing is money it can never take back.", equity),
-                Kept.scope("holds", () -> doorLine(Icons.BANK, "It holds", holds.isEmpty() ? "nothing yet" : String.join(" · ", holds), m(assets), null,
+        return card(cardHead(Icons.SAFE, Palette.MONEY, "BALANCE SHEET AND INCOME",
+                        "Profit covers past losses before the treasury receives it. The central bank can operate with negative equity.", equity),
+                Kept.scope("holds", () -> doorLine(Icons.BANK, "Assets", holds.isEmpty() ? "None" : String.join(" · ", holds), m(assets), null,
                         () -> openBooks(SHEET_PART))),
-                Kept.scope("owes", () -> doorLine(Icons.BANKNOTE, "It owes: M0", owes.isEmpty() ? "nothing yet" : String.join(" · ", owes), m(cb.m0()), null,
+                Kept.scope("owes", () -> doorLine(Icons.BANKNOTE, "Liabilities · M0", owes.isEmpty() ? "None" : String.join(" · ", owes), m(cb.m0()), null,
                         () -> openBooks(MONEY_PART))),
-                Kept.scope("month", () -> doorLine(Icons.COIN, "Its month", month.isEmpty() ? "nothing earned or paid" : String.join(" · ", month), mv(profit),
+                Kept.scope("month", () -> doorLine(Icons.COIN, "Net profit", month.isEmpty() ? "No activity" : String.join(" · ", month), mv(profit),
                         Danger.centralProfit(profit), () -> openBooks(PROFIT_PART))));
     }
 
     /** WHAT IT SETS: six cells, each the dial's setting and a word, opening The dials at that dial; what it lends the city sits against its ceiling (Danger.advances). */
     private Node setsBlock(CentralBank cb) {
         DebtManager market = ui.game.getDebtManager();
-        String hand = market.isTied() ? "tied" : market.isAutopilot() ? "by the rule" : "by hand";
+        String hand = market.isTied() ? "Linked" : market.isAutopilot() ? "Automatic" : "Manual";
         List<PanelPieces.Figure> six = List.of(
                 PanelPieces.Figure.of("The policy rate", pct2(market.getPolicyRate()), Danger.NONE, hand)
-                        .to("The policy rate, at its dial.", () -> bank.openCentral(DIALS, CentralDials.RATE)),
-                PanelPieces.Figure.of("The target", DebtManager.targetWords(market.getInflationTarget()), Danger.NONE, "a year")
-                        .to("The inflation target, at its dial.", () -> bank.openCentral(DIALS, CentralDials.TARGET)),
-                PanelPieces.Figure.of("How strictly", market.getStrictness().words, Danger.NONE, "of five")
-                        .to("How strictly the target is held, at its dial.", () -> bank.openCentral(DIALS, CentralDials.STRICT)),
-                PanelPieces.Figure.of("The term paper", CentralDials.exactShare(cb.getTargetShare()), Danger.NONE, "its share")
-                        .to("The share of the term paper it aims at, at its dial.", () -> bank.openCentral(DIALS, CentralDials.HOLDINGS)),
-                PanelPieces.Figure.of("Lends the city", m(cb.getAdvancesToTreasury()) + " of " + m(cb.ceiling()), Danger.advances(cb),
+                        .to("Set the policy rate.", () -> bank.openCentral(DIALS, CentralDials.RATE)),
+                PanelPieces.Figure.of("Inflation target", DebtManager.targetWords(market.getInflationTarget()), Danger.NONE, "Annual")
+                        .to("Set the inflation target.", () -> bank.openCentral(DIALS, CentralDials.TARGET)),
+                PanelPieces.Figure.of("Strictness", market.getStrictness().words, Danger.NONE, "5 levels")
+                        .to("Set the response to inflation.", () -> bank.openCentral(DIALS, CentralDials.STRICT)),
+                PanelPieces.Figure.of("Bond target", CentralDials.exactShare(cb.getTargetShare()), Danger.NONE, "Term bonds")
+                        .to("Choose a target share of term bonds.", () -> bank.openCentral(DIALS, CentralDials.HOLDINGS)),
+                PanelPieces.Figure.of("Advances", m(cb.getAdvancesToTreasury()) + " of " + m(cb.ceiling()), Danger.advances(cb),
                         CentralDials.exactMonths(cb.getAdvancesCeilingMonths()) + " of revenue")
-                        .to("What the treasury owes it against the ceiling it advances to, at its dial.", () -> bank.openCentral(DIALS, CentralDials.ADVANCES)),
-                PanelPieces.Figure.of("The currency", ui.game.getForeignAccounts().getRegime().words, Danger.NONE, "of five ways")
-                        .to("How the currency is set, at its dial.", () -> bank.openCentral(DIALS, CentralDials.CURRENCY)));
-        return Kept.column(Palette.GAP, sectionHead("WHAT IT SETS", muted("a click opens The dials at that dial")),
+                        .to("Treasury debt against the lending limit.", () -> bank.openCentral(DIALS, CentralDials.ADVANCES)),
+                PanelPieces.Figure.of("Currency", ui.game.getForeignAccounts().getRegime().words, Danger.NONE, "5 regimes")
+                        .to("Choose the exchange rate regime.", () -> bank.openCentral(DIALS, CentralDials.CURRENCY)));
+        return Kept.column(Palette.GAP, sectionHead("SETTINGS", null),
                 Kept.scope("first", () -> PanelPieces.figures(capitals(six.subList(0, 3)))),
                 Kept.scope("second", () -> PanelPieces.figures(capitals(six.subList(3, 6)))));
     }
@@ -566,10 +553,10 @@ final class CentralBankScreen {
     private Node doorsBehind(CentralBank cb) {
         boolean narrow = ui.narrowNow();
         List<String[]> doors = new ArrayList<>();
-        doors.add(new String[] {DIALS, Icons.POLICY, pct2(ui.game.getDebtManager().getPolicyRate()), "the rule, the target, the currency"});
-        doors.add(new String[] {BOOKS, Icons.FINANCES, m(cb.totalAssets()), "its income, its sheet, money"});
-        if (hasHoldings()) doors.add(new String[] {HOLDINGS, Icons.SAFE, m(cb.getPaperHeld()), "the city's paper it holds"});
-        doors.add(new String[] {HISTORY, Icons.REPORTS, CityCalendar.formatShort(ui.game.getMonth()), "the rate, prices, trust"});
+        doors.add(new String[] {DIALS, Icons.POLICY, pct2(ui.game.getDebtManager().getPolicyRate()), "Policy rate"});
+        doors.add(new String[] {BOOKS, Icons.FINANCES, m(cb.totalAssets()), "Total assets"});
+        if (hasHoldings()) doors.add(new String[] {HOLDINGS, Icons.SAFE, m(cb.getPaperHeld()), "City bonds"});
+        doors.add(new String[] {HISTORY, Icons.REPORTS, CityCalendar.formatShort(ui.game.getMonth()), "Latest month"});
         int across = narrow ? 2 : doors.size();
         GridPane grid = equalColumns(across, TILE_GAP);
         for (int i = 0; i < doors.size(); i++) {
@@ -591,7 +578,8 @@ final class CentralBankScreen {
         nm.setWrapText(true);
         nm.setMinWidth(0);
         nm.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
-        VBox c = doorCard(go, Kept.row(Palette.GAP, iconSquare(icon, Palette.MONEY, 24, 13), fig), nm, words(sub, Palette.SIZE_CAPTION + 1, Palette.TEXT_LABEL));
+        VBox c = doorCard(go, nm, words(sub, Palette.SIZE_BODY, Palette.TEXT_LABEL),
+                Kept.row(Palette.GAP, iconSquare(icon, Palette.MONEY, 24, 13), fig));
         c.setSpacing(4);
         return c;
     }
@@ -605,17 +593,17 @@ final class CentralBankScreen {
         Game g = ui.game;
         SectorStatements.Table t = moneyTable(cb);
         Node figures = Kept.scope("figures", () -> PanelPieces.figures(capitals(List.of(
-                PanelPieces.Figure.of("The public holds", m(g.getM2()), Danger.NONE, "M2"),
-                PanelPieces.Figure.of("It has made", m(cb.m0()), Danger.NONE, "M0"),
-                PanelPieces.Figure.of("This month", mv(cb.getM0Moved()), Danger.NONE, "M0 moved")))));
-        VBox held = Kept.column(6, sectionHead("WHAT THE PUBLIC HOLDS", muted(m(g.getM2()))));
+                PanelPieces.Figure.of("Money supply", m(g.getM2()), Danger.NONE, "M2"),
+                PanelPieces.Figure.of("Monetary base", m(cb.m0()), Danger.NONE, "M0"),
+                PanelPieces.Figure.of("This month", mv(cb.getM0Moved()), Danger.NONE, "M0 change")))));
+        VBox held = Kept.column(6, sectionHead("MONEY SUPPLY · M2", muted(m(g.getM2()))));
         held.getChildren().addAll(publicRows(cb));
-        VBox made = Kept.column(4, sectionHead("M0 THIS MONTH", muted("made and destroyed")),
+        VBox made = Kept.column(4, sectionHead("M0 THIS MONTH", null),
                 Kept.scope("made", () -> cardLine("Made", mv(t.now(CentralBankStatements.M_MADE)), null)),
                 Kept.scope("destroyed", () -> cardLine("Destroyed", mv(t.now(CentralBankStatements.M_DESTROYED)), null)),
-                muted("Since founding: printed for the treasury " + m(cb.getPrintedLifetime()) + ", remitted to it " + m(cb.getRemittedLifetime()) + "."));
+                muted("Since founding · Treasury advances " + m(cb.getPrintedLifetime()) + " · Remitted " + m(cb.getRemittedLifetime()) + ""));
         return PanelPieces.dockCard(Icons.BANKNOTE, Palette.MONEY, "MONEY",
-                Kept.scope("door", () -> door("Its money, in full", Palette.ACCENT, () -> openBooks(MONEY_PART))), docked, figures, held, made);
+                Kept.scope("door", () -> door("Money details", Palette.ACCENT, () -> openBooks(MONEY_PART))), docked, figures, held, made);
     }
 
     /* =====================================================================
@@ -705,10 +693,10 @@ final class CentralBankScreen {
     private VBox nothingEarned(CentralBank cb, SectorStatements.Table t) {
         boolean ever = something(cb.getLossCarried()) || something(cb.getRemittedLifetime()) || something(cb.getRemittanceDue());
         List<Node> rows = new ArrayList<>();
-        money(rows, "A loss still carried, made good from profit first", cb.getLossCarried(), Palette.WARN);
-        money(rows, "The vault's interest, which stays in the vault", t.now(CentralBankStatements.I_VAULT_INTEREST), null);
-        money(rows, "Remitted to the treasury since founding", cb.getRemittedLifetime(), null);
-        VBox c = folded(ever ? "Nothing earned or paid, this month or last." : "Nothing earned or paid yet.", null, null);
+        money(rows, "Loss carried forward", cb.getLossCarried(), Palette.WARN);
+        money(rows, "Interest retained in reserves", t.now(CentralBankStatements.I_VAULT_INTEREST), null);
+        money(rows, "Remitted since founding", cb.getRemittedLifetime(), null);
+        VBox c = folded(ever ? "No income or expenses in either month" : "No income or expenses yet", null, null);
         if (!rows.isEmpty()) c.getChildren().add(Kept.scope("rows", () -> card(rows.toArray(new Node[0]))));
         return c;
     }
@@ -719,7 +707,7 @@ final class CentralBankScreen {
     private VBox profitPicture(CentralBank cb) {
         SectorStatements.Table t = incomeTable(cb);
         VBox part = Kept.column(Palette.GAP, cardHead(Icons.COIN, Palette.MONEY, "ITS PROFIT",
-                "What it earned and paid this month, read as ratios; the statement of it is under Statement.", null));
+                "Monthly income ratios.", null));
         if (!earnsOrPays(t)) part.getChildren().add(Kept.scope("nothing", () -> nothingEarned(cb, t)));
         else part.getChildren().add(Kept.scope("ratios", () -> incomeRatios(cb, t)));
         return part;
@@ -728,8 +716,8 @@ final class CentralBankScreen {
     /** Its sheet, the Picture's second part: its ratios; one line while it holds and owes nothing. */
     private VBox sheetPicture(CentralBank cb, DebtManager ledger) {
         VBox part = Kept.column(Palette.GAP, cardHead(Icons.FINANCES, Palette.MONEY, "ITS SHEET",
-                "What it holds and owes as the month closed, read as ratios; the statement of it is under Statement.", null));
-        if (!holdsOrOwes(sheetTable(cb, ledger))) part.getChildren().add(Kept.scope("nothing", () -> folded("It holds nothing and owes nothing.", null, null)));
+                "Month-end balance sheet ratios.", null));
+        if (!holdsOrOwes(sheetTable(cb, ledger))) part.getChildren().add(Kept.scope("nothing", () -> folded("No assets or liabilities", null, null)));
         else part.getChildren().add(Kept.scope("ratios", () -> sheetRatios(cb, ledger)));
         return part;
     }
@@ -737,9 +725,9 @@ final class CentralBankScreen {
     /** Its money, the Picture's third part: its ratios, then the cards - M0 in its parts, M2 against M0, what the public holds, M2 and M0 as a chart, the vault's and the gold's once they have something, and since founding. */
     private VBox moneyPicture(CentralBank cb, DebtManager ledger, boolean narrow) {
         VBox part = Kept.column(Palette.GAP, cardHead(Icons.BANKNOTE, Palette.MONEY, "MONEY MADE AND DESTROYED",
-                "What it made and took back this month, read as ratios, and where M0 stands; the statement of it is under Statement.", null));
+                "Changes in the monetary base.", null));
         if (!madeOrDestroyed(moneyTable(cb))) {
-            part.getChildren().add(Kept.scope("nothing", () -> folded("No money made or destroyed, this month or last.", null, null)));
+            part.getChildren().add(Kept.scope("nothing", () -> folded("No money created or retired in either month", null, null)));
         } else {
             part.getChildren().add(Kept.scope("ratios", () -> moneyRatios(cb)));
         }
@@ -774,7 +762,7 @@ final class CentralBankScreen {
         } else {
             part.getChildren().add(Kept.scope("block", () -> statementBlock(t, "cb:income", NIL_INCOME, BankScreen.LAST_MONTH, "of income", CentralBankStatements.I_INCOME,
                     "For the month of " + CityCalendar.format(ui.game.getMonth()), CentralBankScreen::incomeSaid, incomeRatios(cb, t),
-                    cb.knowsLastMonth() ? null : "Last month is kept from the second month the central bank has filed, so it reads — until then.")));
+                    cb.knowsLastMonth() ? null : "Prior month available from the second statement")));
         }
         return part;
     }
@@ -784,11 +772,11 @@ final class CentralBankScreen {
         SectorStatements.Table t = sheetTable(cb, ledger);
         VBox part = Kept.column(Palette.GAP);
         if (!holdsOrOwes(t)) {
-            part.getChildren().add(Kept.scope("nothing", () -> folded("It holds nothing and owes nothing.", null, null)));
+            part.getChildren().add(Kept.scope("nothing", () -> folded("No assets or liabilities", null, null)));
         } else {
             part.getChildren().add(Kept.scope("block", () -> statementBlock(t, "cb:sheet", NIL_SHEET, BankScreen.A_YEAR_AGO, "of assets", CentralBankStatements.S_ASSETS,
                     "As " + CityCalendar.format(ui.game.getMonth()) + " closed", CentralBankScreen::sheetSaid, sheetRatios(cb, ledger),
-                    cb.knowsYearAgo() ? null : "A year ago is kept from the first month played in this build, so it reads — until the city has lived a year of them.")));
+                    cb.knowsYearAgo() ? null : "Annual comparison requires 12 recorded months")));
         }
         return part;
     }
@@ -798,11 +786,11 @@ final class CentralBankScreen {
         SectorStatements.Table t = moneyTable(cb);
         VBox part = Kept.column(Palette.GAP);
         if (!madeOrDestroyed(t)) {
-            part.getChildren().add(Kept.scope("nothing", () -> folded("No money made or destroyed, this month or last.", null, null)));
+            part.getChildren().add(Kept.scope("nothing", () -> folded("No money created or retired in either month", null, null)));
         } else {
             part.getChildren().add(Kept.scope("block", () -> statementBlock(t, "cb:money", NIL_MONEY, BankScreen.LAST_MONTH, "of money made", CentralBankStatements.M_MADE,
                     "For the month of " + CityCalendar.format(ui.game.getMonth()), CentralBankScreen::moneySaid, moneyRatios(cb),
-                    cb.knowsLastMonth() ? null : "Last month is kept from the second month the central bank has filed, so it reads — until then.")));
+                    cb.knowsLastMonth() ? null : "Prior month available from the second statement")));
         }
         return part;
     }
@@ -819,7 +807,7 @@ final class CentralBankScreen {
         boolean narrow = StatementView.narrow();
         StatementView.Columns c = sectors.columns(shareWord);
         boolean showNil = openLines.contains(nilKey);
-        VBox table = StatementView.table(t, key, "this month", thenWord, c, t.now(baseRow), t.row(baseRow).then(), openLines, null, info, ui::redraw, showNil);
+        VBox table = StatementView.table(BankLabels.display(t), key, "this month", thenWord, c, t.now(baseRow), t.row(baseRow).then(), openLines, null, info, ui::redraw, showNil);
         VBox card = StatementView.card(StatementView.titleBlock("The central bank", t.title(), period, unit),
                 narrow ? null : StatementView.toolbar(c, () -> { sectors.showChange = !sectors.showChange; ui.redraw(); },
                         () -> { sectors.showShare = !sectors.showShare; ui.redraw(); }, null, null), table);
@@ -857,27 +845,27 @@ final class CentralBankScreen {
         double assets = cb.totalAssets();
         double profit = cb.getStruckProfit();
         List<Node> rows = new ArrayList<>();
-        ratio(rows, profit, "Return on its assets", assets > 0 ? ratePerYear(profit * 12 / assets) : "—",
+        ratio(rows, profit, "Return on assets", assets > 0 ? ratePerYear(profit * 12 / assets) : "—",
                 profit < 0 ? Palette.BAD : Palette.TEXT_LABEL,
-                "This month's profit over everything it holds, a year at this month's.");
-        ratio(rows, cb.thisMonth(CentralBank.Line.WINDOW_INTEREST), "The window, of what it earned", of(cb.thisMonth(CentralBank.Line.WINDOW_INTEREST), earned),
-                Palette.TEXT_LABEL, "The interest the commercial bank paid on what it borrowed here, over what it earned.");
-        ratio(rows, cb.thisMonth(CentralBank.Line.ADVANCES_INTEREST), "Its advances, of what it earned", of(cb.thisMonth(CentralBank.Line.ADVANCES_INTEREST), earned),
-                Palette.TEXT_LABEL, "The interest the treasury paid on what the central bank advanced it, over what it earned.");
-        ratio(rows, cb.thisMonth(CentralBank.Line.PAPER_COUPONS), "Coupons, of what it earned", of(cb.thisMonth(CentralBank.Line.PAPER_COUPONS), earned),
-                Palette.TEXT_LABEL, "The coupons on the city's paper it holds, over what it earned.");
-        ratio(rows, cb.thisMonth(CentralBank.Line.PAPER_GAINS), "Gains on its paper, of what it earned", of(cb.thisMonth(CentralBank.Line.PAPER_GAINS), earned),
-                Palette.TEXT_LABEL, "A gain or loss on paper sold or called, against what it carried it at, over what it earned.");
-        ratio(rows, cb.thisMonth(CentralBank.Line.PAPER_ACCRETED), "Its premium amortised, of what it earned",
+                "Annualised monthly profit / assets.");
+        ratio(rows, cb.thisMonth(CentralBank.Line.WINDOW_INTEREST), "Window interest / income", of(cb.thisMonth(CentralBank.Line.WINDOW_INTEREST), earned),
+                Palette.TEXT_LABEL, "Interest from commercial bank borrowing.");
+        ratio(rows, cb.thisMonth(CentralBank.Line.ADVANCES_INTEREST), "Advances interest / income", of(cb.thisMonth(CentralBank.Line.ADVANCES_INTEREST), earned),
+                Palette.TEXT_LABEL, "Interest on treasury advances.");
+        ratio(rows, cb.thisMonth(CentralBank.Line.PAPER_COUPONS), "Coupons / income", of(cb.thisMonth(CentralBank.Line.PAPER_COUPONS), earned),
+                Palette.TEXT_LABEL, "Interest on city bonds.");
+        ratio(rows, cb.thisMonth(CentralBank.Line.PAPER_GAINS), "Bond gains / income", of(cb.thisMonth(CentralBank.Line.PAPER_GAINS), earned),
+                Palette.TEXT_LABEL, "Gains on sales or calls relative to carrying value.");
+        ratio(rows, cb.thisMonth(CentralBank.Line.PAPER_ACCRETED), "Amortisation / income",
                 of(cb.thisMonth(CentralBank.Line.PAPER_ACCRETED), earned), Palette.TEXT_LABEL,
-                "This month's step on the premium it paid over face, below nothing (a discount it bought at accretes above), over what it earned.");
-        ratio(rows, cb.thisMonth(CentralBank.Line.RESERVES_INTEREST), "Reserves' interest, of what it earned", of(cb.thisMonth(CentralBank.Line.RESERVES_INTEREST), earned),
-                Palette.TEXT_LABEL, "What it paid the commercial bank on the reserves it keeps here, over what it earned.");
-        ratio(rows, cb.getToRemit(), "Owed the treasury, of its profit", profit > 0 ? share1(cb.getToRemit() / profit) : "—",
-                Palette.TEXT_LABEL, "What the strike left to remit, over the month's profit: the rest made good a loss carried.");
-        ratio(rows, cb.getLossCarried(), "A loss still carried", m(cb.getLossCarried()),
+                "Premium amortisation reduces income. Discounts increase it.");
+        ratio(rows, cb.thisMonth(CentralBank.Line.RESERVES_INTEREST), "Reserve interest / income", of(cb.thisMonth(CentralBank.Line.RESERVES_INTEREST), earned),
+                Palette.TEXT_LABEL, "Interest paid on bank reserves.");
+        ratio(rows, cb.getToRemit(), "Remittance / profit", profit > 0 ? share1(cb.getToRemit() / profit) : "—",
+                Palette.TEXT_LABEL, "Profit after covering carried losses.");
+        ratio(rows, cb.getLossCarried(), "Loss carried forward", m(cb.getLossCarried()),
                 cb.getLossCarried() > 0 ? Palette.WARN : Palette.TEXT_LABEL,
-                "Made good from future profit before anything more is remitted.");
+                "Future profits cover losses first.");
         return ratios(rows);
     }
 
@@ -887,31 +875,31 @@ final class CentralBankScreen {
         double ceiling = CentralBankStatements.ceilingUsed(cb);
         double mark = ledger.centralBankMarkGain();
         List<Node> rows = new ArrayList<>();
-        ratio(rows, cb.equity(), "Equity, of its assets", of(cb.equity(), assets), cb.equity() < 0 ? Palette.BAD : Palette.TEXT_LABEL,
-                "What it owns past what it owes, over everything it owns.");
-        ratio(rows, cb.getPaperCarried(), "Its paper, of its assets", of(cb.getPaperCarried(), assets), Palette.TEXT_LABEL,
-                "The city's paper it holds, as it carries it (at amortised cost), over everything it owns.");
-        ratio(rows, cb.getVault(), "The vault, of its assets", of(cb.getVault(), assets), Palette.TEXT_LABEL, null);
-        ratio(rows, cb.getAdvancesToTreasury(), "Its advances, of the ceiling", Double.isNaN(ceiling) ? "—" : share1(ceiling), Palette.TEXT_LABEL,
-                "What it has advanced the treasury over the most the treasury may owe it.");
-        ratio(rows, cb.m0(), "M0, of its assets", of(cb.m0(), assets), Palette.TEXT_LABEL, null);
-        ratio(rows, cb.getReserves(), "Reserves, of M0", of(cb.getReserves(), cb.m0()), Palette.TEXT_LABEL,
-                "The commercial bank's account here, over every dollar made and not taken back.");
-        ratio(rows, cb.getCurrency(), "Currency, of M0", of(cb.getCurrency(), cb.m0()), Palette.TEXT_LABEL, null);
-        ratio(rows, mark, "Its paper, at market against its cost", mv(mark), mark < 0 ? Palette.WARN : Palette.TEXT_LABEL,
-                "What the market would pay for the paper it holds, less what it carries it at (its amortised cost): unbooked, so it is not in the equity.");
+        ratio(rows, cb.equity(), "Equity / assets", of(cb.equity(), assets), cb.equity() < 0 ? Palette.BAD : Palette.TEXT_LABEL,
+                "Assets less liabilities as a share of assets.");
+        ratio(rows, cb.getPaperCarried(), "Bonds / assets", of(cb.getPaperCarried(), assets), Palette.TEXT_LABEL,
+                "City bonds at amortised cost.");
+        ratio(rows, cb.getVault(), "Foreign reserves / assets", of(cb.getVault(), assets), Palette.TEXT_LABEL, null);
+        ratio(rows, cb.getAdvancesToTreasury(), "Advances / limit", Double.isNaN(ceiling) ? "—" : share1(ceiling), Palette.TEXT_LABEL,
+                "Treasury borrowing as a share of the limit.");
+        ratio(rows, cb.m0(), "M0 / assets", of(cb.m0(), assets), Palette.TEXT_LABEL, null);
+        ratio(rows, cb.getReserves(), "Reserves / M0", of(cb.getReserves(), cb.m0()), Palette.TEXT_LABEL,
+                "Commercial bank deposits at the central bank.");
+        ratio(rows, cb.getCurrency(), "Currency / M0", of(cb.getCurrency(), cb.m0()), Palette.TEXT_LABEL, null);
+        ratio(rows, mark, "Unrealised bond gain", mv(mark), mark < 0 ? Palette.WARN : Palette.TEXT_LABEL,
+                "Market value less amortised cost. Excluded from equity.");
         return ratios(rows);
     }
 
     /** The money statement's ratios: what was made and what was destroyed against the M0 the month opened with, and what M0 moved by. */
     private VBox moneyRatios(CentralBank cb) {
         List<Node> rows = new ArrayList<>();
-        ratio(rows, cb.getIssued(), "Made, of the M0 it opened with", of(cb.getIssued(), cb.getM0AtStart()), Palette.TEXT_LABEL,
-                "Every flow that made money this month, over M0 as the month opened.");
-        ratio(rows, cb.getRetired(), "Destroyed, of the M0 it opened with", of(cb.getRetired(), cb.getM0AtStart()), Palette.TEXT_LABEL,
-                "Every flow that took money back this month, over M0 as the month opened.");
-        ratio(rows, cb.getM0Moved(), "M0 moved by", mv(cb.getM0Moved()), Palette.TEXT_LABEL,
-                "What was made less what was destroyed.");
+        ratio(rows, cb.getIssued(), "Created / opening M0", of(cb.getIssued(), cb.getM0AtStart()), Palette.TEXT_LABEL,
+                "Money created this month.");
+        ratio(rows, cb.getRetired(), "Retired / opening M0", of(cb.getRetired(), cb.getM0AtStart()), Palette.TEXT_LABEL,
+                "Money removed this month.");
+        ratio(rows, cb.getM0Moved(), "Net money creation", mv(cb.getM0Moved()), Palette.TEXT_LABEL,
+                "Net money creation.");
         return ratios(rows);
     }
 
@@ -1000,8 +988,8 @@ final class CentralBankScreen {
         CentralBank cb = ui.game.getCentralBank();
         DebtManager ledger = ui.game.getDebtManager();
         if (!hasHoldings()) {
-            p.getChildren().add(Kept.scope("nothing", () -> folded("It holds none of the city's paper, and has never bought any.",
-                    "Its share of the term paper", () -> bank.openCentral(DIALS, CentralDials.HOLDINGS))));
+            p.getChildren().add(Kept.scope("nothing", () -> folded("No city bonds held or purchased",
+                    "Term bond target", () -> bank.openCentral(DIALS, CentralDials.HOLDINGS))));
             return;
         }
         boolean holds = something(cb.getPaperHeld());
@@ -1018,30 +1006,26 @@ final class CentralBankScreen {
     /** What it holds at face and of the city's paper, and where its dial aims: the Holdings page's four. */
     private List<PanelPieces.Figure> holdingsFigures(CentralBank cb, DebtManager ledger) {
         return capitals(List.of(
-                PanelPieces.Figure.of("It holds", m(cb.getPaperHeld()), Danger.NONE, "at face"),
-                PanelPieces.Figure.of("Of the term paper", share1(ledger.centralBankShareOfTerm()), Danger.NONE, null),
-                PanelPieces.Figure.of("Of all of it", share1(ledger.centralBankShareOfPaper()), Danger.NONE, null),
-                PanelPieces.Figure.of("It aims at", CentralDials.exactShare(cb.getTargetShare()), Danger.NONE, "of the term paper")
-                        .to("Its share of the term paper, on its dials.", () -> bank.openCentral(DIALS, CentralDials.HOLDINGS))));
+                PanelPieces.Figure.of("Holdings", m(cb.getPaperHeld()), Danger.NONE, "Face value"),
+                PanelPieces.Figure.of("Term bond share", share1(ledger.centralBankShareOfTerm()), Danger.NONE, null),
+                PanelPieces.Figure.of("Total share", share1(ledger.centralBankShareOfPaper()), Danger.NONE, null),
+                PanelPieces.Figure.of("Target", CentralDials.exactShare(cb.getTargetShare()), Danger.NONE, "Term bonds")
+                        .to("Choose a target share of term bonds.", () -> bank.openCentral(DIALS, CentralDials.HOLDINGS))));
     }
 
     /** ITS PAPER, BY WHEN IT MATURES: the ladder as a table. */
     private VBox ladderCard(DebtManager ledger) {
         List<CentralBankStatements.Rung> rungs = CentralBankStatements.ladder(ledger);
         Formats.Unit unit = Formats.Unit.ofRows(rungs.stream().flatMapToDouble(r -> java.util.stream.DoubleStream.of(r.face(), r.market(), r.gain())).toArray());
-        return card(cardHead(Icons.SAFE, Palette.MONEY, "ITS PAPER, BY WHEN IT MATURES",
-                "Every piece of the city's paper it holds, grouped by the months it has left. At face is what the treasury owes it; "
-                        + "at market is what the market would pay for its share today, on the curve as it stands, so a piece "
-                        + "that pays less than today's rates is worth less than face. The gain or loss is what the market would "
-                        + "pay less what the central bank carries it at, below nothing in red: it carries its paper at amortised "
-                        + "cost, its face and the premium it paid over face earned off over the paper's life. Nothing here is booked.",
+        return card(cardHead(Icons.SAFE, Palette.MONEY, "BONDS BY MATURITY",
+                "Face value is principal due. Market value uses current rates. Unrealised gains and losses compare market value with amortised cost.",
                 BankScreen.quiet(unit.rounded())), Kept.scope("table", () -> ladderTable(rungs, unit)));
     }
 
     /** The ladder: a row to a rung, the last "Every piece", in the table pieces the commercial bank's lending tables use. */
     private static GridPane ladderTable(List<CentralBankStatements.Rung> rungs, Formats.Unit unit) {
         GridPane t = grid(new double[] {150, 100, 100, 110}, rightAfterFirst(4));
-        gridHead(t, "it matures in", "at face", "at market", "gain on its cost");
+        gridHead(t, "Maturity", "Face value", "Market", "Gain vs cost");
         int row = 1;
         for (CentralBankStatements.Rung r : rungs) {
             String tone = row == rungs.size() ? Palette.TEXT_HEAD : Palette.TEXT_BODY;
@@ -1060,56 +1044,51 @@ final class CentralBankScreen {
     /** ITS BOOK AT MARKET: its paper at face and at market, the mark between, the months left on average. */
     private VBox bookCard(CentralBank cb, DebtManager ledger) {
         double mark = ledger.centralBankMarkGain();
-        return card(cardHead(Icons.COIN, Palette.MONEY, "ITS BOOK AT MARKET",
-                        "What the market would pay today for every piece it holds, against what the treasury owes it. The months "
-                                + "left are the average of its pieces', weighted by their face.", null),
-                cardLine("As it carries it, at amortised cost", m(cb.getPaperCarried()), null),
-                cardLine("At market, what the market would pay", m(ledger.centralBankMarketValue()), null),
-                cardLine("The mark: market less what it carries", mv(mark), something(mark) && mark < 0 ? Palette.BAD : null),
-                cardLine("Months left, on average", monthsLeft(ledger.centralBankMonthsLeft()), null),
-                muted("It carries the paper at amortised cost: its face, and the premium it paid over face earned off over the "
-                        + "paper's life. The mark is not booked, so it is not in the equity on the balance sheet."));
+        return card(cardHead(Icons.COIN, Palette.MONEY, "BOND VALUES",
+                        "Average maturity is weighted by face value. Unrealised gains and losses are excluded from equity.", null),
+                cardLine("Amortised cost", m(cb.getPaperCarried()), null),
+                cardLine("Market value", m(ledger.centralBankMarketValue()), null),
+                cardLine("Unrealised gain", mv(mark), something(mark) && mark < 0 ? Palette.BAD : null),
+                cardLine("Average months left", monthsLeft(ledger.centralBankMonthsLeft()), null),
+                muted("Unrealised gains excluded from equity"));
     }
 
     /** BOUGHT AND SOLD THIS MONTH: what it paid for paper and from whom, what it sold, what the paper paid it, and the gains: the lines there is something on. */
     private VBox boughtThisMonthCard(CentralBank cb) {
         List<Node> rows = new ArrayList<>();
-        money(rows, "Bought: what it paid", cb.getBoughtPaper(), null);
-        money(rows, "...the commercial bank", cb.getBoughtFromBank(), Palette.TEXT_MUTED);
-        money(rows, "...the families", cb.getBoughtFromHouseholds(), Palette.TEXT_MUTED);
-        money(rows, "...abroad", cb.getBoughtFromWorld(), Palette.TEXT_MUTED);
-        money(rows, "...the treasury, at issue", cb.getBoughtAtIssue(), Palette.TEXT_MUTED);
-        money(rows, "...for a par of", cb.getParAtIssue(), Palette.TEXT_MUTED);
-        money(rows, "Sold: what it was paid", cb.getSoldPaper(), null);
-        money(rows, "Coupons paid it", cb.getPaperCoupons(), null);
+        money(rows, "Purchases", cb.getBoughtPaper(), null);
+        money(rows, "Commercial bank", cb.getBoughtFromBank(), Palette.TEXT_MUTED);
+        money(rows, "Households", cb.getBoughtFromHouseholds(), Palette.TEXT_MUTED);
+        money(rows, "Foreign", cb.getBoughtFromWorld(), Palette.TEXT_MUTED);
+        money(rows, "Treasury at issue", cb.getBoughtAtIssue(), Palette.TEXT_MUTED);
+        money(rows, "Rollover face value", cb.getParAtIssue(), Palette.TEXT_MUTED);
+        money(rows, "Sale proceeds", cb.getSoldPaper(), null);
+        money(rows, "Coupon receipts", cb.getPaperCoupons(), null);
         money(rows, "Principal repaid", cb.getPaperRedeemed(), null);
         if (something(cb.getPaperGains())) {
-            rows.add(Kept.scope("gains", () -> cardLine("Gains on the paper", mv(cb.getPaperGains()), cb.getPaperGains() < 0 ? Palette.BAD : null)));
+            rows.add(Kept.scope("gains", () -> cardLine("Realised gains", mv(cb.getPaperGains()), cb.getPaperGains() < 0 ? Palette.BAD : null)));
         }
-        return card(rows(cardHead(Icons.BANKNOTE, Palette.MONEY, "BOUGHT AND SOLD THIS MONTH",
-                "What it paid, in money it made, for the city's paper this month, and whom it paid: the commercial bank, "
-                        + "the families, the world, and the treasury at issue, when it rolls its own maturing paper at par. "
-                        + "What it sold, destroying the money it was paid; the coupons and the principal its paper paid it; "
-                        + "and a gain or loss on paper it sold or the treasury called, against what it carried it at.", null), rows, "Nothing this month."));
+        return card(rows(cardHead(Icons.BANKNOTE, Palette.MONEY, "THIS MONTH",
+                "Purchases create money. Sales retire it. Gains compare sale or call proceeds with carrying value.", null), rows, "No trades this month"));
     }
 
     /** SINCE FOUNDING: what it paid for paper and was paid for it, and of the buying from the families and the treasury at issue. */
     private VBox boughtSinceFoundingCard(CentralBank cb) {
         List<Node> rows = new ArrayList<>();
-        money(rows, "Bought: what it paid", cb.getBoughtPaperLifetime(), null);
-        money(rows, "...the families", cb.getBoughtFromHouseholdsLifetime(), Palette.TEXT_MUTED);
-        money(rows, "...the treasury, at issue", cb.getBoughtAtIssueLifetime(), Palette.TEXT_MUTED);
-        money(rows, "...for a par of", cb.getParAtIssueLifetime(), Palette.TEXT_MUTED);
-        money(rows, "Sold: what it was paid", cb.getSoldPaperLifetime(), null);
-        rows.add(Kept.scope("now", () -> cardLine("It holds now, at face", m(cb.getPaperHeld()), null)));
-        return card(rows(cardHead(Icons.REPORTS, Palette.MONEY, "BOUGHT AND SOLD SINCE FOUNDING",
-                "The same lines as this month's, added up since the central bank was founded.", null), rows, "Nothing."));
+        money(rows, "Purchases", cb.getBoughtPaperLifetime(), null);
+        money(rows, "Households", cb.getBoughtFromHouseholdsLifetime(), Palette.TEXT_MUTED);
+        money(rows, "Treasury at issue", cb.getBoughtAtIssueLifetime(), Palette.TEXT_MUTED);
+        money(rows, "Rollover face value", cb.getParAtIssueLifetime(), Palette.TEXT_MUTED);
+        money(rows, "Sale proceeds", cb.getSoldPaperLifetime(), null);
+        rows.add(Kept.scope("now", () -> cardLine("Current face value", m(cb.getPaperHeld()), null)));
+        return card(rows(cardHead(Icons.REPORTS, Palette.MONEY, "TRADES SINCE FOUNDING",
+                "Lifetime purchases and sales.", null), rows, "No trades"));
     }
 
     /** WHAT IT TAKES OFF THE CURVE: for a year, five, ten and thirty, the term premium and what its holdings take off it. */
     private VBox curveCard(DebtManager ledger) {
         GridPane t = grid(new double[] {80, 110, 150}, rightAfterFirst(3));
-        gridHead(t, "a loan of", "the premium", "its holdings take off");
+        gridHead(t, "Term", "Premium", "Reduction");
         int row = 1;
         for (int months : CURVE_TERMS) {
             t.add(gridCell(months / 12 + (months == 12 ? " year" : " years"), Palette.TEXT_BODY, Palette.SIZE_CAPTION, false), 0, row);
@@ -1117,10 +1096,8 @@ final class CentralBankScreen {
             t.add(gridCell(points(-ledger.compression(months)), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 2, row);
             row++;
         }
-        return card(cardHead(Icons.FLAME, Palette.MONEY, "WHAT IT TAKES OFF THE CURVE",
-                String.format("The premium a lender adds for tying money up that long, and what the central bank's holdings take "
-                                + "off it: the premium, times its share of the city's term paper (%s) over the %.0f%% that takes "
-                                + "all of it off. A year or less has no premium to take off.",
+        return card(cardHead(Icons.FLAME, Palette.MONEY, "TERM PREMIUM REDUCTION",
+                String.format("Reduction scales with the bank’s share of term bonds (%s), reaching the full premium at %.0f%%. No premium through one year.",
                         share1(ledger.centralBankShareOfTerm()), CentralBank.FULL_COMPRESSION_SHARE * 100), null),
                 t);
     }
@@ -1151,13 +1128,12 @@ final class CentralBankScreen {
     /** M0 IN ITS PARTS: reserves and currency as a bar and as lines, each of M0. */
     private VBox partsCard(CentralBank cb) {
         return card(cardHead(Icons.BANKNOTE, Palette.MONEY, "M0 IN ITS PARTS",
-                        "M0 is every dollar the central bank has made and not taken back. Nobody here holds cash outside the bank, "
-                                + "so it is the reserves the commercial bank keeps at the central bank, and the currency in circulation.",
+                        "Bank reserves plus currency in circulation.",
                         null),
                 cardLine("M0", m(cb.m0()), null),
                 m0Bar(cb),
                 FinancesScreen.keyRow(keySwatch(Palette.MONEY_DARK, "reserves"), keySwatch(Palette.MONEY, "currency")),
-                part("Reserves: the commercial bank's account here", cb.getReserves(), cb),
+                part("Bank reserves", cb.getReserves(), cb),
                 part("Currency in circulation", cb.getCurrency(), cb));
     }
 
@@ -1171,10 +1147,10 @@ final class CentralBankScreen {
     private VBox againstM2Card(CentralBank cb) {
         double times = CentralBankStatements.m2OverM0(ui.game.getM2(), cb);
         return card(cardHead(Icons.FINANCES, Palette.MONEY, "M2 AGAINST M0", FinancesScreen.M2_INFO, null),
-                cardLine("M2: what the public holds", m(ui.game.getM2()), null),
-                cardLine("M0: what the central bank has made", m(cb.m0()), null),
-                cardLine("M2 for each dollar of M0", timesWords(times), null),
-                cardLine("M0 moved by, this month", mv(cb.getM0Moved()), null));
+                cardLine("Money supply · M2", m(ui.game.getM2()), null),
+                cardLine("Monetary base · M0", m(cb.m0()), null),
+                cardLine("M2 / M0", timesWords(times), null),
+                cardLine("M0 change this month", mv(cb.getM0Moved()), null));
     }
 
     /* ----- what the public holds (UX22, from Finances' Money) ----- */
@@ -1195,7 +1171,7 @@ final class CentralBankScreen {
         String[] keys = {"households", "businesses", "from abroad", "currency"};
         String[] colours = {Palette.PEOPLE, Palette.BUSINESS, Palette.ORE, Palette.MONEY_LIGHT};
         List<Node> rows = new ArrayList<>();
-        rows.add(cardLine("M2: what the public holds", m(g.getM2()), null));
+        rows.add(cardLine("Money supply · M2", m(g.getM2()), null));
         rows.add(segmentBar(List.of(FinancesScreen.seg(held[0], colours[0], "the households' deposits " + m(held[0])),
                 FinancesScreen.seg(held[1], colours[1], "the businesses' deposits " + m(held[1])),
                 FinancesScreen.seg(held[2], colours[2], "money from abroad on deposit " + m(held[2])),
@@ -1218,9 +1194,7 @@ final class CentralBankScreen {
     /** THE VAULT: the foreign reserves at today's rate, how much of it is money this bank made, and what defending the currency has spent. */
     private VBox vaultCard(CentralBank cb, DebtManager ledger) {
         return card(cardHead(Icons.SAFE, Palette.MONEY, "THE VAULT",
-                        "The foreign reserves the central bank holds, valued at the month's exchange rate. Part of it was bought with "
-                                + "money the bank made; selling it to defend the currency spends capital and takes equity down with "
-                                + "the vault, and leaves M0 where it was.", null),
+                        "Foreign reserves at current rates. Currency defence reduces equity and leaves M0 unchanged.", null),
                 cardLine("The vault, at today's rate", m(cb.getVault()), null),
                 cardLine("...of it in money this bank made", m(cb.vaultInNewMoney()), Palette.TEXT_MUTED),
                 cardLine("The exchange rate", ui.financesScreen.perUsd(ui.game.getMoneyReform().shownLocalPerUsd(ledger.getExchangeRate())), null),
@@ -1235,9 +1209,7 @@ final class CentralBankScreen {
     /** GOLD: what the mint paid out, what the gold it paid retired, and what is still to retire. */
     private VBox goldCard(CentralBank cb) {
         return card(cardHead(Icons.COIN, Palette.MONEY, "GOLD",
-                        "Under gold the mint pays a domestic miner in money the central bank makes: that is minted. When the currency "
-                                + "is defended the gold it paid out retires money again, M0 down by it: that is redeemed. What the last "
-                                + "reprice's gold fetched is still to retire, at the top of the next month.", null),
+                        "Buying domestic gold creates money. Selling gold to defend the currency retires money next month.", null),
                 cardLine("Minted, this month", m(cb.getGoldMinted()), null),
                 cardLine("...since founding", m(cb.getGoldMintedLifetime()), Palette.TEXT_MUTED),
                 cardLine("Redeemed, this month", m(cb.getGoldRedeemed()), null),
@@ -1248,8 +1220,7 @@ final class CentralBankScreen {
     /** SINCE FOUNDING: the money it made and destroyed, what it printed for the treasury, what it remitted, and M0 now. */
     private VBox madeSinceFoundingCard(CentralBank cb) {
         return card(cardHead(Icons.REPORTS, Palette.MONEY, "SINCE FOUNDING",
-                        "Every dollar the central bank has made and every dollar it has taken back since it was founded, the money it "
-                                + "printed for the treasury, and the profit it remitted to it.", null),
+                        "Money creation, treasury advances and remittances since founding.", null),
                 cardLine("Made", m(cb.getIssuedLifetime()), null),
                 cardLine("Destroyed", m(cb.getRetiredLifetime()), null),
                 cardLine("Printed for the treasury", m(cb.getPrintedLifetime()), null),
@@ -1275,7 +1246,7 @@ final class CentralBankScreen {
     private void historyPage(VBox p, boolean narrow) {
         HistorySave h = ui.game.getHistorySave();
         if (!hasHistory()) {
-            p.getChildren().add(Kept.scope("nothing", () -> folded("A chart needs two months of history; these draw from the second.", null, null)));
+            p.getChildren().add(Kept.scope("nothing", () -> folded("Charts require 2 months", null, null)));
             return;
         }
         List<VBox> charts = new ArrayList<>();

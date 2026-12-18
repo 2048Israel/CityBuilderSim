@@ -52,19 +52,19 @@ final class CreditRulesPane {
     /** One plain line: the card's rate today for a holder who owes nothing, and the share of a balance its minimum asks a month. */
     static String cardLine(Game game) {
         PolicyPreview.Credit c = PolicyPreview.creditAt(game, game.getBank().credit());
-        return "A card costs " + Money.pct2(c.cardRate()) + " a year today, more for a holder deep in debt up to the cap, and its minimum asks "
-                + Money.pct2(c.minimumShare()) + " of the balance a month.";
+        return "Annual card rate " + Money.pct2(c.cardRate()) + " · Higher for indebted borrowers, up to the cap"
+                + "\nMonthly minimum " + Money.pct2(c.minimumShare()) + " of balance";
     }
 
     /** ...and what a first home asks today: the least down, its insurance, the rate it is tested at and the largest loan the tests pass. */
     static String homeLine(Game game) {
         PolicyPreview.Credit c = PolicyPreview.creditAt(game, game.getBank().credit());
-        String insurance = c.insured() ? ", insured by the city for " + Money.pct2(c.premium()) + " of the loan" : ", not insured";
-        return "A first home today: " + PolicyScreen.pct0(c.down()) + " down" + insurance + ", "
-                + Money.pct2(c.cashAtClosing()) + " of the price in cash at closing with the transfer tax. Posted at "
-                + Money.pct2(c.mortgageRate()) + ", tested at " + Money.pct2(c.stressRate()) + ": the largest loan the tests pass is "
-                + String.format(Locale.ROOT, "%.1f", c.loanToIncome()) + " years' gross income, before the home's tax, heat and fees; other debts may take "
-                + PolicyScreen.pct0(c.tdsRoom()) + " of gross income before they cut it.";
+        String insurance = c.insured() ? " · City insurance " + Money.pct2(c.premium()) + " of loan" : " · Uninsured";
+        return "First home · Down payment " + PolicyScreen.pct0(c.down()) + insurance
+                + "\nCash at closing incl. transfer tax " + Money.pct2(c.cashAtClosing()) + " of price"
+                + "\nPosted " + Money.pct2(c.mortgageRate()) + " · Stress test " + Money.pct2(c.stressRate())
+                + "\nMaximum loan before tax, heat and fees " + String.format(Locale.ROOT, "%.1f", c.loanToIncome())
+                + "× annual gross income\nOther debt payments above " + PolicyScreen.pct0(c.tdsRoom()) + " of gross income reduce the limit.";
     }
 
     /** One rule's Ladder as build() makes it, set at once, its ends, step and reading the dial's (UX23: Credit draws each rule on a track, and the Ladder is the knob). */

@@ -7348,7 +7348,7 @@ public final class GameVersion {
      *     note 11. A city of flat ground is priced by the old expressions.
      *   - Harness: LandClassCheck (new); LandClassRenders, docs/queue/ET3/.
      */
-    public static final String VERSION = "0.9.358";
+    public static final String VERSION = "0.9.359";
 
     /**
      * The save shape.

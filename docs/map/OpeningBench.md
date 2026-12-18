@@ -1,4 +1,4 @@
-# OpeningBench.java - 970 lines · 155 methods · 5 constants · interface
+# OpeningBench.java - 980 lines · 155 methods · 5 constants · interface
 
 `ham/citybuildersim/ui/OpeningBench.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -10,7 +10,7 @@
 > runs on the FX thread, the layout's pulses after it. Until GLB1-B the policies were a popup after the city was founded, and this bench read the
 > popup; now they are step 2 of the founding page, beside the main screen's globe, and the city is founded when Start's dive lands.
 
-**Uses:** [OpeningPolicies](OpeningPolicies.md) (18), [MenuGlobe](MenuGlobe.md) (17), [GlobeFrame](GlobeFrame.md) (9), [FollowBench](FollowBench.md) (6), [Founding](Founding.md) (6), [FoundingScreen](FoundingScreen.md) (5), [PolicyScreen](PolicyScreen.md) (5), [Pieces](Pieces.md) (4), [UserInterface](UserInterface.md) (3), [Palette](Palette.md) (3), [SteadyBench](SteadyBench.md) (3), [Game](Game.md) (2), [Money](Money.md) (2), [TaxPolicy](TaxPolicy.md) (2), [PagePictures](PagePictures.md) (2), [Frame](Frame.md) (1), [Ladder](Ladder.md) (1), [World](World.md) (1)
+**Uses:** [OpeningPolicies](OpeningPolicies.md) (18), [MenuGlobe](MenuGlobe.md) (17), [GlobeFrame](GlobeFrame.md) (9), [FollowBench](FollowBench.md) (6), [Founding](Founding.md) (6), [FoundingScreen](FoundingScreen.md) (5), [PolicyScreen](PolicyScreen.md) (4), [PagePictures](PagePictures.md) (4), [Pieces](Pieces.md) (4), [UserInterface](UserInterface.md) (3), [Palette](Palette.md) (3), [SteadyBench](SteadyBench.md) (3), [Game](Game.md) (2), [Money](Money.md) (2), [TaxPolicy](TaxPolicy.md) (2), [Frame](Frame.md) (1), [Ladder](Ladder.md) (1), [World](World.md) (1), [Kept](Kept.md) (1)
 
 **Used by (1):** [OpeningPoliciesCheck](OpeningPoliciesCheck.md)
 
@@ -27,7 +27,7 @@
 | 552 | · presses |
 | 563 | · late answers, the globe's clicks and the exit's question (REV-GLB1-B round 1) |
 | 616 | · the globe's ground, its edge, its size and its zoom (REV-GLB1-B round 1, RC: findings 5, 10 and 12) |
-| 923 | · the machinery |
+| 933 | · the machinery |
 
 ## Constants
 
@@ -52,7 +52,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 40 | 931 | **type** `public final class OpeningBench` | The real window from its main menu, for OpeningPoliciesCheck (FO2, restated for GLB1-B): a city founded the way a player founds one - New city on the main screen, the spot, Next, the starting policies, Start - and the... |
+| 40 | 941 | **type** `public final class OpeningBench` | The real window from its main menu, for OpeningPoliciesCheck (FO2, restated for GLB1-B): a city founded the way a player founds one - New city on the main screen, the spot, Next, the starting policies, Start - and the... |
 | 59 | 18 | `public OpeningBench(Game g, double width, double height) throws Exception` | The game's window at its main menu, at this size. |
 | 79 | 3 | `public static String startJavaFx()` | Why JavaFX cannot start here, or null when it is up. |
 | 87 | 14 | `public void close() throws Exception` | The window put away; its city plays on by hand. |
@@ -181,7 +181,7 @@
 | 594 | 1 | `public boolean diving() throws Exception` |  |
 | 600 | 15 | `public boolean clickGlobe(double dx, double dy) throws Exception` | A click on the globe, dx and dy pixels from where the spot is drawn, as a player clicks it (pressed, released, clicked), once the globe is still and has the spot in its picture. |
 
-### the globe's ground, its edge, its size and its zoom (REV-GLB1-B round 1, RC: findings 5, 10 and 12) (lines 616-922)
+### the globe's ground, its edge, its size and its zoom (REV-GLB1-B round 1, RC: findings 5, 10 and 12) (lines 616-932)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -234,30 +234,30 @@
 | 832 | 7 | `private ButtonBase control(String words, boolean must)` | The button or link with these words that is on show; null (or a thrown fault) with none. |
 | 841 | 6 | `private static String wordsOf(ButtonBase b)` | A button's words: its own, or the first label of its graphic (the main menu's buttons). |
 | 849 | 7 | `public void step(String card, String glyph, int times) throws Exception` | A dial's + or − pressed so many times, the dial found by its card's title. |
-| 858 | 1 | `public static String noPayroll()` | What a card says whose figures come off the wages while none is paid (EIF1), and whether any word on show reads exactly this. |
-| 859 | 1 | `public boolean says(String word) throws Exception` |  |
-| 862 | 8 | `public double[] covered() throws Exception` | The contribution card's "Covered" bars, before and after, at the thumb where it stands: the figures its bars are drawn to. |
-| 872 | 1 | `public List<String> card(String title) throws Exception` | A card's words, found by its title. |
-| 875 | 3 | `public void action(String starts) throws Exception` | A card's own action pressed (its "Set ..." on the policy screen), by the first of its words. |
-| 880 | 3 | `public boolean hasAction(String starts) throws Exception` | Whether a card's own action stands anywhere on the page, by the first of its words. |
-| 885 | 7 | `private Node cardOf(String title)` | The card a title stands in: the nearest box with a ground of its own that holds a dial or an action. |
-| 893 | 5 | `private static Node under(Node root, java.util.function.Predicate<Node> is)` |  |
-| 900 | 4 | `public void key(KeyCode code) throws Exception` | A key pressed on the window through the scene's filters, and let go. |
-| 905 | 1 | `public void keyDown(KeyCode code) throws Exception` |  |
-| 907 | 1 | `public void keyUp(KeyCode code) throws Exception` |  |
-| 909 | 5 | `private void keyEvent(javafx.event.EventType<KeyEvent> type, KeyCode code)` |  |
-| 916 | 6 | `public void promises(String page) throws Exception` | A page of the policy screen's PROMISES opened, as the rail and its chips open it. |
+| 858 | 1 | `public boolean says(String word) throws Exception` | Whether these exact words are visible in the panel or its dock. |
+| 861 | 8 | `public double[] covered() throws Exception` | The contribution card's "Covered" bars, before and after, at the thumb where it stands: the figures its bars are drawn to. |
+| 871 | 1 | `public List<String> card(String title) throws Exception` | A card's words, found by its title. |
+| 874 | 9 | `public String cardRange(String title) throws Exception` | The Policy slider's visible reading carries its range and step. |
+| 885 | 3 | `public void action(String starts) throws Exception` | A card's own action pressed (its "Set ..." on the policy screen), by the first of its words. |
+| 890 | 3 | `public boolean hasAction(String starts) throws Exception` | Whether a card's own action stands anywhere on the page, by the first of its words. |
+| 895 | 7 | `private Node cardOf(String title)` | The card a title stands in: the nearest box with a ground of its own that holds a dial or an action. |
+| 903 | 5 | `private static Node under(Node root, java.util.function.Predicate<Node> is)` |  |
+| 910 | 4 | `public void key(KeyCode code) throws Exception` | A key pressed on the window through the scene's filters, and let go. |
+| 915 | 1 | `public void keyDown(KeyCode code) throws Exception` |  |
+| 917 | 1 | `public void keyUp(KeyCode code) throws Exception` |  |
+| 919 | 5 | `private void keyEvent(javafx.event.EventType<KeyEvent> type, KeyCode code)` |  |
+| 926 | 6 | `public void promises(String page) throws Exception` | A page of the policy screen's PROMISES opened, as the rail and its chips open it. |
 
-### the machinery (lines 923-970)
+### the machinery (lines 933-980)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 925 | 1 | **type** `private interface Act` |  |
-| 925 | 1 | `void run() throws Exception` _(in OpeningBench.Act)_ |  |
-| 927 | 5 | `private void act(Act a) throws Exception` |  |
-| 933 | 7 | `private static void click(Node n)` |  |
-| 941 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
-| 946 | 4 | `private static boolean visible(Node n)` |  |
-| 951 | 4 | `private static boolean inTextBox(Node n)` |  |
-| 957 | 13 | `private void settle() throws Exception` | Pulses and their layout, as the other benches settle. |
+| 935 | 1 | **type** `private interface Act` |  |
+| 935 | 1 | `void run() throws Exception` _(in OpeningBench.Act)_ |  |
+| 937 | 5 | `private void act(Act a) throws Exception` |  |
+| 943 | 7 | `private static void click(Node n)` |  |
+| 951 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
+| 956 | 4 | `private static boolean visible(Node n)` |  |
+| 961 | 4 | `private static boolean inTextBox(Node n)` |  |
+| 967 | 13 | `private void settle() throws Exception` | Pulses and their layout, as the other benches settle. |
 

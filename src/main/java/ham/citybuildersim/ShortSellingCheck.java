@@ -778,7 +778,7 @@ public class ShortSellingCheck {
         int feeRows = 0;
         for (FundLedger.Activity row : fund.getLedger().getActivity()) if (FundLedger.LENDING_FEE.equals(row.kind())) feeRows++;
         List<String> words = KeptBench.fundActivityWords(city);
-        long feeLines = words.stream().filter(w -> w.startsWith("Lending fees from the world on the shares lent to a short in ")).count();
+        long feeLines = words.stream().filter(w -> w.startsWith("Share lending fees from foreign short sellers · ")).count();
         assertTrue("fixture: the fund was paid fees (" + String.format("%,.2f", feesRowed) + ") in " + feeRows + " months", feesRowed > 0 && feeRows > 0);
         assertTrue("the Activity page has a line in words for each month's fees: " + feeLines + " of " + feeRows, feeLines == feeRows);
         assertTrue("...and none says the row's kind, " + FundLedger.LENDING_FEE, words.stream().noneMatch(w -> w.contains(FundLedger.LENDING_FEE)));
@@ -798,14 +798,14 @@ public class ShortSellingCheck {
         String note = KeptBench.fundIncomeNote(0, view.incomeLastMonth());
         assertTrue("...and with no transfer to cover it says what the income is made of, the lending fees beside the dividends and coupons: " + note,
                 note.contains("dividends") && note.contains("coupons") && note.contains("lending fees"));
-        assertTrue("...but with one it says how much of it the income covered: " + KeptBench.fundIncomeNote(100, 50), KeptBench.fundIncomeNote(100, 50).equals("covered 50% of the transfer"));
+        assertTrue("...but with one it says how much of it the income covered: " + KeptBench.fundIncomeNote(100, 50), KeptBench.fundIncomeNote(100, 50).equals("Transfer coverage 50%"));
         // A company's shares written off with it, as Exchange.cancelShortHeld() does it (FundLedger.sharesGone()).
         fund.getLedger().sharesGone(Equity.COMPANIES[firm], city.getMonth());
         words = KeptBench.fundActivityWords(city);
         String shareWords = KeptBench.fundWrittenOffWords(Equity.COMPANIES[firm], false);
-        assertTrue("a share's write-off reads on the page as the shares going with the company: " + shareWords, words.contains(shareWords) && shareWords.contains("shares gone with the company")
+        assertTrue("a share's write-off reads on the page as the shares going with the company: " + shareWords, words.contains(shareWords) && shareWords.contains("shares cancelled on company closure")
                 && !shareWords.contains("face"));
-        assertTrue("...a bond's keeps its face", KeptBench.fundWrittenOffWords("a bond", true).contains("its face gone"));
+        assertTrue("...a bond's keeps its face", KeptBench.fundWrittenOffWords("a bond", true).contains("face value lost"));
     }
 
     /** The number a line of the audit's detail ends in (its label, then the amount at two places), 0 when the month has no such line. */

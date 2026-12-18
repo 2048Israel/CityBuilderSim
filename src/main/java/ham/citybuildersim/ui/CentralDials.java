@@ -88,10 +88,10 @@ final class CentralDials {
     String lit = RATE;
 
     /** Who can hold the policy rate: the player, or the rule. */
-    static final String YOU = "You set it", RULE = "The rule sets it";
+    static final String YOU = "Manual", RULE = "Automatic";
 
     /** ...where the currency ties the rate and neither sets it: whose hand it is in (handWords() says whose the spread is). */
-    static final String YOURS = "In your hand", RULES = "In the rule's hand";
+    static final String YOURS = YOU, RULES = RULE;
 
     private final UserInterface ui;
     private final BankScreen bank;
@@ -176,19 +176,19 @@ final class CentralDials {
         boolean answers = !Double.isNaN(rule), past = answers && Danger.pastTheDial(rule);
         double stops = !answers ? Double.NaN : Math.max(DebtManager.MIN_POLICY_RATE, Math.min(DebtManager.MAX_POLICY_RATE, rule));
         String head, tone = Danger.NONE;
-        if (!answers) head = holder(market) + " the dial at " + pct2(rate);
-        else if (Math.abs(rate - stops) < RATE_STEP / 2) head = holder(market) + " the dial at " + pct2(rate) + ", where the rule says";
+        if (!answers) head = holder(market) + " · " + pct2(rate);
+        else if (Math.abs(rate - stops) < RATE_STEP / 2) head = holder(market) + " · " + pct2(rate) + " · At rule rate";
         else {
-            head = holder(market) + " the dial " + points(Math.abs(rate - stops)).replace("+", "") + (rate > stops ? " over" : " under") + " the rule";
+            head = holder(market) + " · " + points(Math.abs(rate - stops)).replace("+", "") + (rate > stops ? " above" : " below") + " rule rate";
             if (!market.isAutopilot()) tone = Palette.WARN;
         }
-        String tag = tied ? "tied" : market.isAutopilot() ? "by the rule" : "by hand";
-        String prices = !known ? "A year of prices has not been struck yet"
-                : "Prices " + (px.inflation() < 0 ? "fall " : "rise ") + ratePct(Math.abs(px.inflation())) + " a year";
-        String rules = tied ? "the dial is tied to another's rate, so there is no rule here"
-                : !answers ? "the rule reads a year of prices first"
-                : "the rule wants " + ratePct(rule) + (past ? " and the dial stops at " + pct2(stops) : "");
-        return new Verdict(head, tone, tag, prices + "; " + rules + ". Every rate in the city, on one scale:");
+        String tag = tied ? "fixed link" : market.isAutopilot() ? "automatic" : "manual";
+        String prices = !known ? "Inflation needs 12 months"
+                : "Prices " + (px.inflation() < 0 ? "down " : "up ") + ratePct(Math.abs(px.inflation())) + " a year";
+        String rules = tied ? "Linked rate"
+                : !answers ? "Rule pending"
+                : "Rule " + ratePct(rule) + (past ? " · Limit " + pct2(stops) : "");
+        return new Verdict(head, tone, tag, prices + " · " + rules);
     }
 
     /** One rate on a scale: where, its name and colour, dashed or solid, and its tooltip. */
@@ -256,7 +256,7 @@ final class CentralDials {
     VBox expectDock(boolean docked) {
         DebtManager l = ui.game.getDebtManager();
         double[] at = {l.getPolicyRate(), l.expectedDialIn(12), l.expectedDialIn(60), l.settledDial()};
-        String[] names = {"today", "in a year", "in five", "settles"};
+        String[] names = {"Today", "1 year", "5 years", "Long term"};
         double top = 0;
         for (double v : at) top = Math.max(top, Math.abs(v));
         final double high = top;
@@ -269,16 +269,14 @@ final class CentralDials {
             bars.getChildren().add(bar);
         }
         String how = l.isTied()
-                ? "Under the peg the market prices the dial staying tied, whoever holds it, and not coming back to the inflation rule."
+                ? "Fixed link expected to hold"
                 : l.ruleHoldsTheDial()
-                ? "On autopilot the market prices the rule's own path: the rate closes half its gap to the rule every "
-                + DebtManager.RULE_HALF_LIFE + " months, in quarter points."
-                : "By hand, a dial held off the rule is expected to come back to it over about "
-                + ham.citybuildersim.YieldCurve.DRIFT_MONTHS + " months.";
-        return PanelPieces.dockCard(Icons.CALENDAR, Palette.WARN, "WHAT THE MARKET EXPECTS OF THE DIAL",
+                ? "Gap halves every " + DebtManager.RULE_HALF_LIFE + " months · 0.25 point steps"
+                : "Expected return to rule · About " + ham.citybuildersim.YieldCurve.DRIFT_MONTHS + " months";
+        return PanelPieces.dockCard(Icons.CALENDAR, Palette.WARN, "EXPECTED POLICY RATE",
                 Kept.scope("info", () -> infoButton(FinancesScreen.EXPECT_INFO, true)), docked, bars,
-                cardLine(l.isTied() ? "Tied: the US's rate and the spread" : "The rule, at today's inflation", pct2(l.ruleNow()), null),
-                FinancesScreen.flag(FinancesScreen.expectWords(l, ui.game.getCredibility()), Palette.RAISED), muted(how));
+                cardLine(l.isTied() ? "Base rate + spread" : "Rule at current inflation", pct2(l.ruleNow()), null),
+                FinancesScreen.flag(FinancesScreen.expectWords(l, ui.game.getCredibility()), Palette.RAISED), line(how));
     }
 
     /** One of the path's four bars: the rate over a column as tall as it is against the tallest, and when it is. */
@@ -304,15 +302,14 @@ final class CentralDials {
         Game g = ui.game;
         Denomination unit = g.getDenomination();
         double index = g.getPriceIndex().getIndex();
-        VBox c = card(cardHead(Icons.BANKNOTE, Palette.MONEY, "CURRENCY REFORM", policy.reformInfo(), null), line(firstWords(policy.reformInfo())),
-                cardLine("Prices since founding", String.format("%s of %s", Formats.times(index), Formats.times(Denomination.UNLOCK_AT)), null),
-                bulletBar(index, Denomination.UNLOCK_AT, Palette.MONEY, 0, "prices since founding, against where a reform unlocks"));
+        VBox c = card(cardHead(Icons.BANKNOTE, Palette.MONEY, "CURRENCY REFORM", policy.reformInfo(), null),
+                cardLine("Prices since founding", String.format("%s / %s", Formats.times(index), Formats.times(Denomination.UNLOCK_AT)), null),
+                bulletBar(index, Denomination.UNLOCK_AT, Palette.MONEY, 0, "Prices / reform threshold"));
         if (!g.canReformCurrency()) {
             String reason = unit.getUnit() >= Denomination.MAX_UNIT
-                    ? "The currency unit has reached its maximum. Further reform is unavailable."
+                    ? "Maximum unit reached · Further reform unavailable"
                     : !unit.roomForReform() ? "Even the smallest reform would exceed the currency limit."
-                    : String.format("Not yet: at %.0f times founding prices this becomes available, and until then "
-                            + "a reform would be a change of units nobody asked for.", Denomination.UNLOCK_AT);
+                    : String.format("Locked until %.0f× founding prices", Denomination.UNLOCK_AT);
             c.getChildren().add(Kept.scope("notYet", () -> muted(reason)));
             return c;
         }
@@ -322,15 +319,12 @@ final class CentralDials {
         for (int i = 0; i < all.length; i++) {
             names[i] = factorWords(all[i]);
         }
+        c.getChildren().add(Kept.scope("ratio", () -> line("Old units per new unit")));
         c.getChildren().add(Kept.scope("factors", () -> choiceOf(names, pickedAt(all, factor), i -> {
             policy.stage("reform", all[i]);
             again();
         }, null, i -> !unit.canLop(all[i]))));
-        if (factor <= 0) {
-            c.getChildren().add(Kept.scope("pick one", () -> muted("Pick how many of today's " + g.getCurrency().plural() + " one new one should be worth. "
-                    + "Nothing happens until you do.")));
-            return c;
-        }
+        if (factor <= 0) return c;
         var shops = g.getSectors().retail();
         var landlords = g.getSectors().realEstate();
         var labour = g.getLabourMarket();
@@ -349,13 +343,12 @@ final class CentralDials {
         GridPane grid = equalColumns(across, 8);
         for (int i = 0; i < tags.size(); i++) grid.add(tags.get(i), i % across, i / across);
         c.getChildren().add(Kept.scope("tags", () -> grid));
-        c.getChildren().add(Kept.scope("one", () -> muted(String.format("One new one is %,.0f of today's. Nothing happens until you confirm.", factor))));
         String now = unit.name(g.getCurrency()), then = PolicyScreen.afterName(unit, factor, g.getCurrency());
+        c.getChildren().add(Kept.scope("one", () -> line(String.format("Preview · %,.0f %s → 1 %s", factor, now, then))));
         int drawn = g.moneyEpoch();   // the factor is this money's: a reform since, or a press taken before one, issues nothing (REV-CUR1 delta 5, 3)
         c.getChildren().add(Kept.scope("foot", () -> {
             Pieces.ActionButton go = actionButton(Icons.BANKNOTE, Palette.MONEY, ACTION_TALL,
-                    new Press(Look.GO, "Issue the new " + g.getCurrency().name(),
-                            "the " + now + " becomes the " + then + ": one for " + String.format("%,.0f", factor)),
+                    new Press(Look.GO, "Issue the new " + g.getCurrency().name(), null),
                     () -> {
                         if (g.reformCurrency(factor, Kept.pressedIn(drawn))) {
                             GameLog.note(String.format("Currency reform: one new %s for %,.0f old ones.", g.getCurrency().name(), factor));
@@ -367,7 +360,7 @@ final class CentralDials {
                     });
             go.setMaxWidth(420);
             Pieces.ActionButton no = actionButton(Icons.CLOSE, Palette.TEXT_LABEL, ACTION_INLINE,
-                    new Press(Look.CHOOSE, "Leave it as it is", null), () -> { policy.dropProposal(); ui.redraw(); });
+                    new Press(Look.CHOOSE, "Cancel", null), () -> { policy.dropProposal(); ui.redraw(); });
             no.setMaxWidth(200);
             HBox foot = Kept.row(10, go, no);
             foot.setAlignment(Pos.CENTER_LEFT);
@@ -423,25 +416,25 @@ final class CentralDials {
         double stops = !answers ? Double.NaN : Math.max(DebtManager.MIN_POLICY_RATE, Math.min(DebtManager.MAX_POLICY_RATE, rule));
         List<PanelPieces.Figure> out = new ArrayList<>();
         if (!tied) {
-            out.add(PanelPieces.Figure.of("The rule wants", answers ? ratePct(rule) : "—", past ? Palette.WARN : Danger.NONE,
-                    !answers ? "a year of prices first" : aim == DebtManager.Aim.CURRENCY ? "for the currency"
-                            : aim == DebtManager.Aim.MIX ? "prices and the currency" : "it reads " + ratePct(core))
-                    .to(!answers ? "The rule reads a year of inflation, and there is not yet a year of prices to read."
-                            : aim == null ? market.adviceReason(core) : "The rule aims at " + aimed(aim) + " in this band.", null));
-            if (past) out.add(PanelPieces.Figure.of("The dial stops at", pct2(stops), Danger.NONE, rule < stops ? "its least" : "its most"));
+            out.add(PanelPieces.Figure.of("Rule rate", answers ? ratePct(rule) : "—", past ? Palette.WARN : Danger.NONE,
+                    !answers ? "Requires 12 months" : aim == DebtManager.Aim.CURRENCY ? "Currency"
+                            : aim == DebtManager.Aim.MIX ? "Prices and currency" : "Core " + ratePct(core))
+                    .to(!answers ? "Requires 12 months of prices."
+                            : aim == null ? market.adviceReason(core) : "Band target · " + aimed(aim) + "", null));
+            if (past) out.add(PanelPieces.Figure.of("Rate limit", pct2(stops), Danger.NONE, rule < stops ? "Minimum" : "Maximum"));
         }
         out.add(PanelPieces.Figure.of(holder(market), pct2(rate), Danger.NONE,
-                tied ? "no dial" : !answers ? "a year" : Math.abs(rate - stops) < RATE_STEP / 2 ? "as the rule says"
-                        : points(rate - stops) + (past ? " from there" : " from it")));
+                tied ? "Linked" : !answers ? "Pending" : Math.abs(rate - stops) < RATE_STEP / 2 ? "At rule rate"
+                        : points(rate - stops) + (past ? " from limit" : " from rule")));
         out.add(PanelPieces.Figure.of("Inflation", known ? ratePct(px.inflation()) : "—",
-                Danger.inflation(px, target), "aims at " + DebtManager.targetWords(target)));
+                Danger.inflation(px, target), "Target " + DebtManager.targetWords(target)));
         return CentralBankScreen.capitals(out);
     }
 
     /** Who holds the rate, over the rate: "You hold", "The rule holds", "The peg holds", "Gold holds". */
     String holder(DebtManager market) {
-        if (market.isTied()) return ui.game.getForeignAccounts().getRegime() == ForeignAccounts.Regime.GOLD ? "Gold holds" : "The peg holds";
-        return market.isAutopilot() ? "The rule holds" : "You hold";
+        if (market.isTied()) return ui.game.getForeignAccounts().getRegime() == ForeignAccounts.Regime.GOLD ? "Gold link" : "Peg";
+        return market.isAutopilot() ? "Automatic" : "Manual";
     }
 
     /**
@@ -450,12 +443,12 @@ final class CentralDials {
      * the rule aims at prices).
      */
     static String handWords(DebtManager market, boolean gold) {
-        if (!market.isAutopilot()) return "In your hand: the spread is yours.";
+        if (!market.isAutopilot()) return "Manual spread";
         DebtManager.Aim aim = market.getAim();
-        String rules = "In the rule's hand, aiming at " + aimed(aim);
-        if (!spreadIsTheRules(market, gold)) return gold ? rules + ": it sets the rate. In your hand gold ties it, and the spread is yours."
-                : rules + ", which sets no spread under a peg: the spread is yours.";
-        return rules + ": it sets the spread, from " + (aim == DebtManager.Aim.GOLD ? "the gold cover." : "the currency's distance from its target.");
+        String rules = "Target · " + aimed(aim);
+        if (!spreadIsTheRules(market, gold)) return gold ? rules + " · Manual control restores the gold link and manual spread"
+                : rules + " · Manual spread";
+        return rules + " · Automatic spread by " + (aim == DebtManager.Aim.GOLD ? "gold cover" : "currency gap");
     }
 
     /** What the rule aims at, inside a sentence. */
@@ -494,20 +487,20 @@ final class CentralDials {
         if (shut) {
             double tied = policy.tiedNow(market, fx);
             double spread = spreadIsTheRules(market, gold) ? tied - market.tieRate() : market.getPegSpread();
-            return Kept.scope("tied", () -> card(cardHead(Icons.BANK, Palette.MONEY, "THE POLICY RATE", policy.rateInfo(), null), figures,
-                    line(market.isTied() ? "No dial: it is tied to " + PolicyScreen.tieOwner(fx) + " rate, " + policy.tiedWords(tied, spread, " plus ", " less ") + "."
-                            : "No dial: the city is on gold, and the rule sets its rate while it aims at prices."),
-                    hand, line(handWords(market, gold)), Kept.scope("door", () -> doorPill("The currency's way, below", Icons.EXCHANGE, Palette.MONEY,
+            return Kept.scope("tied", () -> card(cardHead(Icons.BANK, Palette.MONEY, "POLICY RATE", policy.rateInfo(), null), figures,
+                    line(market.isTied() ? "Linked to " + PolicyScreen.tieOwner(fx) + " rate · " + policy.tiedWords(tied, spread, " + ", " − ")
+                            : "Gold · Inflation rule sets the rate"),
+                    hand, line(handWords(market, gold)), Kept.scope("door", () -> doorPill("Currency settings", Icons.EXCHANGE, Palette.MONEY,
                             () -> bank.openCentral(CentralBankScreen.DIALS, CURRENCY)))));
         }
         double want = policy.staged("policy", rate);
         Ladder ladder = policy.ownLadder("policy", rate,
-                Ladder.dimensionless(DebtManager.MIN_POLICY_RATE, DebtManager.MAX_POLICY_RATE, RATE_STEP), Money::pct2);
+                Ladder.dimensionless(DebtManager.MIN_POLICY_RATE, DebtManager.MAX_POLICY_RATE, RATE_STEP), Money::pct2).compact();
         // REV-UX12A: the mark is what the rule in force wants (wanted()), where the dial stops it, as the figures above say it.
         double wants = wanted(market, px.hasRate());
         if (!Double.isNaN(wants)) ladder.marks(new double[] {Math.max(DebtManager.MIN_POLICY_RATE, Math.min(DebtManager.MAX_POLICY_RATE, wants))}, new String[] {"rule"});
-        return Levers.dialCard(new Levers.DialCard(Icons.BANK, Palette.MONEY, "THE POLICY RATE", policy.rateInfo(), null, null,
-                List.of(figures, hand), ladder, want, policy.dialEffects(rate), "It reprices no bond already sold.", PolicyScreen.REPRICE_INFO,
+        return Levers.dialCard(new Levers.DialCard(Icons.BANK, Palette.MONEY, "POLICY RATE", policy.rateInfo(), null, null,
+                List.of(figures, hand), ladder, want, policy.dialEffects(rate), null, PolicyScreen.REPRICE_INFO,
                 policy.currencyFootThen("Set the policy rate to " + pct2(want), () -> market.takeTheDial(want), this::again, "policy")), LADDER, true);
     }
 
@@ -528,7 +521,7 @@ final class CentralDials {
         boolean known = px.hasRate();
         double core = px.ruleInflation();
         Ladder ladder = Ladder.dimensionless(DebtManager.MIN_INFLATION_TARGET, DebtManager.MAX_INFLATION_TARGET, PolicyScreen.TARGET_STEP)
-                .readBy(DebtManager::targetWords)
+                .readBy(DebtManager::targetWords).compact()
                 .current(target)
                 .appliesAtOnce(v -> {
                     market.setInflationTarget(PolicyScreen.halfPoint(v));
@@ -536,11 +529,11 @@ final class CentralDials {
                 });
         DoubleFunction<List<Effect>> effects = v -> {
             List<Effect> out = new ArrayList<>();
-            if (known) out.add(Effect.of("The rule would want, at this inflation", market.ruleRate(core, target), market.ruleRate(core, v), Money::pct2).delta(Money::points));
-            out.add(Effect.of(known ? "...and on target" : "The rule would want, on target", market.ruleRate(target, target), market.ruleRate(v, v), Money::pct2).delta(Money::points));
+            if (known) out.add(Effect.of("Rule at current inflation", market.ruleRate(core, target), market.ruleRate(core, v), Money::pct2).delta(Money::points));
+            out.add(Effect.of("Rule on target", market.ruleRate(target, target), market.ruleRate(v, v), Money::pct2).delta(Money::points));
             return out;
         };
-        return Levers.dialCard(new Levers.DialCard(Icons.FLAME, Palette.MONEY, "THE INFLATION TARGET", TARGET_INFO,
+        return Levers.dialCard(new Levers.DialCard(Icons.FLAME, Palette.MONEY, "INFLATION TARGET", TARGET_INFO,
                 null, null, null, ladder, target, effects, null, null, null), LADDER, true);
     }
 
@@ -555,7 +548,7 @@ final class CentralDials {
             market.setStrictness(all[i]);
             again();
         }, null));
-        return card(cardHead(Icons.POLICY, Palette.MONEY, "HOW STRICTLY IT IS HELD", PolicyScreen.strictInfo(), null), chips,
+        return card(cardHead(Icons.POLICY, Palette.MONEY, "INFLATION CONTROL", PolicyScreen.strictInfo(), null), chips,
                 line(PolicyScreen.strictWords(PolicyPreview.ruleAt(ui.game, now))));
     }
 
@@ -568,7 +561,7 @@ final class CentralDials {
         DebtManager market = ui.game.getDebtManager();
         CentralBank cb = ui.game.getCentralBank();
         PolicyScreen policy = ui.policyScreen;
-        Ladder ladder = Ladder.dimensionless(0, CentralBank.MAX_QE_SHARE, PolicyScreen.HOLDINGS_STEP).readBy(CentralDials::exactShare)
+        Ladder ladder = Ladder.dimensionless(0, CentralBank.MAX_QE_SHARE, PolicyScreen.HOLDINGS_STEP).readBy(CentralDials::exactShare).compact()
                 .current(cb.getTargetShare())
                 .appliesAtOnce(v -> {
                     cb.setTargetShare(Math.round(v * 100) / 100.0);
@@ -577,25 +570,25 @@ final class CentralDials {
         List<Node> extras = new ArrayList<>();
         Game.HoldingsPlan plan = ui.game.holdingsPlan();
         if (plan.movesTheBank()) extras.add(Kept.scope("bank", () -> words(policy.holdingsBankWords(plan), Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL)));
-        return Levers.dialCard(new Levers.DialCard(Icons.SAFE, Palette.MONEY, "ITS SHARE OF THE TERM PAPER", policy.holdingsInfo() + " " + PolicyScreen.QE_LINE,
-                null, cb.getPaperHeld() > 0 ? "holds " + m(cb.getPaperHeld()) + ", " + share1(market.centralBankShareOfTerm()) + " of it" : "holds none now",
+        return Levers.dialCard(new Levers.DialCard(Icons.SAFE, Palette.MONEY, "TARGET SHARE OF TERM BONDS", policy.holdingsInfo() + " " + PolicyScreen.QE_LINE,
+                null, cb.getPaperHeld() > 0 ? "Held " + m(cb.getPaperHeld()) + " · " + share1(market.centralBankShareOfTerm()) + " of term bonds" : "No holdings",
                 extras, ladder, cb.getTargetShare(), policy.holdingsEffects(), null, null, null), LADDER, true);
     }
 
     /** How far it advances the treasury: a slider by months. At the ceiling the next advance is refused, in red. */
     VBox advancesCard() {
         CentralBank cb = ui.game.getCentralBank();
-        Ladder ladder = Ladder.dimensionless(0, CentralBank.MAX_ADVANCES_CEILING, PolicyScreen.CEILING_STEP).readBy(CentralDials::exactMonths)
+        Ladder ladder = Ladder.dimensionless(0, CentralBank.MAX_ADVANCES_CEILING, PolicyScreen.CEILING_STEP).readBy(CentralDials::exactMonths).compact()
                 .current(cb.getAdvancesCeilingMonths())
                 .appliesAtOnce(v -> {
                     cb.setAdvancesCeilingMonths(v);
                     again();
                 });
         double used = CentralBankStatements.ceilingUsed(cb);
-        List<Node> owed = something(cb.getAdvancesToTreasury()) ? List.of(Kept.scope("owed", () -> cardLine("The treasury owes it"
-                + (Double.isNaN(used) ? "" : ", " + share1(used) + " of the ceiling"), m(cb.getAdvancesToTreasury()), Danger.advances(cb)))) : List.of();
-        return Levers.dialCard(new Levers.DialCard(Icons.BANKNOTE, Palette.MONEY, "HOW FAR IT ADVANCES THE TREASURY", PolicyScreen.CEILING_INFO,
-                null, "months of revenue: a ceiling of " + m(cb.ceiling()), owed, ladder,
+        List<Node> owed = something(cb.getAdvancesToTreasury()) ? List.of(Kept.scope("owed", () -> cardLine("Treasury debt"
+                + (Double.isNaN(used) ? "" : " · " + share1(used) + " of limit"), m(cb.getAdvancesToTreasury()), Danger.advances(cb)))) : List.of();
+        return Levers.dialCard(new Levers.DialCard(Icons.BANKNOTE, Palette.MONEY, "TREASURY ADVANCE LIMIT", PolicyScreen.CEILING_INFO,
+                null, "Revenue months · Limit " + m(cb.ceiling()), owed, ladder,
                 cb.getAdvancesCeilingMonths(), ui.policyScreen.ceilingEffects(), null, null, null), LADDER, true);
     }
 
@@ -616,16 +609,16 @@ final class CentralDials {
             if (all[i] == now) policy.unstage(PolicyScreen.XR_REGIME); else policy.stage(PolicyScreen.XR_REGIME, i);
             again();
         }, null, i -> !open(fx, now, all[i])));
-        VBox c = card(cardHead(Icons.EXCHANGE, Palette.MONEY, "HOW THE CURRENCY IS SET", policy.regimeInfo(), null), chips,
+        VBox c = card(cardHead(Icons.EXCHANGE, Palette.MONEY, "EXCHANGE RATE", policy.regimeInfo(), null), chips,
                 line(want == now ? policy.regimeNow(fx) : policy.regimeEntering(fx, want)));
         if (!open(fx, now, ForeignAccounts.Regime.GOLD)) {
-            c.getChildren().add(Kept.scope("no gold", () -> words("Gold has no price this month, so it cannot be entered.", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
+            c.getChildren().add(Kept.scope("no gold", () -> words("Gold unavailable · No price this month", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
         }
         String thin = want == now ? null : policy.thinVaultWords(fx, want);
         if (thin != null) c.getChildren().add(Kept.scope("thin", () -> words(thin, Palette.SIZE_LABEL + 1, Palette.WARN)));
         c.getChildren().addAll(policy.regimeFoot(fx, now, want, this::again));
         // The five ways are this card's; a peg's rate, a band's edges and the gold's par are still set on Policy's page (UX19D moves them), once the way is in force.
-        c.getChildren().add(Kept.scope("door", () -> doorPill("Its peg, band or par, on Policy", Icons.EXCHANGE, Palette.MONEY,
+        c.getChildren().add(Kept.scope("door", () -> doorPill("Policy › Currency", Icons.EXCHANGE, Palette.MONEY,
                 () -> bank.openPolicy("Money", "The currency"))));
         return c;
     }
@@ -654,16 +647,16 @@ final class CentralDials {
                 }
                 boolean shut = d == HoldingsRules.Dial.AUCTION_SHARE && !rules.directPurchasesAllowed();
                 return rule(d.label, d.explanation, Ladder.dimensionless(d.min, d.max, d.step)
-                        .readBy(v -> HoldingsRules.reading(d, v)).stepReads(Money::pct2)
+                        .readBy(v -> HoldingsRules.reading(d, v)).compact().stepReads(Money::pct2)
                         .current(rules.get(d)).greyed(shut)
                         .appliesAtOnce(v -> {
                             rules.set(d, v);
                             again();
-                        }).wide(LADDER).build(), shut ? "Closed while the law forbids direct purchases." : null);
+                        }).wide(LADDER).build(), shut ? "Direct purchases prohibited by law" : null);
             }));
         }
-        VBox all = Kept.column(PanelPieces.GAP, PanelPieces.heading("ITS HOLDINGS' RULES", null, null), columns(narrow, rows));
-        all.getChildren().add(Kept.scope("financing", () -> words(HoldingsRulesPane.financingLine(ui.game), Palette.SIZE_LABEL, Palette.TEXT_LABEL)));
+        VBox all = Kept.column(PanelPieces.GAP, PanelPieces.heading("BOND PURCHASES · IMMEDIATE", null, null), columns(narrow, rows));
+        all.getChildren().add(Kept.scope("financing", () -> words(HoldingsRulesPane.financingLine(ui.game), Palette.SIZE_BODY, Palette.TEXT_BODY)));
         return all;
     }
 
@@ -676,14 +669,14 @@ final class CentralDials {
         List<Node> rows = new ArrayList<>();
         for (BankRules.Dial d : BankRules.Dial.values()) {
             rows.add(Kept.scope(d, () -> rule(d.label, d.explanation, Ladder.dimensionless(d.min, d.max, d.step)
-                    .readBy(v -> BankRules.reading(d, v))
+                    .readBy(v -> BankRules.reading(d, v)).compact()
                     .current(rules.get(d))
                     .appliesAtOnce(v -> {
                         rules.set(d, v);
                         again();
                     }).wide(LADDER).build(), null)));
         }
-        return Kept.column(PanelPieces.GAP, PanelPieces.heading("THE COMMERCIAL BANK'S RULES", null, null), columns(narrow, rows));
+        return Kept.column(PanelPieces.GAP, PanelPieces.heading("COMMERCIAL BANK RULES · IMMEDIATE", null, null), columns(narrow, rows));
     }
 
     /** One rule: its name with what it does behind the (i), its control, and what refuses it (null: nothing). */
