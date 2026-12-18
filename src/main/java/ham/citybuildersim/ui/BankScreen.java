@@ -1540,8 +1540,7 @@ final class BankScreen {
         boolean lent = onLeverage || bank.getWeightedBook() > 0;
         String caption = bank.getBranches() <= 0 || !lent ? "CAPITAL"
                 : onLeverage ? "CAPITAL · LEVERAGE RATIO" : "CAPITAL · RISK-BASED RATIO";
-        String line = (onLeverage ? "Equity / total assets" : "Equity / risk-weighted assets")
-                + " · Target " + share1(bank.bindingTarget());
+        String line = onLeverage ? "Equity / total assets" : "Equity / risk-weighted assets";
         String key = "Minimum " + share1(bank.bindingMinimum()) + " · Target " + share1(bank.bindingTarget())
                 + " · Upper threshold " + share1(bank.bindingTop());
         String other = onLeverage
@@ -1597,7 +1596,7 @@ final class BankScreen {
         HBox top = Kept.row(Palette.GAP_LOOSE, fig, verdict);
         top.setAlignment(Pos.CENTER_LEFT);
         VBox c = doorCard(() -> openPage(CAPITAL), Kept.row(6, cap, infoButton(capitalTip(bank), true)),
-                top, line(g.line()), bar, muted(g.other()));
+                top, line(g.line()), bar, line(g.key()), muted(g.other()));
         Kept.tip(c, "Open Capital & owners to compare both ratios.", 300);
         return c;
     }
@@ -3306,7 +3305,7 @@ final class BankScreen {
                 bySector(bank, Bank.Sheet.INTERIM, known, unit), "by sector", unit));
         column.getChildren().add(sheetLine(bank, "The landlords' insured mortgages", Bank.Sheet.MORTGAGES, known,
                 said(sheetSaid(bank, Bank.Sheet.MORTGAGES)), unit));
-        column.getChildren().add(sheetLine(bank, "Lent to the families", Bank.Sheet.FAMILIES, known,
+        column.getChildren().add(sheetLine(bank, "Household loans", Bank.Sheet.FAMILIES, known,
                 said(sheetSaid(bank, Bank.Sheet.FAMILIES)), unit));
         column.getChildren().add(sheetLine(bank, "Lent to the carry trade", Bank.Sheet.CARRY, known,
                 said(sheetSaid(bank, Bank.Sheet.CARRY)), unit));
@@ -3314,7 +3313,7 @@ final class BankScreen {
                 said(sheetSaid(bank, Bank.Sheet.CITY_PAPER)), unit));
         column.getChildren().add(sheetLine(bank, "The businesses' bonds it holds", Bank.Sheet.BONDS, known,
                 said(sheetSaid(bank, Bank.Sheet.BONDS)), unit));
-        column.getChildren().add(sheetLine(bank, "Less what it has set aside for loans expected to go bad",
+        column.getChildren().add(sheetLine(bank, "Less loan loss allowance",
                 Bank.Sheet.ALLOWANCE, known, said(sheetSaid(bank, Bank.Sheet.ALLOWANCE)), unit));
         column.getChildren().add(sheetLine(bank, "The trading desk's shares, at their mark", Bank.Sheet.DESK, known,
                 said(sheetSaid(bank, Bank.Sheet.DESK)), unit));
@@ -4234,18 +4233,18 @@ final class BankScreen {
 
     /* ------------------------------ how the next loan is priced ------------------------------ */
 
-    /** Prime's note and the quotes' note (Lending 1470, 1515), behind HOW THE NEXT LOAN IS PRICED's (i). */
+    /** The card also carries the pricing assumptions that the statement lists in full. */
+    static final String QUOTE_INFO = "Quotes use quarterly leverage. Contracts use leverage after borrowing. Diversification can lower rates. "
+            + "Funding cost includes the policy rate, central bank spread and term premium.";
+
     String pricingInfo(Bank bank) {
-        return String.format("Prime term %d months · Capital target %s · Required return %.1f%%. ", Bank.PRIME_TERM_MONTHS, share1(bank.capitalTarget()), Bank.requiredReturn() * 100)
-                + String.format("Loss given default %.0f%% · Expected losses in prime %.1f%%. Surcharge by leverage · %s at %.2fx and %s at %.2fx. "
-                        + "Past defaults add %s per write-down, up to %d. Diversification can lower rates. Quotes use quarterly leverage. "
-                        + "Contracts use leverage after borrowing. Funding cost includes the policy rate, central bank spread and %d-month premium.",
+        return String.format("Prime · %d months · Capital target %s · Required return %.1f%%\n"
+                + "Loss given default %.0f%% · Expected losses %.1f%%\nLeverage surcharge · %s at %.2fx · %s at %.2fx\n"
+                + "Write-downs · %s each, up to %d\n", Bank.PRIME_TERM_MONTHS, share1(bank.capitalTarget()), Bank.requiredReturn() * 100,
                 BusinessDebtManager.LOAN_LOSS_GIVEN_DEFAULT * 100, Bank.BASE_LOSS_RATE * 100,
                 points(BusinessDebtManager.expectedLossSpread(Bank.SECTOR_WATCH_LEVERAGE)), Bank.SECTOR_WATCH_LEVERAGE,
-                points(BusinessDebtManager.expectedLossSpread(BusinessDebtManager.INSOLVENCY_TRIGGER)),
-                BusinessDebtManager.INSOLVENCY_TRIGGER,
-                points(BusinessDebtManager.DEFAULT_SURCHARGE), BusinessDebtManager.DEFAULT_SURCHARGE_MAX_COUNT,
-                Bank.PRIME_TERM_MONTHS);
+                points(BusinessDebtManager.expectedLossSpread(BusinessDebtManager.INSOLVENCY_TRIGGER)), BusinessDebtManager.INSOLVENCY_TRIGGER,
+                points(BusinessDebtManager.DEFAULT_SURCHARGE), BusinessDebtManager.DEFAULT_SURCHARGE_MAX_COUNT) + QUOTE_INFO;
     }
 
     /** A line of a panel card's key: the swatch of a part, its name at the left and its figure at the right (UX12). */
@@ -4472,9 +4471,20 @@ final class BankScreen {
         quotes.add(gridCell("Insured mortgage (10 years)", Palette.TEXT_BODY, Palette.SIZE_CAPTION, false), 0, q);
         quotes.add(gridCell(points(l.overPrime(l.mortgage())), Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 2, q);
         quotes.add(gridCell(ratePerYear(l.mortgage()), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true), 5, q);
-        column.getChildren().add(subHead("Borrower rates"));
+        column.getChildren().add(Kept.row(6, subHead("Borrower rates"), infoButton(QUOTE_INFO, true)));
         column.getChildren().add(quotes);
-        column.getChildren().add(statementNote(pricingInfo(bank)));
+        column.getChildren().addAll(
+                statementLine("Prime term", Bank.PRIME_TERM_MONTHS + " months"),
+                statementLine("Capital target", share1(bank.capitalTarget())),
+                statementLine("Required return", share1(Bank.requiredReturn())),
+                statementLine("Loss given default", String.format("%.0f%%", BusinessDebtManager.LOAN_LOSS_GIVEN_DEFAULT * 100)),
+                statementLine("Expected losses in prime", share1(Bank.BASE_LOSS_RATE)),
+                statementLine(String.format("Surcharge at %.2fx leverage", Bank.SECTOR_WATCH_LEVERAGE),
+                        points(BusinessDebtManager.expectedLossSpread(Bank.SECTOR_WATCH_LEVERAGE))),
+                statementLine(String.format("Surcharge at %.2fx leverage", BusinessDebtManager.INSOLVENCY_TRIGGER),
+                        points(BusinessDebtManager.expectedLossSpread(BusinessDebtManager.INSOLVENCY_TRIGGER))),
+                statementLine("Per write-down · First " + BusinessDebtManager.DEFAULT_SURCHARGE_MAX_COUNT,
+                        points(BusinessDebtManager.DEFAULT_SURCHARGE)));
 
         /* ---------------------------- what the book weighs ---------------------------- */
         column.getChildren().add(statementHead("Risk-weighted assets"));
@@ -4883,7 +4893,7 @@ final class BankScreen {
     Verdict branchVerdict() {
         Bank bank = ui.game.getBank();
         BusinessInvestment.Decision d = ui.game.getBusinessInvestment().planBank();
-        if (d.build) return new Verdict("Approved · " + d.reason + ". Local investors will open a branch this month.",
+        if (d.build) return new Verdict("Branch proposed · " + d.reason + ". Funding and construction pending.",
                 Palette.GOOD, true);
         boolean capital = bank.isInsolvent() || bank.lendsOnlyToKeepBorrowersGoing();
         return new Verdict("Deferred · " + d.reason + ".", capital ? Palette.BAD : Palette.TEXT_MUTED, false);
@@ -5161,7 +5171,7 @@ final class BankScreen {
             return part;
         }
         VBox owners = Kept.scope("owners", () -> ui.sectorScreen.ownersCard(Equity.BANK, bank.equity(), bank.getNetIncome(), true));
-        HBox stake = Kept.scope("stake", this::stakeRow);
+        VBox stake = Kept.scope("stake", this::stakeRow);
         if (owners != null) {
             owners.setMaxWidth(Double.MAX_VALUE);
             owners.setPrefWidth(Region.USE_COMPUTED_SIZE);
@@ -5180,11 +5190,11 @@ final class BankScreen {
     }
 
     /** The city's stake in the bank as a line: a chip, what it is and its (i) (Capital 2002). */
-    private HBox stakeRow() {
+    private VBox stakeRow() {
         HBox st = Kept.row(Palette.GAP, chip("City fund stake " + share1(ui.game.cityStakeInBank()), Palette.MONEY),
                 infoButton(STAKE_INFO, true));
         st.setAlignment(Pos.CENTER_LEFT);
-        return st;
+        return Kept.column(4, st, line(RESCUE_SALES));
     }
 
     /**
@@ -5295,8 +5305,9 @@ final class BankScreen {
     }
 
     /** The city's stake's note (Capital 2002). */
-    static final String STAKE_INFO = "Resolution transfers all common shares to the city fund. It keeps them. New issues dilute the city's stake. "
-            + "In-the-money warrants increase the stake at expiry.";
+    static final String RESCUE_SALES = "Listed rescue shares · Manual sales only";
+    static final String STAKE_INFO = "At resolution the city fund receives all common shares. New issues dilute its stake. "
+            + "In-the-money warrants increase it at expiry.";
 
     /** The band's note (Capital 1896). */
     static String bandInfo() {
@@ -5366,10 +5377,11 @@ final class BankScreen {
 
     /** The payout rule (Capital 1948). */
     static String payoutInfo() {
-        return String.format("A capital plan suspends dividends, buybacks and city repayments until %d consecutive months at or above minimum capital. "
-                + "Below target, the bank retains all profit and can issue shares. In the band it pays up to %.0f%% of net profit. "
-                + "Above the band it also returns 1/12 of excess capital monthly. Buybacks cannot reduce capital below target. "
-                + "Trading requires enough capital for the shares' risk weight.", Bank.RESTORATION_MONTHS, Bank.PAYOUT_IN_BAND * 100);
+        return "A capital plan freezes dividends, buybacks and city repayments until " + Bank.RESTORATION_MONTHS
+                + " consecutive months at minimum capital or higher. Below target the bank retains all profit and can issue shares. "
+                + "Payout limit in band · " + String.format("%.0f%%", Bank.PAYOUT_IN_BAND * 100)
+                + " of profit. Above it add 1/12 of excess capital monthly. Buybacks must preserve target capital. "
+                + "Trading requires capital for the shares’ risk weight.";
     }
 
     /** PAYOUT: its decision; last month's profit after tax with what it paid and bought back on it; what it held over its target and the top; the year's. */
@@ -5613,7 +5625,13 @@ final class BankScreen {
         column.getChildren().add(statementLine("New shares issued this month", moneyFull(bank.getSharesIssued())));
         column.getChildren().add(statementLine("...over " + yearWords(bank), moneyFull(bank.overYear(Bank.Line.ISSUED)),
                 Palette.TEXT_MUTED));
-        column.getChildren().add(statementNote(payoutInfo()));
+        column.getChildren().addAll(
+                Kept.row(6, subHead("Payout limits"), infoButton(payoutInfo(), true)),
+                statementLine("Below target", "All profit retained"),
+                statementLine("In band", String.format("%.0f%% of net profit", Bank.PAYOUT_IN_BAND * 100)),
+                statementLine("Above band", "+ 1/12 of excess monthly"),
+                statementLine("Buyback floor", "Target capital"),
+                statementLine("Capital plan · Payout freeze", Bank.RESTORATION_MONTHS + " months at or above minimum"));
 
         /* ------------------------------ how its equity moved ------------------------------ */
         column.getChildren().add(statementHead("Changes in equity this month"));
@@ -5656,7 +5674,7 @@ final class BankScreen {
         column.getChildren().add(statementHead("Ownership"));
         column.getChildren().add(statementLine("City fund stake", share1(ui.game.cityStakeInBank()),
                 Palette.TEXT_HEAD));
-        column.getChildren().add(statementNote(STAKE_INFO));
+        column.getChildren().add(Kept.row(6, line(RESCUE_SALES), infoButton(STAKE_INFO, true)));
 
         /* -------------------------------- its rescues -------------------------------- */
         column.getChildren().add(statementHead("Resolutions"));
@@ -5789,7 +5807,7 @@ final class BankScreen {
 
         String terms = String.format("Preferred shares %s · Annual dividend %.0f%% for 5 years, then %.0f%%. Redemption at par after 3 years. %s.", money(size), Bank.PREFERRED_RATE * 100, Bank.PREFERRED_STEP_RATE * 100,
                 game.preferredOfferWarrantValue() > 0
-                        ? String.format("Warrant value at strike %s · Strike per share %s", money(game.preferredOfferWarrantValue()),
+                        ? String.format("Warrants · Total strike price %s · Strike per share %s", money(game.preferredOfferWarrantValue()),
                                 unitPrice(game.preferredOfferStrike()))
                         : "The offer includes " + game.preferredOfferNoWarrants());
         VBox c = actionCard(Icons.BANK, Palette.WARN, ASKS,

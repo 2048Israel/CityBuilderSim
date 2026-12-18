@@ -227,7 +227,7 @@ final class CentralBankScreen {
         boolean known = px.hasRate();
         String month = something(cb.getLossCarried()) ? "carries a loss of " + m(cb.getLossCarried())
                 : something(cb.getToRemit()) ? m(cb.getToRemit()) + " to treasury" : "No remittance";
-        String holds = market.isTied() ? "Linked to " + PolicyScreen.tieOwner(ui.game.getForeignAccounts()) : market.isAutopilot() ? "Automatic" : "Manual";
+        String holds = market.isTied() ? "Linked to " + PolicyScreen.tieOwner(ui.game.getForeignAccounts()) + " rate" : market.isAutopilot() ? "Automatic" : "Manual";
         return List.of(
                 PanelPieces.Figure.of("M0", m(cb.m0()), Danger.NONE, mv(cb.getM0Moved()) + " this month")
                         .to("Monetary base.", () -> openBooks(MONEY_PART)),
@@ -498,7 +498,7 @@ final class CentralBankScreen {
         List<String> holds = new ArrayList<>(), owes = new ArrayList<>(), month = new ArrayList<>();
         part(holds, "Bank advances", cb.getAdvancesToBank());
         if (something(cb.getAdvancesToTreasury())) {
-            holds.add("Treasury advances" + m(cb.getAdvancesToTreasury()) + (Double.isNaN(used) ? "" : " · " + share1(used) + " of limit"));
+            holds.add("Treasury advances " + m(cb.getAdvancesToTreasury()) + (Double.isNaN(used) ? "" : " · " + share1(used) + " of limit"));
         }
         part(holds, "City bonds", cb.getPaperHeld());
         part(holds, "Foreign reserves", cb.getVault());
@@ -509,7 +509,7 @@ final class CentralBankScreen {
         part(month, "Reserve interest", t.now(CentralBankStatements.I_EXPENSE));
         part(month, "Due to treasury next month", cb.getToRemit());
         part(month, "New loss", cb.getLossAdded());
-        part(month, "Prior loss to cover first", cb.getLossCarried());
+        part(month, "Loss carried forward", cb.getLossCarried());
         String eq = Danger.equity(cb);
         Label equity = words("Equity " + m(cb.equity()) + (assets > 0 ? " · " + share1(cb.equity() / assets) + " of assets" : " · No assets"),
                 Palette.SIZE_LABEL, Danger.NONE.equals(eq) ? Palette.TEXT_LABEL : eq);
@@ -1061,7 +1061,7 @@ final class CentralBankScreen {
         money(rows, "Households", cb.getBoughtFromHouseholds(), Palette.TEXT_MUTED);
         money(rows, "Foreign", cb.getBoughtFromWorld(), Palette.TEXT_MUTED);
         money(rows, "Treasury at issue", cb.getBoughtAtIssue(), Palette.TEXT_MUTED);
-        money(rows, "Face value purchased", cb.getParAtIssue(), Palette.TEXT_MUTED);
+        money(rows, "Rollover face value", cb.getParAtIssue(), Palette.TEXT_MUTED);
         money(rows, "Sale proceeds", cb.getSoldPaper(), null);
         money(rows, "Coupon receipts", cb.getPaperCoupons(), null);
         money(rows, "Principal repaid", cb.getPaperRedeemed(), null);
@@ -1078,7 +1078,7 @@ final class CentralBankScreen {
         money(rows, "Purchases", cb.getBoughtPaperLifetime(), null);
         money(rows, "Households", cb.getBoughtFromHouseholdsLifetime(), Palette.TEXT_MUTED);
         money(rows, "Treasury at issue", cb.getBoughtAtIssueLifetime(), Palette.TEXT_MUTED);
-        money(rows, "Face value purchased", cb.getParAtIssueLifetime(), Palette.TEXT_MUTED);
+        money(rows, "Rollover face value", cb.getParAtIssueLifetime(), Palette.TEXT_MUTED);
         money(rows, "Sale proceeds", cb.getSoldPaperLifetime(), null);
         rows.add(Kept.scope("now", () -> cardLine("Current face value", m(cb.getPaperHeld()), null)));
         return card(rows(cardHead(Icons.REPORTS, Palette.MONEY, "TRADES SINCE FOUNDING",
