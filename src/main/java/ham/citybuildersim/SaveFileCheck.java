@@ -3791,8 +3791,13 @@ public class SaveFileCheck {
                 p -> p.setEiPremiumRate(TaxPolicy.MAX_EI_PREMIUM / 2));
         sweep.taxDialCrossesASave(PolicyDial.EI_BENEFIT, live, TaxPolicy::getEiBenefitRate,
                 p -> p.setEiBenefitRate(TaxPolicy.MAX_EI_BENEFIT));
-        sweep.taxDialCrossesASave(PolicyDial.HEALTH_PREMIUM, live, TaxPolicy::getHealthPremiumRate,
-                p -> p.setHealthPremiumRate(TaxPolicy.MAX_HEALTH_PREMIUM / 2));
+        sweep.taxDialCrossesASave(PolicyDial.HEALTH_PREMIUM, live, TaxPolicy::getHealthPremiumRate, p -> {
+            double priorTax = economy.getTaxIncomeNow();
+            p.setHealthPremiumRate(TaxPolicy.MAX_HEALTH_PREMIUM / 2);
+            double liveTax = economy.getTaxIncomeNow();
+            assertTrue("the health premium changes the live market's tax base on staffed wages",
+                    Double.compare(liveTax, priorTax) != 0 && Double.compare(debt.getMonthlyTaxRevenue(), liveTax) == 0);
+        });
         sweep.taxDialCrossesASave(PolicyDial.HEALTH_FEE, live, TaxPolicy::getHealthFeeScale,
                 p -> p.setHealthFeeScale(TaxPolicy.DEFAULT_HEALTH_FEE_SCALE * 2));
         sweep.taxDialCrossesASave(PolicyDial.FOOD_ASSISTANCE, live, TaxPolicy::getFoodAssistance,
@@ -4096,13 +4101,23 @@ public class SaveFileCheck {
     private static void currencyReformCrossesASave(PolicySaveSweep sweep, Game source) throws IOException {
         Game city = policySaveBranch(source, "reform");
         if (city == null) return;
-        sweep.policyDialCrossesASave(PolicyDial.CURRENCY_REFORM, city, g -> g.getDenomination().getUnit(),
+        var payroll = city.getEconomyManager().taxPayrollForSave();
+        assertTrue("reform fixture has a total payroll and staffed wages",
+                payroll.total() > 0 && Arrays.stream(payroll.staffed()).anyMatch(wages -> wages > 0));
+        double factor = Denomination.FACTORS[1];
+        Game back = sweep.policyDialCrossesASave(PolicyDial.CURRENCY_REFORM, city, g -> g.getDenomination().getUnit(),
                 () -> {
-                    double factor = Denomination.FACTORS[1];
                     double unitBefore = city.getDenomination().getUnit();
                     assertTrue("the chosen reform was issued", city.reformCurrencyForTest(factor));
                     same("reform installed the chosen unit", city.getDenomination().getUnit(), unitBefore * factor);
                 });
+        if (back == null) return;
+        double scale = 1 / factor;
+        var expected = new EconomyManager.TaxPayroll(payroll.total() * scale,
+                Arrays.stream(payroll.staffed()).map(wages -> wages * scale).toArray());
+        var json = com.google.gson.JsonParser.parseString(Files.readString(city.getGameFiles().saveFile(10))).getAsJsonObject();
+        assertTrue("reform wrote the exact scaled total and staffed payroll bases",
+                new com.google.gson.Gson().toJsonTree(expected).equals(json.get("taxPayroll")));
     }
 
     /** Leave the preceding city and its slot alone while a group takes its own path. */
@@ -4259,7 +4274,7 @@ public class SaveFileCheck {
                 [{"key":"transit","title":"Bus fares","body":["Bus fares paid this month."],"raised":1}]
                 """));
         for (String field : List.of("interestBooked", "studentLoansLent", "studentLoansRepaid", "studentLoansWrittenOff",
-                "fedByAssistance", "handOnWageTaxPerTier")) json.remove(field);
+                "fedByAssistance", "handOnWageTaxPerTier", "taxPayroll")) json.remove(field);
         assertTrue("the pre-MKT1 save still carries the priced market and a debt book",
                 gson.toJsonTree(pricedMarket).equals(json.get("debtMarket"))
                         && !json.getAsJsonArray("debts").isEmpty());
@@ -4395,6 +4410,15 @@ public class SaveFileCheck {
                 Arrays.equals(completed, back.getEconomyManager().getNationalAccounts().governmentToSave()));
 
         samePolicyBooks(dial + " completed", back, live);
+        if (reform) {
+            var savedPayroll = live.getEconomyManager().taxPayrollForSave();
+            var loadedPayroll = back.getEconomyManager().taxPayrollForSave();
+            assertTrue("reform restored both payroll bases exactly before settlement",
+                    Double.compare(loadedPayroll.total(), savedPayroll.total()) == 0
+                            && Arrays.equals(loadedPayroll.staffed(), savedPayroll.staffed()));
+            assertTrue("reform load prices the market from the current payroll dials",
+                    Double.compare(back.getDebtManager().getMonthlyTaxRevenue(), back.getEconomyManager().getTaxIncomeNow()) == 0);
+        }
         double ask = policyBillAsk(live), rounding = policyBillRounding(live);
         DebtQuote want = quietlyGet(() -> live.quoteTBill(ask, 6, rounding));
         DebtQuote got = quietlyGet(() -> back.quoteTBill(ask, 6, rounding));
