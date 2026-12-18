@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### RW1 — The world's delay, a study — 2026-12-18, ready, see docs/queue/RW1-notes.md
 The study compares four 2,400-month cities and shorter matched runs.
