@@ -1,6 +1,6 @@
 # ProcessingSector.java - 809 lines · 66 methods · 2 constants · sectors
 
-`ham/citybuildersim/sectors/ProcessingSector.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/sectors/ProcessingSector.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > A sector that turns goods into other goods in works it builds by what
 > pays: the template every processing industry of the materials chains

@@ -1,6 +1,6 @@
 # MoneyRules.java - 878 lines · 70 methods · 19 constants · model
 
-`ham/citybuildersim/MoneyRules.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MoneyRules.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > Source checks for MKT1: a fixed unit in a caption, dial or cash comparison outlived the reform.
 

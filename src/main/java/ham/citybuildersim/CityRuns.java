@@ -3774,19 +3774,95 @@ public final class CityRuns {
         }
         order.sort((p, q) -> areaOf(p) != areaOf(q) ? Long.compare(areaOf(q), areaOf(p)) : p[1] != q[1] ? Long.compare(p[1], q[1]) : Long.compare(p[0], q[0]));
         int laid = 0, tried = 0, looked = 0;
+        // (RLY1) Where this run's searches found their ways blocked: the next run's hints (sidingBlocks), in place of this run's.
+        Map<Long, int[]> kept = new HashMap<>();
         for (long[] w : order) {
             if (laid >= wanted || tried >= SIDING_TRIES || looked++ >= 5 * SIDING_TRIES) break;
             double nearest = Double.MAX_VALUE;
             for (long[] p : line) nearest = Math.min(nearest, distanceTo(w, p[0], p[1]));
             if (nearest <= SERVED_WITHIN || nearest > SIDING_REACH) continue;
             tried++;
-            Way way = sidingTo(w, line, g, ctx);
+            Way way = sidingTo(w, line, g, ctx, kept);
             if (way == null || way.plots() > budget[0]) continue;
             long before = rail.plots;
             layWay(SIDING, way.sx(), way.sy(), way.legs());
             budget[0] -= rail.plots - before;
             laid++;
         }
+        sidingBlocks = kept;
+    }
+
+    /* ----- (RLY1) a siding's search reads first the plot that blocked each way last time ----- */
+
+    /**
+     * (RLY1) Where each way of a siding's search was found blocked, for each works the last laySidings() tried (by its box,
+     * boxKey()): the step along the way, in sidingTo()'s order of the ways, 0 for one not looked at. Transient, never saved, and
+     * only a hint of which plot to read first: a way still blocked there is passed over unwalked, a way freed there is walked
+     * as before, so no answer changes. WHY: dropWays() takes the sidings up whenever the railway is laid again, and laySidings()
+     * searched every works the line cannot reach from scratch each time, every way walked plot by plot to its block (RLY1,
+     * 2026-12-17: in LongPlaytest's city, months 2200 to 2300, 987 searches, every one finding nothing, walked some 340 ways each,
+     * and the map rose from 4% of the month to 29%).
+     */
+    private Map<Long, int[]> sidingBlocks = new HashMap<>();
+
+    /** (RLY1) Siding searches run (sidingTo()), every city's: a harness's count... */
+    static final java.util.concurrent.atomic.AtomicLong SIDING_SEARCHES = new java.util.concurrent.atomic.AtomicLong();
+    /** ...the ways they looked at... */
+    static final java.util.concurrent.atomic.AtomicLong SIDING_WAYS = new java.util.concurrent.atomic.AtomicLong();
+    /** ...of those, the ways passed over unwalked, still blocked at the plot kept for them (sidingBlocks)... */
+    static final java.util.concurrent.atomic.AtomicLong SIDING_HELD = new java.util.concurrent.atomic.AtomicLong();
+    /** ...the plots they read (plotBlocked())... */
+    static final java.util.concurrent.atomic.AtomicLong SIDING_PLOTS = new java.util.concurrent.atomic.AtomicLong();
+    /** ...and, with verifySidings on, the searches whose answer the bare search (nothing kept) did not give: none. */
+    static final java.util.concurrent.atomic.AtomicLong SIDING_ASTRAY = new java.util.concurrent.atomic.AtomicLong();
+    /** A harness's switch, -Dcbs.verifySidings: each siding search is run again with nothing kept and its answer compared (SIDING_ASTRAY); false in play. */
+    static volatile boolean verifySidings = Boolean.getBoolean("cbs.verifySidings");
+
+    /** (RLY1) A works box's key in sidingBlocks, its corners mixed: two boxes on one key share hints, which costs a walk and changes no answer. */
+    private static long boxKey(long[] w) {
+        return ((w[0] * 31 + w[1]) * 31 + w[2]) * 31 + w[3];
+    }
+
+    /**
+     * (RLY1) The first of the ways `cands` (sidingTo()'s, in its order) whose plots are all free, or null. A way with a step kept
+     * in `was` reads that plot first: still blocked, the way is passed over unwalked, for it is blocked wherever else it may be;
+     * otherwise it is walked from its start as wayClear() walks it. Each way passed over leaves the step it is blocked at in
+     * `now`. `tally` counts the ways looked at, those passed over at their kept plot, and the plots read.
+     */
+    private Way firstClear(List<long[]> cands, List<long[]> line, Ground g, BoxGrid blocked, int[] was, int[] now, long[] tally) {
+        for (int j = 0; j < cands.size(); j++) {
+            long[] c = cands.get(j);
+            long px = line.get((int) c[2])[0], py = line.get((int) c[2])[1];
+            int[][] legs = legsOf(px, py, c[3], c[4], c[1] == 2);
+            tally[0]++;
+            int k = was != null && j < was.length ? was[j] : 0;
+            if (k > 0 && k <= c[0]) {
+                tally[2]++;
+                if (stepBlocked(px, py, legs, k, g, blocked)) {
+                    now[j] = k;
+                    tally[1]++;
+                    continue;
+                }
+            }
+            int at = blockedAt(px, py, legs, g, blocked);
+            tally[2] += at == 0 ? c[0] : at;
+            if (at == 0) return new Way(px, py, legs, (int) c[0]);
+            now[j] = at;
+        }
+        return null;
+    }
+
+    /** (RLY1) Whether the k-th plot of a way (1 its first after the start) is blocked (plotBlocked()); false where the way is shorter. */
+    private boolean stepBlocked(long px, long py, int[][] legs, int k, Ground g, BoxGrid blocked) {
+        long x = px, y = py;
+        for (int[] leg : legs) {
+            int n = Math.min(k, leg[1]);
+            x += (long) DX[leg[0]] * n;
+            y += (long) DY[leg[0]] * n;
+            k -= n;
+            if (k == 0) return plotBlocked(x, y, g, blocked);
+        }
+        return false;
     }
 
     /** The most works laySidings() tries in one run: 200. */
@@ -3824,9 +3900,11 @@ public final class CityRuns {
      * The shortest siding from the line to works w, or null: every plot of the
      * line, its nearest plot beside the box, and the two ways of one turn, in
      * order of length (then straight before turned, then the line's order), the
-     * first that is clear.
+     * first that is clear. (RLY1) Each way is read first at the plot that
+     * blocked it when this works was last tried (sidingBlocks, firstClear()),
+     * and where each is blocked now is put in `kept` for the next run.
      */
-    private Way sidingTo(long[] w, List<long[]> line, Ground g, Ctx ctx) {
+    private Way sidingTo(long[] w, List<long[]> line, Ground g, Ctx ctx, Map<Long, int[]> kept) {
         List<long[]> cands = new ArrayList<>();   // {length, shape (0 straight, 1 east-west first, 2 north-south first), line index, end x, end y}
         for (int i = 0; i < line.size(); i++) {
             long px = line.get(i)[0], py = line.get(i)[1];
@@ -3848,12 +3926,22 @@ public final class CityRuns {
             }
         }
         cands.sort((p, q) -> p[0] != q[0] ? Long.compare(p[0], q[0]) : p[1] != q[1] ? Long.compare(p[1], q[1]) : Long.compare(p[2], q[2]));
-        for (long[] c : cands) {
-            long px = line.get((int) c[2])[0], py = line.get((int) c[2])[1];
-            int[][] legs = legsOf(px, py, c[3], c[4], c[1] == 2);
-            if (wayClear(px, py, legs, g, ctx.blocked())) return new Way(px, py, legs, (int) c[0]);
+        long key = boxKey(w);
+        int[] now = new int[cands.size()];
+        kept.put(key, now);
+        long[] tally = new long[3];
+        Way way = firstClear(cands, line, g, ctx.blocked(), sidingBlocks.get(key), now, tally);
+        SIDING_SEARCHES.incrementAndGet();
+        SIDING_WAYS.addAndGet(tally[0]);
+        SIDING_HELD.addAndGet(tally[1]);
+        SIDING_PLOTS.addAndGet(tally[2]);
+        if (verifySidings) {
+            Way bare = firstClear(cands, line, g, ctx.blocked(), null, new int[cands.size()], new long[3]);
+            boolean same = bare == null ? way == null
+                    : way != null && bare.sx() == way.sx() && bare.sy() == way.sy() && bare.plots() == way.plots() && java.util.Arrays.deepEquals(bare.legs(), way.legs());
+            if (!same) SIDING_ASTRAY.incrementAndGet();
         }
-        return null;
+        return way;
     }
 
     /** The legs from (px, py) to (ex, ey): east-west then north-south, or (`northSouthFirst`) the other way; a leg of no length left out. */
@@ -3866,22 +3954,35 @@ public final class CityRuns {
         return out.toArray(new int[0][]);
     }
 
-    /**
-     * Whether a way's plots, after its start, are all free: owned dry ground, in
-     * no works' or mine's box, no yard, off every highway's plot and its verge
-     * (the plots beside it), and on no track of the net.
-     */
+    /** Whether a way's plots, after its start, are all free (plotBlocked()). */
     private boolean wayClear(long px, long py, int[][] legs, Ground g, BoxGrid blocked) {
+        return blockedAt(px, py, legs, g, blocked) == 0;
+    }
+
+    /** (RLY1) The step at which a way is first blocked, walked from its start (1 its first plot after the start), or 0 where every plot is free. */
+    private int blockedAt(long px, long py, int[][] legs, Ground g, BoxGrid blocked) {
         long x = px, y = py;
+        int step = 0;
         for (int[] leg : legs) {
             for (int k = 0; k < leg[1]; k++) {
                 x += DX[leg[0]];
                 y += DY[leg[0]];
-                if (!dry(g.at(x, y, -1)) || covered(rail, x, y) || inAYard(x, y) || blocked.covers(x, y)) return false;
-                for (long dy = -1; dy <= 1; dy++) for (long dx = -1; dx <= 1; dx++) if (covered(highways, x + dx, y + dy)) return false;
+                step++;
+                if (plotBlocked(x, y, g, blocked)) return step;
             }
         }
-        return true;
+        return 0;
+    }
+
+    /**
+     * Whether a way may not run on plot (x, y): it runs only on owned dry ground,
+     * in no works' or mine's box, no yard, off every highway's plot and its verge
+     * (the plots beside it), and on no track of the net.
+     */
+    private boolean plotBlocked(long x, long y, Ground g, BoxGrid blocked) {
+        if (!dry(g.at(x, y, -1)) || covered(rail, x, y) || inAYard(x, y) || blocked.covers(x, y)) return true;
+        for (long dy = -1; dy <= 1; dy++) for (long dx = -1; dx <= 1; dx++) if (covered(highways, x + dx, y + dy)) return true;
+        return false;
     }
 
     /** The sidings laid, each {arm index, start x, start y, end x, end y, plots}, in the order laid: the arms of the SIDING corridor with steps. */

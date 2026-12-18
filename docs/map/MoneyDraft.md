@@ -1,6 +1,6 @@
 # MoneyDraft.java - 37 lines · 4 methods · 1 constants · model
 
-`ham/citybuildersim/MoneyDraft.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MoneyDraft.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > A sum of money the player can release - typed, or put there by a preset, a step, a quote, a shortfall or a funding gap - with the
 > money's epoch (Game.moneyEpoch()) of the figures it was worked out from.

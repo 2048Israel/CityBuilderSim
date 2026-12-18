@@ -1,6 +1,6 @@
 # PowerDrawCheck.java - 1,372 lines · 51 methods · 7 constants · harnesses
 
-`ham/citybuildersim/PowerDrawCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PowerDrawCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > A building's power draw follows what it does: an idle works draws its standing share (PL1; PowerDraw, Sector.settleActivity()).
 > 

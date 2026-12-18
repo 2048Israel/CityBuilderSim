@@ -1,6 +1,6 @@
 # GameVersion.java - 8,458 lines · 6 methods · 5 constants · model
 
-`ham/citybuildersim/GameVersion.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/GameVersion.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > What build this is, and what shape its saves are.
 > 
@@ -25,7 +25,7 @@
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 7351 | `GameVersion.VERSION` | `"0.9.352"` | Bump on release. |
+| 7351 | `GameVersion.VERSION` | `"0.9.353"` | Bump on release. |
 | 8387 | `GameVersion.SAVE_FORMAT` | `69` | MKT1: the fare applied, the rider split and the fares banked cannot be recovered from format 68 after the fare policy has moved. |
 | 8390 | `GameVersion.LAUNCH_SAVE_FORMAT` | `0` | The distributed final demo's format, pinned at launch forever; zero keeps prelaunch floor bumps. |
 | 8398 | `GameVersion.OLDEST_LOADABLE_FORMAT` | `69` | The oldest save format this build loads. |

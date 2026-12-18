@@ -1,12 +1,12 @@
 # FleetEconomics.java - 454 lines · 50 methods · 0 constants · model
 
-`ham/citybuildersim/FleetEconomics.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FleetEconomics.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > The economics of changing one template's fleet, at today's prices.
 
 **Uses:** [BuildingsTemplate](BuildingsTemplate.md) (37), [Sectors](Sectors.md) (15), [Game](Game.md) (14), [EquipmentForms](EquipmentForms.md) (11), [Haulage](Haulage.md) (10), [JobType](JobType.md) (9), [Agriculture](Agriculture.md) (9), [RecipeChanges](RecipeChanges.md) (8), [Good](Good.md) (8), [LicenceFees](LicenceFees.md) (6), [Recipes](Recipes.md) (5), [Equipment](Equipment.md) (4), [StackCrew](StackCrew.md) (3), [BuildingManager](BuildingManager.md) (3), [BuildingsStacks](BuildingsStacks.md) (2), [FleetPlan](FleetPlan.md) (2), [Sector](Sector.md) (1), [Recipe](Recipe.md) (1)
 
-**Used by (13):** [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildingManager](BuildingManager.md), [BusinessInvestment](BusinessInvestment.md), [FleetOrderSweepCheck](FleetOrderSweepCheck.md), [FleetPlan](FleetPlan.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [LicenceFees](LicenceFees.md), [NewUnit](NewUnit.md), [NewUnitCheck](NewUnitCheck.md), [OpeningOrderCheck](OpeningOrderCheck.md), [RecipeChanges](RecipeChanges.md), [StackCrew](StackCrew.md)
+**Used by (14):** [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildingManager](BuildingManager.md), [BusinessInvestment](BusinessInvestment.md), [FleetOrderSweepCheck](FleetOrderSweepCheck.md), [FleetPlan](FleetPlan.md), [HeldQuotesCheck](HeldQuotesCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [LicenceFees](LicenceFees.md), [NewUnit](NewUnit.md), [NewUnitCheck](NewUnitCheck.md), [OpeningOrderCheck](OpeningOrderCheck.md), [RecipeChanges](RecipeChanges.md), [StackCrew](StackCrew.md)
 
 ## Fields (state)
 

@@ -1,6 +1,6 @@
 # Education.java - 1,287 lines · 77 methods · 20 constants · model
 
-`ham/citybuildersim/Education.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Education.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > Who the city teaches, what it costs, and why anybody bothers.
 > 

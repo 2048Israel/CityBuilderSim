@@ -1,19 +1,19 @@
-# FleetPlan.java - 245 lines · 35 methods · 2 constants · model
+# FleetPlan.java - 246 lines · 35 methods · 2 constants · model
 
-`ham/citybuildersim/FleetPlan.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FleetPlan.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
 > A paid opening's site, equipment and physical deliveries, or the delivery for a standing refit.
 
 **Uses:** [FleetEconomics](FleetEconomics.md) (17), [Good](Good.md) (16), [Game](Game.md) (12), [Equipment](Equipment.md) (12), [BuildingsTemplate](BuildingsTemplate.md) (10), [Markets](Markets.md) (10), [StackCrew](StackCrew.md) (7), [Fitout](Fitout.md) (6), [NewUnit](NewUnit.md) (5), [Sector](Sector.md) (5), [Landmasses](Landmasses.md) (1), [JobType](JobType.md) (1), [RecipeChanges](RecipeChanges.md) (1), [Recipes](Recipes.md) (1)
 
-**Used by (10):** [BusinessInvestment](BusinessInvestment.md), [EquipmentFit](EquipmentFit.md), [Fitout](Fitout.md), [FitoutCheck](FitoutCheck.md), [FleetEconomics](FleetEconomics.md), [FleetOrderSweepCheck](FleetOrderSweepCheck.md), [Game](Game.md), [OpeningOrderCheck](OpeningOrderCheck.md), [RecipeChanges](RecipeChanges.md), [StackCrew](StackCrew.md)
+**Used by (11):** [BusinessInvestment](BusinessInvestment.md), [EquipmentFit](EquipmentFit.md), [Fitout](Fitout.md), [FitoutCheck](FitoutCheck.md), [FleetEconomics](FleetEconomics.md), [FleetOrderSweepCheck](FleetOrderSweepCheck.md), [Game](Game.md), [HeldQuotesCheck](HeldQuotesCheck.md), [OpeningOrderCheck](OpeningOrderCheck.md), [RecipeChanges](RecipeChanges.md), [StackCrew](StackCrew.md)
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
 | 137 | `FleetPlan.ProjectedCity.EMPTY` | `new ProjectedCity(Map.of(), Map.of(), 0)` |  |
-| 193 | `FleetPlan.Delivery.NONE` | `new Delivery(Map.of(), 0, 0, 0)` |  |
+| 194 | `FleetPlan.Delivery.NONE` | `new Delivery(Map.of(), 0, 0, 0)` |  |
 
 ## Fields (state)
 
@@ -40,7 +40,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 9 | 237 | **type** `public final class FleetPlan` | A paid opening's site, equipment and physical deliveries, or the delivery for a standing refit. |
+| 9 | 238 | **type** `public final class FleetPlan` | A paid opening's site, equipment and physical deliveries, or the delivery for a standing refit. |
 | 24 | 3 | `FleetPlan(Game game, Fitout fit, long count, int landmass, double landCost, ProjectedCity ahead)` |  |
 | 28 | 12 | `private FleetPlan(Game game, BuildingsTemplate template, Fitout fit, Equipment refit, long count, int landmass, double landCost...` |  |
 | 41 | 4 | `static FleetPlan refit(Game game, BuildingsTemplate template, Equipment piece)` |  |
@@ -62,20 +62,20 @@
 | 108 | 4 | `StackCrew.Opening opening(NewUnit unit)` |  |
 | 113 | 14 | `FleetEconomics.PowerChange power(NewUnit unit)` |  |
 | 128 | 6 | `static Delivery openingDelivery(Game game, Fitout fit, long count, ProjectedCity ahead)` |  |
-| 136 | 54 | **type** `static final class ProjectedCity` | Commitments made by earlier rows, added to the city's standing and queued fleet. |
+| 136 | 55 | **type** `static final class ProjectedCity` | Commitments made by earlier rows, added to the city's standing and queued fleet. |
 | 142 | 6 | `private ProjectedCity(Map<BuildingsTemplate, FleetPlan> openings, Map<Good, Map<Sector, Double>> reserved, double deliveredTrucks)` _(in FleetPlan.ProjectedCity)_ |  |
 | 149 | 10 | `ProjectedCity withOpening(FleetPlan plan, Markets.Purchase materialsAllowance, Markets.Purchase paving)` _(in FleetPlan.ProjectedCity)_ |  |
 | 160 | 5 | `private static void addPurchase(Map<Good, Map<Sector, Double>> goods, Markets.Purchase purchase)` _(in FleetPlan.ProjectedCity)_ |  |
 | 166 | 1 | `Map<Sector, Double> remaining(Good good)` _(in FleetPlan.ProjectedCity)_ |  |
 | 167 | 1 | `double deliveredTrucks()` _(in FleetPlan.ProjectedCity)_ |  |
 | 168 | 1 | `boolean hasOpenings()` _(in FleetPlan.ProjectedCity)_ |  |
-| 170 | 14 | `Map<BuildingsTemplate, FleetEconomics.State> surroundings(Game game, String sector, BuildingsTemplate excluded, boolean sites, ...` _(in FleetPlan.ProjectedCity)_ |  |
-| 185 | 4 | `private static FleetEconomics.State add(FleetEconomics.State base, FleetPlan order)` _(in FleetPlan.ProjectedCity)_ |  |
-| 192 | 53 | **type** `record Delivery(Map<Good, Markets.Purchase> goods, double total, double salesTax, double trucks)` | Every good is quoted once at the combined quantity the buyers will draw. |
-| 195 | 3 | `static Delivery quote(Game game, List<Equipment> pieces, long count)` _(in FleetPlan.Delivery)_ |  |
-| 199 | 23 | `static Delivery quote(Game game, List<Equipment> pieces, long count, ProjectedCity ahead)` _(in FleetPlan.Delivery)_ |  |
-| 223 | 5 | `boolean sameDelivery(Delivery other)` _(in FleetPlan.Delivery)_ |  |
-| 229 | 3 | `static double trucksFor(Equipment piece, long count)` _(in FleetPlan.Delivery)_ |  |
-| 233 | 3 | `void draw(Game game)` _(in FleetPlan.Delivery)_ |  |
-| 237 | 6 | `void draw(Game game, double paid)` _(in FleetPlan.Delivery)_ |  |
+| 170 | 15 | `Map<BuildingsTemplate, FleetEconomics.State> surroundings(Game game, String sector, BuildingsTemplate excluded, boolean sites, ...` _(in FleetPlan.ProjectedCity)_ |  |
+| 186 | 4 | `private static FleetEconomics.State add(FleetEconomics.State base, FleetPlan order)` _(in FleetPlan.ProjectedCity)_ |  |
+| 193 | 53 | **type** `record Delivery(Map<Good, Markets.Purchase> goods, double total, double salesTax, double trucks)` | Every good is quoted once at the combined quantity the buyers will draw. |
+| 196 | 3 | `static Delivery quote(Game game, List<Equipment> pieces, long count)` _(in FleetPlan.Delivery)_ |  |
+| 200 | 23 | `static Delivery quote(Game game, List<Equipment> pieces, long count, ProjectedCity ahead)` _(in FleetPlan.Delivery)_ |  |
+| 224 | 5 | `boolean sameDelivery(Delivery other)` _(in FleetPlan.Delivery)_ |  |
+| 230 | 3 | `static double trucksFor(Equipment piece, long count)` _(in FleetPlan.Delivery)_ |  |
+| 234 | 3 | `void draw(Game game)` _(in FleetPlan.Delivery)_ |  |
+| 238 | 6 | `void draw(Game game, double paid)` _(in FleetPlan.Delivery)_ |  |
 

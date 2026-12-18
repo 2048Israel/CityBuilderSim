@@ -1,6 +1,6 @@
 # MoneyReformCheck.java - 2,801 lines · 89 methods · 7 constants · harnesses
 
-`ham/citybuildersim/MoneyReformCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MoneyReformCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > The moneys reforming themselves (CUR1, MoneyReform): the rule, the units and
 > how often it fires on the real world, without a city. The city's half, that

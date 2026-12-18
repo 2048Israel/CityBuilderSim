@@ -1,4 +1,4 @@
-# PackageCheck.java - 2,356 lines · 89 methods · 15 constants · harnesses
+# PackageCheck.java - 2,394 lines · 90 methods · 16 constants · harnesses
 
 `ham/citybuildersim/PackageCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
@@ -31,15 +31,15 @@
 >    that much, one room for both; a cancelled order, nothing placed after it, buys nothing; an insured order buys what it ordered, past the
 >    rule's room, held to the fund's cash alone, and takes the fund past its share (-Dpackage.only=10 runs this section alone).
 
-**Uses:** [LoanPackage](LoanPackage.md) (335), [Household](Household.md) (117), [Game](Game.md) (63), [SaveFileCheck](SaveFileCheck.md) (45), [Bank](Bank.md) (43), [HomeMarket](HomeMarket.md) (41), [MoneyAudit](MoneyAudit.md) (27), [HomeContracts](HomeContracts.md) (25), [HomeMarketCheck](HomeMarketCheck.md) (20), [TreasuryFund](TreasuryFund.md) (14), [HouseholdBalance](HouseholdBalance.md) (12), [ParkingCheck](ParkingCheck.md) (9), [PayTier](PayTier.md) (9), [FundView](FundView.md) (6), [HomeLoan](HomeLoan.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (5), [CreditRules](CreditRules.md) (4), [BuildingManager](BuildingManager.md) (4), [ForeignAccounts](ForeignAccounts.md) (2), [TreasuryJournal](TreasuryJournal.md) (2), [CardCheck](CardCheck.md) (2), [GameFiles](GameFiles.md) (2), [BankCheck](BankCheck.md) (1), [WorkingHousehold](WorkingHousehold.md) (1), [DenominationCheck](DenominationCheck.md) (1), [HousingInventory](HousingInventory.md) (1), [AshbourneMendsCheck](AshbourneMendsCheck.md) (1)
+**Uses:** [LoanPackage](LoanPackage.md) (335), [Household](Household.md) (119), [Game](Game.md) (64), [HomeMarket](HomeMarket.md) (48), [SaveFileCheck](SaveFileCheck.md) (45), [Bank](Bank.md) (43), [MoneyAudit](MoneyAudit.md) (27), [HomeContracts](HomeContracts.md) (25), [HomeMarketCheck](HomeMarketCheck.md) (23), [TreasuryFund](TreasuryFund.md) (14), [HouseholdBalance](HouseholdBalance.md) (12), [ParkingCheck](ParkingCheck.md) (9), [PayTier](PayTier.md) (9), [CreditRules](CreditRules.md) (7), [FundView](FundView.md) (6), [HomeLoan](HomeLoan.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (5), [BuildingManager](BuildingManager.md) (4), [ForeignAccounts](ForeignAccounts.md) (2), [TreasuryJournal](TreasuryJournal.md) (2), [CardCheck](CardCheck.md) (2), [GameFiles](GameFiles.md) (2), [BankCheck](BankCheck.md) (1), [WorkingHousehold](WorkingHousehold.md) (1), [DenominationCheck](DenominationCheck.md) (1), [HousingInventory](HousingInventory.md) (1), [AshbourneMendsCheck](AshbourneMendsCheck.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
 | 591 | 4, 5 (played) and 7: a bank that sells and a bank that keeps |
-| 2053 | 9. the player's hand by kind (LP4) |
-| 2241 | 10. the player's hand played (LP4, REV-LP4): each condition of the sale caused by a month that plays |
+| 2091 | 9. the player's hand by kind (LP4) |
+| 2279 | 10. the player's hand played (LP4, REV-LP4): each condition of the sale caused by a month that plays |
 
 ## Constants
 
@@ -57,9 +57,10 @@
 | 1085 | `PackageCheck.BEHIND` | `0.02` | LP1: the share of its contract balance a leaver of the arrears fixture is behind on (principal owed beside the contract). |
 | 1087 | `PackageCheck.BEHIND_INTEREST_MONTHS` | `1` | LP1: the months of the contracts' interest a leaver of the arrears fixture owes besides, unpaid. |
 | 1089 | `PackageCheck.SALE_MONTHS` | `2` | LP1: the months the arrears fixture plays on: the one the leavers come in, and one more. |
-| 1091 | `PackageCheck.ROOM` | `0.9` | LP1: the share of its class's quote that what is owed on a home of a leaver of the arrears fixture may be at most, so that what the sale fetches pays all of it. |
-| 1291 | `PackageCheck.ADVANCED` | `0.1` | LP1: the share of its contract principal an owner of the partial-repayment fixture is behind on (the bank's advance): ten in a hundred. |
-| 1783 | `PackageCheck.MONTHS` | `15` | The months section 8's ring is played on: twelve to fill the ring's year, and three to read it after. |
+| 1091 | `PackageCheck.SALE_SHARE` | `0.2` | Fraction of the uninsured leavers' homes that Real Estate buys each month of the matched sale fixture. |
+| 1093 | `PackageCheck.ROOM` | `0.9` | LP1: the share of its class's quote that what is owed on a home of a leaver of the arrears fixture may be at most, so that what the sale fetches pays all of it. |
+| 1323 | `PackageCheck.ADVANCED` | `0.1` | LP1: the share of its contract principal an owner of the partial-repayment fixture is behind on (the bank's advance): ten in a hundred. |
+| 1815 | `PackageCheck.MONTHS` | `15` | The months section 8's ring is played on: twelve to fill the ring's year, and three to read it after. |
 
 ## Fields (state)
 
@@ -89,15 +90,15 @@
 | 861 | `int away, awayAfter` | The months the buyers stayed away: loans made, an offer the bank would make (it keeps less than all: a bank that keeps everything would offer none) and none offered; all of them, and after the fall. |
 | 863 | `double before, least` | The mean of the months' new lending before the fall, and its least month after it. |
 | 864 | `int leastMonth` |  |
-| 2114 | `final double[] offered` |  |
-| 2115 | `double cashBefore, reserveBefore, cashFreeBefore, spent, reserveAfter, cashFreeAfter, cashAfter, anyAfter, ...` |  |
-| 2116 | `int liveBefore` |  |
+| 2152 | `final double[] offered` |  |
+| 2153 | `double cashBefore, reserveBefore, cashFreeBefore, spent, reserveAfter, cashFreeAfter, cashAfter, anyAfter, ...` |  |
+| 2154 | `int liveBefore` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 38 | 2319 | **type** `public final class PackageCheck` | Banks selling loans: a package's price, its buyers' appetite and the money it moves (LP1). |
+| 38 | 2357 | **type** `public final class PackageCheck` | Banks selling loans: a package's price, its buyers' appetite and the money it moves (LP1). |
 | 40 | 3 | `static void check(String label, boolean pass)` |  |
 | 43 | 3 | `static void close(String label, double got, double want, double tolerance)` |  |
 | 46 | 3 | `static boolean refused(Runnable call)` |  |
@@ -128,7 +129,7 @@
 | 440 | 61 | `static void shortSales(List<Month> months)` |  |
 | 503 | 87 | `static void money(List<Month> months, List<Month> fall, Game unit)` | Section 6: a sale, the month's four lines, the buyers' purchases and the audit. |
 
-### 4, 5 (played) and 7: a bank that sells and a bank that keeps (lines 591-2052)
+### 4, 5 (played) and 7: a bank that sells and a bank that keeps (lines 591-2090)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -153,58 +154,59 @@
 | 949 | 4 | `static double[] packageFigures(TreasuryFund f)` | The fund's package figures, in the order of MENDS_FIGURES: the life's four sums, the month's four, and the player's order. |
 | 959 | 47 | `static void mends()` | 8. |
 | 1013 | 70 | `static void freedContract()` | 8. |
-| 1094 | 9 | `static LoanPackage.Sold oldestUninsured(Game g)` | The oldest uninsured package whose contract still owes and has payments left (freedContract()'s pick), or null. |
-| 1111 | 33 | `static double[] leave(Game g, int id, boolean behind)` | The arrears fixture's leavers: the uninsured positions of the cell with the most households owing on contract `id` that carry a loan on it leave their cell, their homes captured as a leaver's are. |
-| 1146 | 5 | `static double[] standingLate(Game g)` | What the home market's cohorts carry of arrears, all kinds: the late loan, the rate weight it bears and the interest owed on it first (LP1). |
-| 1153 | 3 | `static boolean sells(HomeMarket hm, Household.HomeKey key, Household.HomePosition pos)` | Whether a position's homes would sell for what is owed on them with room to spare: its contracts' balance a home is under ROOM of its class's quote. |
-| 1158 | 4 | `static LoanPackage.Sold byId(LoanPackage.Book book, int id)` | A live package of a saved book by its id, or null. |
-| 1170 | 61 | `static void arrearsRecovery()` | 8. |
-| 1233 | 5 | `static double leaversRate(HomeMarket hm)` | LP1: the contracts' part of the rate weight (rate x balance) that the home market's uninsured leavers' rows hold: a month of interest on them is a twelfth of it. |
-| 1248 | 41 | `static void exitMonth()` | 8. |
-| 1294 | 6 | `static double advanced(Game g)` | The principal the bank advanced on the households' loans: the positions' late principal, and the home market's rows' (LP1). |
-| 1302 | 9 | `static double contractLoans(Game g)` | The contracts' part of what the households owe, struck from the dollars first lent on each contract and what a dollar of it owes (LP1), both kinds. |
-| 1313 | 10 | `static int templateOn(Game g, int contract)` | The housing recipe the households' uninsured loans on a contract are mostly on, or -1 (destroyedHome()'s pick). |
-| 1332 | 72 | `static void partialDestruction(String label, boolean pastArrears)` | 8. |
-| 1406 | 10 | `static double contractPart(Game g, int recipe, boolean insured, double x)` | The contracts' loans (balance less late principal) of the households' uninsured or insured positions of a recipe, that a share x of its homes lost would take: what their owners pay off if they pay all. |
-| 1428 | 116 | `static void destroyedHome()` | 8. |
-| 1546 | 11 | `static double[] homeLoans(Game g)` | The households' loans by their contract's kind, lost homes' debts with them, read off the positions: insured 0, uninsured 1, and the part of each owed on homes that are gone, insured 2, uninsured 3. |
-| 1564 | 20 | `static double[] heldLost(Game g)` | What the bank holds of what is owed on lost homes, by their contract's kind (insured 0, uninsured 1), figured from the packages and the positions alone (LP1, REV-LP1 P1): a contract's share sold is the sum, over the l... |
-| 1590 | 30 | `static double homeBook(Game g, String when)` | The bank's home mortgage book as the refresh strikes it, read against the positions and the pool (LP1, P1-4): each kind is its contracts' loans (the households', owed on destroyed homes with them, and the pool's) less... |
-| 1628 | 56 | `static void destroyedInsured()` | 8. |
-| 1694 | 87 | `static void destroyedUnsold()` | 8. |
-| 1791 | 44 | `static void twelveMonths()` | 8. |
-| 1837 | 1 | **type** `record Pick(String cell, Household.HomeKey key, int prudent, int lax)` | An uninsured position behind that carries loans on two live contracts: its cell, its key, and the ids of the two, the older first. |
-| 1840 | 6 | `static Household.HomePosition exact(Household.HomePosition p)` | A position as it stands, every field and its list of loans exactly (copy() strikes the list in a unit of one). |
-| 1848 | 4 | `static boolean sameBits(Household.HomePosition x, Household.HomePosition y)` | Whether two positions are the same to the bit: every field and every loan on every contract. |
-| 1853 | 4 | `static Household cellOf(Game g, String key)` |  |
-| 1859 | 18 | `static Pick twoContracts(Game g)` | The uninsured position (not on a home lost) with the most homes behind, by households, of those that carry loans on two live contracts; null where none. |
-| 1879 | 5 | `static void strikeLax(Game g)` | The book's uninsured laxity struck again, as the month strikes it (Book.sell()), once a fixture has changed the contracts' laxity or loans. |
-| 1886 | 8 | `static void noteTwo(Game g, Pick pick)` | Notes the laxity of the uninsured contracts as the fixture has it: the pick's older contract at 0 (prudent), its newer at 1 (lax), no other; struck again. |
-| 1899 | 19 | `static int addPrudent(Game g, Pick pick)` | Prudent loans made after the pick's: a new uninsured contract noted at laxity 0, and loans on it, as large in dollars as the city's uninsured loans, to the first other cell's uninsured position that holds homes; the b... |
-| 1920 | 4 | **type** `record Taken(Household.HomePosition before, Household.HomePosition after, double prudent, double lax)` | One intake of defaults on a pick, as the month takes them: its position before (exactly) and after, and the share of its loans on each of the two contracts that went. |
-| 1922 | 1 | `double behindShare()` _(in PackageCheck.Taken)_ | The share of its homes that were behind. |
-| 1925 | 10 | `static Taken takeOnce(Game g, Pick pick)` |  |
-| 1937 | 5 | `static double[] spread(double[] tilt)` | What the check of the old path reads: the lowest and highest of the tilts. |
-| 1951 | 71 | `static void laxByContract()` | 8. |
-| 2028 | 24 | `static int[] againstTakeDefault(Game c, double uninsuredRate)` | Every home in arrears in half, then one intake of defaults, and every position against the same position with takeDefault() taken on it at DEFAULT_RATE (an insured one's) or `uninsuredRate`, as the intake's rates leav... |
+| 1096 | 9 | `static LoanPackage.Sold oldestUninsured(Game g)` | The oldest uninsured package whose contract still owes and has payments left (freedContract()'s pick), or null. |
+| 1113 | 33 | `static double[] leave(Game g, int id, boolean behind)` | The arrears fixture's leavers: the uninsured positions of the cell with the most households owing on contract `id` that carry a loan on it leave their cell, their homes captured as a leaver's are. |
+| 1148 | 5 | `static double[] standingLate(Game g)` | What the home market's cohorts carry of arrears, all kinds: the late loan, the rate weight it bears and the interest owed on it first (LP1). |
+| 1155 | 3 | `static boolean sells(HomeMarket hm, Household.HomeKey key, Household.HomePosition pos)` | Whether a position's homes would sell for what is owed on them with room to spare: its contracts' balance a home is under ROOM of its class's quote. |
+| 1160 | 4 | `static LoanPackage.Sold byId(LoanPackage.Book book, int id)` | A live package of a saved book by its id, or null. |
+| 1173 | 68 | `static void arrearsRecovery()` | 8. |
+| 1243 | 20 | `static void matchedSales(Game g)` | Fixed cash demand for the leavers' homes. |
+| 1265 | 5 | `static double leaversRate(HomeMarket hm)` | LP1: the contracts' part of the rate weight (rate x balance) that the home market's uninsured leavers' rows hold: a month of interest on them is a twelfth of it. |
+| 1280 | 41 | `static void exitMonth()` | 8. |
+| 1326 | 6 | `static double advanced(Game g)` | The principal the bank advanced on the households' loans: the positions' late principal, and the home market's rows' (LP1). |
+| 1334 | 9 | `static double contractLoans(Game g)` | The contracts' part of what the households owe, struck from the dollars first lent on each contract and what a dollar of it owes (LP1), both kinds. |
+| 1345 | 10 | `static int templateOn(Game g, int contract)` | The housing recipe the households' uninsured loans on a contract are mostly on, or -1 (destroyedHome()'s pick). |
+| 1364 | 72 | `static void partialDestruction(String label, boolean pastArrears)` | 8. |
+| 1438 | 10 | `static double contractPart(Game g, int recipe, boolean insured, double x)` | The contracts' loans (balance less late principal) of the households' uninsured or insured positions of a recipe, that a share x of its homes lost would take: what their owners pay off if they pay all. |
+| 1460 | 116 | `static void destroyedHome()` | 8. |
+| 1578 | 11 | `static double[] homeLoans(Game g)` | The households' loans by their contract's kind, lost homes' debts with them, read off the positions: insured 0, uninsured 1, and the part of each owed on homes that are gone, insured 2, uninsured 3. |
+| 1596 | 20 | `static double[] heldLost(Game g)` | What the bank holds of what is owed on lost homes, by their contract's kind (insured 0, uninsured 1), figured from the packages and the positions alone (LP1, REV-LP1 P1): a contract's share sold is the sum, over the l... |
+| 1622 | 30 | `static double homeBook(Game g, String when)` | The bank's home mortgage book as the refresh strikes it, read against the positions and the pool (LP1, P1-4): each kind is its contracts' loans (the households', owed on destroyed homes with them, and the pool's) less... |
+| 1660 | 56 | `static void destroyedInsured()` | 8. |
+| 1726 | 87 | `static void destroyedUnsold()` | 8. |
+| 1823 | 50 | `static void twelveMonths()` | 8. |
+| 1875 | 1 | **type** `record Pick(String cell, Household.HomeKey key, int prudent, int lax)` | An uninsured position behind that carries loans on two live contracts: its cell, its key, and the ids of the two, the older first. |
+| 1878 | 6 | `static Household.HomePosition exact(Household.HomePosition p)` | A position as it stands, every field and its list of loans exactly (copy() strikes the list in a unit of one). |
+| 1886 | 4 | `static boolean sameBits(Household.HomePosition x, Household.HomePosition y)` | Whether two positions are the same to the bit: every field and every loan on every contract. |
+| 1891 | 4 | `static Household cellOf(Game g, String key)` |  |
+| 1897 | 18 | `static Pick twoContracts(Game g)` | The uninsured position (not on a home lost) with the most homes behind, by households, of those that carry loans on two live contracts; null where none. |
+| 1917 | 5 | `static void strikeLax(Game g)` | The book's uninsured laxity struck again, as the month strikes it (Book.sell()), once a fixture has changed the contracts' laxity or loans. |
+| 1924 | 8 | `static void noteTwo(Game g, Pick pick)` | Notes the laxity of the uninsured contracts as the fixture has it: the pick's older contract at 0 (prudent), its newer at 1 (lax), no other; struck again. |
+| 1937 | 19 | `static int addPrudent(Game g, Pick pick)` | Prudent loans made after the pick's: a new uninsured contract noted at laxity 0, and loans on it, as large in dollars as the city's uninsured loans, to the first other cell's uninsured position that holds homes; the b... |
+| 1958 | 4 | **type** `record Taken(Household.HomePosition before, Household.HomePosition after, double prudent, double lax)` | One intake of defaults on a pick, as the month takes them: its position before (exactly) and after, and the share of its loans on each of the two contracts that went. |
+| 1960 | 1 | `double behindShare()` _(in PackageCheck.Taken)_ | The share of its homes that were behind. |
+| 1963 | 10 | `static Taken takeOnce(Game g, Pick pick)` |  |
+| 1975 | 5 | `static double[] spread(double[] tilt)` | What the check of the old path reads: the lowest and highest of the tilts. |
+| 1989 | 71 | `static void laxByContract()` | 8. |
+| 2066 | 24 | `static int[] againstTakeDefault(Game c, double uninsuredRate)` | Every home in arrears in half, then one intake of defaults, and every position against the same position with takeDefault() taken on it at DEFAULT_RATE (an insured one's) or `uninsuredRate`, as the intake's rates leav... |
 
-### 9. the player's hand by kind (LP4) (lines 2053-2240)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2056 | 7 | `static TreasuryFund fundWith(double cash)` | A fund with this much cash and nothing else, for the hand's take alone. |
-| 2065 | 3 | `static boolean same(double a, double b)` | Whether two figures agree to the audit's cent, or to a part in 1e12 of the larger where that is more. |
-| 2069 | 38 | `static void handTake()` |  |
-| 2113 | 37 | **type** `static final class Hand` | One month of a selling twin: the bank short of capital as SaveFileCheck.sellingCity() leaves it (its cash cut to the middle of its band, so it sells every kind, below par too, to lend on), the fund paid into as the se... |
-| 2118 | 6 | `Hand(Game g, double[] byKind, double any)` _(in PackageCheck.Hand)_ |  |
-| 2126 | 23 | `Hand(Game g, double payIn, Runnable orders)` _(in PackageCheck.Hand)_ | The same month with this paid into the fund first (nothing for the fund the selling city left), and the player's hand as `orders` places, or withdraws, it. |
-| 2151 | 89 | `static void handByKind()` |  |
-
-### 10. the player's hand played (LP4, REV-LP4): each condition of the sale caused by a month that plays (lines 2241-2356)
+### 9. the player's hand by kind (LP4) (lines 2091-2278)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2244 | 5 | `static void roomOf(Game g, double room)` | The selling city's fund drawn down to the cash that leaves its rule `room` of room under its share as the month starts; the rest to the treasury. |
-| 2250 | 62 | `static void handPlayed()` |  |
-| 2313 | 43 | `public static void main(String[] args)` |  |
+| 2094 | 7 | `static TreasuryFund fundWith(double cash)` | A fund with this much cash and nothing else, for the hand's take alone. |
+| 2103 | 3 | `static boolean same(double a, double b)` | Whether two figures agree to the audit's cent, or to a part in 1e12 of the larger where that is more. |
+| 2107 | 38 | `static void handTake()` |  |
+| 2151 | 37 | **type** `static final class Hand` | One month of a selling twin: the bank short of capital as SaveFileCheck.sellingCity() leaves it (its cash cut to the middle of its band, so it sells every kind, below par too, to lend on), the fund paid into as the se... |
+| 2156 | 6 | `Hand(Game g, double[] byKind, double any)` _(in PackageCheck.Hand)_ |  |
+| 2164 | 23 | `Hand(Game g, double payIn, Runnable orders)` _(in PackageCheck.Hand)_ | The same month with this paid into the fund first (nothing for the fund the selling city left), and the player's hand as `orders` places, or withdraws, it. |
+| 2189 | 89 | `static void handByKind()` |  |
+
+### 10. the player's hand played (LP4, REV-LP4): each condition of the sale caused by a month that plays (lines 2279-2394)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2282 | 5 | `static void roomOf(Game g, double room)` | The selling city's fund drawn down to the cash that leaves its rule `room` of room under its share as the month starts; the rest to the treasury. |
+| 2288 | 62 | `static void handPlayed()` |  |
+| 2351 | 43 | `public static void main(String[] args)` |  |
 

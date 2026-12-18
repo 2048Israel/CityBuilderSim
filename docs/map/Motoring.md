@@ -56,7 +56,7 @@
 
 **Uses:** [Good](Good.md) (4), [Markets](Markets.md) (3), [Game](Game.md) (3), [HouseholdBalance](HouseholdBalance.md) (3), [Retail](Retail.md) (2), [InfrastructureManager](InfrastructureManager.md) (2), [PriceLevel](PriceLevel.md) (1), [Bank](Bank.md) (1), [GoodsMarket](GoodsMarket.md) (1), [TaxPolicy](TaxPolicy.md) (1), [Consumption](Consumption.md) (1), [Trade](Trade.md) (1)
 
-**Used by (11):** [CarCheck](CarCheck.md), [CpiCoverageFinding](CpiCoverageFinding.md), [CpiReferenceFinding](CpiReferenceFinding.md), [DataSave](DataSave.md), [DenominationCheck](DenominationCheck.md), [Game](Game.md), [InfrastructureCheck](InfrastructureCheck.md), [OilCheck](OilCheck.md), [ReadPathCheck](ReadPathCheck.md), [ScaleCheck](ScaleCheck.md), [TradeCostCheck](TradeCostCheck.md)
+**Used by (12):** [CarCheck](CarCheck.md), [CpiCoverageFinding](CpiCoverageFinding.md), [CpiReferenceFinding](CpiReferenceFinding.md), [DataSave](DataSave.md), [DenominationCheck](DenominationCheck.md), [Game](Game.md), [InfrastructureCheck](InfrastructureCheck.md), [LongPlaytest](LongPlaytest.md), [OilCheck](OilCheck.md), [ReadPathCheck](ReadPathCheck.md), [ScaleCheck](ScaleCheck.md), [TradeCostCheck](TradeCostCheck.md)
 
 ## Sections
 

@@ -1,4 +1,4 @@
-# HeldQuotesCheck.java - 990 lines · 30 methods · 5 constants · harnesses
+# HeldQuotesCheck.java - 1,009 lines · 30 methods · 5 constants · harnesses
 
 `ham/citybuildersim/HeldQuotesCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
 
@@ -48,7 +48,7 @@
 > 
 > Every fixture CAUSES its condition; every figure is read off the model's own getters and constants.
 
-**Uses:** [WorksValue](WorksValue.md) (107), [Auction](Auction.md) (81), [BuildAdvice](BuildAdvice.md) (74), [Game](Game.md) (49), [BuildingsTemplate](BuildingsTemplate.md) (29), [NewUnit](NewUnit.md) (26), [InfrastructureManager](InfrastructureManager.md) (11), [WorksFinanceCheck](WorksFinanceCheck.md) (8), [YieldCurve](YieldCurve.md) (7), [GameFiles](GameFiles.md) (6), [LongPlaytest](LongPlaytest.md) (6), [ConstructionControl](ConstructionControl.md) (5), [Traffic](Traffic.md) (5), [Sector](Sector.md) (4), [UtilitiesHandler](UtilitiesHandler.md) (3), [AutoBuilder](AutoBuilder.md) (3), [HistorySave](HistorySave.md) (3), [BuildingType](BuildingType.md) (3), [LicenceFees](LicenceFees.md) (2), [BuildingManager](BuildingManager.md) (2), [CallTree](CallTree.md) (2), [BuildingsStacks](BuildingsStacks.md) (2), [TempDirs](TempDirs.md) (1), [DebtQuote](DebtQuote.md) (1), [Sectors](Sectors.md) (1), [Household](Household.md) (1), [DebtManager](DebtManager.md) (1), [LandManager](LandManager.md) (1), [StackCrew](StackCrew.md) (1), [EconomyManager](EconomyManager.md) (1)... and 3 more
+**Uses:** [WorksValue](WorksValue.md) (109), [Auction](Auction.md) (81), [BuildAdvice](BuildAdvice.md) (74), [Game](Game.md) (50), [BuildingsTemplate](BuildingsTemplate.md) (29), [NewUnit](NewUnit.md) (26), [InfrastructureManager](InfrastructureManager.md) (11), [WorksFinanceCheck](WorksFinanceCheck.md) (8), [YieldCurve](YieldCurve.md) (7), [GameFiles](GameFiles.md) (6), [LongPlaytest](LongPlaytest.md) (6), [ConstructionControl](ConstructionControl.md) (5), [Traffic](Traffic.md) (5), [Sector](Sector.md) (4), [UtilitiesHandler](UtilitiesHandler.md) (3), [AutoBuilder](AutoBuilder.md) (3), [HistorySave](HistorySave.md) (3), [BuildingType](BuildingType.md) (3), [FleetPlan](FleetPlan.md) (3), [LicenceFees](LicenceFees.md) (2), [BuildingManager](BuildingManager.md) (2), [CallTree](CallTree.md) (2), [BuildingsStacks](BuildingsStacks.md) (2), [TempDirs](TempDirs.md) (1), [DebtQuote](DebtQuote.md) (1), [Sectors](Sectors.md) (1), [Household](Household.md) (1), [DebtManager](DebtManager.md) (1), [LandManager](LandManager.md) (1), [FleetEconomics](FleetEconomics.md) (1)... and 5 more
 
 **Used by (1):** [NewUnitCheck](NewUnitCheck.md)
 
@@ -63,9 +63,9 @@
 | 368 | · 5 |
 | 429 | · 6 |
 | 514 | · 7 |
-| 815 | · 8 |
-| 891 | · 9 |
-| 948 | · the same figure, to the bit |
+| 828 | · 8 |
+| 904 | · 9 |
+| 961 | · the same figure, to the bit |
 
 ## Constants
 
@@ -89,7 +89,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 66 | 925 | **type** `public final class HeldQuotesCheck` | The quotes one reading of the advice holds are the bare ones, to the bit, and are let go at its end (AP10, 2026-12-01; docs/queue/AP10-notes.md). |
+| 66 | 944 | **type** `public final class HeldQuotesCheck` | The quotes one reading of the advice holds are the bare ones, to the bit, and are let go at its end (AP10, 2026-12-01; docs/queue/AP10-notes.md). |
 | 71 | 4 | `static void check(String words, boolean condition)` |  |
 | 76 | 5 | `static void quietly(Runnable work)` |  |
 | 85 | 15 | `public static void main(String[] args) throws java.io.IOException` |  |
@@ -138,7 +138,7 @@
 | 492 | 4 | `static void check0(String words, boolean condition)` | A check made many times: printed only when it fails. |
 | 497 | 16 | `static boolean always(YieldCurve curve)` |  |
 
-### 7 (lines 514-814)
+### 7 (lines 514-827)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -150,27 +150,28 @@
 | 567 | 9 | `static long[] found(Game g, Supplier<?> asking)` | The reads found by one asking, then by the same asking again, of one reading. |
 | 578 | 1 | **type** `record Asked(String what, Supplier<?> asking, int finds)` | One asking, and the things of a reading it finds. |
 | 580 | 135 | `static void dearestReads(Path root)` |  |
-| 717 | 46 | `static void pricings(Path root)` | A 1900 city: a pricing that reads templates as they stand has its own site draws, and a fitted unit its own bill. |
-| 765 | 19 | `static boolean firmWrittenOut(Game g, Map<BuildingsTemplate, Long> added)` | The works' power, each standing plant's output and the added ones', summed as powerSupplyDemand() says, against what it finds. |
-| 786 | 18 | `static boolean changeWrittenOut(Game g, Map<BuildingsTemplate, Long> before, Map<BuildingsTemplate, Long> after)` | runningChange() against its parts: each changed building's bill at the street's use before or after it, the gravel the traffic wears, the fares. |
-| 805 | 9 | `static double billOf(Game g, NewUnit u, double use)` |  |
+| 717 | 57 | `static void pricings(Path root)` | A 1900 city: a pricing that reads templates as they stand has its own site draws, and a fitted unit its own bill. |
+| 775 | 1 | **type** `private record OpeningTerms(long[] crew, double payroll, double watts, FleetEconomics.PowerChange power, do...` |  |
+| 778 | 19 | `static boolean firmWrittenOut(Game g, Map<BuildingsTemplate, Long> added)` | The works' power, each standing plant's output and the added ones', summed as powerSupplyDemand() says, against what it finds. |
+| 799 | 18 | `static boolean changeWrittenOut(Game g, Map<BuildingsTemplate, Long> before, Map<BuildingsTemplate, Long> after)` | runningChange() against its parts: each changed building's bill at the street's use before or after it, the gravel the traffic wears, the fares. |
+| 818 | 9 | `static double billOf(Game g, NewUnit u, double use)` |  |
 
-### 8 (lines 815-890)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 817 | 64 | `static void noneOutlives(Path root)` |  |
-| 882 | 8 | `static boolean inScope(Game g)` |  |
-
-### 9 (lines 891-947)
+### 8 (lines 828-903)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 893 | 54 | `static void streams(Path root)` |  |
+| 830 | 64 | `static void noneOutlives(Path root)` |  |
+| 895 | 8 | `static boolean inScope(Game g)` |  |
 
-### the same figure, to the bit (lines 948-990)
+### 9 (lines 904-960)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 951 | 39 | `static boolean same(Object a, Object b)` | Whether two figures are the same to the bit: doubles by their bits, records and the game's own quotes field by field, the rest by equals(). |
+| 906 | 54 | `static void streams(Path root)` |  |
+
+### the same figure, to the bit (lines 961-1009)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 964 | 45 | `static boolean same(Object a, Object b)` | Whether two figures are the same to the bit: doubles by their bits, records and the game's own quotes field by field, the rest by equals(). |
 

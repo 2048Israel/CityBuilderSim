@@ -1,6 +1,6 @@
 # SaveCompatibilityCheck.java - 6,770 lines · 216 methods · 3 constants · harnesses
 
-`ham/citybuildersim/SaveCompatibilityCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SaveCompatibilityCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > Native cities carried across save formats, and failures that must leave a running city alone.
 > WHY: a Gson round trip in today's classes cannot prove that yesterday's keys survive conversion.
