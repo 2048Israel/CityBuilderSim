@@ -1732,7 +1732,7 @@ final class FinancesScreen {
         VBox card;
         if (!(revenue > 0) || year == null || Double.isNaN(year.raw())) {
             card = cardOn(cardStyle(Palette.EDGE), caption("DEBT SERVICE", SERVICE_INFO),
-                    line("No revenue yet"));
+                    line("No revenue this month."));
         } else {
             String tone = year.tone();
             Label title = Kept.label("Coupon · " + month.value() + " of monthly revenue");

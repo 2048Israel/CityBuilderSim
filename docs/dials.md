@@ -6147,102 +6147,102 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1436 | `FinancesScreen.STANDING` | `"finances.standing"` | The key in a standing order's chip properties for which one it is, for a bench to find it by. |
 | 1439 | `FinancesScreen.STANDING_ROLLOVER` | `"rollover", STANDING_CAP = "cap", STANDING_RESCUE = "rescue"` | The three standing orders: the rollover, the highest yield it may pay, and what is done when the bank fails. |
 | 1442 | `FinancesScreen.HUB_DOCK` | `"finances-hub"` | The page's key in the dock, which the check reads. |
-| 1445 | `FinancesScreen.HUB_BALANCE_INFO` | `"Cash includes overdrafts.The balance excludes physical assets and central bank advance...` | The balance sheet's (i): what owns and owes are, and what the blocks open. |
-| 1768 | `FinancesScreen.ServiceBand.TRACK` | `10, UP = 16, DOWN = 16, STICK = 3, MARK = 4` |  |
-| 1851 | `FinancesScreen.LADDER_INFO` | `"Schedule from next month.Later combines years after the first twelve.A break marks a t...` | The ladder's (i): the spec's T12, and why a column is a calendar year. |
-| 1856 | `FinancesScreen.NOTHING_DUE` | `"No scheduled payments on issued debt."` | The ladder with nothing on it (the spec's T11). |
-| 1859 | `FinancesScreen.WALL_WORDS` | `"Payments exceed half of annualised revenue.Consider refinancing before they fall due.H...` | A wall on the ladder (the spec's T13), in the heaviest year's tooltip. |
-| 1862 | `FinancesScreen.LATER_BREAK` | `2` | How many times the tallest year "later" may be before it is drawn broken (0.7.34): past it, on one scale, the twelve would be slivers. |
-| 1865 | `FinancesScreen.LATER_CAP` | `1.2` | ...and how tall a broken "later" stands, in tallest years: a little above the tallest, so it still reads as the most. |
-| 1977 | `FinancesScreen.LADDER_NARROW` | `150` | How high the ladder stands in the panel (UX11). |
-| 2226 | `FinancesScreen.ROLLOVER_CHIPS` | `{ "Manual", Rollover.LIKE_FOR_LIKE.substring(0, 1).toUpperCase(java.util.Locale.ROOT) +...` | The rollover's three settings as chips, in Rollover.Mode's order. |
-| 2230 | `FinancesScreen.ROLLOVER_TIPS` | `{ "The treasury pays at maturity.The central bank advances any shortfall.", "Refinance ...` | Rollover options, on hover. |
-| 2238 | `FinancesScreen.ROLLOVER_INFO` | `"Automatic rollover uses similar debt" + " or domestic " + Rollover.BILL_MONTHS + "-mon...` | The rollover's (i): the three settings, the central bank's own roll (T36) and the new paper's size (T39). |
-| 2247 | `FinancesScreen.ROLLOVER_CAP_TITLE` | `"ROLLOVER YIELD LIMIT"` | The rollover's cap block: its caption, and its (i), which says what the cap is and what a short sale does (D28, D29). |
-| 2248 | `FinancesScreen.ROLLOVER_CAP_INFO` | `"The default limit is fair yield plus one percentage point per issue.A custom limit app...` |  |
-| 2391 | `FinancesScreen.RESCUE_CHIPS` | `{ "Automatic", "Manual" }` | The rescue's two settings as chips, in TreasuryFund.RescueMode's order. |
-| 2394 | `FinancesScreen.RESCUE_LINES` | `{ "The bank reopens in the month it fails.", "New lending stops until earnings restore ...` | Setting tips and the warning shown for manual resolution (the spec's T40). |
-| 2400 | `FinancesScreen.RESCUE_INFO` | `"Automatic resolution reopens the bank immediately.Manual resolution suspends new lendi...` | The rescue's (i): both settings in full (the old block's T40). |
-| 2520 | `FinancesScreen.DOOR` | `"finances.door"` | The key in a hub door's properties for its name, for a bench to find it by. |
-| 2606 | `FinancesScreen.BALANCE_INFO` | `"Net position is treasury cash less issued debt at carrying value and central bank adva...` | THE BALANCE's (i): the spec's T7. |
-| 2610 | `FinancesScreen.PAPER_VALUES_INFO` | `"Carrying value includes unamortised discounts and premiums.Market value reflects curre...` | The line under THE BALANCE's bars: three readings of the same paper. |
-| 2668 | `FinancesScreen.ECONOMY_NAME_NARROW` | `112` | How wide a name of AGAINST THE ECONOMY's rows is in the panel: "A year of revenue" in one line, a longer one in two. |
-| 2773 | `FinancesScreen.SERVICE_WORDS` | `{ "Low", "Moderate", "High" }` | The band words, by CityNeeds.serviceLevel(). |
-| 2776 | `FinancesScreen.DEBT_SERVICE_TITLE` | `"DEBT SERVICE", DEBT_SERVICE_ABOUT = "Share of revenue"` | The debt service card's title and what it is about (mockup 3), the same with a take and with none. |
-| 2779 | `FinancesScreen.SERVICE_INFO` | `"Compare monthly coupons with revenue and the next 12 months of payments with 12 times ...` | The gauge's (i): the spec's T15 and T17, on two marks. |
-| 2831 | `FinancesScreen.LAST_MONTH_INFO` | `"Interest expense includes cash coupons and amortised discounts or premiums.Principal r...` | LAST MONTH's (i): the spec's T14. |
-| 2835 | `FinancesScreen.UPLIFT_INFO` | `"Monthly changes in indexed principal are separate expenses.Falling prices can reverse ...` | The inflation uplift line's (i) on LAST MONTH (CD5, spec-city-debt.md 5.4). |
-| 2880 | `FinancesScreen.FOREIGN_INFO` | `"Foreign borrowing closes when exports cannot cover annual debt service in foreign curr...` | FOREIGN's (i): the spec's T16. |
-| 2909 | `FinancesScreen.HOLDERS_INFO` | `"Domestic debt includes foreign investors’ holdings in local currency.Foreign debt is p...` | WHO HOLDS IT's (i): the spec's T19 and T29. |
-| 2957 | `FinancesScreen.DOLLAR_INFO` | `"The US$ principal is fixed.A weaker local currency increases its local value.A stronge...` | THE DOLLAR DEBT's (i): the spec's T20, both ways. |
-| 2986 | `FinancesScreen.BEHIND_INFO` | `"Import cover measures how long foreign reserves can pay for imports.At " +(int) Foreig...` | WHAT IS BEHIND IT's (i): the spec's T21 and T22, as the model reads cover (ForeignAccounts.COMFORTABLE_COVER). |
-| 3196 | `FinancesScreen.CURVE_INFO` | `"The zero rate includes expected policy rates, the credit spread and a term premium red...` | THE CITY'S CURVE's (i): the spec's T24, and what each line on the chart is (CD6, board 5). |
-| 3310 | `FinancesScreen.CurveChart.LEFT` | `46, RIGHT = 14, TOP = 18, FOOT = 26` |  |
-| 3398 | `FinancesScreen.EXPECT_INFO` | `"Markets expect policy rates to approach the rule as inflation converges toward the exp...` | WHAT THE MARKET EXPECTS THE DIAL TO DO's (i): the path the curve is built on (CD6, board 5, note A). |
-| 3406 | `FinancesScreen.LEAN` | `.0005` | The gap under which two rates are the same to the eye in the page's sentences: a twentieth of a point. |
-| 3454 | `FinancesScreen.PARTS_INFO` | `"The 10-year zero rate combines expected policy rates, the credit spread and the term p...` | THE 10-YEAR RATE's (i): what the bar is made of. |
-| 3496 | `FinancesScreen.REAL_INFO` | `"The real rate is the coupon on a new inflation-linked bond at par.Breakeven inflation ...` | REAL RATES's (i): what the two lines are and what the dots are. |
-| 3642 | `FinancesScreen.NOTE_INFO` | `"Bills pay no coupon.The discount accrues as interest until the full face value is due ...` | A bill's (i): the spec's T28. |
-| 3647 | `FinancesScreen.CARRIED_INFO` | `"Carrying value starts at issue proceeds.Interest accrues at the effective yield.Amorti...` | The "carried · effective" line on a line's page: its (i). |
-| 3651 | `FinancesScreen.LINKED_BOOKS_INFO` | `"The effective yield is real.The schedule assumes a constant price index.Principal at m...` | The same line on an inflation-linked bond's card (CD6): its rate is a real rate. |
-| 3655 | `FinancesScreen.PREMIUM_INFO` | `"A premium raises the cost above face value.A discount lowers it.Gain or loss equals ca...` | A price against face, in words (the spec's T33, D16). |
-| 3659 | `FinancesScreen.CALLABLE_INFO` | `"From the first call date the city can redeem the entire issue at 100 per 100 of face v...` | A callable line's (i) on its card (CD4, spec-city-debt.md 2.6 and 6.4). |
-| 3663 | `FinancesScreen.FLOATING_INFO` | `"The coupon resets monthly to the policy rate plus a fixed margin, with a minimum of ze...` | A floating-rate note's coupon line's (i) on its card (CD5, spec-city-debt.md 2.4). |
-| 3667 | `FinancesScreen.INDEXED_INFO` | `"Monthly coupons use the indexed principal.Indexation is recognised monthly as an expen...` | An inflation-linked bond's coupon line's (i) on its card (CD5, spec-city-debt.md 2.5). |
-| 3671 | `FinancesScreen.WORTH_CALLING_INFO` | `"Present value savings equal the value of an equivalent noncallable bond less the call ...` | "Worth calling"'s (i) (D24). |
-| 3676 | `FinancesScreen.DESK_CURVE_INFO` | `"The line shows current zero rates.Dots show yields by remaining term.Open dots mark de...` | THE CURVE card's (i) (CD6, board 1): what the dots are and what is left off. |
-| 3793 | `FinancesScreen.BOOK_KIND_NAMES` | `{ "bills", "amortizing bonds", "bonds", "floating-rate notes", "inflation-linked bonds" }` | The kinds of paper as the desk names them, in DebtManager.BOOK_KINDS' order. |
-| 3898 | `FinancesScreen.LINE_CARD` | `"finances.line", LINE_SHOWN = "finances.lineShown"` | The keys in a line card's properties for the line it is (a Debt) and the close figure it says, for a bench to find them by. |
-| 3901 | `FinancesScreen.BOOK_DOCK` | `"finances-book"` | The page's key in the dock, which the check reads: the book's one ticket. |
-| 4059 | `FinancesScreen.ACROSS_TABLE` | `"finances.table", TABLE_ACROSS = "finances.across"` | The keys a scroller keeps the table it holds under, and a table the scroller that holds it (acrossWhenNarrow()). |
-| 4173 | `FinancesScreen.LINE_PRICE_INFO` | `"Month-end price per 100 of face value reflects the yield curve.Carrying value includes...` | THE PRICE card's (i): board 2, note A. |
-| 4183 | `FinancesScreen.LINE_BOOKS_INFO` | `"Interest accrues at the effective rate.Interest less the coupon is amortised.Projectio...` | THE NEXT SIX MONTHS' (i): board 2, note C. |
-| 4187 | `FinancesScreen.LINE_SALES_INFO` | `"Reopened issues have multiple sales.Rate sensitivity shows the drop in value if all yi...` | ITS SALES, AND ITS RISK's (i). |
-| 4191 | `FinancesScreen.LINE_PAGE` | `"A line"` | The name a line's page had under The book (CD6): since UX22 it is no page, and a door that names it opens the book with that line's ticket open (drawPage()). |
-| 4278 | `FinancesScreen.TICKET` | `"finances.ticket"` | The keys in a ticket part's properties for what it is ("card", "fair", "asks", "cash", "pays", "buy", "close", "fig:face"...), for a bench to find it by. |
-| 4281 | `FinancesScreen.CASH_PAYS` | `"Cash coverage"` | What the ticket's new chip is called (mockup 4): the face its cash pays, with the share of the whole close it covers (Game.bookCashCovers()) after it. |
-| 4927 | `FinancesScreen.DeskCurve.H` | `232, LEFT = 46, RIGHT = 14, TOP = 12, FOOT = 26` |  |
-| 5029 | `FinancesScreen.DeskBars.H` | `158, LEFT = 84, RIGHT = 76, TOP = 26, ROW = 42, BAR = 26` |  |
-| 5030 | `FinancesScreen.DeskBars.ROWS` | `{ "face value", "carrying value", "market value" }` |  |
-| 5088 | `FinancesScreen.PathChart.H` | `212, LEFT = 40, RIGHT = 16, TOP = 14, FOOT = 26` |  |
-| 5268 | `FinancesScreen.CLOSE_BOOKS_INFO` | `"The auction pays each accepted asking price, starting with the lowest.Gain or loss equ...` | WHAT THIS BUYBACK WOULD BOOK's (i): BB1, CD6-C ★1. |
-| 5272 | `FinancesScreen.CLOSE_INFO` | `"Choose face value and an optional price limit per 100.The reverse auction accepts the ...` | THE TICKET's (i): the spec's 6.2. |
-| 5277 | `FinancesScreen.OFFERS_INFO` | `"Each bar shows face value at the price per 100 on the left.Solid bars show accepted am...` | THE OFFERS' (i). |
-| 5281 | `FinancesScreen.COMPARE_INFO` | `"The journal records carrying value less cost.Face value less cost compares debt reduct...` | THE THREE COMPARISONS' (i): the spec's 6.3. |
-| 5286 | `FinancesScreen.CALL_INFO` | `"A call redeems the entire issue at 100 per 100 of face value, including central bank h...` | THE CALL's (i): the spec's 6.4 and D22 to D24. |
-| 5414 | `FinancesScreen.CLOSE_SHOWN` | `"finances.closeShown"` | The key a Close it now box keeps the text the page was last drawn on under, for its focus listener (closeBox()). |
-| 5791 | `FinancesScreen.BuybackLadder.LEFT` | `74, FACE_ROOM = 76, MARKS = 134, TOP = 26, FOOT = 10, FIRST_W = 720, LEAST_W = 440` | The margins, in pixels: the prices at the left; at the right the room for a slice's face (FACE_ROOM) and for the marks' names (MARKS). |
-| 5805 | `FinancesScreen.BuybackLadder.PIXEL_QUANTUM` | `.25` | The finest a length is drawn at, in pixels: a bar a fraction of a quarter pixel different is the same bar. |
-| 5984 | `FinancesScreen.TERMS_INFO` | `"Each column is today's fair yield for this paper at that term: what the curve " + "say...` | The terms' (i): the spec's T55, on the auction's fair yield (CD2). |
-| 5994 | `FinancesScreen.CAP_INFO` | `"The most the city will pay to sell this: fair plus a point, a yield you name, or " + "...` | THE HIGHEST YIELD's (i): the spec's 4.1 and 4.3 in two sentences. |
-| 6002 | `FinancesScreen.LOTS_INFO` | `"Each kind's lot follows this month's price level, rounded down to 1, 2 or 5 " + "times...` | The ask's (i): the spec's T56. |
-| 6008 | `FinancesScreen.NO_ASK` | `"Ask for something and the quote appears here - at home the auction itself, run on " + ...` | The quote's empty state: the spec's T57. |
-| 6013 | `FinancesScreen.PROCEEDS_INFO` | `"A bill's ask is the cash it should raise.Its face rounds up to lots large " + "enough ...` | What the ask is: the spec's T58 (a bill's ask is the cash; a bond's is the face). |
-| 6018 | `FinancesScreen.BUYERS_INFO` | `"Each bidder bids by the rule it follows elsewhere in the game.The households " + "firs...` | Who bids: the spec's T61 and 4.2 (CD2). |
-| 6028 | `FinancesScreen.DOLLARS_INFO` | `"Spending it leaves a dollar debt with nothing behind it, and the next " + "devaluation...` | Where the dollars go: the spec's T62. |
-| 6085 | `FinancesScreen.CALLABLE_SALE_INFO` | `"A bond of ten years or more can be sold callable: from its first call date " + "(five ...` | The CALLABLE switch's (i) (CD4, spec-city-debt.md 2.6 and D22 to D24). |
-| 6232 | `FinancesScreen.STOP_INFO` | `"The one yield at which the bids first cover the issue - never under fair, never " + "o...` | STOPS AT's (i): the stop and the tail (the spec's 4.3). |
-| 6237 | `FinancesScreen.COVER_INFO` | `"What was bid up to your highest yield, each bidder counted at most the issue, " + "ove...` | BIDS' (i): the cover. |
-| 6412 | `FinancesScreen.AuctionChart.WHO_COLOURS` | `{ Palette.PEOPLE, Palette.BUSINESS, Palette.ORE, Palette.MONEY }` | The bidders' colours in Auction.Fill's order, as the holders' bar has them. |
-| 6414 | `FinancesScreen.AuctionChart.WHO` | `{ "households", "the firms", "the world", "the bank" }` | ...and their names, in the same order. |
-| 6416 | `FinancesScreen.AuctionChart.H` | `240, LEFT = 62, RIGHT = 16, TOP = 16, FOOT = 26, FIRST_W = 720, LEAST_W = 420` | Its height and its margins, in pixels; the width it is first drawn at, and the least it is drawn at. |
-| 6418 | `FinancesScreen.AuctionChart.SAMPLES` | `60` | How many yields the bids are read at across the axis. |
-| 6420 | `FinancesScreen.AuctionChart.PATH_GRID` | `256` | How many positions a pixel is divided into for a shape's path: 256, the horizontal subpixel positions Marlin, JavaFX's shape rasterizer, places an edge at (prism.marlin.subPixel_log2_X, 8). |
-| 6422 | `FinancesScreen.AuctionChart.FACE_AT_TOP` | `1.4` | The share of the face the chart's top stands at: the plot runs from nothing to this many faces. |
-| 6654 | `FinancesScreen.DEFAULT_INFO` | `"Walking away from every dollar the city owes abroad.The gain is immediate and " + "eno...` | The default page's (i). |
-| 6707 | `FinancesScreen.M2_INFO` | `"M2 is the bank's deposits - the households', the businesses' and the world's - plus " ...` | M2's (i): the spec's T69. |
-| 6737 | `FinancesScreen.NO_BONDS` | `"No bonds outstanding.Businesses compare bond costs, including fees over ten years, wit...` | No bond outstanding: the spec's T70. |
-| 6741 | `FinancesScreen.PRICES_INFO` | `"Last price per 100 of face value.An asterisk marks a model price based on the yield cu...` | The prices' (i): the spec's T71. |
-| 6745 | `FinancesScreen.BOOKS_INFO` | `"Orders trade at the earlier order’s price when a bid meets an ask.Unfilled orders expi...` | The order books' (i): the spec's T74. |
-| 6749 | `FinancesScreen.BOND_HOLDERS` | `{ "Households", "Bank", "Companies", "Foreign investors", "The city's fund" }` | The bonds' holders, in a bar's order: the households, the bank, the companies, the world, the city's fund. |
-| 6751 | `FinancesScreen.BOND_HOLDER_COLOURS` | `{ Palette.PEOPLE, Palette.MONEY, Palette.BUSINESS, Palette.ORE, Palette.MONEY_DARK }` | ...and their colours on it. |
-| 6772 | `FinancesScreen.BOND_DOCK` | `"bank-bonds"` | The key the docked book of a bond is shown under (UX22): the Bank's third place, whose page is this one. |
-| 6878 | `FinancesScreen.EVERY_BOND` | `"bonds:each"` | The key under which every bond is a row of its own, by when it falls due. |
-| 6881 | `FinancesScreen.ISSUES_BY` | `{ "By business", "By due date" }` | How the issues are laid, as the switch has them. |
-| 6925 | `FinancesScreen.ISSUERS_NAMED` | `6` | How many of the market's businesses the panel names. |
-| 7014 | `FinancesScreen.DEPTH_INFO` | `"Unfilled bids appear on the left and asks on the right.Bar length shows face value.Hov...` | A bond's book's (i): the spec's T75, T77 and T78. |
-| 7018 | `FinancesScreen.PICKS` | `10, PICKS_NARROW = 6` | How many bonds the picker lists before a word is typed, and how many the panel lists of those a word finds. |
-| 7041 | `FinancesScreen.DEPTH_DOCKED` | `Math.floor((PageDock.WIDTH - 2 * 14 - 70 - 2 * 6) / 2)` | The room for a depth row's bars on each side of its price (px) in the dock: the card's width less its two paddings (14), the price (70) and the two gaps (6). |
+| 1445 | `FinancesScreen.HUB_BALANCE_INFO` | `"Net = cash + fund − issued debt at carrying value.Cash includes overdrafts." + " Exclu...` | The balance sheet's (i): what owns and owes are, and what the blocks open. |
+| 1767 | `FinancesScreen.ServiceBand.TRACK` | `10, UP = 16, DOWN = 16, STICK = 3, MARK = 4` |  |
+| 1850 | `FinancesScreen.LADDER_INFO` | `"Schedule from next month.Later combines years after the first twelve.A break marks a t...` | The ladder's (i): the spec's T12, and why a column is a calendar year. |
+| 1855 | `FinancesScreen.NOTHING_DUE` | `"No scheduled payments on issued debt."` | The ladder with nothing on it (the spec's T11). |
+| 1858 | `FinancesScreen.WALL_WORDS` | `"Payments exceed half of annualised revenue.Consider refinancing before they fall due.H...` | A wall on the ladder (the spec's T13), in the heaviest year's tooltip. |
+| 1861 | `FinancesScreen.LATER_BREAK` | `2` | How many times the tallest year "later" may be before it is drawn broken (0.7.34): past it, on one scale, the twelve would be slivers. |
+| 1864 | `FinancesScreen.LATER_CAP` | `1.2` | ...and how tall a broken "later" stands, in tallest years: a little above the tallest, so it still reads as the most. |
+| 1976 | `FinancesScreen.LADDER_NARROW` | `150` | How high the ladder stands in the panel (UX11). |
+| 2225 | `FinancesScreen.ROLLOVER_CHIPS` | `{ "Manual", Rollover.LIKE_FOR_LIKE.substring(0, 1).toUpperCase(java.util.Locale.ROOT) +...` | The rollover's three settings as chips, in Rollover.Mode's order. |
+| 2229 | `FinancesScreen.ROLLOVER_TIPS` | `{ "The treasury pays at maturity.The central bank advances any shortfall.", "Refinance ...` | Rollover options, on hover. |
+| 2237 | `FinancesScreen.ROLLOVER_INFO` | `"Automatic rollover uses similar debt" + " or domestic " + Rollover.BILL_MONTHS + "-mon...` | The rollover's (i): the three settings, the central bank's own roll (T36) and the new paper's size (T39). |
+| 2246 | `FinancesScreen.ROLLOVER_CAP_TITLE` | `"ROLLOVER YIELD LIMIT"` | The rollover's cap block: its caption, and its (i), which says what the cap is and what a short sale does (D28, D29). |
+| 2247 | `FinancesScreen.ROLLOVER_CAP_INFO` | `"The default limit is fair yield plus one percentage point per issue.A custom limit app...` |  |
+| 2390 | `FinancesScreen.RESCUE_CHIPS` | `{ "Automatic", "Manual" }` | The rescue's two settings as chips, in TreasuryFund.RescueMode's order. |
+| 2393 | `FinancesScreen.RESCUE_LINES` | `{ "The bank reopens in the month it fails.", "New lending stops until earnings restore ...` | Setting tips and the warning shown for manual resolution (the spec's T40). |
+| 2399 | `FinancesScreen.RESCUE_INFO` | `"Automatic resolution reopens the bank immediately.Manual resolution suspends new lendi...` | The rescue's (i): both settings in full (the old block's T40). |
+| 2519 | `FinancesScreen.DOOR` | `"finances.door"` | The key in a hub door's properties for its name, for a bench to find it by. |
+| 2605 | `FinancesScreen.BALANCE_INFO` | `"Net position is treasury cash less issued debt at carrying value and central bank adva...` | THE BALANCE's (i): the spec's T7. |
+| 2609 | `FinancesScreen.PAPER_VALUES_INFO` | `"Carrying value includes unamortised discounts and premiums.Market value reflects curre...` | The line under THE BALANCE's bars: three readings of the same paper. |
+| 2667 | `FinancesScreen.ECONOMY_NAME_NARROW` | `112` | How wide a name of AGAINST THE ECONOMY's rows is in the panel: "A year of revenue" in one line, a longer one in two. |
+| 2772 | `FinancesScreen.SERVICE_WORDS` | `{ "Low", "Moderate", "High" }` | The band words, by CityNeeds.serviceLevel(). |
+| 2775 | `FinancesScreen.DEBT_SERVICE_TITLE` | `"DEBT SERVICE", DEBT_SERVICE_ABOUT = "Share of revenue"` | The debt service card's title and what it is about (mockup 3), the same with a take and with none. |
+| 2778 | `FinancesScreen.SERVICE_INFO` | `"Compare monthly coupons with revenue and the next 12 months of payments with 12 times ...` | The gauge's (i): the spec's T15 and T17, on two marks. |
+| 2830 | `FinancesScreen.LAST_MONTH_INFO` | `"Interest expense includes cash coupons and amortised discounts or premiums.Principal r...` | LAST MONTH's (i): the spec's T14. |
+| 2834 | `FinancesScreen.UPLIFT_INFO` | `"Monthly changes in indexed principal are separate expenses.Falling prices can reverse ...` | The inflation uplift line's (i) on LAST MONTH (CD5, spec-city-debt.md 5.4). |
+| 2878 | `FinancesScreen.FOREIGN_INFO` | `"Foreign borrowing closes when exports cannot cover annual debt service in foreign curr...` | FOREIGN's (i): the spec's T16. |
+| 2907 | `FinancesScreen.HOLDERS_INFO` | `"Domestic debt includes foreign investors’ holdings in local currency.Foreign debt is p...` | WHO HOLDS IT's (i): the spec's T19 and T29. |
+| 2955 | `FinancesScreen.DOLLAR_INFO` | `"The US$ principal is fixed.A weaker local currency increases its local value.A stronge...` | THE DOLLAR DEBT's (i): the spec's T20, both ways. |
+| 2984 | `FinancesScreen.BEHIND_INFO` | `"Import cover measures how long foreign reserves can pay for imports.At " +(int) Foreig...` | WHAT IS BEHIND IT's (i): the spec's T21 and T22, as the model reads cover (ForeignAccounts.COMFORTABLE_COVER). |
+| 3194 | `FinancesScreen.CURVE_INFO` | `"The zero rate includes expected policy rates, the credit spread and a term premium red...` | THE CITY'S CURVE's (i): the spec's T24, and what each line on the chart is (CD6, board 5). |
+| 3308 | `FinancesScreen.CurveChart.LEFT` | `46, RIGHT = 14, TOP = 18, FOOT = 26` |  |
+| 3396 | `FinancesScreen.EXPECT_INFO` | `"Markets expect policy rates to approach the rule as inflation converges toward the exp...` | WHAT THE MARKET EXPECTS THE DIAL TO DO's (i): the path the curve is built on (CD6, board 5, note A). |
+| 3404 | `FinancesScreen.LEAN` | `.0005` | The gap under which two rates are the same to the eye in the page's sentences: a twentieth of a point. |
+| 3452 | `FinancesScreen.PARTS_INFO` | `"The 10-year zero rate combines expected policy rates, the credit spread and the term p...` | THE 10-YEAR RATE's (i): what the bar is made of. |
+| 3495 | `FinancesScreen.REAL_INFO` | `"The real rate is the coupon on a new inflation-linked bond at par.Breakeven inflation ...` | REAL RATES's (i): what the two lines are and what the dots are. |
+| 3641 | `FinancesScreen.NOTE_INFO` | `"Bills pay no coupon.The discount accrues as interest until the full face value is due ...` | A bill's (i): the spec's T28. |
+| 3646 | `FinancesScreen.CARRIED_INFO` | `"Carrying value starts at issue proceeds.Interest accrues at the effective yield.Amorti...` | The "carried · effective" line on a line's page: its (i). |
+| 3650 | `FinancesScreen.LINKED_BOOKS_INFO` | `"The effective yield is real.The schedule assumes a constant price index.Principal at m...` | The same line on an inflation-linked bond's card (CD6): its rate is a real rate. |
+| 3654 | `FinancesScreen.PREMIUM_INFO` | `"A premium raises the cost above face value.A discount lowers it.Gain or loss equals ca...` | A price against face, in words (the spec's T33, D16). |
+| 3658 | `FinancesScreen.CALLABLE_INFO` | `"From the first call date the city can redeem the entire issue at 100 per 100 of face v...` | A callable line's (i) on its card (CD4, spec-city-debt.md 2.6 and 6.4). |
+| 3662 | `FinancesScreen.FLOATING_INFO` | `"The coupon resets monthly to the policy rate plus a fixed margin, with a minimum of ze...` | A floating-rate note's coupon line's (i) on its card (CD5, spec-city-debt.md 2.4). |
+| 3666 | `FinancesScreen.INDEXED_INFO` | `"Monthly coupons use the indexed principal.Indexation is recognised monthly as an expen...` | An inflation-linked bond's coupon line's (i) on its card (CD5, spec-city-debt.md 2.5). |
+| 3670 | `FinancesScreen.WORTH_CALLING_INFO` | `"Present value savings equal the value of an equivalent noncallable bond less the call ...` | "Worth calling"'s (i) (D24). |
+| 3675 | `FinancesScreen.DESK_CURVE_INFO` | `"The line shows current zero rates.Dots show yields by remaining term.Open dots mark de...` | THE CURVE card's (i) (CD6, board 1): what the dots are and what is left off. |
+| 3792 | `FinancesScreen.BOOK_KIND_NAMES` | `{ "bills", "amortizing bonds", "bonds", "floating-rate notes", "inflation-linked bonds" }` | The kinds of paper as the desk names them, in DebtManager.BOOK_KINDS' order. |
+| 3897 | `FinancesScreen.LINE_CARD` | `"finances.line", LINE_SHOWN = "finances.lineShown"` | The keys in a line card's properties for the line it is (a Debt) and the close figure it says, for a bench to find them by. |
+| 3900 | `FinancesScreen.BOOK_DOCK` | `"finances-book"` | The page's key in the dock, which the check reads: the book's one ticket. |
+| 4058 | `FinancesScreen.ACROSS_TABLE` | `"finances.table", TABLE_ACROSS = "finances.across"` | The keys a scroller keeps the table it holds under, and a table the scroller that holds it (acrossWhenNarrow()). |
+| 4172 | `FinancesScreen.LINE_PRICE_INFO` | `"Month-end price per 100 of face value reflects the yield curve.Carrying value includes...` | THE PRICE card's (i): board 2, note A. |
+| 4182 | `FinancesScreen.LINE_BOOKS_INFO` | `"Interest accrues at the effective rate.Interest less the coupon is amortised.Projectio...` | THE NEXT SIX MONTHS' (i): board 2, note C. |
+| 4186 | `FinancesScreen.LINE_SALES_INFO` | `"Reopened issues have multiple sales.Rate sensitivity shows the drop in value if all yi...` | ITS SALES, AND ITS RISK's (i). |
+| 4190 | `FinancesScreen.LINE_PAGE` | `"A line"` | The name a line's page had under The book (CD6): since UX22 it is no page, and a door that names it opens the book with that line's ticket open (drawPage()). |
+| 4277 | `FinancesScreen.TICKET` | `"finances.ticket"` | The keys in a ticket part's properties for what it is ("card", "fair", "asks", "cash", "pays", "buy", "close", "fig:face"...), for a bench to find it by. |
+| 4280 | `FinancesScreen.CASH_PAYS` | `"Cash coverage"` | What the ticket's new chip is called (mockup 4): the face its cash pays, with the share of the whole close it covers (Game.bookCashCovers()) after it. |
+| 4926 | `FinancesScreen.DeskCurve.H` | `232, LEFT = 46, RIGHT = 14, TOP = 12, FOOT = 26` |  |
+| 5028 | `FinancesScreen.DeskBars.H` | `158, LEFT = 84, RIGHT = 76, TOP = 26, ROW = 42, BAR = 26` |  |
+| 5029 | `FinancesScreen.DeskBars.ROWS` | `{ "face value", "carrying value", "market value" }` |  |
+| 5087 | `FinancesScreen.PathChart.H` | `212, LEFT = 40, RIGHT = 16, TOP = 14, FOOT = 26` |  |
+| 5267 | `FinancesScreen.CLOSE_BOOKS_INFO` | `"The auction pays each accepted asking price, starting with the lowest.Gain or loss equ...` | WHAT THIS BUYBACK WOULD BOOK's (i): BB1, CD6-C ★1. |
+| 5271 | `FinancesScreen.CLOSE_INFO` | `"Choose face value and an optional price limit per 100.The reverse auction accepts the ...` | THE TICKET's (i): the spec's 6.2. |
+| 5276 | `FinancesScreen.OFFERS_INFO` | `"Each bar shows face value at the price per 100 on the left.Solid bars show accepted am...` | THE OFFERS' (i). |
+| 5280 | `FinancesScreen.COMPARE_INFO` | `"The journal records carrying value less cost.Face value less cost compares debt reduct...` | THE THREE COMPARISONS' (i): the spec's 6.3. |
+| 5285 | `FinancesScreen.CALL_INFO` | `"A call redeems the entire issue at 100 per 100 of face value, including central bank h...` | THE CALL's (i): the spec's 6.4 and D22 to D24. |
+| 5413 | `FinancesScreen.CLOSE_SHOWN` | `"finances.closeShown"` | The key a Close it now box keeps the text the page was last drawn on under, for its focus listener (closeBox()). |
+| 5790 | `FinancesScreen.BuybackLadder.LEFT` | `74, FACE_ROOM = 76, MARKS = 134, TOP = 26, FOOT = 10, FIRST_W = 720, LEAST_W = 440` | The margins, in pixels: the prices at the left; at the right the room for a slice's face (FACE_ROOM) and for the marks' names (MARKS). |
+| 5804 | `FinancesScreen.BuybackLadder.PIXEL_QUANTUM` | `.25` | The finest a length is drawn at, in pixels: a bar a fraction of a quarter pixel different is the same bar. |
+| 5983 | `FinancesScreen.TERMS_INFO` | `"Each column is today's fair yield for this paper at that term: what the curve " + "say...` | The terms' (i): the spec's T55, on the auction's fair yield (CD2). |
+| 5993 | `FinancesScreen.CAP_INFO` | `"The most the city will pay to sell this: fair plus a point, a yield you name, or " + "...` | THE HIGHEST YIELD's (i): the spec's 4.1 and 4.3 in two sentences. |
+| 6001 | `FinancesScreen.LOTS_INFO` | `"Each kind's lot follows this month's price level, rounded down to 1, 2 or 5 " + "times...` | The ask's (i): the spec's T56. |
+| 6007 | `FinancesScreen.NO_ASK` | `"Ask for something and the quote appears here - at home the auction itself, run on " + ...` | The quote's empty state: the spec's T57. |
+| 6012 | `FinancesScreen.PROCEEDS_INFO` | `"A bill's ask is the cash it should raise.Its face rounds up to lots large " + "enough ...` | What the ask is: the spec's T58 (a bill's ask is the cash; a bond's is the face). |
+| 6017 | `FinancesScreen.BUYERS_INFO` | `"Each bidder bids by the rule it follows elsewhere in the game.The households " + "firs...` | Who bids: the spec's T61 and 4.2 (CD2). |
+| 6027 | `FinancesScreen.DOLLARS_INFO` | `"Spending it leaves a dollar debt with nothing behind it, and the next " + "devaluation...` | Where the dollars go: the spec's T62. |
+| 6084 | `FinancesScreen.CALLABLE_SALE_INFO` | `"A bond of ten years or more can be sold callable: from its first call date " + "(five ...` | The CALLABLE switch's (i) (CD4, spec-city-debt.md 2.6 and D22 to D24). |
+| 6231 | `FinancesScreen.STOP_INFO` | `"The one yield at which the bids first cover the issue - never under fair, never " + "o...` | STOPS AT's (i): the stop and the tail (the spec's 4.3). |
+| 6236 | `FinancesScreen.COVER_INFO` | `"What was bid up to your highest yield, each bidder counted at most the issue, " + "ove...` | BIDS' (i): the cover. |
+| 6411 | `FinancesScreen.AuctionChart.WHO_COLOURS` | `{ Palette.PEOPLE, Palette.BUSINESS, Palette.ORE, Palette.MONEY }` | The bidders' colours in Auction.Fill's order, as the holders' bar has them. |
+| 6413 | `FinancesScreen.AuctionChart.WHO` | `{ "households", "the firms", "the world", "the bank" }` | ...and their names, in the same order. |
+| 6415 | `FinancesScreen.AuctionChart.H` | `240, LEFT = 62, RIGHT = 16, TOP = 16, FOOT = 26, FIRST_W = 720, LEAST_W = 420` | Its height and its margins, in pixels; the width it is first drawn at, and the least it is drawn at. |
+| 6417 | `FinancesScreen.AuctionChart.SAMPLES` | `60` | How many yields the bids are read at across the axis. |
+| 6419 | `FinancesScreen.AuctionChart.PATH_GRID` | `256` | How many positions a pixel is divided into for a shape's path: 256, the horizontal subpixel positions Marlin, JavaFX's shape rasterizer, places an edge at (prism.marlin.subPixel_log2_X, 8). |
+| 6421 | `FinancesScreen.AuctionChart.FACE_AT_TOP` | `1.4` | The share of the face the chart's top stands at: the plot runs from nothing to this many faces. |
+| 6653 | `FinancesScreen.DEFAULT_INFO` | `"Walking away from every dollar the city owes abroad.The gain is immediate and " + "eno...` | The default page's (i). |
+| 6706 | `FinancesScreen.M2_INFO` | `"M2 is the bank's deposits - the households', the businesses' and the world's - plus " ...` | M2's (i): the spec's T69. |
+| 6736 | `FinancesScreen.NO_BONDS` | `"No bonds outstanding.Businesses compare bond costs, including fees over ten years, wit...` | No bond outstanding: the spec's T70. |
+| 6740 | `FinancesScreen.PRICES_INFO` | `"Last price per 100 of face value.An asterisk marks a model price based on the yield cu...` | The prices' (i): the spec's T71. |
+| 6744 | `FinancesScreen.BOOKS_INFO` | `"Orders trade at the earlier order’s price when a bid meets an ask.Unfilled orders expi...` | The order books' (i): the spec's T74. |
+| 6748 | `FinancesScreen.BOND_HOLDERS` | `{ "Households", "Bank", "Companies", "Foreign investors", "The city's fund" }` | The bonds' holders, in a bar's order: the households, the bank, the companies, the world, the city's fund. |
+| 6750 | `FinancesScreen.BOND_HOLDER_COLOURS` | `{ Palette.PEOPLE, Palette.MONEY, Palette.BUSINESS, Palette.ORE, Palette.MONEY_DARK }` | ...and their colours on it. |
+| 6771 | `FinancesScreen.BOND_DOCK` | `"bank-bonds"` | The key the docked book of a bond is shown under (UX22): the Bank's third place, whose page is this one. |
+| 6877 | `FinancesScreen.EVERY_BOND` | `"bonds:each"` | The key under which every bond is a row of its own, by when it falls due. |
+| 6880 | `FinancesScreen.ISSUES_BY` | `{ "By business", "By due date" }` | How the issues are laid, as the switch has them. |
+| 6924 | `FinancesScreen.ISSUERS_NAMED` | `6` | How many of the market's businesses the panel names. |
+| 7013 | `FinancesScreen.DEPTH_INFO` | `"Unfilled bids appear on the left and asks on the right.Bar length shows face value.Hov...` | A bond's book's (i): the spec's T75, T77 and T78. |
+| 7017 | `FinancesScreen.PICKS` | `10, PICKS_NARROW = 6` | How many bonds the picker lists before a word is typed, and how many the panel lists of those a word finds. |
+| 7040 | `FinancesScreen.DEPTH_DOCKED` | `Math.floor((PageDock.WIDTH - 2 * 14 - 70 - 2 * 6) / 2)` | The room for a depth row's bars on each side of its price (px) in the dock: the card's width less its two paddings (14), the price (70) and the two gaps (6). |
 
 ### FirstHourBench.java ([map](map/FirstHourBench.md))
 
