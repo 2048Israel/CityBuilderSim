@@ -105,3 +105,132 @@ below also has separate counts for the default views.
 | Forestry | 90 / 90 | 92 / 92 | 102 / 102 |
 | Wood Products | 91 / 91 | 93 / 93 | 103 / 103 |
 | Gold Mining | 63 / 63 | 65 / 65 | 75 / 75 |
+
+## What changed
+
+★ Sectors, Trade, Services, People and Government keep their existing
+routes, controls and prices. I used the same short labels in the panel,
+in Wide and in the statements wherever the period and unit are the same.
+I removed instructions that repeated an action. A unit, change, due date,
+price or warning can still occupy a second line. Help now explains only
+the calculation or consequence that needs it.
+
+The tables count 156 views in each pass. Across the five January openings
+486 words in view became 324, and 899 including the scroll became 577.
+In March 519 became 343 in view. These are sums of the five distinct
+openings only. Some tables bring more numbers into view after the cut.
+
+| March, month 3, Wide | Before | After |
+|---|---:|---:|
+| Construction, The books | 145 / 222 | 89 / 146 |
+| The chain | 111 / 168 | 103 / 149 |
+| Trade, The vault | 158 / 1454 | 111 / 836 |
+| Education, After school | 117 / 940 | 81 / 442 |
+| Household money | 127 / 781 | 108 / 534 |
+| Government overview | 131 / 281 | 82 / 198 |
+
+The final January table is in the ship file. In both tables Trade river
+is the same route, now labelled Flow. Full captures are local under
+`target/WRD1-C-pictures`. Pair `before` with `after` or `mar-before`
+with `mar-after`, by filename. Each has 81 PNGs at 1280 × 720 and
+75 additional business views counted from text. The capture is the top
+of the report. The corresponding .txt includes the scroll and .top
+records the visible words. `target/Gather.java` and `target/table.py`
+are the scratch replay and counter. The first replay needed a fix for
+null varargs in the probe. No game save was used.
+
+★ Main stayed fixed for the pictures. The final display sources through
+`b59b6ed21` ran with the same 0.9.352 CityRuns and GameVersion first on
+the scratch classpath, before merging GLB1-B. Only MainLineCheck also
+differed in upstream Java at that point. The January counts matched the
+earlier pass on that main. Subsequent changes are in checks and indexes.
+I sent desk-chat the first comparison and the five March openings.
+The quick start cannot show every state. In particular these first three
+months give no trading partner to open. MoneyPagesCheck exercises the
+partner table and the country page with trade present.
+
+### Decisions by screen
+
+- ★ Government. March still shows net income +$1,347.30 at current
+  rates, this month's surplus +$1,987.50 and cash change +$1,987.50.
+  The last two can differ. The reconciliation keeps valuation and
+  borrowing separate from cash receipts. Revenue / GDP takes total
+  revenue for the trailing year or annualises the available month.
+  The separate budget ratio annualises this month's surplus or deficit.
+  March shows 59.4% for each after rounding, with $1,988.73 revenue
+  and $1.24 spending. I kept the period on both. No GDP gives a dash.
+  Buyback coupon savings, tax costs, debts due, insurance guarantees,
+  pension payments and late transfers stay in their own units.
+- ★ Sectors. I named net income, losses, utilisation, staffing and
+  construction gates directly. Ready describes a business with no
+  failed gate. Fold identities and the sort keys still come from
+  SectorsView. The list's free-standing help moved to Net income with
+  the monthly after-tax basis. Its change is still visible. The
+  economy, chain, month, books and investors views separate turnover,
+  earnings, cash and value added. The detail distinguishes interest
+  periods, leverage, loans, bonds, supplier credit, fees, blocked
+  borrowing and arrears. Dividends per share and the period of estimated
+  profit matter for comparing offers. I kept missing ratios distinct
+  from zero. Freight divisions, individual operations, investment
+  orders and reserve controls keep quantities, dates, rates and costs.
+- ★ Trade. Balance and Exchange rate identify the figures. The local
+  currency and US dollar unit stay with the rate. The shock card shows
+  the distance from parity once. Its information button gives all
+  three sets of thresholds on hover and on click. Active warnings
+  stay beside the gauge readings. Steps and Flow show the same accounts.
+  The steps list amounts below the display threshold by that threshold
+  in today's unit. The payment statement distinguishes a foreign
+  write-off reducing liabilities from lost claims reducing assets.
+  Neither is a cash flow. Partner totals, the selected period and
+  missing observations remain distinct. The reserve order gives the
+  monthly total when it includes earlier deals. Under a peg or at a
+  band limit the floating multiplier and the held rate are different
+  figures. At the gold points a purchase that weakens the currency
+  can cost gold first. A sale can bring gold in.
+- ★ Services. Founding care details moved to the information button.
+  Actual staff shortages still show. Fees recovered keeps the share
+  and the amount. The accounts keep the fee multiple and the three
+  care counts. The reason food takes priority is in help. Education
+  shows places, cost, waiting time and job outcomes. I retained the
+  HHS2 household distinctions on care and affordability. Utilities
+  separate monthly delivery from peak capacity. The panel fixture
+  delivered 40% even with about 22 times peak capacity, so the note
+  follows the limiting measurement. Dispatch, tariffs, dates and
+  internal transfers stay explicit. Safety separates arrests without
+  detention from releases of prisoners.
+- ★ People. The migration gap names population potential. Applicants
+  and unskilled openings sit together. The vacancy count appears once
+  and the education requirements remain in the jobs detail. People,
+  housing and household money distinguish a household without its own
+  home from a homeless person. The HHS2 counts, payment burdens,
+  estimates and per-person basis stay visible. Cash, savings, debts,
+  mortgage and ownership costs, vouchers, student debt and pensions
+  retain their own rows or totals. The shopping average and aid refer
+  to different sales. The spending cap is named in both layouts.
+  Left over, Net worth and Months of cover keep the tier, stage and
+  family breakdowns. Zero estate flows are grouped by name.
+
+### Boundaries and review of the work
+
+- ★ No change to Pieces, Frame or another batch's screen. WRD1-B and C
+  meet in MoneyBench, MoneyPagesCheck and the kept-page checks, in
+  existing Policy destinations, and in shared currency formatters and
+  controls. I changed the selectors and expectations for C's routes
+  only. The central bank and Policy destinations still open from
+  Trade, Services, Government and People.
+- ★ The shared chart gestures, the model's operations and ownership
+  lines also used in reports and the console, the Build gate text and
+  the chain's scale and thresholds keep their common sources. Some
+  expanded statements still contain those longer lines, including
+  unique figures, costs and warnings. No edit to model text used by
+  the playtest or to the other screens that consume it. No model,
+  simulation order, save, conversion, translation or manual change.
+- Helpers traced source, shared strings and failing checks, and supplied
+  scratch wording proposals. I reviewed the edits against the callers
+  and the measured data. I corrected which way a reserve intervention
+  moves gold, separated revaluation from cash, kept partner and exchange
+  units, preserved debt categories, and checked the service alarms
+  against staffing and delivery. Desk-chat's March review led to the
+  attached Sectors help, Ready, Flow, explicit rate and balance labels,
+  the shock thresholds in help, the care and fee labels and the shorter
+  vacancy and migration lines.
