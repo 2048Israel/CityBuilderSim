@@ -20942,6 +20942,7 @@ public class Game {
         dataSave.setHealthcareAccess(healthcare.getAccessState());
         dataSave.setLabour(labourMarket.state());
         dataSave.setPopulationWageTotals(populationManager.getTotalWagePerType());
+        dataSave.setTaxPayroll(economyManager.taxPayrollForSave());
         dataSave.setWantedPosts(wantedPosts.state());
         dataSave.setSkilledWorkforce(populationManager.getSkilledHeads());
         dataSave.setLicences(populationManager.getLicensedHeads());
@@ -26396,6 +26397,8 @@ public class Game {
             // The held population wage bill was scaled as a total by a reform; retain that
             // exact month rather than the rebuild's product of the scaled schedule.
             populationManager.restoreTotalWagePerType(restoredFlows.getPopulationWageTotals());
+            // Preserve the tax bases as settled and scaled, then apply the live dials when pricing debt.
+            economyManager.restoreTaxPayroll(restoredFlows.getTaxPayroll());
             // The rebuild dispatches a notional month. Standing readers need
             // the saved production's royalty, just as the ledgers need its bill.
             restoreLicenceFees(restoredFlows.getLicenceFees());

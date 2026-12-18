@@ -110,6 +110,19 @@ public class EconomyManager {
         if (staffedPerType != null) this.staffedWagePerType = staffedPerType.clone();
     }
     public double[] getStaffedWagePerType()   { return staffedWagePerType.clone(); }
+
+    /** The payroll bases are kept separately because overtime is summed differently in the total. */
+    record TaxPayroll(double total, double[] staffed) { }
+
+    TaxPayroll taxPayrollForSave() {
+        return new TaxPayroll(totalWage, getStaffedWagePerType());
+    }
+
+    void restoreTaxPayroll(TaxPayroll saved) {
+        if (saved == null || saved.staffed() == null || saved.staffed().length != JobType.values().length) return;
+        setTotalWage(saved.total());
+        setWageDetail(saved.staffed());
+    }
     public long getPopulation()               { return population; }
 
     public void updateJobFillRate(double[] fill) {
