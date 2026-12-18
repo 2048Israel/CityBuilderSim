@@ -84,3 +84,156 @@ and preserve accumulation order, including markdown and loans. Do
 not compound months of arrears in one calculation or change the grid.
 Keep snapshot order and schema. Compare all default trace files,
 monthly trades and rows with the baseline. Stop on a change to a sale.
+
+## Implementation and decisions
+
+The study went to the orchestrator at `9535ea6d0`. The model and
+checks through `562ecd0db` implement the exact path. Main is still
+`0bbeb54d5`. Its sale path and all three stages of the changes made
+the same city in the probe.
+
+* ★ A door holds indices into the original offer array. Sort the
+  vacant offers once by price, stably, including the class's shadow
+  at its original position among equal prices. The score belongs
+  to the door. Take the first `MAX_LOTS` passes, then the original
+  global comparator, including the offer index at a tie. Keep the
+  original full count of suitable offers. Tenancies take their own
+  path as before. Only the offers a shopper reaches need mortgage
+  terms. A single work array holds needs, written before each read.
+  The requests already retain their tier shares separately.
+* ★ After a refusal, stop only when **every** down tier fails outside
+  the upper rounding band of `Reach.under`. For one door the charges,
+  rates and rules are fixed. At each tier savings required and all
+  three income requirements are nondecreasing in price. Inside the
+  band the next offer still gets the exact tail test. No ranking,
+  lending, availability, closing or distribution rule changed.
+* ★ Keep the rows in an array in intake order. A separate hash table
+  points into that book, by the same seller, insurance, dwelling
+  and exact double ask as before. Resolve collisions by equality on
+  all fields. Reuse the buckets at markdown. Only rows of that same
+  key meet, in the same order. Unlink sold rows by identity at posting
+  and compact before the next ordered read. A sale to Real Estate
+  no longer needs to scan every row just to remove
+  a few. An earlier version used a linked set for iteration. In the
+  dense trial, listing and markdown together fell from 6.95 to 5.27
+  ms across 2,000–3,200, even as work outside the market rose from
+  42.61 to 51.25 ms. I kept the array and deferred pricing unused
+  offers in the final run.
+* ★ Build each lot directly, on first sight. In that same pass sum
+  homes by title owner and class supply, each in the original order.
+  Read the grid step and current quote once per offered lot at the
+  cut. Each owner still has its own debt floor. Carry forward the
+  opening markdown flow and add to it in row order, writing back
+  before any merge. Interest and charges still accrue a month at
+  a time to each row. A single ordered pass serves the bank's and
+  loan packages' four balances. Invalidate on intake, settlement
+  (including partial), rekey, restore and redenomination.
+* ★ The table, loan totals and lot references are derived state.
+  The snapshot still copies the original ordered rows and validates
+  repeated keys before replacing the live book. No field of a save
+  changed. No format bump, limit, timeout or dial change.
+
+## Results on the box
+
+Same observer and calls as the study. These are the final figures
+beside main. Values are CPU ms per month, each pair main → LST1.
+The box runs under `~/cbs/scratch-LST1/{base,final}` used the same
+earth-2 and world-1 data. `indexed` and `dense` are intermediate trials.
+
+| End | People | Whole | Market | List | Buyers | Markdown and rekey |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1,300 | 16,248 | 53.65 → 52.90 | 7.49 → 6.43 | .11 → .06 | 5.09 → 4.08 | .08 → .05 |
+| 1,700 | 18,385 | 56.20 → 53.57 | 12.48 → 8.94 | .92 → .44 | 7.99 → 5.27 | 1.00 → .44 |
+| 2,200 | 9,250 | 58.76 → 56.84 | 20.50 → 17.06 | 1.70 → .80 | 15.23 → 13.05 | 2.04 → 1.00 |
+| 2,400 | 9,159 | 52.16 → 50.90 | 19.70 → 16.74 | 1.84 → 1.01 | 13.60 → 12.10 | 2.30 → .99 |
+| 2,700 | 18,058 | 96.39 → 79.02 | 43.47 → 28.85 | 3.85 → 2.29 | 27.61 → 17.53 | 5.14 → 1.95 |
+| 3,200 | 16,143 | 191.91 → 101.27 | 121.41 → 43.25 | 15.24 → 6.55 | 74.67 → 17.42 | 14.45 → 5.18 |
+
+Between 2,200 and 2,700 population grew **1.95×**, rows 2.05×.
+The month grew 1.64× on main and **1.39×** here. Market CPU grew
+2.12× on main and **1.69×** here. Over all calls 2,000–3,200 the
+whole month fell 98.45 → 66.14 ms and the market 46.64 → 22.57 ms.
+
+The extra age still costs something. Between 2,700 and 3,200
+people fell 10.6% and the rows doubled. Buyer search stayed flat
+(17.53 → 17.42 ms) but the whole month rose 28%, against 99% on
+main. At 3,200 accrual alone went from 2.91 on main to 4.19 here.
+These are separate runs with different machine load. At about
+16,000 people the long book still costs more than the young one.
+An exact book still has linear passes for charges, listing, balances
+and markdown and stores the individual rows. Nothing was extrapolated
+to a planet-sized city.
+
+### Sales and prices
+
+`cmp` matched both `rows.gz` and `sales.gz` byte for byte, including
+all 3,231 monthly observations (months 2–3,232). The latter has a
+rolling hash per month of ordered cohort settlements (seller, class,
+cell, age, insurance, ask, quantity and gross), counts of rows and
+listings, quantity and value closed per seller kind, and every class's
+quote, trade quantity, trade value and last price. The probe had
+sales in 2,385 months. It sold 21,119.054114 homes in all, including
+1,401.751846 in 99 of the last table row's 100 months. Both paths
+sold 276.393475 from Real Estate, 161.706728 from estates, 636.975222
+from leavers, 252.325031 from defaults, none from spare rows and
+74.351391 from traders in those 100 months.
+
+### LongPlaytest
+
+The two **uninstrumented** default LongPlaytests with
+`-Dplaytest.trace` passed. All eight CSVs are **byte-identical**
+by direct comparison and SHA-256. The monthly file's digest is
+`aeb055d111cca6674cab4def1b59f20b76abcaa715130b5adce358caeba6dddb`.
+Each trace and its hashes are under the corresponding box run's
+`trace/`, the logs under `game/target/checks/`. No trace move, no 80.
+
+| Months 2,000–2,399 | Main | LST1 |
+|---|---:|---:|
+| CPU ms a month | 93.5 | 76.1 |
+| Wall ms a month | 107.6 | 88.0 |
+| Yardstick 2, ms | 6.92 | 5.91 |
+| Yardsticks a month | 13.51 | 12.88 |
+| People at 2,405 | 3,583,081 | 3,583,081 |
+| Rows at 2,405 | 368 | 368 |
+
+By `tools/cost.sh` main scales to 12.84 yardsticks at the final
+load, a difference of +0.3%. The normal gate city has few unsold
+rows here. The gain is in Danzik's long book. The gate itself
+measures its merge afresh.
+
+## Checks and review
+
+* The existing seven-price fixture in HomeMarketCheck puts the
+  cheapest price last. With only the counter and assertions on main,
+  the rich buyer and the one with savings for just the cheapest
+  both tested **7 of 7** and both new checks failed. Now they test
+  **4 of 7** and **2 of 7**. The same cheapest lots sell out and
+  the thin buyer takes the cheapest one. A buyer exactly on the
+  savings cutoff fails the point-mass test and still tests the
+  next price. HomeRowsCheck reads the opening loan book, then
+  checks both insurance sums to the bit against the remaining rows
+  after each of three sales. Neither fixture plays another month.
+* During the build HomeMarketCheck, HomeRowsCheck and RES5Check
+  passed together, then each changed harness passed separately.
+  Final `./batch-check.sh --fast` passed and regenerated the maps.
+  `--pick` on the box exited 3, no new failures. HomeMarketCheck
+  passed 1,726 assertions, HomeRowsCheck 126. The pick was those two,
+  HomePowerCheck, HousingViewCheck, MoneyPagesCheck, PackageCheck,
+  ParkingCheck, PolicyPreviewCheck, RES5Check, SaveFileCheck,
+  TimingCheck and WholesaleFundingCheck. The name TimingCheck also
+  selected KeptTimingCheck, whose timing sections skip in soft mode.
+* HomePowerCheck's existing month 362 failure matched the gate
+  record exactly (704 houses, 0.0508911747 of 1 kW billed, BTL1).
+  Additional ReadPathCheck passed. DenominationCheck's seven
+  decade-drift failures match main's gate lines exactly, HCT2 in
+  the registry, with the cause still unresolved. That pair exited
+  3 as well. No exemption added and no check weakened.
+* Read-only helpers traced readers, the initial probe error, the
+  measurement windows and the check records. No delegated edits.
+  The pick is 12 of 327, simulation scope, so the full suite runs
+  at the gate. No builder dry run or kept gate directory.
+
+## For the manual
+
+No change to the market's rules, financing, prices, save format or
+controls. The game looks up existing offers more efficiently.
