@@ -133,9 +133,9 @@ the same city in the probe.
   repeated keys before replacing the live book. No field of a save
   changed. No format bump, limit, timeout or dial change.
 
-## Results on the box
+## Results on the box before review
 
-Same observer and calls as the study. These are the final figures
+Same observer and calls as the study. These are the first submission's figures
 beside main. Values are CPU ms per month, each pair main → LST1.
 The box runs under `~/cbs/scratch-LST1/{base,final}` used the same
 earth-2 and world-1 data. `indexed` and `dense` are intermediate trials.
@@ -232,6 +232,81 @@ measures its merge afresh.
   measurement windows and the check records. No delegated edits.
   The pick is 12 of 327, simulation scope, so the full suite runs
   at the gate. No builder dry run or kept gate directory.
+
+## Round one at `64008744f`
+
+Three P2 findings. Mends in `5d01f3980`. I ran HomeRowsCheck on the
+box under `~/cbs/scratch-LST1/review`, changing a single site in
+HomeMarket for each run and restoring the clean source each time.
+Each mutation exited 4 with only its new assertion failing.
+
+1. ★ Exercise the last slot with real sellers. HomeRowsCheck.shadowTie
+   uses the titles Real Estate bought in the money fixture. It lists
+   just the sellers, so the search adds Real Estate's zero-supply
+   offer at the quote. Three cheaper prices pass. At the fourth the
+   household buys half the estate's home ahead of the equal-price
+   shadow. It buys the rest after markdown with the quote one step
+   lower. Reversing equal indices in the vacant sort lost the real
+   purchase at round zero (`tie/`). The first fixture asked for an
+   uninsured loan with room provided for insured loans. I used the
+   existing 8% savings buyer and checked the tier, quantity and
+   closing value in both rounds.
+2. HomeRowsCheck.partSale primes both balances and both contract
+   totals, with a quarter of each outstanding balance in arrears.
+   It sells half of just the older indebted row and reads all four
+   totals before any rekey. Both rows remain. Invalidating only on
+   exhaustion left the uninsured totals stale (`loan/`).
+3. ★ Each posting has a fresh plain Object for identity. A surviving
+   row can still tell whether it already counted in that posting.
+   It has no path through the token to the posting, its maps, or
+   the cleared list's backing array. The check inspects the live
+   row before copying it. Storing the posting itself failed that
+   check (`token/`). This avoids depending on garbage collection
+   or a memory or time threshold.
+
+With all mutations removed, `green/` passed 141 assertions.
+HomeRowsCheck also passed on the laptop. `--fast` passed and
+regenerated the maps.
+
+### Remaining walks of the rows
+
+★ Skip the first-ask pass in `list` when the index contains only
+priced rows. Intake and every rebuild, including restore, flag any
+ask that fails the original positive-price test. A removal can leave
+the flag set until the next rebuild, costing at most an unnecessary
+scan per listing. When set, the same ordered loop strikes asks and
+rekeys as before. The flag is derived, with no save change.
+
+The same Danzik probe in `~/cbs/scratch-LST1/review` skipped all
+3,213 first-ask walks, saving 70,566,405 row visits. `cmp` found the
+compressed row samples and monthly sales records byte-identical to
+main. People, rows and listing counts matched on all 3,231 calls.
+
+| End | People | Whole CPU ms | Market | List | Buyers | Markdown and rekey |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1,300 | 16,248 | 46.13 | 5.84 | .05 | 3.84 | .03 |
+| 1,700 | 18,385 | 46.83 | 7.72 | .39 | 4.89 | .33 |
+| 2,200 | 9,250 | 49.58 | 14.82 | .71 | 12.26 | .77 |
+| 2,400 | 9,159 | 44.22 | 14.54 | .80 | 11.37 | .80 |
+| 2,700 | 18,058 | 70.24 | 24.59 | 1.60 | 16.61 | 1.49 |
+| 3,200 | 16,143 | 108.37 | 47.40 | 8.58 | 17.92 | 5.40 |
+
+From 2,200 to 2,700, people grew 1.95×, the month 1.42× and the
+market 1.66×. Across 2,000–3,200 the month averaged 58.31 ms,
+the market 19.35 ms. Age still matters. At roughly 16,000 people
+the month went from 46.13 to 108.37 ms as rows grew from 748 to
+113,915. The last window was slower than the first submission
+(listing 8.58 vs 6.55, accrual 5.45 vs 4.19), so the evidence for
+this extra change is the work eliminated. The overall gain against
+main in that window was 191.91 to 108.37 ms.
+
+Four passes still matter at larger scales. Accrual updates claims
+on each row. Listing constructs the actual lots and sums supply.
+Markdown advances ages and applies the seller's debt floor.
+Rekey merges equal rows in intake order. Deferring these safely
+would require preserving each rounded addition, below-market sale,
+age and collision order. I left these passes in place. A city with
+billions of people remains untested.
 
 ## For the manual
 
