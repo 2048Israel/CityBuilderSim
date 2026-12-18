@@ -1105,7 +1105,21 @@ CurrencyCheck passed using quantity-specific investment plans. MoneyReformCheck 
 
 Main's revised Build screen captions meant six NewUnitCheck readings were looking at obsolete labels. After selecting the current native detail and order-bar elements, all 180 assertions passed under Monocle. The bank card showed 20 net posts including seven releases, and the mixed order showed three releases after cancellation. The bank payroll examples were +$130k/month and a saving of $80k/month. The second furnace displayed $131k/month, and the two-furnace order bar showed 75 ordinary and three diploma posts. The final fast check compiled, regenerated maps and found zero firm Stale findings. A second fixture policy pass again retained the immutable native pair. The genuine main-written all-fitted city also passed its three audited months on the final loader in a2a0b9ace. See `target/SCH1-R11-save/final-read.out`.
 
+### December 17 — REV-SCH1 review of the dry-run repairs
+
+**SHIP.** I reviewed the ten first-parent, non-merge commits from `a850f62de` through `e925e7308`. I found no way for these repairs to lose a save, lose player money or crash the game. I checked the existing gate-box report for all 14 passes at `46ca4216e` and verified that its source matches `e925e7308`. I ran no builds or harnesses.
+
+The reform scales the total payroll and the staffed amounts by grade separately. Native load restores both after rebuilding the economy and before applying current tax rates to debt pricing. Older saves without the field keep the rebuilt values. The replay checks compare both bases exactly on fresh and running loads. The port projection uses the template's two running recipe IDs when an order has none. Only PackageCheck sets the purchase hook. Ordinary games still use both buyer paths.
+
+The matched sales retain the cash check, actual transfer, holder and bank reconciliations and both audits. Full retention distinguishes twelve months from eleven. Bank advances include card draws and both kinds of car credit. The construction multiplier is dimensionless. The monetary inputs now use the city's unit, and the independent fitting invoice agrees with both quotes and the builder's receipt.
+
+The held quotes compare order terms and projected purchases by value, with separate bitwise comparisons of cold and warm operating figures. The screen check measures the surviving word with the same half-pixel limit and checks scroller identity. The alarm test now causes unemployment above the red threshold. The single-ledger cover calculation uses the savings already stated per household.
+
+**Follow-up.** ForeignChoiceCheck.java:430 and :1065 now use the same site earnings calculation as Game.java:10191. The 253-house case still tests borrowing and settlement, but a shared error in the housing earnings estimate could pass both readers. The independent calculation at ForeignChoiceCheck.java:388–410 covers groceries. A separate calculation of the housing site's marginal rent would provide the same protection there.
+
 ### The fresh 80 against 0.9.351
+
+The orchestrator kept the original 80 after the December 17 dry-run repairs. All 80 cities completed without hitting the port-quote crash, the ensemble skips post-reform reloads, the denomination-based test amounts keep their unit-1 values, the matched-sale hook runs only in PackageCheck, and single-cell savings cover affects only the display.
 
 The gate box ran all 80 cities on merged commit 2c723e2ae in 32.2 minutes. The reference is MKT1's published 0.9.351 ensemble at ef5b0d97e, captured immediately before its version stamp. Its simulation and ensemble driver match the published release. SVS1 preserved the default monthly trace. Both sets use the same Earth and world files. The original MKT1 AUTO2 CSVs and their snapshot were recovered from the box. All comparisons below match seeds 0–15. These results supersede the comparison with 0.9.325. [Scored 80](../ensemble/SCH1.md)
 
@@ -1187,7 +1201,7 @@ After integrating RLY1, `batch-check.sh --fast` reported zero firm Stale finding
 
 On the exact main control, nine of the ten harnesses passed on the laptop. CopperRefiningCheck reported main's Rotterdam no-cut line and its seed-1 child exceeded the laptop's 28-minute limit. The same main commit on the gate box completed seed 1 in 5.7 minutes, with zero rod mills and three wire works. Only the already recorded Rotterdam premise remained on main. The SCH1 gate-box run passed both the independent Rotterdam premise and the seed-1 child. No red was added to the ship file.
 
-**Effect on play.** A multi-order build can now finish a quote that previously threw. Debt repricing after a native load uses the saved tax basis exactly, which can change the last bits of the quote. The single-cell change affects the displayed months of savings. The matched mortgage demand is set only by the harness. These repairs are later than the 80 in `docs/ensemble/SCH1.md`. The orchestrator decides whether to repeat it.
+**Effect on play.** A multi-order build can now finish a quote that previously threw. Debt repricing after a native load uses the saved tax basis exactly, which can change the last bits of the quote. The single-cell change affects the displayed months of savings. The matched mortgage demand is set only by the harness.
 
 ### For the manual
 
