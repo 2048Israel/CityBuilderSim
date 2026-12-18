@@ -4245,7 +4245,15 @@ public class SaveFileCheck {
 
         void complete(DataSave saved) {
             assertTrue("every saved policy replayed; missing " + remaining, remaining.isEmpty());
+            assertTrue("a par save carries unit and reform count", saved.getDenomination().length == 2);
             PolicySaveInventory.check(saved, remaining);
+            Denomination local = new Denomination();
+            local.foundAt(60);
+            DataSave offPar = saved.snapshot();
+            offPar.setDenomination(local.toSaveArray());
+            assertTrue("a non-par save also carries its opening quote", offPar.getDenomination().length == 3
+                    && Denomination.foundingRate(offPar.getDenomination()) == 60);
+            PolicySaveInventory.check(offPar, remaining);
         }
     }
 

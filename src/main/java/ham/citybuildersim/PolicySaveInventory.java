@@ -191,6 +191,7 @@ final class PolicySaveInventory {
         Slots money = slots("denomination", saved.getDenomination());
         money.replay(CURRENCY_REFORM);
         money.exclude(1); // Count of completed reforms.
+        if (saved.getDenomination() != null && saved.getDenomination().length > 2) money.exclude(1); // Opening quote, fixed at founding (CUR2).
 
         ruleDials(slots("holdingsRules", saved.getHoldingsRules()), HoldingsRules.Dial.values());
         ruleDials(slots("bankRules", saved.getBankRules()), BankRules.Dial.values());
