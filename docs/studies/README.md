@@ -13,6 +13,7 @@ where it has been built.
 
 | study | date | what | batches |
 |---|---|---|---|
+| [RW1.md](RW1.md) | 2026-12-18 | The world's research delay. Two starts tested with and without a twenty-year wait, how much a decade's head start buys, and when a city that adopts a foreign invention pays a licence fee. | proposed in the note only |
 | [GDV1.md](GDV1.md) | 2026-12-18 | Why the city's monthly GDP swings 19-40% a month (the itch.io "too volatile"): each GDP part measured on main and set against real national accounts (StatCan, BEA, ONS, Eurostat); the builders' work abroad, priced by the site at home and switched all-or-nothing, and lumpy home orders carry ~90%, inventories none; founding years are growth, not noise. | proposed in the note; nothing built |
 | [spec-xc1.md](spec-xc1.md) | 2026-12-10 | The currency's balance pull without its cap: twelve matched 2,400-month runs, monthly external-flow attribution, surplus economies in reality and a paired power-cost control. | XC1 proposed; admission PWP1/HDY1 and MPL1 (study XC1-S) |
 | [fortune-spending/](fortune-spending/README.md) | 2026-12-08 | The fortune's other spending (LQ3): current-main household payments, local services, meals and travel; the consumption/GDP gap, its account boundaries, and switched counterparty prototypes. | PCB1, then LQ4–LQ6 proposed |
