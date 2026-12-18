@@ -189,7 +189,7 @@ public final class HomeMarket {
         /** The posting it was last settled in. */
         private transient Posting settled;
         /** Whether this month's listing offered it (markdown() cuts only what was offered and stayed unsold). */
-        private transient boolean offered;
+        private transient Listing offered;
         Key key() { return key == null ? key = new Key(recipe, dwelling) : key; }
         Owner owner() { return kind == Kind.ESTATE ? Owner.ESTATE : Owner.OUTBOUND; }
         Cohort copy() {
@@ -244,6 +244,23 @@ public final class HomeMarket {
     private static final class CohortBook {
         final Set<Cohort> rows = new java.util.LinkedHashSet<>();
         private Cohort[] heads = new Cohort[16];
+        private LoanTotals loans;
+
+        /** The bank and packages read these six times a month. Keep each sum in the book's order. */
+        private record LoanTotals(double insured, double uninsured, double contractsInsured, double contractsUninsured) { }
+
+        LoanTotals loans() {
+            if (loans == null) {
+                double a = 0, b = 0, ca = 0, cb = 0;
+                for (Cohort c : rows) {
+                    double contract = Math.max(0, c.balance - c.lateLoan);
+                    if (c.insured) { a += c.balance; ca += contract; }
+                    else { b += c.balance; cb += contract; }
+                }
+                loans = new LoanTotals(a, b, ca, cb);
+            }
+            return loans;
+        }
 
         private int bucket(CohortKey key) {
             int h = key.hashCode();
@@ -266,6 +283,7 @@ public final class HomeMarket {
         }
 
         void clearIndex() {
+            loans = null;                                         // rows may meet, or have been restored or rescaled
             int length = 16;
             while (length < rows.size()) length *= 2;
             if (heads.length != length) heads = new Cohort[length];
@@ -278,6 +296,7 @@ public final class HomeMarket {
         }
 
         Cohort receiving(CohortKey key) {
+            loans = null;                                         // intake can change an existing balance
             Cohort c = find(key);
             if (c != null) return c;
             c = new Cohort();
@@ -429,6 +448,8 @@ public final class HomeMarket {
         final boolean occupied;
         double left;
         final double price;
+        /** The grid steps for this lot at markdown, after the quote moves. Each trader still checks its own debt. */
+        double lower, market;
         Listing(Cohort cohort, Key key, boolean occupied, double left, double price) {
             this(cohort == null ? null : cohort.kind, cohort == null ? List.<Cohort>of() : List.of(cohort), key, occupied, left, price);
         }
@@ -655,9 +676,7 @@ public final class HomeMarket {
     public double quote(Key key) { ClassRow r = classes.get(key); return r == null ? 0 : r.quote; }
     /** What is still owed on the homes the seller cohorts hold, insured or not: the bank's, until each is sold (Game.refreshBank() reads it beside the households' own). The late principal is in it (LP1: contractLoans() is the contracts' part). */
     public double cohortLoans(boolean insured) {
-        double s = 0;
-        for (Cohort c : cohorts) if (c.insured == insured) s += c.balance;
-        return s;
+        return insured ? book.loans().insured() : book.loans().uninsured();
     }
 
     /**
@@ -665,9 +684,7 @@ public final class HomeMarket {
      * advanced to the packages' holders on the schedule and which is the bank's alone. The packages' pool reads it (LoanPackage.Book.pool()).
      */
     double contractLoans(boolean insured) {
-        double s = 0;
-        for (Cohort c : cohorts) if (c.insured == insured) s += Math.max(0, c.balance - c.lateLoan);
-        return s;
+        return insured ? book.loans().contractsInsured() : book.loans().contractsUninsured();
     }
 
     /** LP1: the month's balance of a kind of loan (insured or not) taken into the pool of loans for sale: estates, leavers, defaults, spare homes and trades. A position's late principal is not in it (the bank advanced it: contractLoans()). */
@@ -1392,17 +1409,22 @@ public final class HomeMarket {
     void markAsksDown() {
         double cut = 1 - markdown;
         for (Cohort c : cohorts) {
-            if (c.offered && c.homes > 0) {
+            Listing lot = c.offered;
+            if (lot != null && c.homes > 0) {
                 c.age++;                                                     // a month listed, as an exit's
                 if (c.ask > tick) {
                     double was = c.ask;
-                    c.ask = gridFloor(c.ask * cut);                         // a step down the grid (an ask off it, a fixture's: to the point under)
-                    double market = struck(c.key());
+                    if (lot.lower == 0) {
+                        lot.lower = gridFloor(lot.price * cut);
+                        lot.market = struck(c.key());
+                    }
+                    c.ask = was == lot.price ? lot.lower : gridFloor(was * cut);
+                    double market = lot.market;
                     if (market > 0 && c.ask > market) c.ask = Math.min(c.ask, Math.max(market, owesPoint(c)));     // WRS1: ...never over the market's point, an owner's never under its debts' (P1)
                     add(MARKDOWN_COHORTS, c.homes * (was - c.ask));
                 }
             }
-            c.offered = false;
+            c.offered = null;
         }
         for (Exit e : exits.values()) {
             if (e.offered && e.homes > 0) {
@@ -1738,6 +1760,7 @@ public final class HomeMarket {
             net(game.getHouseholdBalance(), c, paid.left(), p);
         }
         c.scale(1 - f);
+        book.loans = null;                                        // partial settlements change the balance too
         if (!(c.homes > 0)) p.sold.add(c);
         if (c.settled != p) { c.settled = p; p.cohorts++; }
         p.calls++;
@@ -2640,8 +2663,9 @@ public final class HomeMarket {
             add(EXIT_VALUE_IN, e.homes * e.ask); struckNow = true;
         }
         for (Cohort c : cohorts) {
+            if (c.ask > 0) continue;
             Info i = infos.get(c.key());
-            if (i == null || !(c.homes > 0) || c.ask > 0) continue;
+            if (i == null || !(c.homes > 0)) continue;
             c.ask = entering(gridFloor(row(i).quote), a -> book.find(new CohortKey(c.kind, c.cell, c.recipe, c.dwelling, c.insured, a)) != null);
             add(COHORT_VALUE_IN, c.homes * c.ask); struckNow = true;                              // ...or a save from before RES5
         }
@@ -2678,29 +2702,32 @@ public final class HomeMarket {
             // held the pressure at -1 and the quote fell EPS / QUOTE_LAG (4%) a month, to a third in 33 months, every estate in the class asking that
             r.offered += lv + lo + ev;
         }
-        for (Owner o : new Owner[] {Owner.ESTATE, Owner.OUTBOUND}) {
-            Map<Key, Double> held = new LinkedHashMap<>();
-            for (Cohort c : cohorts) if (c.owner() == o) held.merge(c.key(), c.homes, Double::sum);
-            for (Info i : infos.values()) {
-                double v = Math.min(held.getOrDefault(i.key, 0.0), m.held.get(i.key).vacant(o));
-                setListed(inv, i.key, o, v, 0);
-            }
-        }
         // RES5: a lot is a seller kind's rows of a class at one ask (each row's own, struck at its intake or at its first listing, marked
         // down since): rows of household cells taken in the same month at the class's quote, and marked down as one
-        Map<LotKey, List<Cohort>> lots = new LinkedHashMap<>();
+        Map<LotKey, Listing> lots = new HashMap<>();
+        Map<Key, double[]> held = new HashMap<>();
         for (Cohort c : cohorts) {
             Info i = infos.get(c.key());
-            if (i == null || !(c.homes > 0)) continue;
-            ClassRow r = row(i);
-            c.offered = true;
-            lots.computeIfAbsent(new LotKey(c.key(), c.kind, c.ask), k -> new ArrayList<>()).add(c);
-            r.offered += c.homes;
+            if (i == null) continue;
+            held.computeIfAbsent(i.key, k -> new double[2])[c.owner() == Owner.ESTATE ? 0 : 1] += c.homes;
+            if (!(c.homes > 0)) continue;
+            LotKey key = new LotKey(c.key(), c.kind, c.ask);
+            Listing lot = lots.get(key);
+            if (lot == null) {
+                lot = Listing.lot(c.kind, c.key(), c.ask);
+                lots.put(key, lot);
+                out.add(lot);
+            }
+            c.offered = lot;
+            lot.add(c);
+            row(i).offered += c.homes;
         }
-        for (Map.Entry<LotKey, List<Cohort>> e : lots.entrySet()) {
-            Listing lot = Listing.lot(e.getKey().kind(), e.getKey().key(), e.getKey().ask());   // every row of it asks the same, to the bit
-            for (Cohort c : e.getValue()) lot.add(c);
-            out.add(lot);
+        for (Owner o : new Owner[] {Owner.ESTATE, Owner.OUTBOUND}) {
+            for (Info i : infos.values()) {
+                double[] h = held.get(i.key);
+                double v = Math.min(h == null ? 0 : h[o == Owner.ESTATE ? 0 : 1], m.held.get(i.key).vacant(o));
+                setListed(inv, i.key, o, v, 0);
+            }
         }
         return out;
     }
