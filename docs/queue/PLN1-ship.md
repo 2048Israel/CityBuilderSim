@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### PLN1 — Buying land until the first failure — 2026-12-18, ready, see docs/queue/PLN1-notes.md
 A scratch city played and reloaded at 159,488 km². The next purchase,
