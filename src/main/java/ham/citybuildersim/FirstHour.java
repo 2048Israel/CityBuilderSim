@@ -106,9 +106,6 @@ public final class FirstHour {
     /** The Tutorial row's words under it with saves and no city open (a new town, founded for it); in a city it has none. */
     public static final String MENU_NEW_UNDER = "a new town, with a guide";
 
-    /** The opening policies' one button on a first city: the city as founded, nothing staged, with where the promises are set later. */
-    public static final String DEFAULTS = "Use the defaults (change later in Policy > Transfers)";
-
     /* ===== THE CARDS ===== */
 
     /** One chip on a card: the key its icon is drawn by (the interface's), its name, and a few muted words after it (null: none). */

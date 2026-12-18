@@ -228,6 +228,50 @@ public final class SteadyBench {
         }
     }
 
+    /** The screen on show (UserInterface.currentScreen). */
+    public String screen() throws Exception { return FollowBench.fx(() -> ui.currentScreen); }
+
+    /** The name the founding page goes by as a screen. */
+    public static String foundingScreen() { return FoundingScreen.SCREEN; }
+
+    /** Every word on show in the window, in the order drawn. */
+    public List<String> words() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            wordsUnder(stage.getScene().getRoot(), out);
+            return out;
+        });
+    }
+
+    private static void wordsUnder(Node n, List<String> out) {
+        if (n instanceof Labeled l && l.getText() != null && !l.getText().isBlank() && PagePictures.shown(n)) out.add(l.getText());
+        if (n instanceof Parent p) for (Node k : p.getChildrenUnmodifiable()) wordsUnder(k, out);
+    }
+
+    /** What each of step 2's questions has lit, in their order ("None", "Lean", "Generous"; null where Fine-tune moved its dials off every answer). */
+    public List<String> answers() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            for (OpeningPolicies.Question q : OpeningPolicies.QUESTIONS) {
+                OpeningPolicies.Choice c = ui.openingPolicies.chosen(q);
+                out.add(c == null ? null : c.label);
+            }
+            return out;
+        });
+    }
+
+    /** The words of Fine-tune's five dials, in their order: on show when it is open. */
+    public static List<String> dialNames() { return OpeningPolicies.DIALS.stream().map(OpeningPolicies.Dial::name).toList(); }
+
+    /** What a field of the founding page holds, as the page names it ("worldSeed", "earth"): the world its picture stands on. */
+    public String founding(String field) throws Exception {
+        return FollowBench.fx(() -> {
+            java.lang.reflect.Field f = FoundingScreen.class.getDeclaredField(field);
+            f.setAccessible(true);
+            return String.valueOf(f.get(ui.foundingScreen));
+        });
+    }
+
     /** The window as it is now. */
     public Shape shape() throws Exception {
         return FollowBench.fx(() -> measure(stage.getScene()));
