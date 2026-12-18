@@ -134,6 +134,18 @@ import java.util.Set;
  *      train: its routes held no unit train and the month's hoppers were all
  *      unfit; laid YARD_LONG a route holds one and the schedule runs them.
  *
+ * 18. A SIDING'S SEARCH READS FIRST WHERE EACH WAY WAS BLOCKED (batch RLY1,
+ *      2026-12-17, Jerus: "Yes fix railway slowdown"): a works the line
+ *      cannot reach (a row of ground the city does not own between them) is
+ *      searched, every way walked; laid again, the same ways are each passed
+ *      over at the plot that blocked them, one plot read a way; the row open
+ *      at one plot with a second such plot beyond it, the ways through the
+ *      gap are walked on from their kept plot and rejected at the second, no
+ *      siding; the second open, the siding is laid through the gap, the
+ *      shortest way, the ways ahead of it passed over at the row; and each
+ *      search run again with nothing kept (CityRuns.verifySidings) gives the
+ *      same answer.
+ *
  * WHY THIS EXISTS: batch FR0 slice M sets the main-line marks that the painter
  * already draws. A fixture CAUSES each condition, and every assertion is
  * against the model's own constants, never a bare number.
@@ -504,6 +516,7 @@ public class MainLineCheck {
         stationLengthened();
         stationAcrossHub();
         noEdge(siteX, siteY);
+        sidingsKeptBlocked();
 
         System.out.println();
         System.out.println(fails == 0 ? "The main line runs to the freight station." : fails + " FAILED");
@@ -2081,5 +2094,110 @@ public class MainLineCheck {
         CityRuns.Arm westA = west < 0 ? null : halifax.rail.arms.get(west);
         check("control: open west to the city's edge, the arm opposite the gate arm runs on to it as FX2 has it, within LOOK plots of the box's west edge",
                 westA != null && westA.steps > 0 && westA.x - open.x0 >= 0 && westA.x - open.x0 < CityRuns.LOOK);
+    }
+
+    /* ===== (RLY1, 2026-12-17) a siding's search reads first the plot that blocked each way last time ===== */
+
+    /** (RLY1) Open ground with one row the city does not own, across the whole box but for one plot that can open: a wall no siding crosses; and one more plot not owned, anywhere. */
+    static final class WallGround extends BoxGround {
+        final long wallY;
+        long gapX = Long.MIN_VALUE, blockX = Long.MIN_VALUE, blockY = Long.MIN_VALUE, version = 1;
+
+        WallGround(long x0, long y0, long x1, long y1, long wallY) {
+            super(x0, y0, x1, y1);
+            this.wallY = wallY;
+        }
+
+        @Override public int at(long x, long y, int dir) {
+            return y == wallY && x != gapX || x == blockX && y == blockY ? -1 : super.at(x, y, dir);
+        }
+
+        @Override public long version() { return version; }
+    }
+
+    /** The siding searches' counts so far, every city's: {searches, ways looked at, ways passed over at their kept plot, plots read, astray}. */
+    static long[] sidingTally() {
+        return new long[] { CityRuns.SIDING_SEARCHES.get(), CityRuns.SIDING_WAYS.get(), CityRuns.SIDING_HELD.get(), CityRuns.SIDING_PLOTS.get(), CityRuns.SIDING_ASTRAY.get() };
+    }
+
+    static long[] minus(long[] a, long[] b) {
+        long[] d = new long[a.length];
+        for (int i = 0; i < a.length; i++) d[i] = a[i] - b[i];
+        return d;
+    }
+
+    static void sidingsKeptBlocked() {
+        System.out.println("\n--- a works the line cannot reach: searched again, each way is read first where it was blocked, and a way opened is found as before (RLY1) ---");
+        long s = 1000;
+        long[] hubMine = box(s - 3, s - 40, 6, 6), works = box(s + 400, s - 120, 16, 16);
+        List<long[]> bulk = new ArrayList<>(List.of(works)), mines = new ArrayList<>(List.of(hubMine, works));
+        List<int[]> station = List.of(new int[] { 24, 24 });
+        long track = 6000;
+        WallGround g = new WallGround(s - 300, s - 800, s + 1700, s + 400, s - 60);
+        boolean verify = CityRuns.verifySidings;
+        CityRuns.verifySidings = true;
+        try {
+            CityRuns runs = new CityRuns();
+            runs.setGateway(0);
+            long[] t0 = sidingTally();
+            runs.layTo(0, track, station, 1, g, s, s, s, s, mines, bulk);
+            long[] first = minus(sidingTally(), t0);
+            int gate = CityRuns.gateArm(runs.rail, 0);
+            CityRuns.Arm gateA = gate < 0 ? null : runs.rail.arms.get(gate);
+            long lineY = gateA == null ? Long.MIN_VALUE : gateA.y;
+            System.out.printf("  the main line on row %d, the wall on row %d, the works %s; the first search: %d ways, %d plots read, %d passed over unwalked%n",
+                    lineY, g.wallY, Arrays.toString(works), first[1], first[3], first[2]);
+            check("fixture: the main line runs east-west below the wall and past the works, which stands above it within SIDING_REACH of the line",
+                    gateA != null && gateA.sy == gateA.y && gateA.x > works[2] && lineY > g.wallY && works[3] < g.wallY && lineY - works[3] <= CityRuns.SIDING_REACH
+                            && lineY - works[3] > CityRuns.SERVED_WITHIN);
+            check("fixture: the works is searched and every way to it is blocked by the wall: no siding, and the ways walked read more plots than one a way",
+                    runs.sidings().isEmpty() && first[0] == 1 && first[1] > 1 && first[2] == 0 && first[3] > first[1]);
+
+            // Laid again (a plot more of track, so the railway is laid again and its ways with it): the same ways, each read at its kept plot alone.
+            long[] t1 = sidingTally();
+            runs.layTo(0, track + 1, station, 1, g, s, s, s, s, mines, bulk);
+            long[] again = minus(sidingTally(), t1);
+            System.out.printf("  searched again: %d ways, %d plots read, %d passed over unwalked%n", again[1], again[3], again[2]);
+            check("searched again, the same ways, every one passed over at the plot that blocked it last time: one plot read a way, where the first search walked "
+                    + first[3], again[0] == 1 && again[1] == first[1] && again[2] == again[1] && again[3] == again[1] && runs.sidings().isEmpty());
+
+            // The wall opens at one plot below the works, with a second plot not owned beyond it on the straight way up: every way through
+            // the gap has its kept plot (the wall's) open now, and must be walked on and rejected at the second, never taken on its hint.
+            g.gapX = works[2] - 2;
+            g.blockX = g.gapX;
+            g.blockY = g.wallY - 10;
+            g.version++;
+            long[] t2 = sidingTally();
+            runs.layTo(0, track + 2, station, 1, g, s, s, s, s, mines, bulk);
+            long[] gapped = minus(sidingTally(), t2);
+            long beyond = lineY - g.blockY, walked = gapped[1] - gapped[2];
+            System.out.printf("  the wall open at x %d, a second plot at row %d: %d ways, %d plots read, %d passed over unwalked; sidings %d%n",
+                    g.gapX, g.blockY, gapped[1], gapped[3], gapped[2], runs.sidings().size());
+            check("fixture: the second plot stands on the straight way through the gap, between the wall and the works",
+                    g.blockY < g.wallY && g.blockY > works[3] + 1);
+            check("the wall open at one plot with a second beyond it: no siding; the ways through the gap, their kept plot open, were walked on and each rejected"
+                    + " no nearer than the second plot (" + beyond + " plots from the line), the rest passed over at the wall; none astray",
+                    runs.sidings().isEmpty() && gapped[0] == 1 && walked > 0 && gapped[2] > 0 && gapped[3] - gapped[2] >= walked * (1 + beyond)
+                            && gapped[4] == 0);
+
+            // The second plot opens: the straight way through the gap is the shortest clear way.
+            g.blockX = g.blockY = Long.MIN_VALUE;
+            g.version++;
+            long[] t3 = sidingTally();
+            runs.layTo(0, track + 3, station, 1, g, s, s, s, s, mines, bulk);
+            long[] opened = minus(sidingTally(), t3);
+            List<long[]> sidings = runs.sidings();
+            long[] sd = sidings.size() == 1 ? sidings.get(0) : null;
+            System.out.printf("  the wall open at x %d: %d ways, %d plots read, %d passed over unwalked; sidings %s%n",
+                    g.gapX, opened[1], opened[3], opened[2], sd == null ? sidings.size() + "" : Arrays.toString(sd));
+            check("the wall open at one plot: the siding is laid through it, straight from the line to the works' edge, the shortest way",
+                    sd != null && sd[1] == g.gapX && sd[2] == lineY && sd[3] == g.gapX && sd[4] == works[3] + 1 && sd[5] == lineY - (works[3] + 1));
+            check("...the ways ahead of it in the search's order were passed over at the wall, and its own kept plot (the second, open now) was read and the way walked: a kept plot is read, never trusted",
+                    opened[0] == 1 && opened[2] > 0 && opened[2] < opened[1]);
+            long[] all = minus(sidingTally(), t0);
+            check("...and each of the four searches, run again with nothing kept (verifySidings), gave the same answer: none astray", all[0] == 4 && all[4] == 0);
+        } finally {
+            CityRuns.verifySidings = verify;
+        }
     }
 }

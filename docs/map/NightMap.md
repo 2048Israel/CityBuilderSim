@@ -1,6 +1,6 @@
 # NightMap.java - 268 lines · 10 methods · 2 constants · interface
 
-`ham/citybuildersim/ui/NightMap.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/NightMap.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > The menu's night photograph of an Earth city (GLB1-A).
 > 

@@ -1,6 +1,6 @@
 # GovernmentFlow.java - 152 lines · 9 methods · 8 constants · model
 
-`ham/citybuildersim/GovernmentFlow.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/GovernmentFlow.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > Government's month as a Sankey (UX20, docs/queue/UX20.md 8, study UX19A mockup 14): each tax and income, Revenue's
 > lines, into what was taken in; out to each line of spending, Spending's, and to the month's result, the surplus
