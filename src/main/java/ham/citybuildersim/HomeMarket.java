@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.BiConsumer;
 
 /**
  * The market for the homes households own (HO1): what Real Estate and the sellers who must sell (an estate, a leaver, a
@@ -488,6 +489,11 @@ public final class HomeMarket {
     private boolean householdBuying = startsBuying;
     /** Whether a market made now starts with the households buying: a harness whose village must see no owner in its first months sets it false while the village is built and restores it (the game never does; not saved). */
     static boolean startsBuying = true;
+
+    /** Fixed purchases for a harness that compares settlement of the same sales in different cities. */
+    private BiConsumer<MonthContext, List<Listing>> purchasesForHarness;
+
+    void setPurchasesForHarness(BiConsumer<MonthContext, List<Listing>> purchases) { purchasesForHarness = purchases; }
 
     /** Sets whether the households buy homes (default true). */
     void setHouseholdBuying(boolean on) { householdBuying = on; }
@@ -2516,10 +2522,15 @@ public final class HomeMarket {
         MonthContext m = new MonthContext(game, infos(game), monthRules);
         trades(m);                                                                 // HO2: a stage's movers seek the doors it would live in
         List<Listing> listings = list(m);                                          // c
-        closeMonth(m, listings, householdBuyers(m, listings));                     // d, e
+        if (purchasesForHarness == null) closeMonth(m, listings, householdBuyers(m, listings));  // d, e
+        else {
+            purchasesForHarness.accept(m, listings);
+            m.resync();
+        }
         if (flow(TRADERS_SEEKING) > 0) add(TRADERS_KEPT, Math.max(0, flow(TRADERS_SEEKING) - flow(TRADERS_BOUGHT)));   // REV-HO2 2: no door, their homes kept
         pending.clear(); traderSearches.clear();                                   // ...and seek this month alone
-        realEstateBuys(m, listings);                                               // f
+        if (purchasesForHarness == null) realEstateBuys(m, listings);                // f
+        else settleRemnants(m);
         strikeTrades(m);                                                           // g
         strikeCharges(game, m.infos);                                              // h
         markAsksDown();                                                             // RES5: what stayed unsold asks less next month
