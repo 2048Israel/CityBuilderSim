@@ -1860,6 +1860,23 @@ public class HealthCheck {
                 PolicyPreview.careWaiverCost(feeFunded, offer), with.getWaivedFees(), 1e-12);
         check("the staged budget includes the waiver once",
                 PolicyPreview.change(feeFunded, current, offer, 0, 0), -with.getWaivedFees(), 1e-12);
+        double doubleScale = TaxPolicy.DEFAULT_HEALTH_FEE_SCALE * 2;
+        offer.setHealthFeeScale(doubleScale);
+        check("waiver cost doubles at twice the default fee scale",
+                PolicyPreview.careWaiverCost(feeFunded, offer), 2 * with.getWaivedFees(), 1e-12);
+        double withRiseAndWaiver = PolicyPreview.change(feeFunded, current, offer, 0, 0);
+        offer.setCareFeeWaiver(false);
+        double withRiseOnly = PolicyPreview.change(feeFunded, current, offer, 0, 0);
+        check("staged budget includes doubled waiver with fee rise",
+                withRiseAndWaiver, withRiseOnly - 2 * with.getWaivedFees(), 1e-12);
+        offer.setCareFeeWaiver(true);
+        Healthcare reformedWaiver = new Healthcare();
+        assertTrue("restored waiver state loads with positive bill",
+                reformedWaiver.restore(with.getState()) && reformedWaiver.getWaivedFees() > 0);
+        double waivedBeforeReform = reformedWaiver.getWaivedFees();
+        reformedWaiver.redenominate(.01);
+        check("currency reform scales waived fees",
+                reformedWaiver.getWaivedFees(), waivedBeforeReform * .01, 1e-12);
         offer.setHealthFeeScale(0);
         check("free care has no waiver cost", PolicyPreview.careWaiverCost(feeFunded, offer), 0, 0);
         check("other patients pay the same", with.getTreatmentFees(), without.getTreatmentFees(), 1e-12);

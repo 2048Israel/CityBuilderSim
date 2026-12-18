@@ -1,4 +1,4 @@
-# HealthCheck.java - 2,155 lines · 12 methods · 7 constants · harnesses
+# HealthCheck.java - 2,172 lines · 12 methods · 7 constants · harnesses
 
 `ham/citybuildersim/HealthCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -36,7 +36,7 @@
 > the households' statement, and fees 0 with a premium serves the same people
 > as fees 1x without one; (16) both dials survive a save and a reform.
 
-**Uses:** [Healthcare](Healthcare.md) (103), [CareType](CareType.md) (102), [Health](Health.md) (47), [AgeBand](AgeBand.md) (41), [TaxPolicy](TaxPolicy.md) (33), [Game](Game.md) (26), [Household](Household.md) (21), [PopulationCohorts](PopulationCohorts.md) (16), [Migration](Migration.md) (11), [PriceLevel](PriceLevel.md) (11), [BuildingManager](BuildingManager.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (8), [Good](Good.md) (6), [CellSpread](CellSpread.md) (6), [JobType](JobType.md) (5), [TimeSkipReport](TimeSkipReport.md) (4), [EconomyManager](EconomyManager.md) (3), [Retail](Retail.md) (3), [HouseholdAccounts](HouseholdAccounts.md) (3), [UnemployedHousehold](UnemployedHousehold.md) (3), [PolicyPreview](PolicyPreview.md) (3), [GameFiles](GameFiles.md) (2), [Founding](Founding.md) (2), [FamilyModel](FamilyModel.md) (2), [PayTier](PayTier.md) (2), [NationalAccounts](NationalAccounts.md) (2), [HouseholdBalance](HouseholdBalance.md) (2), [MoneyAudit](MoneyAudit.md) (2), [Unemployment](Unemployment.md) (2), [TempDirs](TempDirs.md) (1)... and 7 more
+**Uses:** [Healthcare](Healthcare.md) (105), [CareType](CareType.md) (102), [Health](Health.md) (47), [AgeBand](AgeBand.md) (41), [TaxPolicy](TaxPolicy.md) (34), [Game](Game.md) (26), [Household](Household.md) (21), [PopulationCohorts](PopulationCohorts.md) (16), [Migration](Migration.md) (11), [PriceLevel](PriceLevel.md) (11), [BuildingManager](BuildingManager.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (8), [Good](Good.md) (6), [PolicyPreview](PolicyPreview.md) (6), [CellSpread](CellSpread.md) (6), [JobType](JobType.md) (5), [TimeSkipReport](TimeSkipReport.md) (4), [EconomyManager](EconomyManager.md) (3), [Retail](Retail.md) (3), [HouseholdAccounts](HouseholdAccounts.md) (3), [UnemployedHousehold](UnemployedHousehold.md) (3), [GameFiles](GameFiles.md) (2), [Founding](Founding.md) (2), [FamilyModel](FamilyModel.md) (2), [PayTier](PayTier.md) (2), [NationalAccounts](NationalAccounts.md) (2), [HouseholdBalance](HouseholdBalance.md) (2), [MoneyAudit](MoneyAudit.md) (2), [Unemployment](Unemployment.md) (2), [TempDirs](TempDirs.md) (1)... and 7 more
 
 ## Sections
 
@@ -57,43 +57,43 @@
 | 1112 | · 13. who can afford the clinic |
 | 1586 | · 14. the unchanged case, at zero tolerance |
 | 1679 | · 15. the premium |
-| 1866 | · 16. both dials survive a save, and a reform |
+| 1883 | · 16. both dials survive a save, and a reform |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 1974 | `HealthCheck.BETWEEN_THE_BILLS` | `Math.sqrt(TaxPolicy.MAX_HEALTH_FEE_SCALE / TaxPolicy.DEFAULT_HEALTH_FEE_SCALE)` | Where a poor household's money is left, in bills: the geometric middle of the span from the founding fee's bill to the dial's top (HX1, RN1-F). |
-| 1981 | `HealthCheck.MATERIAL_TURNED_AWAY` | `.05` | HX1: how much more of the care offered the dear twin must turn away than the founding fee's, a fraction: five points. |
-| 1984 | `HealthCheck.FEE_PRICED_OUT` | `1e-4` | The most share of the heads a standard fee may leave unpaid in section 15b's town beyond the out of work with no income, whose every other cell of half a household pays whole (the .026 that cannot read 1.4e-5). |
-| 1987 | `HealthCheck.HEADS_DRIFT` | `.01` | The most a month's deaths, births and migration after the clinics' reading move a care's heads, as a share: what the clinics were handed is the no-income's share at the heads now within it (MED2: .32% for childcare, .... |
-| 2021 | `HealthCheck.CHARGED` | `new java.util.IdentityHashMap<>()` | What each cell was charged for care in the month just run (the bill its last plan struck), by cell: betweenTheBills() reads the month's money before that bill. |
-| 2023 | `HealthCheck.LIFTED` | `new java.util.IdentityHashMap<>()` |  |
-| 2087 | `HealthCheck.BEDS_AHEAD` | `1.2` | HX1: how many places the clinics keep ahead of the people: a fifth over. |
+| 1991 | `HealthCheck.BETWEEN_THE_BILLS` | `Math.sqrt(TaxPolicy.MAX_HEALTH_FEE_SCALE / TaxPolicy.DEFAULT_HEALTH_FEE_SCALE)` | Where a poor household's money is left, in bills: the geometric middle of the span from the founding fee's bill to the dial's top (HX1, RN1-F). |
+| 1998 | `HealthCheck.MATERIAL_TURNED_AWAY` | `.05` | HX1: how much more of the care offered the dear twin must turn away than the founding fee's, a fraction: five points. |
+| 2001 | `HealthCheck.FEE_PRICED_OUT` | `1e-4` | The most share of the heads a standard fee may leave unpaid in section 15b's town beyond the out of work with no income, whose every other cell of half a household pays whole (the .026 that cannot read 1.4e-5). |
+| 2004 | `HealthCheck.HEADS_DRIFT` | `.01` | The most a month's deaths, births and migration after the clinics' reading move a care's heads, as a share: what the clinics were handed is the no-income's share at the heads now within it (MED2: .32% for childcare, .... |
+| 2038 | `HealthCheck.CHARGED` | `new java.util.IdentityHashMap<>()` | What each cell was charged for care in the month just run (the bill its last plan struck), by cell: betweenTheBills() reads the month's money before that bill. |
+| 2040 | `HealthCheck.LIFTED` | `new java.util.IdentityHashMap<>()` |  |
+| 2104 | `HealthCheck.BEDS_AHEAD` | `1.2` | HX1: how many places the clinics keep ahead of the people: a fifth over. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
 | 43 | `static int fails` |  |
-| 2024 | `static double biggestLiftError` |  |
+| 2041 | `static double biggestLiftError` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 41 | 2115 | **type** `public class HealthCheck` | Sickness: what it moves, and - much more importantly - what it does not. |
+| 41 | 2132 | **type** `public class HealthCheck` | Sickness: what it moves, and - much more importantly - what it does not. |
 | 45 | 6 | `static void check(String label, double actual, double expected, double tol)` |  |
 | 52 | 4 | `static void assertTrue(String label, boolean ok)` |  |
-| 57 | 1908 | `public static void main(String[] args) throws Exception` |  |
-| 1990 | 9 | `static void splitClaims(Unemployment u)` | Keep the pool fixed and divide its claimants equally among the three statuses. |
-| 2001 | 3 | `static boolean withNoIncome(Household c)` | An out-of-work household with no income (MED2): its EI run out, living on what is left of its savings and credit, or evicted (UnemployedHousehold.Status OFF_EI, UNHOUSED). |
-| 2009 | 10 | `static double noIncomeShare(Game g, CareType care)` | Of a kind of care's places in a city, the share the out of work with no income did not pay for (MED2): their heads times the part of their bill they skipped, over every head, by Game.careAffordability()'s own weights ... |
-| 2022 | 1 | **type** `record CareLift(double bill, double walletSeed, double spreadSeed, double extraCash)` |  |
-| 2027 | 12 | `static double bufferForCashAfterGap(double gap, double left)` | The buffer mean that leaves `left` after `gap`, keeping the native lognormal spread. |
-| 2051 | 34 | `static double betweenTheBills(Game town)` | HX1, RN1-F: the households the drain left short of a basket are given the savings that leave them, after the month's rent, fixed bills and the shopping they planned, a basket and BETWEEN_THE_BILLS of the founding fee'... |
-| 2096 | 11 | `static int keepBedsAhead(Game town, int standing, int[] plan, int month, boolean first)` | HX1, CU2's path: the Walk-in Clinics standing, more added the month the people outgrow BEDS_AHEAD of their places, so that every twin has a place for every person whatever path the city takes (a fixed twelve clinics h... |
-| 2109 | 9 | `static void stock(Game g)` | A city with enough in it that the sectors have something to lose. |
-| 2136 | 11 | `static void trucksKeepUp(Game town)` | THE TRUCKS KEPT AHEAD OF THE PLANT, SO THE FEE IS THE ONLY DIFFERENCE BETWEEN THE TWINS (FR2, 2026-10-18). |
-| 2148 | 7 | `static void cleanUp(Path root)` |  |
+| 57 | 1925 | `public static void main(String[] args) throws Exception` |  |
+| 2007 | 9 | `static void splitClaims(Unemployment u)` | Keep the pool fixed and divide its claimants equally among the three statuses. |
+| 2018 | 3 | `static boolean withNoIncome(Household c)` | An out-of-work household with no income (MED2): its EI run out, living on what is left of its savings and credit, or evicted (UnemployedHousehold.Status OFF_EI, UNHOUSED). |
+| 2026 | 10 | `static double noIncomeShare(Game g, CareType care)` | Of a kind of care's places in a city, the share the out of work with no income did not pay for (MED2): their heads times the part of their bill they skipped, over every head, by Game.careAffordability()'s own weights ... |
+| 2039 | 1 | **type** `record CareLift(double bill, double walletSeed, double spreadSeed, double extraCash)` |  |
+| 2044 | 12 | `static double bufferForCashAfterGap(double gap, double left)` | The buffer mean that leaves `left` after `gap`, keeping the native lognormal spread. |
+| 2068 | 34 | `static double betweenTheBills(Game town)` | HX1, RN1-F: the households the drain left short of a basket are given the savings that leave them, after the month's rent, fixed bills and the shopping they planned, a basket and BETWEEN_THE_BILLS of the founding fee'... |
+| 2113 | 11 | `static int keepBedsAhead(Game town, int standing, int[] plan, int month, boolean first)` | HX1, CU2's path: the Walk-in Clinics standing, more added the month the people outgrow BEDS_AHEAD of their places, so that every twin has a place for every person whatever path the city takes (a fixed twelve clinics h... |
+| 2126 | 9 | `static void stock(Game g)` | A city with enough in it that the sectors have something to lose. |
+| 2153 | 11 | `static void trucksKeepUp(Game town)` | THE TRUCKS KEPT AHEAD OF THE PLANT, SO THE FEE IS THE ONLY DIFFERENCE BETWEEN THE TWINS (FR2, 2026-10-18). |
+| 2165 | 7 | `static void cleanUp(Path root)` |  |
 

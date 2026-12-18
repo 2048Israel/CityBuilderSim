@@ -2,7 +2,7 @@
 
 Generated 2026-12-18 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**330 harness files, 43,282 labelled assertions.** AllChecks runs 330 of them.
+**330 harness files, 43,286 labelled assertions.** AllChecks runs 330 of them.
 
 ## Which harnesses read which class
 
@@ -20363,7 +20363,7 @@ _(no printed sections or labelled assertions found)_
   - L1859 ...the power plants' fuel first and whole, then the smallest standing demands first and whole: the plants and every sector but the largest keep a literal 1 a...
   - L1862 ...and the largest is cut by the whole shortfall: its share is what it was carried less the shortfall, over what it asks
 
-## HealthCheck.java - 263 labelled assertions
+## HealthCheck.java - 267 labelled assertions
 
 > Sickness: what it moves, and - much more importantly - what it does not.
 > 
@@ -20640,37 +20640,41 @@ _(no printed sections or labelled assertions found)_
   - L1854 on, patients previously turned away receive care
   - L1859 the cost quoted in advance on the same patients is the bill the city covers
   - L1861 the staged budget includes the waiver once
-  - L1864 free care has no waiver cost
-  - L1865 other patients pay the same
-- **L1866 16. both dials survive a save, and a reform**
-  - L1878 the fee scale came back
-  - L1879 ...and the premium
-  - L1880 ...and the care fee waiver
-  - L1881 the city share of the fees came back
-  - L1882 the saved city covered a positive bill
-  - L1885 a pre-waiver save returns to the founding policy
-  - L1889 the old service bill still loads, entirely patient-paid
-  - L1892 ...and the service charges at the reloaded scale
-  - L1893 ...and the full-service bill the next strike reads came back
-  - L1901 a save from before the dials is still read
-  - L1902 ...at the founding fee
-  - L1903 ...with no premium
-  - L1906 ...and so is the service's state from before the full-service bill
-  - L1908 ...which reads the bill it charged as the bill at full service
-  - L1910 ...and a coverage of 1 until a month strikes it
-  - L1915 ...and the state from before the coverages were kept
-  - L1916 ...which reads the full bill at 1x it carried
-  - L1917 the reloaded service kept the coverage the month read
-  - L1919 ...which is the figure the sick rate read, not the beds
-  - L1926 the household statement charges only last month's patient receipts
-  - L1931 the mixed row includes a treatment bill for those on EI
-  - L1940 the mixed row pays its exact total
-  - L1941 the next settlement balances to the cent
-  - L1942 the new month's treatment is no longer waived
-  - L1948 a currency reform leaves the fee scale alone
-  - L1949 ...and the premium
-  - L1953 ...and the service's scale
-  - L1954 ...while its fees move with the money
+  - L1865 waiver cost doubles at twice the default fee scale
+  - L1870 staged budget includes doubled waiver with fee rise
+  - L1874 restored waiver state loads with positive bill
+  - L1878 currency reform scales waived fees
+  - L1881 free care has no waiver cost
+  - L1882 other patients pay the same
+- **L1883 16. both dials survive a save, and a reform**
+  - L1895 the fee scale came back
+  - L1896 ...and the premium
+  - L1897 ...and the care fee waiver
+  - L1898 the city share of the fees came back
+  - L1899 the saved city covered a positive bill
+  - L1902 a pre-waiver save returns to the founding policy
+  - L1906 the old service bill still loads, entirely patient-paid
+  - L1909 ...and the service charges at the reloaded scale
+  - L1910 ...and the full-service bill the next strike reads came back
+  - L1918 a save from before the dials is still read
+  - L1919 ...at the founding fee
+  - L1920 ...with no premium
+  - L1923 ...and so is the service's state from before the full-service bill
+  - L1925 ...which reads the bill it charged as the bill at full service
+  - L1927 ...and a coverage of 1 until a month strikes it
+  - L1932 ...and the state from before the coverages were kept
+  - L1933 ...which reads the full bill at 1x it carried
+  - L1934 the reloaded service kept the coverage the month read
+  - L1936 ...which is the figure the sick rate read, not the beds
+  - L1943 the household statement charges only last month's patient receipts
+  - L1948 the mixed row includes a treatment bill for those on EI
+  - L1957 the mixed row pays its exact total
+  - L1958 the next settlement balances to the cent
+  - L1959 the new month's treatment is no longer waived
+  - L1965 a currency reform leaves the fee scale alone
+  - L1966 ...and the premium
+  - L1970 ...and the service's scale
+  - L1971 ...while its fees move with the money
 
 ## HeldQuotesCheck.java - 79 labelled assertions
 
