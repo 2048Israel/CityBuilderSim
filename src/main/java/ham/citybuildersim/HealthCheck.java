@@ -1803,19 +1803,20 @@ public class HealthCheck {
         check("the gross cost is the same either way: a ward is paid for whether or not its patients are",
                 insured.getHealthcare().getGrossCost(), feeFunded.getHealthcare().getGrossCost(), 1e-9);
 
+        // Exercise MED2's exception even in a prosperous town with no evictions. One third
+        // still receives EI, a third exhausted it and a third lost their homes. As in the
+        // fee twins, drain the whole town so new arrivals cannot bring savings to the cell.
+        System.out.println("\n--- care fee waiver, with and without EI ---");
         for (boolean waive : new boolean[] { false, true }) {
-            Game probe = new Game(files);
+            Game probe = waive ? insured : feeFunded;
             System.setOut(quiet);
             try {
                 probe.loadGameSave(3);
-                var u = probe.getUnemployment();
-                double[] pool = u.toSaveArray();
-                int n = Unemployment.EI_MONTHS;
-                double expired = u.onEi() / 3;
-                for (int j = 0; j < 2 * n; j++) pool[j] /= 3;
-                pool[2 * n] += expired;
-                pool[2 * n + 1] += expired;
-                u.restore(pool);
+                TaxPolicy terms = probe.getEconomyManager().getTaxPolicy();
+                terms.setCareFeeWaiver(waive);
+                // A small positive benefit leaves the insured below their basket too.
+                terms.setEiBenefitRate(terms.getEiBenefitRate() / 3);
+                splitClaims(probe.getUnemployment());
                 for (Household c : probe.getHouseholdBalance().cells()) {
                     c.savings = c.abroad = 0;
                     java.util.Arrays.fill(c.shares, 0);
@@ -1823,18 +1824,51 @@ public class HealthCheck {
                 probe.getHouseholdBalance().setCardLenderOpenForHarness(false);
                 probe.simulateMonths(1);
             } finally { System.setOut(out); }
-            System.out.printf("CFW1 m%d %.10f residual %.10f%n", probe.getMonth(), probe.getUnemployment().onEi(), probe.getLastMoneyAudit().residual);
+            Healthcare service = probe.getHealthcare();
+            System.out.printf("  waiver %s m%d: %.8f priced out, %.10f collected, %.10f waived, audit %.12g%n",
+                    waive, probe.getMonth(), service.getPricedOutTotal(), service.getTreatmentFees(),
+                    service.getWaivedFees(), probe.getLastMoneyAudit().residual);
             for (Household c : probe.getHouseholdBalance().cells()) if (c instanceof UnemployedHousehold) {
-                System.out.printf("CFW1 m%d %s x%.8f paid %.9f spendable %.10f basket %.10f skipped %.10f priced out %.9f fees %.9f full %.9f%n",
-                        probe.getMonth(), c.label(), c.households(), c.carePaid(), c.spendable(), c.subsistence, c.careSkipped(),
-                        probe.getHealthcare().getPricedOutTotal(), probe.getHealthcare().getTreatmentFees(), probe.getHealthcare().fullTreatmentFees());
-                if (withNoIncome(c) && c.households() > 0) check("CFW1 ordinary care with no income", c.carePaid(), waive ? 1 : 0, 0);
+                boolean covered = waive && withNoIncome(c);
+                String who = "waiver " + waive + ", " + c.label();
+                System.out.printf("  %s x%.6f: %.10f to spend, basket %.10f, skipped %.10f%n",
+                        c.label(), c.households(), c.spendable(), c.subsistence, c.careSkipped());
+                if (!withNoIncome(c)) assertTrue("those on EI receive a benefit", c.disposable() > 0);
+                assertTrue(who + " has households below their basket", c.households() > 0 && c.spendable() < c.subsistence);
+                check(who + " receives ordinary care only when covered", c.carePaid(), covered ? 1 : 0, 0);
+                assertTrue(who + " skips the fee only when turned away", covered ? c.careSkipped() == 0 : c.careSkipped() > 0);
             }
+            double treatment = 0, receipts = 0;
+            for (CareType kind : CareType.values()) if (kind.servesTheLiving()) {
+                treatment += service.getServed(kind) * service.feeNow(kind);
+                receipts += service.feesFrom(kind);
+            }
+            check("patient receipts by kind add up", receipts, service.getTreatmentFees(), 1e-12);
+            check("the city covers exactly the waived part of treatment",
+                    probe.getEconomyManager().getHealthcareNet(),
+                    service.getGrossCost() - service.getFuneralFees() - treatment + service.getWaivedFees(), 1e-12);
+            check("the money audit balances to the cent", probe.getLastMoneyAudit().residual, 0, MoneyAudit.CENT);
         }
+        Healthcare without = feeFunded.getHealthcare(), with = insured.getHealthcare();
+        check("off, the city waives nothing", without.getWaivedFees(), 0, 0);
+        assertTrue("on, patients previously turned away receive care", with.getWaivedFees() > 0
+                && with.getPricedOutTotal() < without.getPricedOutTotal());
+        TaxPolicy current = feeFunded.getEconomyManager().getTaxPolicy();
+        TaxPolicy offer = current.copy();
+        offer.setCareFeeWaiver(true);
+        check("the cost quoted in advance on the same patients is the bill the city covers",
+                PolicyPreview.careWaiverCost(feeFunded, offer), with.getWaivedFees(), 1e-12);
+        check("the staged budget includes the waiver once",
+                PolicyPreview.change(feeFunded, current, offer, 0, 0), -with.getWaivedFees(), 1e-12);
+        offer.setHealthFeeScale(0);
+        check("free care has no waiver cost", PolicyPreview.careWaiverCost(feeFunded, offer), 0, 0);
+        check("other patients pay the same", with.getTreatmentFees(), without.getTreatmentFees(), 1e-12);
         /* ============ 16. both dials survive a save, and a reform ============ */
         System.out.println("\n--- the dials survive a save and a reform ---");
         pt.setHealthFeeScale(2.25);
         pt.setHealthPremiumRate(.0125);
+        pt.setCareFeeWaiver(true);
+        splitClaims(paid.getUnemployment());
         System.setOut(quiet);
         try { paid.simulateMonths(1); paid.saveGame(4, "dials"); } finally { System.setOut(out); }
         Game dialed = new Game(files);
@@ -1843,6 +1877,18 @@ public class HealthCheck {
         TaxPolicy dialsBack = dialed.getEconomyManager().getTaxPolicy();
         check("the fee scale came back", dialsBack.getHealthFeeScale(), 2.25, 0);
         check("...and the premium", dialsBack.getHealthPremiumRate(), .0125, 0);
+        assertTrue("...and the care fee waiver", dialsBack.isCareFeeWaiver());
+        check("the city share of the fees came back", dialed.getHealthcare().getWaivedFees(), pc.getWaivedFees(), 0);
+        assertTrue("the saved city covered a positive bill", pc.getWaivedFees() > 0);
+        TaxPolicy previousPolicy = new TaxPolicy();
+        previousPolicy.setCareFeeWaiver(true);
+        assertTrue("a pre-waiver save returns to the founding policy",
+                previousPolicy.restorePolicyState(java.util.Arrays.copyOf(pt.getPolicyState(), TaxPolicy.STATE_BEFORE_CARE_WAIVER))
+                && !previousPolicy.isCareFeeWaiver() && !new TaxPolicy().isCareFeeWaiver());
+        Healthcare beforeWaiver = new Healthcare();
+        assertTrue("the old service bill still loads, entirely patient-paid",
+                beforeWaiver.restore(java.util.Arrays.copyOf(without.getState(), Healthcare.STATE_BEFORE_WAIVER))
+                && !beforeWaiver.waiverApplied() && beforeWaiver.getTreatmentFees() == without.getTreatmentFees());
         check("...and the service charges at the reloaded scale", dialed.getHealthcare().getFeeScale(), 2.25, 0);
         check("...and the full-service bill the next strike reads came back",
                 dialed.getHealthcare().fullTreatmentFees(), pc.fullTreatmentFees(), 1e-9);
@@ -1872,6 +1918,28 @@ public class HealthCheck {
                 dialed.getHealthcare().getCoverage(CareType.GENERAL), pc.getCoverage(CareType.GENERAL), 0);
         assertTrue("...which is the figure the sick rate read, not the beds",
                 Math.abs(pc.getCoverage(CareType.GENERAL) - paid.getHealth().getCoverage()) < 1e-9);
+        // Repealing the waiver after load must not rebill last month's patients.
+        dialsBack.setCareFeeWaiver(false);
+        System.setOut(quiet);
+        try { dialed.simulateMonths(1); } finally { System.setOut(out); }
+        HouseholdAccounts statement = dialed.getHouseholds();
+        check("the household statement charges only last month's patient receipts", statement.getHealthcare(), pc.getFees(), 0);
+        int row = HouseholdAccounts.UNEMPLOYED;
+        double bills = statement.getRowHealthcare(row) + statement.getRowTuition(row)
+                + statement.getRowFares(row) + statement.getRowFuel(row) + statement.getRowHomeFuel(row);
+        double heads = 0, billed = 0;
+        assertTrue("the mixed row includes a treatment bill for those on EI", statement.getRowCareBilled(row) > 0);
+        for (Household c : dialed.getHouseholdBalance().cells()) if (c.row() == row) heads += c.people();
+        for (Household c : dialed.getHouseholdBalance().cells()) if (c.row() == row && c.households() > 0) {
+            double charge = c.allocation.sharedFees() * c.households();
+            billed += charge;
+            check(c.label() + " pays only its share of other bills plus any unwaived treatment", charge,
+                    (bills - statement.getRowCareBilled(row)) * c.people() / heads
+                            + (withNoIncome(c) ? 0 : statement.getRowCareBilled(row)), 1e-12);
+        }
+        check("the mixed row pays its exact total", billed, bills, 1e-12);
+        check("the next settlement balances to the cent", dialed.getLastMoneyAudit().residual, 0, MoneyAudit.CENT);
+        check("the new month's treatment is no longer waived", dialed.getHealthcare().getWaivedFees(), 0, 0);
         // A reform: both are ratios, and neither moves.
         TaxPolicy reformed = new TaxPolicy();
         reformed.setHealthFeeScale(3);
@@ -1917,6 +1985,17 @@ public class HealthCheck {
 
     /** The most a month's deaths, births and migration after the clinics' reading move a care's heads, as a share: what the clinics were handed is the no-income's share at the heads now within it (MED2: .32% for childcare, .11% for general care, in section 14's city). */
     static final double HEADS_DRIFT = .01;
+
+    /** Keep the pool fixed and divide its claimants equally among the three statuses. */
+    static void splitClaims(Unemployment u) {
+        double[] pool = u.toSaveArray();
+        int n = Unemployment.EI_MONTHS;
+        double expired = u.onEi() / 3;
+        for (int j = 0; j < n; j++) pool[j] /= 3;
+        pool[2 * n] += expired;
+        pool[2 * n + 1] += expired;
+        u.restore(pool);
+    }
 
     /** An out-of-work household with no income (MED2): its EI run out, living on what is left of its savings and credit, or evicted (UnemployedHousehold.Status OFF_EI, UNHOUSED). */
     static boolean withNoIncome(Household c) {
