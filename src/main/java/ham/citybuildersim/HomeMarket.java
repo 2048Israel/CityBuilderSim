@@ -2027,11 +2027,15 @@ public final class HomeMarket {
         final Charge charge;
         final HousingRecipe.Dwelling dwelling;
         final int at;
+        /** Vacant offers, shadows included, cheapest first and in original order at a tie. */
+        final List<Integer> vacant = new ArrayList<>();
         Door(Info i, Charge charge, int at) { key = i.key; offer = doorOf(i, 0); this.charge = charge; dwelling = i.stock.dwelling(); this.at = at; }
     }
 
     /* The largest figures a search has met, for the harnesses to print (not saved, not part of the model): the requests of one search, and of one cell the sets of homes its households can afford, the offers kept and the offers that were suitable. */
     int mostRequests, mostSets, mostOffers, mostSuitable;
+    /** The most vacant prices one shopper put through the finance test (HomeMarketCheck). */
+    int mostPricesTested;
 
     /* What the last aggregate closing did, for the harnesses to count (not saved, not part of the model): the cohort settlements it made, the cohorts they were of, the title moves, the positions added and the asks it closed. */
     int lastSettlements, lastCohortsSettled, lastTitleMoves, lastPositions, lastClosed;
@@ -2044,27 +2048,25 @@ public final class HomeMarket {
     private final class Shopper {
         private final Search s;
         private final Offering[] offs;
-        private final int classes;
+        private final Door[] doors;
         private final Parking parking;
         private final HomeLoan.Reach reach;
-        private final double[] score;
         private final HomeLoan.Needs[] needs;
         private final boolean[] weighed, suits;
         private final double[] scoreOf;
         private final HomeLoan.Carry[] carryOf;
         private final java.util.Comparator<Integer> better;
 
-        Shopper(Search s, Offering[] offs, int classes, Parking parking) {
-            this.s = s; this.offs = offs; this.classes = classes; this.parking = parking;
+        Shopper(Search s, Offering[] offs, Door[] doors, HomeLoan.Needs[] needs, Parking parking) {
+            this.s = s; this.offs = offs; this.doors = doors; this.needs = needs; this.parking = parking;
             reach = new HomeLoan.Reach(s.buyer());
-            score = new double[offs.length];
-            needs = new HomeLoan.Needs[offs.length];
+            int classes = doors.length;
             weighed = new boolean[classes]; suits = new boolean[classes];
             scoreOf = new double[classes];
             carryOf = new HomeLoan.Carry[classes];
             // best score first; the same score (one class at two prices, or listed and tenanted): the cheaper, then the tenant's own home
             better = (a, b) -> {
-                int c = Double.compare(score[b], score[a]);
+                int c = Double.compare(scoreOf[offs[b].door.at], scoreOf[offs[a].door.at]);
                 if (c == 0) c = Double.compare(offs[a].price, offs[b].price);
                 if (c == 0) c = Boolean.compare(offs[b].occupied, offs[a].occupied);
                 return c != 0 ? c : Integer.compare(a, b);
@@ -2086,11 +2088,8 @@ public final class HomeMarket {
                 carryOf[d.at] = new HomeLoan.Carry(d.charge.tax(), d.charge.fee(), d.charge.ownerCost(), d.charge.heat(), parking.quote(d.key, d.dwelling, s.cars(), 1));
                 scoreOf[d.at] = HousingChoice.score(s.demand(), d.offer);
             }
-            HomeLoan.Needs n = new HomeLoan.Needs(s.buyer(), carryOf[d.at], offs[oi].terms);
-            if (!reach.any(n)) return false;
-            needs[oi] = n;
-            score[oi] = scoreOf[d.at];
-            return true;
+            needs[oi] = new HomeLoan.Needs(s.buyer(), carryOf[d.at], offs[oi].terms);
+            return reach.any(needs[oi]);
         }
 
         /**
@@ -2100,18 +2099,25 @@ public final class HomeMarket {
          */
         private List<Integer> weighed(java.util.Collection<Integer> owns) {
             List<Integer> eligible = new ArrayList<>();
-            int suitable = 0;
-            for (int oi = 0; oi < offs.length; oi++) {
-                if (offs[oi].occupied || !suits(offs[oi].door)) continue;     // a tenant's home is for its own tenants
-                suitable++;
-                if (affords(oi)) eligible.add(oi);
+            int suitable = 0, tested = 0;
+            // One score per door. Its first MAX_LOTS passes in price order are precisely the ones that survive
+            // the global ordering by better. A tenant's own offers are still weighed separately below.
+            for (Door d : doors) {
+                if (d.vacant.isEmpty() || !suits(d)) continue;
+                suitable += d.vacant.size();
+                int lots = 0;
+                for (int oi : d.vacant) {
+                    tested++;
+                    if (affords(oi)) {
+                        eligible.add(oi);
+                        if (++lots == MAX_LOTS) break;
+                    } else if (reach.beyond(needs[oi])) break;
+                }
             }
+            mostPricesTested = Math.max(mostPricesTested, tested);
             eligible.sort(better);
             List<Integer> real = new ArrayList<>(), shadows = new ArrayList<>();
-            // a class's lots are one home at several prices: the cheapest few of them, so the rest of the list is other classes
-            int[] lots = new int[classes];
             for (int oi : eligible) {
-                if (++lots[offs[oi].door.at] > MAX_LOTS) continue;
                 // a class nobody lists (a shadow) is a home with nothing to sell: the best few, and none of them takes the place of a home that is for sale
                 if (!offs[oi].listings.isEmpty()) real.add(oi);
                 else if (shadows.size() < MAX_SHADOWS) shadows.add(oi);
@@ -2255,15 +2261,21 @@ public final class HomeMarket {
         }
         Offering[] offs = offered.toArray(new Offering[0]);
         double[] supply = new double[offs.length];
-        Map<Key, Door> doors = new HashMap<>();
+        Map<Key, Door> doors = new LinkedHashMap<>();
         Map<Key, List<Integer>> ownable = new HashMap<>();                    // a class's listings with its tenants in them: an exit's are one an ask (REV-RES5 1)
         for (int oi = 0; oi < offs.length; oi++) {
             Offering o = offs[oi];
             o.door = doors.computeIfAbsent(o.key, k -> new Door(infos.get(k), chargeOf(k, live), doors.size()));
             o.terms = new HomeLoan.Terms(o.price, rate, m.rules, m.widen);
             supply[oi] = o.supply;
+            if (!o.occupied) o.door.vacant.add(oi);
             if (o.ownable) ownable.computeIfAbsent(o.key, k -> new ArrayList<>()).add(oi);
         }
+        Door[] byDoor = doors.values().toArray(Door[]::new);
+        Comparator<Integer> byPrice = Comparator.comparingDouble(oi -> offs[oi].price);
+        for (Door d : byDoor) d.vacant.sort(byPrice);
+        // A shopper writes every price it reads. Its requests keep the tier shares, never this scratch array.
+        HomeLoan.Needs[] needs = new HomeLoan.Needs[offs.length];
         List<HomeLoan.Request> requests = new ArrayList<>();
         List<Want> wants = new ArrayList<>();
         Map<String, Integer> cellIds = new HashMap<>();                       // a cell's place among the searches', and its name
@@ -2271,7 +2283,7 @@ public final class HomeMarket {
         List<Integer> trades = new ArrayList<>();                             // ...a trade's traders a place of their own (REV-HO2 2: what each bought is told apart)
         for (Search s : searches) {
             int cell = cellIds.computeIfAbsent(s.trade() >= 0 ? s.cell() + "\n" + s.trade() : s.cell(), k -> { names.add(s.cell()); trades.add(s.trade()); return names.size() - 1; });
-            new Shopper(s, offs, doors.size(), parking).ask(cell, ownable, requests, wants);
+            new Shopper(s, offs, byDoor, needs, parking).ask(cell, ownable, requests, wants);
         }
         mostRequests = Math.max(mostRequests, requests.size());
         HomeLoan.Shared shared = HomeLoan.share(requests, supply);
