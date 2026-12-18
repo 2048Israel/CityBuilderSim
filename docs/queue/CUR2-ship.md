@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — CUR2, the city's starting currency — 2026-12-18, ready, see docs/queue/CUR2-notes.md
 Pick a place on Earth and the city starts with its own version of the
