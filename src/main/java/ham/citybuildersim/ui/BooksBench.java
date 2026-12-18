@@ -29,6 +29,41 @@ import java.util.List;
  */
 public final class BooksBench {
 
+    /** A zero securities book need not mean zero debt. Debt gains can even change the sign of the result. */
+    public static void governmentReadings(java.util.function.BiConsumer<String, Boolean> check) {
+        check.accept("WRD1-C 11 advances are outside the buyback book",
+                GovernmentScreen.buybackLabel(0).equals("No debt eligible for buyback")
+                && GovernmentScreen.buybackLabel(10).equals("Debt buyback"));
+        var accounts = new ham.citybuildersim.NationalAccounts();
+        String formula = "Budget balance = revenue − spending + debt gains − debt losses.";
+        check.accept("WRD1-C 12 balanced means neither surplus nor deficit",
+                GovernmentScreen.balanceName(accounts.getBalance()).equals("Balanced")
+                && GovernmentScreen.balanceInfo(accounts.getBalance()).equals(formula));
+        accounts.setCentralBankLines(0, 1);
+        accounts.setDebtBooks(0, 2);
+        check.accept("WRD1-C 12 a debt gain can turn a shortfall into a surplus",
+                accounts.getTotalRevenue() < accounts.getTotalExpenses()
+                && GovernmentScreen.balanceName(accounts.getBalance()).equals("Surplus")
+                && GovernmentScreen.balanceInfo(accounts.getBalance()).startsWith(formula));
+        accounts.setCentralBankLines(1, 0);
+        accounts.setDebtExchangeGain(-4);
+        check.accept("WRD1-C 12 a debt loss can outweigh net receipts",
+                accounts.getTotalRevenue() > accounts.getTotalExpenses()
+                && GovernmentScreen.balanceName(accounts.getBalance()).equals("Deficit")
+                && GovernmentScreen.balanceInfo(accounts.getBalance()).startsWith(formula));
+        check.accept("WRD1-C 18 a missing year differs from a year without revenue",
+                GovernmentScreen.wealthWait(Double.NaN).equals(" · Band after 12 months")
+                && GovernmentScreen.wealthWait(0).equals(" · No revenue")
+                && GovernmentScreen.wealthWait(10).isEmpty());
+        check.accept("WRD1-C 18 principal repayments this month",
+                GovernmentScreen.principalHeading(0).endsWith("No principal repaid this month")
+                && GovernmentScreen.principalHeading(1).equals("By debt type"));
+        check.accept("WRD1-C 25 no increase at the caps, even with recipients",
+                GovernmentScreen.transferLabel(null).equals("No transfer increase available")
+                && GovernmentScreen.transferLabel("pensions").equals("Raise pensions by 5 points"));
+    }
+
+
     /** Words may lie over others by this much before it is a fault (px): a line's own leading, which holds no ink. */
     static final double OVER_WIDE = 2, OVER_TALL = 4;
 

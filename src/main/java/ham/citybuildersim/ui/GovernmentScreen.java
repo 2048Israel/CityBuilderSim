@@ -309,7 +309,7 @@ final class GovernmentScreen {
         return List.of(
                 new Kpi("NET INCOME", s(income), "Current rates", Palette.TEXT_HEAD,
                         "Budget reconciliation", "Current rates"),
-                new Kpi(balance >= 0 ? "SURPLUS" : "DEFICIT", s(balance),
+                new Kpi(balanceName(balance).toUpperCase(java.util.Locale.ROOT), s(balance),
                         (revenue > 0 ? String.format("%.0f%% of revenue", Math.abs(balance) / revenue * 100)
                                     : "No revenue") + (b.disagree() ? " · the year " + s(b.yearBalance()) : ""),
                         balanceTone(b, all),
@@ -855,13 +855,13 @@ final class GovernmentScreen {
         // What the two leave is coloured by the balance's verdict, and a shortfall never green though the gains made a surplus of it.
         String past = kept < 0 && tone.equals(Palette.GOOD) ? Palette.TEXT_HEAD : tone;
 
-        Label verdict = Kept.label(balance >= 0 ? "SURPLUS" : "DEFICIT");
+        Label verdict = Kept.label(balanceName(balance).toUpperCase(java.util.Locale.ROOT));
         verdict.setStyle(Palette.strong(Palette.SIZE_LABEL + 1, tone));
         verdict.setId("gov.verdict");
         VBox left = Kept.column(4, caption("MONTHLY BUDGET", null), verdict,
                 figure(s(balance), narrow ? Palette.SIZE_TITLE + 2 : 28, Palette.TEXT_HEAD),
                 infoLine(revenue > 0 ? String.format("%.0f%% of revenue", Math.abs(balance) / revenue * 100) : "No revenue",
-                        balance >= 0 ? SURPLUS_INFO : DEFICIT_INFO, true, Palette.SIZE_LABEL, Palette.TEXT_LABEL, wide));
+                        balanceInfo(balance), true, Palette.SIZE_LABEL, Palette.TEXT_LABEL, wide));
         left.getChildren().add(Kept.scope("in and out", () -> {
             HBox both = Kept.row(10, flowKey(Palette.MONEY, m(revenue) + " revenue"), flowKey(Palette.MONEY_OUT, m(spending) + " spending"));
             both.setAlignment(Pos.CENTER_LEFT);
@@ -894,13 +894,13 @@ final class GovernmentScreen {
         if (b.yearKnown()) {
             right.getChildren().add(Kept.scope("year", () -> {
                 VBox year = Kept.column(1, caption("LAST 12 MONTHS", null),
-                        figure((b.yearBalance() >= 0 ? "SURPLUS " : "DEFICIT ") + s(b.yearBalance()), Palette.SIZE_SECTION, Palette.TEXT_HEAD));
+                        figure(balanceName(b.yearBalance()).toUpperCase(java.util.Locale.ROOT) + " " + s(b.yearBalance()), Palette.SIZE_SECTION, Palette.TEXT_HEAD));
                 if (b.annual() > 0) year.getChildren().add(Kept.scope("of gdp", () ->
                         words(shareShort(Math.abs(b.yearOfGdp(b.yearBalance()))) + " " + ofAnnualGdp(na), Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
                 return year;
             }));
         } else if (b.annual() > 0) {
-            right.getChildren().add(Kept.scope("rate", () -> words((balance >= 0 ? "Surplus " : "Deficit ") + shareShort(b.ofGdp(Math.abs(balance))) + " of GDP, annualised", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
+            right.getChildren().add(Kept.scope("rate", () -> words(balanceName(balance) + " " + shareShort(b.ofGdp(Math.abs(balance))) + " of GDP, annualised", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
         }
         HBox row = Kept.row(16, left);
         if (!right.getChildren().isEmpty()) row.getChildren().add(right);
@@ -1100,11 +1100,11 @@ final class GovernmentScreen {
         VBox card = Kept.column(8, caption("POLICY OPTIONS", "Monthly estimates use current tax bases and recipients."));
 
         boolean buyback = view.buybackAvailable() && view.buybackDebt() != null;
-        card.getChildren().add(wealthAdvice("buyback", narrow, "Debt buyback",
+        card.getChildren().add(wealthAdvice("buyback", narrow, buybackLabel(view.paper()),
                 m(view.buybackMonthlySaving()) + " monthly coupon savings", buyback ? "Open buyback" : null,
                 buyback ? () -> ui.financesScreen.openClose(view.buybackDebt()) : null,
                 buyback ? "Buybacks save future coupons. Bills save the difference between face value and price. Check the quote before buying."
-                        : view.paper() <= 0 ? "No outstanding debt."
+                        : view.paper() <= 0 ? "No debt eligible for buyback."
                         : "Treasury cash must exceed debt. The yield must be positive."));
 
         String tax = view.largestTaxName();
@@ -1118,9 +1118,9 @@ final class GovernmentScreen {
         String transfer = view.transferName();
         Door transferDoor = transfer == null ? null : doorOf(transfer);
         boolean raise = transferDoor != null && view.transferRaiseMonthly() > 0;
-        card.getChildren().add(wealthAdvice("transfer", narrow, transfer == null ? "Increase transfers" : "Raise " + transfer + " by 5 points",
+        card.getChildren().add(wealthAdvice("transfer", narrow, transferLabel(transfer),
                 m(view.transferRaiseMonthly()) + " per month", raise ? "Set the transfer" : null,
-                raise ? transferDoor.go() : null, transfer == null ? "No eligible recipients for an increase."
+                raise ? transferDoor.go() : null, transfer == null ? "No increase available."
                         : transfer + " pays " + m(view.transferMonthly()) + " per month. Estimate for a five percentage point increase."));
         return card;
     }
@@ -1134,12 +1134,24 @@ final class GovernmentScreen {
         });
     }
 
+    static String buybackLabel(double paper) {
+        return paper <= 0 ? "No debt eligible for buyback" : "Debt buyback";
+    }
+
+    static String transferLabel(String transfer) {
+        return transfer == null ? "No transfer increase available" : "Raise " + transfer + " by 5 points";
+    }
+
     /** A full year's comparable wealth, or the reason the ratio cannot yet be measured. */
     static String wealthWords(GovernmentView view) {
         if (Double.isFinite(view.wealthYears())) return "The government " + GovernmentView.yearsWords(view.wealthYears())
                 + " · " + view.band().label();
-        return "Net worth " + m(view.netWealth()) + (view.annualRevenue() <= 0
-                ? " · No revenue" : "");
+        return "Net worth " + m(view.netWealth()) + wealthWait(view.annualRevenue());
+    }
+
+    static String wealthWait(double annualRevenue) {
+        if (!Double.isFinite(annualRevenue)) return " · Band after " + GovernmentView.REVENUE_MONTHS + " months";
+        return annualRevenue <= 0 ? " · No revenue" : "";
     }
 
     /** Both too little and too much wealth call for attention; no band is drawn before a comparable year exists. */
@@ -1179,11 +1191,15 @@ final class GovernmentScreen {
 
     /* ------------------------------ the rings and the balance ------------------------------ */
 
-    /** P1's rest: what a surplus is for. */
-    static final String SURPLUS_INFO = "Revenue exceeds spending. A surplus can reduce debt.";
+    static String balanceName(double balance) {
+        return balance == 0 ? "Balanced" : balance > 0 ? "Surplus" : "Deficit";
+    }
 
-    /** ...and what a deficit costs. */
-    static final String DEFICIT_INFO = "Spending exceeds revenue. Borrowing to cover the gap adds interest costs.";
+    static String balanceInfo(double balance) {
+        return "Budget balance = revenue − spending + debt gains − debt losses."
+                + (balance > 0 ? " A surplus can reduce debt."
+                : balance < 0 ? " Borrowing to cover a deficit adds interest costs." : "");
+    }
 
     /* ----- the books (CD3) ----- */
 
@@ -1326,7 +1342,7 @@ final class GovernmentScreen {
 
         List<Anchor> anchors = new ArrayList<>();
         anchors.add(new Anchor("NET INCOME", Icons.COIN, s(income), "Current rates", null, null));
-        anchors.add(new Anchor(balance >= 0 ? "SURPLUS" : "DEFICIT", Icons.GOVERNMENT, s(balance), "Budget",
+        anchors.add(new Anchor(balanceName(balance).toUpperCase(java.util.Locale.ROOT), Icons.GOVERNMENT, s(balance), "Budget",
                 null, () -> showOnOverview(BALANCE)));
         List<Node> chips = new ArrayList<>();
         if (banked) {
@@ -1483,7 +1499,7 @@ final class GovernmentScreen {
         javafx.scene.layout.GridPane grid = grid(ui.narrowNow() ? new double[] {350, 110} : new double[] {380, 160}, rightAfterFirst(2));
         gridHead(grid, "", "Cash flows");
         int row = 1;
-        row = moved(grid, row, booked >= 0 ? "Budget surplus" : "Budget deficit", booked, false);
+        row = moved(grid, row, booked == 0 ? "Balanced budget" : booked > 0 ? "Budget surplus" : "Budget deficit", booked, false);
         row = moved(grid, row, "Debt issued", ui.game.getTreasuryRaised(), false);
         row = moved(grid, row, "Principal repaid", -ui.game.getTreasuryRepaid(), false);
         // The books (CD3): the two rows the budget carries and the cash does not, so the sum still foots.
@@ -1584,7 +1600,7 @@ final class GovernmentScreen {
         double[] monthly = {revenue, spending, balance, staff};
         double[] yearly = {yearOf(revenue, REVENUE_KEYS), spendingYear(spending), Math.abs(balanceYear), staff * 12};
         boolean[] measured = {trailing(REVENUE_KEYS), trailing(REVENUE_KEYS) && trailing(SURPLUS_KEYS), trailing(SURPLUS_KEYS), false};
-        String[] names = {"Taken in", "Paid out", balanceYear >= 0 ? "Surplus" : "Deficit", "Care, schools and research staff"};
+        String[] names = {"Taken in", "Paid out", balanceName(balanceYear), "Care, schools and research staff"};
         String[] colours = {Palette.MONEY, Palette.MONEY_OUT, Palette.MONEY_LIGHT, Palette.PEOPLE};
         double top = 0;
         for (double v : yearly) top = Math.max(top, v / annual * 100);
@@ -2188,10 +2204,14 @@ final class GovernmentScreen {
     }
 
     /** P24: interest is the only part of debt service that is an expense. */
+    static String principalHeading(double repaid) {
+        return repaid > 0 ? "By debt type" : "By debt type · No principal repaid this month";
+    }
+
     String interestInfo(double repaid) {
         return repaid > 0
                 ? String.format("Interest includes coupons and discount amortisation. Principal repaid this month, %s, reduces cash and debt equally.", m(repaid))
-                : "Interest includes coupons and discount amortisation. Principal repayments reduce cash and debt equally.";
+                : "No principal repaid this month. Interest includes coupons and discount amortisation.";
     }
 
     /**
@@ -2211,8 +2231,10 @@ final class GovernmentScreen {
             who.add(new Payer(k.name() + "  ×" + k.count(), k.expense(),
                     m(k.principal()) + " owed · carried " + m(k.carried())));
         }
-        if (who.isEmpty()) return Kept.scope("owes nothing", () -> column(statementNote("The city owes nothing.")));
-        VBox box = payers("By debt type", interestInfo(repaid), who, total, colour);
+        if (who.isEmpty()) return Kept.scope("owes nothing", () -> column(statementNote("No notes, bonds or term loans."),
+                repaid > 0 ? payerRow("Principal repaid", repaid, 0, "left the treasury")
+                        : statementNote("No principal repaid this month")));
+        VBox box = payers(principalHeading(repaid), interestInfo(repaid), who, total, colour);
         // ...and the line's two parts (CD3), the cash and the books: the coupons paid, the discount wearing off.
         NationalAccounts na = ui.game.getEconomyManager().getNationalAccounts();
         // Kept (KP6): each row added here is a scope keyed by what it says, for the months it comes and goes.
@@ -2487,7 +2509,7 @@ final class GovernmentScreen {
                 floating = paperKind("Floating-rate notes"), linked = paperKind("Inflation-linked bonds");
         if (notes.count() + serial.count() + term.count() + floating.count() + linked.count() == 0) {
             card.getChildren().add(Kept.scope("owes nothing", () ->
-                    words("The city owes nothing.", Palette.SIZE_BODY + 1, Palette.TEXT_LABEL)));
+                    words("No notes, bonds or term loans.", Palette.SIZE_BODY + 1, Palette.TEXT_LABEL)));
             return card;
         }
         List<Slice> parts = new ArrayList<>();

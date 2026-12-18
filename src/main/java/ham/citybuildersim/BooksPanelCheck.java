@@ -107,6 +107,7 @@ public class BooksPanelCheck {
             System.exit(0);
         }
         try {
+            BooksBench.governmentReadings(BooksPanelCheck::check);
             ladderRedrawn();
             town();
             theList();
@@ -819,7 +820,7 @@ public class BooksPanelCheck {
                 Math.abs(balance - (revenue - spending + gains)) <= SAME * Math.max(1, Math.abs(revenue)), balance + " for " + (revenue - spending + gains));
         check("...a gain on a line of its own under the bars", said("Exchange gain (loss) on foreign debt ").contains(BooksBench.signed(GAIN)), said("Exchange gain"));
         check("...and the one on its own paper come to it", said("Unclaimed debt gain (loss) ").contains(BooksBench.signed(CUSTODY)), said("Unclaimed debt gain"));
-        String word = balance >= 0 ? "SURPLUS" : "DEFICIT";
+        String word = balance == 0 ? "BALANCED" : balance > 0 ? "SURPLUS" : "DEFICIT";
         check("the strip's verdict is the balance's, figure and word", BooksBench.signed(balance).equals(after(word)), word + " " + after(word));
         check("...and the block's", word.equals(b.at("gov.verdict")), b.at("gov.verdict"));
         double kept = revenue - spending;
@@ -884,7 +885,7 @@ public class BooksPanelCheck {
         b.government("Spending");
         String debt = b.at("gov.debt");
         double principal = g.getDebtManager().getAllPrincipal();
-        check("THE DEBT on Spending is DEBT", debt != null && (BooksBench.nothing(principal) ? debt.contains("The city owes nothing.") : debt.contains(owed)), debt);
+        check("THE DEBT on Spending is DEBT", debt != null && (BooksBench.nothing(principal) ? debt.contains("No notes, bonds or term loans.") : debt.contains(owed)), debt);
 
         revenueRows();
         levyRates();
@@ -958,12 +959,12 @@ public class BooksPanelCheck {
         boolean alone = kept >= 0;
         for (BudgetLines.Line l : gains) alone &= l.amount() >= 0;
         check("fixture: a month that kept money, with gains the balance carries and no cash paid", alone && gains.stream().anyMatch(l -> l.amount() > 0), kept + " kept, " + gains);
-        String closing = balance >= 0 ? "Surplus" : "Deficit";
+        String closing = balance == 0 ? "Balanced" : balance > 0 ? "Surplus" : "Deficit";
         check("the flow closes on the balance: " + closing + " and its figure", nextTo(closing, BooksBench.money(Math.abs(balance))), closing + " for " + BooksBench.money(Math.abs(balance)));
         check("...the gains join it, each by its name and figure", nextTo("Exchange gain", BooksBench.money(GAIN)) && nextTo("Own paper gain", BooksBench.money(CUSTODY)),
                 said("Exchange gain") + ", " + said("Own paper gain"));
         // The walk's line, NET INCOME, the budget and CASH CHANGE: each the model's own figure.
-        String earned = String.valueOf(b.at("gov.anchor.NET INCOME")), budget = String.valueOf(b.at("gov.anchor." + (balance >= 0 ? "SURPLUS" : "DEFICIT"))),
+        String earned = String.valueOf(b.at("gov.anchor.NET INCOME")), budget = String.valueOf(b.at("gov.anchor." + (balance == 0 ? "BALANCED" : balance > 0 ? "SURPLUS" : "DEFICIT"))),
                 banked = String.valueOf(b.at("gov.anchor.CASH CHANGE"));
         check("the walk's NET INCOME is the header's income", List.of(earned.split(" \\| ")).contains(BooksBench.signed(g.getIncome())), earned);
         check("...its budget tile is the balance", List.of(budget.split(" \\| ")).contains(BooksBench.signed(balance)), budget);
