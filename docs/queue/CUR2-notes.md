@@ -95,3 +95,62 @@ target/curbase-* and target/curfinal-*. Months 2 through 2405, 4,992,216
 people at the end. Month CSV SHA-256
 1274ca73bdebe09618c46122b5ed088e6f1ac913e3aebb7edeb25ba31e905358.
 No ensemble due.
+
+Repeated after the load fixes and the LND1-B merge, source 727c64928.
+All eight target/cursaved-* CSVs again matched target/curbase-* byte
+for byte, including the month hash and end population above.
+
+## Load findings
+
+OpeningPoliciesCheck on the laptop exposed a fare above the old dollar
+limit on a randomly chosen Earth site. At month 1 the original policy's
+slot 12 was 0.03765581268852523. The copy read 0.001294173192148921.
+The saved bytes and the twins disagreed, then the applied fare differed
+through months 1 and 2 (target/opening-red.log). TaxPolicy set the unit
+to one before calling the capped setters. The fuel duty and fixed grant
+had the same risk. A separate direct reload before play also multiplied
+the network's already local fare a second time.
+
+★ Restore the saved unit and wage ladder before applying the limits.
+Keep the limits. Set the founding network dial from its saved amount,
+with the opening fare in local currency as the fallback. No month has
+yet charged it. NewGameCheck repeats both paths at 60, with a later
+10-for-1 reform. The direct month 1 reload used to change 0.0038825196
+to 0.2329511746. At month 2 the fare, fuel duty and fixed grant used
+to fall from 0.0058237794, 0.0001164756 and 0.4030055320 to
+0.0012941732, 0.0000258835 and 0.0895567849. All four now reload
+exactly (target/direct-red.txt and target/direct-green.txt).
+
+## Checks at the mends
+
+On 8ff394ae7 plus CUR2, --fast passed with zero firm findings after
+updating the count of UI files in CLAUDE.md (one line in, one out).
+The named run on the box took 282 s, 1,030.2 s summed. All five
+display checks ran on Monocle. OpeningPoliciesCheck, FirstHourCheck,
+NewGameCheck, FoundingSchoolsCheck, FoundingYardCheck, UiSteadyCheck,
+NewUnitCheck, MoneyReformCheck, MoneyWordsCheck, SaveFileCheck,
+ReadPathCheck and PolicyCheck passed.
+
+DenominationCheck alone was red. At one and twelve months its played
+plain and reformed cities agree within 1e-9. At 120 months the gaps in
+output, annual output, rent, prices, currency, treasury and bank are
+6.37e-5, 1.45e-4, 3.93e-5, 1.79e-4, 2e-4, 7.92e-6 and 2.29e-4.
+All seven pairs match main's 0.9.355 gate exactly. The existing HCT2
+entries cover them. The underlying decade drift remains unresolved.
+The named suite reported known red only. No expectation, tolerance,
+save comparison or conservation check changed. The pick is ALL.
+
+## For the manual
+
+On Earth, choose a place to start with a local version of the country's
+money. The rate is local units per US dollar in the last historical
+year of the game's data. The game keeps the full rate until you edit it.
+A rate of 60 gives 60 local units for US$1. At 0.5 one local unit buys
+US$2. The starting resources stay the same. The city has its own code
+and its exchange rate can change once play begins.
+
+Changing the place updates the currency until you edit its name, code,
+sign or rate, choose a row under More options → Currency table, or click
+Dollar 1:1. That last choice is also the start on a generated world.
+Name it yourself lets you set the sign before or after amounts. A code
+already in use gives the city a free code from its name.
