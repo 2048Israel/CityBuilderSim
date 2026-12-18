@@ -234,3 +234,127 @@ partner table and the country page with trade present.
   attached Sectors help, Ready, Flow, explicit rate and balance labels,
   the shock thresholds in help, the care and fee labels and the shorter
   vacancy and migration lines.
+
+## Checks and merges
+
+### What failed during the cut
+
+- GovernmentPlayerCheck and SchoolingPageCheck passed in the first
+  group. BooksPanelCheck, PanelPagesCheck and MoneyPagesCheck ran
+  repeatedly as the folds changed. I replaced old strings in the
+  assertions, kept the expected amounts from the model and checked
+  the retained routes. In particular, the Trade overview test now
+  presses the actual card when the tab has the same name. The card's
+  information button carries the same text on click and hover. The
+  test reads its installed tooltip, matches both cover limits and
+  both parity limits and now checks the deposit run threshold too.
+- The first pick at `0207506` exposed a format exception on the mortgage
+  help. I used HomeLoan.INSURED_BELOW for the displayed cutoff and
+  escaped the percent sign. The fee breakdown in Health books had
+  become a three-line 9 px paragraph in Wide. The two lines of
+  figures remain, with the explanation inside the information button.
+  ShortSellingCheck checks the full gain and loss chips, amounts and
+  consequences. MoneyWordsCheck and its ReformDials helper check the
+  new zero-flow group, the cap on planned spending, the savings draw
+  and the live Forestry estimate of 0.363 kr/month. KeptCheck still
+  compares both updates of the release slider. These failures led
+  to the changes at `855e95c80`.
+- The next pick on the box exposed the remaining old expectations in
+  KeptCheck. Its six People groups now use the actual headings. It
+  still compares all 24 pairs in each layout. The Trade scenarios
+  test a purchase on top of one already made (9% plus 9%), an 11%
+  purchase alone, and a 5% sale after buying 20%. The checks distinguish
+  the incremental factor from a standalone order and a held rate
+  from a floating rate. I added amount checks on the peg and band
+  limit. The named rerun caught that those displayed rates need
+  MoneyReform.shownLocalPerUsd for today's US dollar. The underlying
+  peg and band comparisons still use the model rates.
+- ★ UiSteadyCheck on the box saw the wide household scroll offset
+  move from 617 to 618 px with 1,873 px of travel. Shorter labels
+  change where one third of the page falls. A diagnostic laptop run
+  did not reproduce that exact offset. I tested the KAN1 reading rule
+  also used by LND1-B and SCH1. It checks the position of a surviving
+  word, the original scroller and content, and the clamped pixel
+  fallback when no unique word remains. The tolerance remains half
+  a pixel. On the laptop the label “One wage” held at −8.6 px in
+  the window. On merging SCH1 I kept main's UiSteadyCheck and
+  SteadyBench unchanged. They pass on the final box pick.
+- The laptop took over when the box was interrupted. An early
+  MoneyPagesCheck failed in the D3D renderer after opening Bonds
+  wide. All 13 navigation checks passed in that run. The full test
+  passed again on both platforms. On Windows the strict Sankey
+  refund graphic pixel test failed with matching attachments and
+  signatures, also seen on main in KAN1 and TXS2. The box passed it.
+  The registered UIW1 picture comparisons for Household money, the
+  sector chain and Government also passed on the box.
+- The laptop pick on `617cf3fcf` reached month 6,800 in KeptCheck
+  with 22 land offers but zero price and no cash taken for the best
+  plot. The best-plot route needs dry land, so that city never
+  opened funding. The model and land fixture matched main and I
+  left both intact. On the final box city the fixture reached the
+  offer after 16 purchases. Both forms kept the funding nodes for
+  25 redraws and opened both bond and bill terms.
+
+### Final tree and result
+
+- Merged RLY1, GLB1-B, LND1-B, SCH1 and LST1 as they shipped. The
+  new equipment offers and replacement confirmations stay in Sectors.
+  I kept CUR2's refusal and disabled action at the maximum currency
+  unit. MoneyWordsCheck, MoneyPagesCheck, PanelPagesCheck and
+  UiSteadyCheck all passed on the CUR2 merge. The one source conflict
+  with WRD1-B was the Wide navigation table in MoneyPagesCheck. I
+  kept C's Trade rows and B's bank and bond rows, including both
+  bond destinations. The other five shared files merged cleanly.
+- Code `8025545de` on `7c48f9c4d` includes WRD1-B `1e51c346b`.
+  The later merge of `6ed91a2b4` at `db35d3997` changed queue
+  documents only. No build, source or test change since the pick.
+  The maps, dials and harness index are generated.
+- `./batch-check.sh --fast` passed. Stale found 0 firm and 295 soft.
+  `./batch-check.sh --pick` on the box exited 3. The 51 names out of
+  330 also matched seven other harnesses. Of 58 in 1,507 seconds,
+  57 passed. This reran MoneyPagesCheck, MoneyWordsCheck (407
+  assertions) and KeptCheck after the money-screen merge. The maximum
+  unit reason, Trade warning scenarios, both navigation sets, every
+  Books landing and both People layouts passed. Two soft MapCheck
+  timings were 546 ms against 500 and 22.4 ms against 19.
+- The sole known red is CKP1, already in `docs/notes/known-reds.txt`.
+  Services › Health › General care retained 25 of 26 parts. The
+  benchmark skips numeric labels and gives outbreak news and the
+  running row the same key, “Row: (after the top)”. The line
+  matches the kept WRD1-B gate exactly. The four fresh renders,
+  scroll and folds passed. No waiver or new known-red row.
+- The **default LongPlaytest trace is byte-identical** to the
+  WRD1-B and CUR2 gates on the same box. I compared
+  `target/checks/LongPlaytest.log` to both kept logs under
+  `%TEMP%/cbs-kept-{WRD1-B,CUR2}-gate/checks` using
+  `target/wrd-trace.py`. With LF, the JVM header and clock prefixes
+  removed and only the four runtime fields normalised, all 147,405
+  bytes match, SHA-256
+  `6c2bb5a8e8adecc56c797cf5c666e114d3c4f5ffdbc99bfbe74fbccce37276ca`.
+  At month 2,405 there were 3,849,646 people, 25 sectors and 449
+  home-market rows. I compared like machines because the RLY1-era
+  laptop and box cities already diverged at the diesel station.
+  No ensemble or 80.
+- The picker reports simulation scope solely because ReformDials
+  is at the package root. Its only change here is the assertion
+  on Forestry's profit label. Nothing run by a simulation month
+  changed. The gate will run the full suite. The pick itself names
+  51 harnesses and there is no publisher change, so no builder dry
+  run or kept dry-run directory. Local summaries are in
+  `target/fast9.txt` and `target/pick5.txt`, with logs in
+  `target/checks`. No new queue rows or decision for Jerus.
+  UI-wide review requested at mends.
+
+## For the manual
+
+- Government › Overview separates Net income, Surplus or Deficit,
+  Cash change and Revenue / GDP. The revenue share uses twelve
+  months where available. Look for Annualised before a year exists.
+- Trade › Steps and Flow show the same balance of payments. Use
+  the shock card's information button for thresholds. Exchange rate
+  opens the reserve page. Check the monthly total on a second order.
+- Sectors › Net income carries the monthly after-tax basis and list
+  help. Ready means no building requirement is blocking that sector.
+- Services › Health shows Fees recovered and the amount. Founding
+  care details are under the information button. People › Household
+  money still offers Left over, Net worth and Months of cover.
