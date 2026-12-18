@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 **WRD1-B after the cut**
 
 Ravenna at 1280 × 720 on 1 January 1900, paused at quick start on 072bfafe5.
