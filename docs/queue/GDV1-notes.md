@@ -118,4 +118,5 @@ twelve months', and that the builders sell spare crews abroad on contracts.
 
 The first gate (`/home/jerus/cbs/runs/cbs-gate-GDV1-unxzvAEp`) stopped at the records: the changelog
 heading had no `{next}` (it was written untagged, as XC1-S's study was) and the gate ran tagged.
-★ Mended by writing `{next}` in the heading, so the gate as run takes it; the marker restored.
+The orchestrator then chose an untagged ship (--no-tag: a study changes nothing a player gets), so
+the heading is untagged again and the marker dropped; its first stop was the gate run without --no-tag.
