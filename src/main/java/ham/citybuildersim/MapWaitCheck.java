@@ -1960,12 +1960,24 @@ public final class MapWaitCheck {
                 held[0] = gIso;
                 b.coldQuickPicks();
                 b.redrawOffice();
+                until(() -> gIso.stuck(1));
                 boolean stuckQp = gIso.stuck(1) && b.quickPicksPending();
                 b.hoverPlot(hov[0], hov[1]);
                 long deadline = System.currentTimeMillis() + 3_000;
-                while (!b.hoverVisible() && System.currentTimeMillis() < deadline) Thread.sleep(25);
-                check("Finding 14: hover quote on land-quote completes while land-quick-picks is held",
-                        stuckQp && b.hoverVisible() && b.quickPicksPending());
+                boolean hoverDone = false;
+                while (System.currentTimeMillis() < deadline) {
+                    if (b.hoverVisible()) {
+                        List<String> hl = b.hoverLines();
+                        if (hl.stream().anyMatch(l -> l.contains("Click to add") && !l.contains("Pricing"))) {
+                            hoverDone = true;
+                            break;
+                        }
+                    }
+                    Thread.sleep(25);
+                }
+                check("Finding 14: hover quote on land-quote completes while land-quick-picks is held (stuck=" + stuckQp
+                        + " hoverDone=" + hoverDone + " pending=" + b.quickPicksPending() + " lines=" + b.hoverLines() + ")",
+                        stuckQp && hoverDone && b.quickPicksPending());
                 b.exitPointer();
                 gIso.letGo();
                 b.settleQuickPicks();

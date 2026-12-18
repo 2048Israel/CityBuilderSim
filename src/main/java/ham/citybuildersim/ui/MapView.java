@@ -3832,7 +3832,11 @@ final class MapView {
                 out.add("Your pick · " + sq);
             }
             if (!canDropBlock(g, key)) {
-                out.add("Cannot drop: connects two parts of your pick");
+                Set<Long> rem = new LinkedHashSet<>(cur);
+                rem.remove(key);
+                out.add(LandQuickPicks.isSingleConnected(rem)
+                        ? "Cannot drop: detaches your pick from the city"
+                        : "Cannot drop: connects two parts of your pick");
                 return out;
             }
             LandParcel heldO = heldOfferContaining(g, key);

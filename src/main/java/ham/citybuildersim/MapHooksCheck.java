@@ -1137,8 +1137,17 @@ public class MapHooksCheck {
             b.frame.key(javafx.scene.input.KeyCode.ESCAPE);
 
             b.pickOffer(multiOffer.getId());
-            long firstBlk = multiBlocks.iterator().next();
-            long[] firstPlot = firstUnownedIn(cityLand, LandMap.blockRect(level, firstBlk));
+            // Pick a droppable square of the multi-square offer (outer square whose removal keeps the rest attached to the city).
+            long droppableBlk = -1;
+            for (long k : multiBlocks) {
+                java.util.Set<Long> rem = new java.util.LinkedHashSet<>(multiBlocks);
+                rem.remove(k);
+                boolean staysAttached = ham.citybuildersim.ui.LandQuickPicks.isSingleConnected(rem)
+                        && rem.stream().anyMatch(r -> GridOffers.onFrontier(cityLand.grid(), level, LandMap.blockX(r), LandMap.blockY(r)));
+                if (staysAttached) { droppableBlk = k; break; }
+            }
+            if (droppableBlk < 0) droppableBlk = multiBlocks.iterator().next();
+            long[] firstPlot = firstUnownedIn(cityLand, LandMap.blockRect(level, droppableBlk));
             if (firstPlot != null) {
                 b.lookAt(firstPlot[0] + 0.5, firstPlot[1] + 0.5, BUY_SCALE);
                 b.frame.mapIdle(IDLE_MS);
