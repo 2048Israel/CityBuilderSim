@@ -809,6 +809,7 @@ public class Game {
         if (starting && founding.isUnfitted()) unfitTheFounding();
         if (starting) {
             foundOnGold();
+            foundInLocalMoney();
             publishDebtMarket();
         }
     }
@@ -899,6 +900,7 @@ public class Game {
         if (choices.isUnfitted()) unfitTheFounding();
         // ...and, when the founding screen's "start on gold" box is ticked (FB14), on Gold with the founders' gold in the vault.
         foundOnGold();
+        foundInLocalMoney();
 
         /*
          * A NEW GAME FOUNDS ON THE AUTOPILOT, AND ROLLS WHAT FALLS DUE (0.7.13).
@@ -26723,6 +26725,24 @@ public class Game {
         denomination.lop(factor);
         if (!moneysReforming) moneyEpoch++;   // every figure drawn before this is in the old money; the automatic reform raised it already (REV-CUR1 delta 3, A)
 
+        scaleCityMoney(scale);
+        decisions.record(DecisionLog.CURRENCY, String.format(java.util.Locale.ROOT,
+                "Currency reformed: one new %s for %s old", getCurrency().name(), Formats.INSTANCE.count(factor)));
+        // Post the current debt quote from live revenue in the new unit, as a reload does.
+        publishDebtMarket();
+        return true;
+    }
+
+    /** CUR2. Settle the same yard, bank, land and vault first. Then express the whole city in the chosen unit, once. */
+    private void foundInLocalMoney() {
+        double rate = founding.getRate();
+        if (rate == ForeignAccounts.OPENING_RATE) return;
+        denomination.foundAt(rate);
+        scaleCityMoney(rate);
+    }
+
+    /** One conversion for founding and reform. Foreign amounts, goods and the price index keep their units. */
+    private void scaleCityMoney(double scale) {
         cash *= scale;
         // Not the shed's points (constructionShedPoints): capacity sold, a real quantity, as the capacity beside it in the inbox (REV-CUR1 delta 2, 7).
         lastWriteOff *= scale;
@@ -26973,11 +26993,6 @@ public class Game {
         homePower.redenominate(scale);
 
         decisions.redenominate(scale);
-        decisions.record(DecisionLog.CURRENCY, String.format(java.util.Locale.ROOT,
-                "Currency reformed: one new %s for %s old", getCurrency().name(), Formats.INSTANCE.count(factor)));
-        // Post the current debt quote from live revenue in the new unit, as a reload does.
-        publishDebtMarket();
-        return true;
     }
 
 
@@ -27037,7 +27052,7 @@ public class Game {
         }
         // The city's prices in today's unit: its index is the basket against the founding's in founding money, which no
         // reform divides (PriceIndex.redenominate), so today's unit is taken out here, the player's own reforms with it.
-        int cityZeros = forced >= 0 ? forced : date ? MoneyReform.zerosIn(priceIndex.getIndex() / denomination.getUnit(), MoneyReform.DATE_AT) : 0;
+        int cityZeros = forced >= 0 ? forced : date ? MoneyReform.zerosIn(priceIndex.getIndex() / denomination.reformFactor(), MoneyReform.DATE_AT) : 0;
         // The unit's ceiling (Denomination.MAX_UNIT) takes what it can.
         while (cityZeros > 0 && !denomination.canLop(Math.pow(10, cityZeros))) cityZeros--;
         MoneyReform.Reform done = moneyReform.step(coming, date, cityZeros, levels);

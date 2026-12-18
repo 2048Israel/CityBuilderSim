@@ -13,3 +13,43 @@ CAD 1.3983484166666666, Japan JPY 149.6516365 and the US USD 1.
 EarthData.Place.country() gives a name (Bogota, Colombia and Ottawa, Canada).
 WorldData.ownerAt on those coordinates gives nation numbers 38 and 30.
 No new rate table or licence is needed.
+
+## Reproduction on unchanged main
+
+Before.java under target used OpeningBench at 1280 by 720 and scratch games.
+The unplayed city is Game.FOUNDING_MONTH (1, zero elapsed months). On seed
+4127 the only founding available for all three requested rates paid
+2588.3463842978417 cash and 0.08955678489670532 unskilled wage, with
+647.0865960744604 US dollars, unit 1 and rate 1. At 60 the first two should
+have been 155300.7830578705 and 5.373407093802319. At 0.5 they should
+halve. There was no rate argument. Searching for Bogota gave “the Bogota
+dollar, $, BOG”. codeProblem accepted COP and Eurville got EUR.
+The picture route showed an empty city name and disabled Start. Holding
+one quick-start answer, typing 1234 into the seed and releasing the answer
+left “Choosing a place…” visible. The answer was discarded as intended,
+but seeking still equalled cardAsked. target/before.txt holds the results.
+Main --fast passed. LongPlaytest --here wrote eight target/curbase CSVs.
+
+## The unit
+
+★ Finish the same purchases, vault, gold cover and bank in base dollars,
+then apply the shared reform conversion once, before posting the debt
+quote. Skip it at par. Both newGame and a fresh run do this. The founding
+record and the preset bounds keep base dollars. The spendable treasury
+and prices are local. No reform, notice or epoch change at founding.
+★ The unit is 1/rate, including for rates below one. Accept 0.0001 through
+1,000,000, comfortably beyond both ends of the bake, leaving room for
+reform within MAX_UNIT. HistorySave already rounds in base dollars.
+The automatic date needs the factor since founding, separate from the unit,
+or a 60 quote by itself sheds a zero. The manual CPI test is unchanged.
+★ Use the existing denomination array. An optional third value is the
+opening rate, needed even after reforms. Two values mean par and par
+writes the same two. Older saves keep their meaning without conversion
+or a format increase. The saved currency still loads verbatim.
+
+NewGameCheck green on the first conversion. All 598 figures in its opening
+snapshot agreed at each rate. At 60 cash and wage were 155300.783058 and
+5.37340709, at 0.5 they were 1294.173192 and 0.04477839, with US$647.086596
+at both. Both endpoints and par passed too. All five first months conserved
+money. A later reform at 60 survived save and reload. Six bad rates were
+refused. The other entry through the constructor and run converted once.

@@ -512,6 +512,7 @@ public class NewGameCheck {
 
         /* ============ 15. A NEW CITY AFTER A REFORMED ONE (FX4) ============ */
         aNewCityAfterAReform(files);
+        foundingRates(files);
 
         /* ============ 16. THE NAME ON THE FOUND-A-CITY PAGE (FN1) ============ */
         theNameOnThePage();
@@ -1401,6 +1402,81 @@ public class NewGameCheck {
                 Math.abs(parity / plainParity - 1) < AFTER_REFORM_BAND);
         assertTrue("...and its rate is not pulled away from that city's",
                 Math.abs(rate / plainRate - 1) < AFTER_REFORM_BAND);
+    }
+
+    /** CUR2. The same ground, purchases and people. Only local prices and balances take the quote. */
+    static void foundingRates(GameFiles files) {
+        System.out.println("\n--- the currency at founding, before the first month plays ---");
+        Founding f = Founding.defaults();
+        for (double bad : new double[] { 0, -1, Double.NaN, Double.POSITIVE_INFINITY,
+                Math.nextDown(Founding.MIN_RATE), Math.nextUp(Founding.MAX_RATE) })
+            assertTrue("refuse the rate " + bad, f.withRate(bad).problem() != null);
+
+        Game plain = quietly(() -> { Game g = new Game(files, f); g.run(); return g; });
+        Map<String, Double> before = openingFigures(plain);
+        Game twin = quietly(() -> new Game(files));
+        for (double rate : new double[] { 60, .5, Founding.MAX_RATE, Founding.MIN_RATE, ForeignAccounts.OPENING_RATE }) {
+            String at = "at " + rate + " per US dollar";
+            quietly(() -> twin.newGame(f.withRate(rate)));
+            Denomination d = twin.getDenomination();
+            assertTrue(at + " before play, no reform or price rise", twin.getMonth() == Game.FOUNDING_MONTH
+                    && d.getUnit() == 1 / rate && d.getReforms() == 0 && !twin.canReformCurrency()
+                    && d.reformFactor() == 1 && !d.unlocked(Math.nextDown(Denomination.UNLOCK_AT))
+                    && d.unlocked(Denomination.UNLOCK_AT));
+            Map<String, Double> after = openingFigures(twin);
+            var off = new java.util.ArrayList<String>();
+            before.forEach((key, v) -> {
+                double want = openingMoney(key) ? v * rate : v;
+                double got = after.getOrDefault(key, Double.NaN);
+                if (Double.compare(want, got) != 0 && !(Math.abs(got - want) <= 1e-12 * Math.abs(want)))
+                    off.add(key + " " + got + " expected " + want);
+            });
+            System.out.println("  " + at + " month " + twin.getMonth() + " cash " + twin.getCash()
+                    + " wage " + twin.getUnskilledWage() + " reserve US$ " + twin.getForeignAccounts().getReservesUsd());
+            assertTrue(at + " all " + before.size() + " opening figures in their units " + off.stream().limit(10).toList(),
+                    before.keySet().equals(after.keySet()) && off.isEmpty());
+            quietly(() -> twin.simulateMonths(1));
+            assertTrue(at + " the first month settles and conserves money", twin.getMonth() == Game.FOUNDING_MONTH + 1 && audited(twin));
+            if (rate == 60) {
+                double factor = Denomination.FACTORS[0];
+                assertTrue("a later reform is counted from this founding", quietly(() -> twin.reformCurrencyForTest(factor))
+                        && d.getReforms() == 1 && d.reformFactor() == factor);
+                assertTrue("the reformed city saves", quietly(() -> twin.saveGame(USED_SLOT, "opening quote")).ok);
+                Game back = quietly(() -> { Game g = new Game(files); g.loadGameSave(USED_SLOT); return g; });
+                assertTrue("reload keeps both the opening rate and the later reform", back.getLoadFailure() == null
+                        && back.getFounding().getRate() == rate && back.getDenomination().reformFactor() == factor
+                        && back.getDenomination().getUnit() == d.getUnit() && back.getCash() == twin.getCash());
+            }
+        }
+        Game direct = quietly(() -> { Game g = new Game(files, f.withRate(60)); g.run(); return g; });
+        assertTrue("the constructor and run also convert once", direct.getCash() == plain.getCash() * 60
+                && direct.getForeignAccounts().getRate() == 60);
+    }
+
+    static Map<String, Double> openingFigures(Game g) {
+        Map<String, Double> figures = snapshot(g);
+        figures.put("wage", g.getUnskilledWage());
+        figures.put("deposits", g.getBank().getDeposits());
+        figures.put("debt", g.getDebtManager().getAllPrincipal());
+        figures.put("cpi", g.getPriceIndex().getIndex());
+        figures.put("parity", g.getForeignAccounts().getParity());
+        return figures;
+    }
+
+    /** The founding record itself is in base dollars. Each sector's stock and pantry are physical. */
+    static boolean openingMoney(String key) {
+        return switch (key) {
+            case "cash", "wage", "deposits", "debt", "parity", "fx.rate", "fx.reserves", "fx.lifetimeIntervention",
+                    "fx.boughtThisMonth", "fx.lastVaultRevaluation", "income", "materialsUsed", "totalWage",
+                    "taxIncome", "businessTax", "wageTax", "salesTax", "propertyTax", "monthGdp", "retail.shelfPrice",
+                    "realEstate.rent", "realEstate.rentPrice", "realEstate.studioRentPrice", "build.unearned",
+                    "bank.mortgageBook", "land.price", "care.premiums", "care.fullBill", "households.saving" -> true;
+            default -> key.startsWith("na.") && !key.equals("na.lastFoodVolume")
+                    || key.startsWith("credit.") && !key.equals("credit.loans")
+                    || key.startsWith("market.") && key.endsWith(".price")
+                    || key.matches("[^.]+\\.(cash|revenue|inputs|netIncome|tax|salesTax|propertyTax|interest|pendingRevenue|pendingPurchases)")
+                        && !key.equals("founding.cash");
+        };
     }
 
     /* =====================================================================

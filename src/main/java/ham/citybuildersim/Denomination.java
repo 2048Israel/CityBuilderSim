@@ -20,10 +20,9 @@ package ham.citybuildersim;
  *
  * ==================== WHAT A REFORM IS ====================
  *
- * One new dollar of the city's money is worth `unit` founding ones - one new
- * Arden dollar is `unit` founding Arden dollars (the city names its money since
- * 0.7.10; Currency). It starts at
- * one and multiplies by ten, a hundred or a thousand each time the player
+ * One local unit is worth 'unit' base dollars. At founding this is the
+ * reciprocal of the chosen local units per US dollar, one at par. It
+ * multiplies by ten, a hundred or a thousand each time the player
  * reforms. Everything nominal - every price, wage, balance, debt, reserve and
  * exchange rate in the city - is divided by the same factor at the same moment,
  * so that:
@@ -83,6 +82,16 @@ public class Denomination {
      * hundredth of what it was.
      */
     private double unit = 1;
+    private double foundingRate = ForeignAccounts.OPENING_RATE;
+
+    /** CUR2. One local unit buys 1/rate base dollars. No zeros have been dropped. */
+    void foundAt(double rate) {
+        foundingRate = rate;
+        unit = 1 / rate;
+    }
+
+    /** How many of the city's original units one buys now. Only inflation since founding counts at a reform date. */
+    double reformFactor() { return reforms == 0 ? 1 : unit * foundingRate; }
 
     /** How many reforms this city has been through. Names the currency. */
     private int reforms;
@@ -170,7 +179,7 @@ public class Denomination {
     /** What one of today's dollars is worth in founding money, for the screen. */
     public String describeUnit(Currency money) {
         if (reforms <= 0) return "founding " + money.plural();
-        return String.format("1 = %,.0f founding %s", unit, money.plural());
+        return String.format("1 = %,.0f founding %s", reformFactor(), money.plural());
     }
 
     private static String ordinal(int n) {
@@ -189,10 +198,17 @@ public class Denomination {
     /* -------------------------------- carrying -------------------------------- */
 
     public double[] toSaveArray() {
-        return new double[] { unit, reforms };
+        // Keep par and old saves byte-for-byte. After a reform the unit alone cannot tell us the opening quote.
+        return foundingRate == ForeignAccounts.OPENING_RATE ? new double[] { unit, reforms }
+                : new double[] { unit, reforms, foundingRate };
+    }
+
+    static double foundingRate(double[] saved) {
+        return saved != null && saved.length >= 3 ? saved[2] : ForeignAccounts.OPENING_RATE;
     }
 
     public void restore(double[] saved) {
+        foundingRate = foundingRate(saved);
         if (saved == null || saved.length < 2) return;
         if (saved[0] > 0) unit = saved[0];
         reforms = (int) Math.round(saved[1]);
