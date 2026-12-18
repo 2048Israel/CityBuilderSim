@@ -36254,182 +36254,182 @@ _(no printed sections or labelled assertions found)_
 > WHAT THIS HAS TO PROVE, in the real window from its main screen (ui.OpeningBench: New city pressed, the Earth known, Random pressed, Next
 > ...
 
-- **L195 1. step 2 comes after step 1, and nothing is founded until Start**
-  - L201 New city opens step 1: \"New city\", 1 of 2, Where, Name, Starting money, and Next at the foot
-  - L206 fixture: a name typed,
-  - L208 Next's button goes on to step 2: \"Starting policies\", 2 of 2, with Start the city at the foot
-  - L210 ...and nothing is founded: the game's city and founding are what they were before New city
-  - L212 Back goes to step 1 with the spot, the name and the money kept
-  - L216 Enter goes on from step 1 to step 2, as Next does
-  - L219 ...and held, the Enter that went on and its repeats start nothing: step 2 stands, nothing is founded
-  - L222 ...nor does letting it go
-  - L227 Back and Next again keep what step 2 had answered: Pensions is still
-  - L229 Esc on step 2 is Back: step 1, the spot, the name and the money kept
-  - L234 Fine-tune opens the five dials beside step 2, and its link reads \"
-  - L236 Esc with Fine-tune open closes Fine-tune only: step 2 stands, its link reads \"
-  - L241 More options opens its panel, and its link reads \"
-  - L243 Esc with More options open closes it only: step 1 stands
-  - L245 Back on step 1 is the main screen, and nothing is founded
-  - L249 Esc on step 1 with nothing open is the main screen too
-  - L255 fixture: Enter went on to step 2 and was let go
-  - L257 Enter, pressed again, starts the city: the dive lands on its map
-  - L258 ...the city is founded now, named for the page's name
-- **L278 2. its controls: three questions, and Fine-tune's five dials**
-  - L283 the page asks three questions by name, in order:
-  - L289 nothing is staged and \"Off every wage\" is the founding policy's
+- **L193 1. step 2 comes after step 1, and nothing is founded until Start**
+  - L199 New city opens step 1: \"New city\", 1 of 2, Where, Name, Starting money, and Next at the foot
+  - L204 fixture: a name typed,
+  - L206 Next's button goes on to step 2: \"Starting policies\", 2 of 2, with Start the city at the foot
+  - L208 ...and nothing is founded: the game's city and founding are what they were before New city
+  - L210 Back goes to step 1 with the spot, the name and the money kept
+  - L214 Enter goes on from step 1 to step 2, as Next does
+  - L217 ...and held, the Enter that went on and its repeats start nothing: step 2 stands, nothing is founded
+  - L220 ...nor does letting it go
+  - L225 Back and Next again keep what step 2 had answered: Pensions is still
+  - L227 Esc on step 2 is Back: step 1, the spot, the name and the money kept
+  - L232 Fine-tune opens the five dials beside step 2, and its link reads \"
+  - L234 Esc with Fine-tune open closes Fine-tune only: step 2 stands, its link reads \"
+  - L239 More options opens its panel, and its link reads \"
+  - L241 Esc with More options open closes it only: step 1 stands
+  - L243 Back on step 1 is the main screen, and nothing is founded
+  - L247 Esc on step 1 with nothing open is the main screen too
+  - L253 fixture: Enter went on to step 2 and was let go
+  - L255 Enter, pressed again, starts the city: the dive lands on its map
+  - L256 ...the city is founded now, named for the page's name
+- **L276 2. its controls: three questions, and Fine-tune's five dials**
+  - L281 the page asks three questions by name, in order:
+  - L287 nothing is staged and \"Off every wage\" is the founding policy's
+  - L292 EI
   - L294 EI
-  - L296 EI
-  - L297 Pensions and Food assistance say nothing of EI's limits
-  - L300 step 2 draws one lead, \"Change these later in Policy\", and no line under a question's buttons or under \"Off every wage\":
-  - L307 no sector chip, no Apply and none of the popup's buttons stand on the page:
-  - L310 the foot has
-  - L314 Fine-tune holds the five dials, in the order of the PROMISES pages':
-  - L315 Fine-tune's \"
-  - L343 fixture: Start founds the city
-- **L357 3. each choice sets its dials, by Jerus's table**
-  - L374 None on every question is nothing staged
-  - L379 a Fine-tune dial moved off Lean's values unlights its question: Pensions has no choice lit
-  - L381 ...moved back, it lights
-  - L383 a dial of another question leaves Pensions lit and unlights Food assistance
-  - L434 ...and so after the first month
-  - L447 ...and after the second
-- **L455 4. all None: the founding as it was**
-- **L503 5. nothing of the last city**
-  - L512 fixture: a year in, the last city's promises are in force and a dial is staged, unapplied
-  - L515 ...nothing is staged and \"Off every wage\" is the founding policy's
-  - L522 started untouched, the new city promises nothing and has decided nothing
-- **L562 8. before the first month**
-  - L570 fixture:
-  - L601 fixture:
-- **L609 6. saved before the first press, it plays on from the save to the bit**
-- **L642 7. it fits and holds still**
-- **L703 9. one preview of everything staged**
-  - L718 fixture: both payslip dials staged (
-  - L722 \"Off every wage\" is the payslip share of every staged dial together,
-  - L723 ...the page's own preview says the same, and neither dial's move alone
-  - L732 ...and it is the payslip a policy with those four set by hand has:
-  - L743 fixture: the four rates are in no question's table, so no question is lit (
-  - L748 started over Fine-tune's own
-  - L750 ...and pays
-  - L755 fixture: every question put back on
-  - L758 Lean on pensions alone: \"Off every wage\" is
-  - L763 ...with Lean on EI too it is both together,
-  - L767 the city started on them pays exactly that off every wage:
-- **L783 10. the city founded is the one shown**
-  - L791 a click is made on the globe at step 2
-  - L792 a click on the globe at step 2 changes nothing: the spot is the one Next went on with
-  - L794 a click is made on the globe at step 1
-  - L795 Back gives the globe back: a click at step 1 picks the spot it lands on
-  - L799 Random's spot is measured and Next is lit
-  - L801 a search with no match says \"No place found.\" and leaves Next off
-  - L803 the search emptied again, the spot's lines and Next are back
-  - L806 Random's second spot is measured and Next is lit
-  - L807 Random empties the search: the spot it picked is what shows, not a query over it
-  - L810 a click is made on the globe with a search typed
-  - L811 a click on the globe empties the search and picks the spot
-  - L815 Random's third spot is measured and Next is lit
-  - L818 Random's answer is on its way
-  - L824 a redraw of the page while Random's answer is out leaves it its place: the spot is the one the seed
-  - L826 the spot is measured and Next is lit
-  - L830 Next opens step 2
-  - L834 a spot picked in the dive neither moves it nor cancels it: the city is founded on the spot shown at Start
-  - L842 the dive is made and its landing is held
-  - L843 the dive locks the whole panel: nothing on it can be used
-  - L847 a landing that finds the quit question up founds nothing: the founding page stays and the city is the one before
-  - L850 ...and the page is unlocked: Back is lit again
-  - L852 Start with the question up begins no dive
-  - L861 New city opens the founding page, its Earth lookup held
-  - L863 while the Earth's data is being looked for, Next is off
-  - L865 ...and Enter does not go on with a name typed: step 1 stands
-  - L868 the lookup lands on the Earth with step 1 where it was, and Next off until a spot is picked
-  - L875 Random's answer is on its way from this visit
-  - L880 the next visit's page is up on the Earth
-  - L883 a Random for a card that was left picks no spot for the next city
-  - L884 ...and names nothing: the name field is what it was
-  - L890 on a generated world the Where line follows the seed typed
-- **L906 11. the keys and the thumb: P does nothing on step 2 or in the dive, Enter founds what the reading shows, the window's fence alone holds ...**
-  - L912 P on step 1
-  - L916 P on step 1 is the main screen's, as it always was: the main screen shows
-  - L919 P on step 2
-  - L924 P opens no menu over step 2: the page and its step stand
-  - L928 ...nor with Fine-tune open: the dials are still beside step 2
-  - L932 the clock, running, plays no month under step 2 in
-  - L935 P in the dive
-  - L940 the dive is made and its landing is held
-  - L943 P does nothing in the dive: the page stands and the dive goes on
-  - L947 the clock, running, plays no month under the dive in
-  - L950 ...and the dive lands on its map: P did not abort it
-  - L955 Enter with a thumb held
-  - L959 the thumb is held at
-  - L963 Back with the thumb held keeps the rate its reading showed: the contribution is staged at
-  - L967 the thumb is held at
-  - L971 Enter with the thumb held founds the rate its reading showed: food assistance
-  - L973 ...and the contribution Back kept:
-  - L977 the figure shown with a thumb held
-  - L979 step 2 opens on
-  - L985 with the contribution's thumb held at
-  - L987 ...and \"Off every wage\" has moved with the thumb, off the founding's
-  - L991 Enter with the thumb held: the city's payslip loses
-  - L997 the fence let down
-  - L1000 Enter goes on to step 2 and is still down
-  - L1003 with the window's fence let down, the next Enter is the page's own and starts the city: the page keeps no fence of its own
-  - L1031 More options is open
-  - L1039 New city opens the founding page on the Earth
-- **L1043 12. the founding globe: its ground follows the seed, a click picks only what is seen, + and - zoom**
-  - L1048 a seed typed on the Earth
-  - L1051 the globe's picture is drawn on the spot's own world, with the seed the page holds,
-  - L1055 a seed typed on the Earth repaints the ground close to the spot: the picture on show is drawn on the world of seed 123456789
-  - L1058 Random's spot is measured and Next is lit
-  - L1059 Random's new seed and spot are drawn too: the picture on show is the world of the seed
-  - L1063 a seed typed on a generated world
-  - L1066 the globe's picture is drawn on the spot's own world, with the seed the page holds,
-  - L1070 the page is on a generated world, and the globe still has its spot
-  - L1072 a seed typed on a generated world repaints the ground close to the spot: the picture on show is drawn on the world of seed 987654321
-  - L1078 a click left of the picture
-  - L1081 the globe is close,
-  - L1082 a click is made left of the picture
-  - L1083 a click left of the globe's picture picks nothing: the ground there is not on show, and the spot is the one it was
-  - L1085 a click is made inside the picture
-  - L1086 ...and a click inside it picks, as it did
-  - L1089 a click after the window grew
-  - L1092 the globe was still and a click was made in the turn it was made larger
-  - L1093 a click made after the window grew, before the picture is drawn again, lands on the ground the picture on show has there,
-  - L1099 the zoom buttons
-  - L1101 the main screen's globe has no zoom button: its picture is as it was
-  - L1103 the founding globe has a + and a - button
-  - L1104 ...with the tooltips main's had: \"Closer\" and \"Wider\"
-  - L1113 ...in the window and clear of the page's panels
-  - L1116 the main screen's globe has none again once the page is left
-  - L1119 zoom by the buttons
-  - L1122 the globe is wide enough that a button's step does not snap to whole plots,
-  - L1125 the + button zooms in: the scale is smaller
-  - L1128 the - button zooms out: back to the scale it had
-  - L1131 the + button zooms by two wheel notches: two notches of the wheel in give the scale it gave,
-  - L1134 the - button zooms by two wheel notches: two notches of the wheel out give the scale it gave,
-  - L1139 the - button stops where the wheel does, at the widest view:
-  - L1143 the + button stops where the wheel does, at the closest view:
-  - L1146 the - and + keys
-  - L1152 the buttons zoom in and out again,
-  - L1154 the globe has the focus
-  - L1156 the + key, the globe focused, zooms in as the + button does
-  - L1158 the - key, the globe focused, zooms out as the - button does
-  - L1160 the = key, which is + without shift, zooms in
-  - L1162 the numpad's - zooms out
-  - L1164 the numpad's + zooms in
-  - L1168 the + key with the page's button focused zooms in as well
-  - L1170 ...and the - key zooms out
-  - L1174 the - and = keys zoom nothing while a name is being typed
-  - L1194 fixture:
-  - L1203 New city opens the founding page
-  - L1204 the Earth's data is here and the page stands on it
-  - L1206 Random picks a spot and its card is measured, so Next is lit
-  - L1213 Next opens step 2
-  - L1224 New city opens the founding page
-  - L1225 the Earth's lookup has answered
-  - L1228 the page stands on a generated world
-  - L1235 Next is lit on the generated world with its choices made
-  - L1237 Next opens step 2
-  - L1243 Start dives into the spot and the city opens on its map
+  - L295 Pensions and Food assistance say nothing of EI's limits
+  - L298 step 2 draws one lead, \"Change these later in Policy\", and no line under a question's buttons or under \"Off every wage\":
+  - L305 no sector chip, no Apply and none of the popup's buttons stand on the page:
+  - L308 the foot has
+  - L312 Fine-tune holds the five dials, in the order of the PROMISES pages':
+  - L313 Fine-tune's \"
+  - L341 fixture: Start founds the city
+- **L355 3. each choice sets its dials, by Jerus's table**
+  - L372 None on every question is nothing staged
+  - L377 a Fine-tune dial moved off Lean's values unlights its question: Pensions has no choice lit
+  - L379 ...moved back, it lights
+  - L381 a dial of another question leaves Pensions lit and unlights Food assistance
+  - L432 ...and so after the first month
+  - L445 ...and after the second
+- **L453 4. all None: the founding as it was**
+- **L501 5. nothing of the last city**
+  - L510 fixture: a year in, the last city's promises are in force and a dial is staged, unapplied
+  - L513 ...nothing is staged and \"Off every wage\" is the founding policy's
+  - L520 started untouched, the new city promises nothing and has decided nothing
+- **L560 8. before the first month**
+  - L568 fixture:
+  - L599 fixture:
+- **L607 6. saved before the first press, it plays on from the save to the bit**
+- **L640 7. it fits and holds still**
+- **L701 9. one preview of everything staged**
+  - L716 fixture: both payslip dials staged (
+  - L720 \"Off every wage\" is the payslip share of every staged dial together,
+  - L721 ...the page's own preview says the same, and neither dial's move alone
+  - L730 ...and it is the payslip a policy with those four set by hand has:
+  - L741 fixture: the four rates are in no question's table, so no question is lit (
+  - L746 started over Fine-tune's own
+  - L748 ...and pays
+  - L753 fixture: every question put back on
+  - L756 Lean on pensions alone: \"Off every wage\" is
+  - L761 ...with Lean on EI too it is both together,
+  - L765 the city started on them pays exactly that off every wage:
+- **L781 10. the city founded is the one shown**
+  - L789 a click is made on the globe at step 2
+  - L790 a click on the globe at step 2 changes nothing: the spot is the one Next went on with
+  - L792 a click is made on the globe at step 1
+  - L793 Back gives the globe back: a click at step 1 picks the spot it lands on
+  - L797 Random's spot is measured and Next is lit
+  - L799 a search with no match says \"No place found.\" and leaves Next off
+  - L801 the search emptied again, the spot's lines and Next are back
+  - L804 Random's second spot is measured and Next is lit
+  - L805 Random empties the search: the spot it picked is what shows, not a query over it
+  - L808 a click is made on the globe with a search typed
+  - L809 a click on the globe empties the search and picks the spot
+  - L813 Random's third spot is measured and Next is lit
+  - L816 Random's answer is on its way
+  - L822 a redraw of the page while Random's answer is out leaves it its place: the spot is the one the seed
+  - L824 the spot is measured and Next is lit
+  - L828 Next opens step 2
+  - L832 a spot picked in the dive neither moves it nor cancels it: the city is founded on the spot shown at Start
+  - L840 the dive is made and its landing is held
+  - L841 the dive locks the whole panel: nothing on it can be used
+  - L845 a landing that finds the quit question up founds nothing: the founding page stays and the city is the one before
+  - L848 ...and the page is unlocked: Back is lit again
+  - L850 Start with the question up begins no dive
+  - L859 New city opens the founding page, its Earth lookup held
+  - L861 while the Earth's data is being looked for, Next is off
+  - L863 ...and Enter does not go on with a name typed: step 1 stands
+  - L866 the lookup lands on the Earth with step 1 where it was, and Next off until a spot is picked
+  - L873 Random's answer is on its way from this visit
+  - L878 the next visit's page is up on the Earth
+  - L881 a Random for a card that was left picks no spot for the next city
+  - L882 ...and names nothing: the name field is what it was
+  - L888 on a generated world the Where line follows the seed typed
+- **L904 11. the keys and the thumb: P does nothing on step 2 or in the dive, Enter founds what the reading shows, the window's fence alone holds ...**
+  - L910 P on step 1
+  - L914 P on step 1 is the main screen's, as it always was: the main screen shows
+  - L917 P on step 2
+  - L922 P opens no menu over step 2: the page and its step stand
+  - L926 ...nor with Fine-tune open: the dials are still beside step 2
+  - L930 the clock, running, plays no month under step 2 in
+  - L933 P in the dive
+  - L938 the dive is made and its landing is held
+  - L941 P does nothing in the dive: the page stands and the dive goes on
+  - L945 the clock, running, plays no month under the dive in
+  - L948 ...and the dive lands on its map: P did not abort it
+  - L953 Enter with a thumb held
+  - L957 the thumb is held at
+  - L961 Back with the thumb held keeps the rate its reading showed: the contribution is staged at
+  - L965 the thumb is held at
+  - L969 Enter with the thumb held founds the rate its reading showed: food assistance
+  - L971 ...and the contribution Back kept:
+  - L975 the figure shown with a thumb held
+  - L977 step 2 opens on
+  - L983 with the contribution's thumb held at
+  - L985 ...and \"Off every wage\" has moved with the thumb, off the founding's
+  - L989 Enter with the thumb held: the city's payslip loses
+  - L995 the fence let down
+  - L998 Enter goes on to step 2 and is still down
+  - L1001 with the window's fence let down, the next Enter is the page's own and starts the city: the page keeps no fence of its own
+  - L1029 More options is open
+  - L1037 New city opens the founding page on the Earth
+- **L1041 12. the founding globe: its ground follows the seed, a click picks only what is seen, + and - zoom**
+  - L1046 a seed typed on the Earth
+  - L1049 the globe's picture is drawn on the spot's own world, with the seed the page holds,
+  - L1053 a seed typed on the Earth repaints the ground close to the spot: the picture on show is drawn on the world of seed 123456789
+  - L1056 Random's spot is measured and Next is lit
+  - L1057 Random's new seed and spot are drawn too: the picture on show is the world of the seed
+  - L1061 a seed typed on a generated world
+  - L1064 the globe's picture is drawn on the spot's own world, with the seed the page holds,
+  - L1068 the page is on a generated world, and the globe still has its spot
+  - L1070 a seed typed on a generated world repaints the ground close to the spot: the picture on show is drawn on the world of seed 987654321
+  - L1076 a click left of the picture
+  - L1079 the globe is close,
+  - L1080 a click is made left of the picture
+  - L1081 a click left of the globe's picture picks nothing: the ground there is not on show, and the spot is the one it was
+  - L1083 a click is made inside the picture
+  - L1084 ...and a click inside it picks, as it did
+  - L1087 a click after the window grew
+  - L1090 the globe was still and a click was made in the turn it was made larger
+  - L1091 a click made after the window grew, before the picture is drawn again, lands on the ground the picture on show has there,
+  - L1097 the zoom buttons
+  - L1099 the main screen's globe has no zoom button: its picture is as it was
+  - L1101 the founding globe has a + and a - button
+  - L1102 ...with the tooltips main's had: \"Closer\" and \"Wider\"
+  - L1111 ...in the window and clear of the page's panels
+  - L1114 the main screen's globe has none again once the page is left
+  - L1117 zoom by the buttons
+  - L1120 the globe is wide enough that a button's step does not snap to whole plots,
+  - L1123 the + button zooms in: the scale is smaller
+  - L1126 the - button zooms out: back to the scale it had
+  - L1129 the + button zooms by two wheel notches: two notches of the wheel in give the scale it gave,
+  - L1132 the - button zooms by two wheel notches: two notches of the wheel out give the scale it gave,
+  - L1137 the - button stops where the wheel does, at the widest view:
+  - L1141 the + button stops where the wheel does, at the closest view:
+  - L1144 the - and + keys
+  - L1150 the buttons zoom in and out again,
+  - L1152 the globe has the focus
+  - L1154 the + key, the globe focused, zooms in as the + button does
+  - L1156 the - key, the globe focused, zooms out as the - button does
+  - L1158 the = key, which is + without shift, zooms in
+  - L1160 the numpad's - zooms out
+  - L1162 the numpad's + zooms in
+  - L1166 the + key with the page's button focused zooms in as well
+  - L1168 ...and the - key zooms out
+  - L1172 the - and = keys zoom nothing while a name is being typed
+  - L1192 fixture:
+  - L1201 New city opens the founding page
+  - L1202 the Earth's data is here and the page stands on it
+  - L1204 Random picks a spot and its card is measured, so Next is lit
+  - L1211 Next opens step 2
+  - L1222 New city opens the founding page
+  - L1223 the Earth's lookup has answered
+  - L1226 the page stands on a generated world
+  - L1233 Next is lit on the generated world with its choices made
+  - L1235 Next opens step 2
+  - L1241 Start dives into the spot and the city opens on its map
 
 ## OrderBookCheck.java - 101 labelled assertions
 

@@ -6858,28 +6858,7 @@ final class PolicyScreen {
                 Kept.scope("pension", () -> pensionDialCard(em, policy, bal))));
     }
 
-    /**
-     * What a card's figures off the wages stand against, as its caption (EIF1): last month's payroll, and while none has run
-     * that there is none - a city before its first month, on the opening policies (ui/OpeningPolicies) and here, counted
-     * them against a payroll of $0 and said nothing of it.
-     */
-    String payrollBasis(EconomyManager em, String payroll) {
-        return em.getWageBill() > 0 ? "Against " + payroll + " payroll." : NO_PAYROLL;
-    }
-
-    /** payrollBasis() with no wage paid. */
-    static final String NO_PAYROLL = "No wage is paid here yet, so there is no payroll to count these on.";
-
-    /** What the seniors' figures stand against (EIF1): those who live here, and with none that there are none. */
-    static String seniorsBasis(EconomyManager em) {
-        return em.getSeniors() > 0 ? "Against today's number of seniors." : "No senior lives here yet, so there is no pension to pay.";
-    }
-
-    /** What EI's figures stand against (EIF1): the claimants as they stand, and with none that there are none. */
-    static String claimantsBasis(Unemployment u) {
-        return u.onEi() > 0 ? "Against today's claimants." : "Nobody is on EI, so there is nothing to pay.";
-    }
-
+    /** Without a wage bill these estimates have no payroll base (EIF1). */
     private static String payrollLabel(EconomyManager em, String label) {
         return em.getWageBill() > 0 ? label : "No payroll";
     }

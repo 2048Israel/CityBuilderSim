@@ -2,7 +2,7 @@
 
 Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**9,608 constants in 880 files.**
+**9,607 constants in 880 files.**
 
 ## model (3802 constants)
 
@@ -5630,7 +5630,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 77 | `WoodProducts.PAPER_MILL` | `137` | The Paper Mill's (0.7.140): 5,500 t of paper a month from 5,775 t of pulp and 850,000 litres of fuel oil. |
 | 80 | `WoodProducts.PELLET_MILL` | `138` | The Wood Pellet Mill's (0.7.140): 6,000 t of pellets a month from 13,200 m3 of residues. |
 
-## interface (2198 constants)
+## interface (2197 constants)
 
 ### AlertRow.java ([map](map/AlertRow.md))
 
@@ -7700,19 +7700,18 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 6681 | `PolicyScreen.PAYSLIP_INFO` | `"The base wage tax excludes wage band adjustments.The other deductions are the pension ...` | The payslip card's (i). |
 | 6725 | `PolicyScreen.MONEY_FLOW_INFO` | `"Each band shows how much a source on the left funds a programme on the right." + "The ...` | The flow's (i). |
 | 6784 | `PolicyScreen.COVER_INFO` | `"The rest is general revenue - the same pot the schools and the hospitals " + "come out...` | P41 and P47. |
-| 6871 | `PolicyScreen.NO_PAYROLL` | `"No wage is paid here yet, so there is no payroll to count these on."` | payrollBasis() with no wage paid. |
-| 6887 | `PolicyScreen.ESTIMATE_LIMITS` | `"Estimates exclude changes in behaviour."` |  |
-| 6987 | `PolicyScreen.EI_INFO` | `"EI only pays the first twelve months, so a long bust costs less in EI than " + "a shor...` | P57. |
-| 7235 | `PolicyScreen.EI_NOW_INFO` | `"This estimate uses current claimants and benefits.The summary above and the Transfers ...` | The EI dial's "now", said whole: against the books the cover and the list print. |
-| 7488 | `PolicyScreen.EVERY_SCHOOL` | `"tuitionScale"` | The staged key of "Every school at once" on the Schools page - the one tuition scale's key, which is what that scale became in 0.7.6. |
-| 7491 | `PolicyScreen.TUITION_STEP` | `.05` | One step of every price-of-a-place ladder: a twentieth of the founding table. |
-| 7531 | `PolicyScreen.SHARE_INFO` | `"The city's share of every course fee.Households pay the rest out of a " + "month's wag...` | P48. |
-| 7538 | `PolicyScreen.BURDEN_INFO` | `String.format("At %.0f%% of a month's wage nobody enrols at all: a red bar is a " + "co...` | P49. |
-| 7544 | `PolicyScreen.PRICE_INFO` | `"The founding tuition table times this, before the city's share comes off." + "The tabl...` | P50. |
-| 7552 | `PolicyScreen.SCHOOL_CAVEAT` | `"Uses current enrolment and course prices.Lower tuition can raise enrolment and costs."` | P51/P52: the schools' preview caveat. |
-| 7944 | `PolicyScreen.LOAN_INFO` | `"Charged on a graduate's balance while they repay it, and on nothing while " + "they st...` | P55. |
-| 7950 | `PolicyScreen.LOAN_CAVEAT` | `"Uses current balances.Monthly principal stays at 1/114 of the balance.Interest is extra."` | P56. |
-| 7993 | `PolicyScreen.SUBSIDY_INFO` | `"The city covers monthly losses, even in default, so the sector keeps its capacity." + ...` | P69. |
+| 6866 | `PolicyScreen.ESTIMATE_LIMITS` | `"Estimates exclude changes in behaviour."` |  |
+| 6966 | `PolicyScreen.EI_INFO` | `"EI only pays the first twelve months, so a long bust costs less in EI than " + "a shor...` | P57. |
+| 7214 | `PolicyScreen.EI_NOW_INFO` | `"This estimate uses current claimants and benefits.The summary above and the Transfers ...` | The EI dial's "now", said whole: against the books the cover and the list print. |
+| 7467 | `PolicyScreen.EVERY_SCHOOL` | `"tuitionScale"` | The staged key of "Every school at once" on the Schools page - the one tuition scale's key, which is what that scale became in 0.7.6. |
+| 7470 | `PolicyScreen.TUITION_STEP` | `.05` | One step of every price-of-a-place ladder: a twentieth of the founding table. |
+| 7510 | `PolicyScreen.SHARE_INFO` | `"The city's share of every course fee.Households pay the rest out of a " + "month's wag...` | P48. |
+| 7517 | `PolicyScreen.BURDEN_INFO` | `String.format("At %.0f%% of a month's wage nobody enrols at all: a red bar is a " + "co...` | P49. |
+| 7523 | `PolicyScreen.PRICE_INFO` | `"The founding tuition table times this, before the city's share comes off." + "The tabl...` | P50. |
+| 7531 | `PolicyScreen.SCHOOL_CAVEAT` | `"Uses current enrolment and course prices.Lower tuition can raise enrolment and costs."` | P51/P52: the schools' preview caveat. |
+| 7923 | `PolicyScreen.LOAN_INFO` | `"Charged on a graduate's balance while they repay it, and on nothing while " + "they st...` | P55. |
+| 7929 | `PolicyScreen.LOAN_CAVEAT` | `"Uses current balances.Monthly principal stays at 1/114 of the balance.Interest is extra."` | P56. |
+| 7972 | `PolicyScreen.SUBSIDY_INFO` | `"The city covers monthly losses, even in default, so the sector keeps its capacity." + ...` | P69. |
 
 ### RankingsScreen.java ([map](map/RankingsScreen.md))
 
@@ -11549,9 +11548,9 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 100 | `OpeningPoliciesCheck.BACK` | `"‹ Back", NEXT = "Next", START = "Start the city", FINE = "Fine-tune", HIDE = "Hide the...` | The page's own words: step 1's and step 2's panels, the foot's buttons and the links that open a second panel. |
 | 103 | `OpeningPoliciesCheck.NONE` | `"None", LEAN = "Lean", GENEROUS = "Generous"` | What a question's buttons say, in their order. |
 | 114 | `OpeningPoliciesCheck.QUESTIONS` | `List.of(new Question("Pensions", List.of("contrib", "pension"), new double[] { 0, 0 }, ...` | Jerus's table, 2026-12-14: "Just go with lean is they pay pension 4% and they get 60% and generous is they pay 1% and get 95%. |
-| 127 | `OpeningPoliciesCheck.DIALS` | `List.of(new Dial("contrib", "Pensions", "Set contributions", TaxPolicy : : getContribut...` |  |
-| 151 | `OpeningPoliciesCheck.WAIT_MS` | `120_000` | The longest a spot is given to be picked and measured, and a window to look for the Earth (ms). |
-| 154 | `OpeningPoliciesCheck.CLOCK_MS` | `6000` | How long the clock is left running under the page (ms): a month at its ordinary speed and more. |
+| 125 | `OpeningPoliciesCheck.DIALS` | `List.of(new Dial("contrib", "Pensions", "PENSION CONTRIBUTION", "Set contributions", Ta...` |  |
+| 149 | `OpeningPoliciesCheck.WAIT_MS` | `120_000` | The longest a spot is given to be picked and measured, and a window to look for the Earth (ms). |
+| 152 | `OpeningPoliciesCheck.CLOCK_MS` | `6000` | How long the clock is left running under the page (ms): a month at its ordinary speed and more. |
 
 ### OrderBookCheck.java ([map](map/OrderBookCheck.md))
 

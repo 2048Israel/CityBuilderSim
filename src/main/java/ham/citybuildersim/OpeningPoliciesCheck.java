@@ -117,19 +117,17 @@ public final class OpeningPoliciesCheck {
             new Question("Food assistance", List.of("foodAssistance"), new double[] {0}, new double[] {.25}, new double[] {.75}));
 
     /** The five dials: their PROMISES page, the words of the card's own button that sets them there, and where the city keeps them. */
-    record Dial(String key, String page, String set, java.util.function.ToDoubleFunction<TaxPolicy> now) {
-        /** The card's title on the PROMISES page: the dial's name, as the cards set their titles. */
-        String card() { return OpeningBench.dialName(key).toUpperCase(Locale.ROOT); }
+    record Dial(String key, String page, String card, String set, java.util.function.ToDoubleFunction<TaxPolicy> now) {
         /** A value as the dial's page reads it. */
         String reads(double v) { return OpeningBench.reads(key, v); }
     }
 
     static final List<Dial> DIALS = List.of(
-            new Dial("contrib", "Pensions", "Set contributions", TaxPolicy::getContributionRate),
-            new Dial("pension", "Pensions", "Set", TaxPolicy::getPensionReplacement),
-            new Dial("eiPremium", "Out of work", "Set", TaxPolicy::getEiPremiumRate),
-            new Dial("eiBenefit", "Out of work", "Set EI", TaxPolicy::getEiBenefitRate),
-            new Dial("foodAssistance", "Food", "Set food assistance", TaxPolicy::getFoodAssistance));
+            new Dial("contrib", "Pensions", "PENSION CONTRIBUTION", "Set contributions", TaxPolicy::getContributionRate),
+            new Dial("pension", "Pensions", "PENSION BENEFIT", "Set", TaxPolicy::getPensionReplacement),
+            new Dial("eiPremium", "Out of work", "EI PREMIUM", "Set", TaxPolicy::getEiPremiumRate),
+            new Dial("eiBenefit", "Out of work", "EI BENEFIT", "Set EI", TaxPolicy::getEiBenefitRate),
+            new Dial("foodAssistance", "Food", "FOOD ASSISTANCE", "Set food assistance", TaxPolicy::getFoodAssistance));
 
     /** What a dial is to be under a choice on its question (None, Lean or Generous), by Jerus's table. */
     static double want(String key, String choice) {
@@ -318,8 +316,8 @@ public final class OpeningPoliciesCheck {
             Dial d = DIALS.get(i);
             OpeningBench.DialView v = b.dialView(d.key());
             List<String> w = b.dial(d.key());
-            // The ends line the Policy page draws under the same dial (checked at the card below): Fine-tune draws none (GLB1-B, Jerus 2026-12-17).
-            ends[i] = v.readMin() + " to " + v.readMax() + "   ·   one step is " + v.readStep();
+            // The in-game reading's tooltip must show the same bounds and step as Fine-tune.
+            ends[i] = v.readMin() + " – " + v.readMax() + "  ·  Step " + v.readStep();
             check(d.key() + ": named \"" + OpeningBench.dialName(d.key()) + "\", its slider runs " + v.readMin() + " to " + v.readMax() + " by " + v.readStep() + " as the Lever has it",
                     w.get(0).equals(OpeningBench.dialName(d.key())) && v.step() == OpeningBench.dialStep(d.key()) && v.min() == 0
                             && v.sliderMin() == v.min() && v.sliderMax() == v.max() && v.sliderStep() == v.step(), w.toString() + " " + v);
@@ -345,8 +343,8 @@ public final class OpeningPoliciesCheck {
             Dial d = DIALS.get(i);
             String line = ends[i];
             b.promises(d.page());
-            List<String> page = b.card(d.card());
-            check(d.key() + ": the PROMISES page's own card says the same ends and step, word for word", page.stream().anyMatch(w -> w.startsWith(line)), page.toString());
+            String tip = b.cardRange(d.card());
+            check(d.key() + ": the Policy card shows the same ends and step on its reading", tip != null && tip.startsWith(line), String.valueOf(tip));
         }
         b.close();
     }
@@ -535,21 +533,21 @@ public final class OpeningPoliciesCheck {
         List<String> w = b.card(card);
         boolean paid = em.getWageBill() > 0;
         switch (card) {
-            case "WHAT WORKERS PAY IN", "WHAT WORKERS PAY FOR EI" -> check(where + ", " + card + ": its figures stand against " + (paid ? "last month's payroll" : "no payroll, and it says so"),
-                    says(w, "Against last month's payroll.") == paid && says(w, OpeningBench.noPayroll()) == !paid, w.toString());
-            case "WHAT SENIORS RECEIVE" -> check(where + ", " + card + ": against " + (em.getSeniors() > 0 ? "today's seniors" : "no senior, and it says so"),
-                    says(w, "Against today's number of seniors.") == em.getSeniors() > 0 && says(w, "No senior lives here yet") == !(em.getSeniors() > 0), w.toString());
-            case "WHAT EI REPLACES" -> {
+            case "PENSION CONTRIBUTION", "EI PREMIUM" -> check(where + ", " + card + ": its figures stand against " + (paid ? "last month's payroll" : "no payroll, and it says so"),
+                    says(w, "Last month's payroll") == paid && says(w, "No payroll") == !paid, w.toString());
+            case "PENSION BENEFIT" -> check(where + ", " + card + ": against " + (em.getSeniors() > 0 ? "today's seniors" : "no senior, and it says so"),
+                    says(w, "Current seniors") == em.getSeniors() > 0 && says(w, "No seniors · No pensions") == !(em.getSeniors() > 0), w.toString());
+            case "EI BENEFIT" -> {
                 boolean struck = u.getInsuredCap() > 0;
                 double cap = struck ? u.getInsuredCap() : Unemployment.insuredCapAt(g.getUnskilledWage());
-                String line = "Of the wage a claimant lost, up to the insured maximum of " + Money.moneyFull(cap) + " a month" + (struck ? "." : " at today's unskilled wage.");
+                String line = "Insurable wage ceiling  " + Money.moneyFull(cap) + " a month" + (struck ? "" : " · Current unskilled wage");
                 check(where + ", " + card + ": \"" + line + "\"", cap > 0 && w.contains(line), w.toString());
                 check(where + ", " + card + ": against " + (u.onEi() > 0 ? "today's claimants" : "no claimant, and it says so"),
-                        says(w, "Against today's claimants.") == u.onEi() > 0 && says(w, "Nobody is on EI") == !(u.onEi() > 0), w.toString());
+                        says(w, "Current · ") == u.onEi() > 0 && says(w, "No EI recipients") == !(u.onEi() > 0), w.toString());
             }
             default -> { }
         }
-        if (card.equals("WHAT WORKERS PAY IN")) {
+        if (card.equals("PENSION CONTRIBUTION")) {
             boolean drawn = em.pensionsPaidUnder(policy(g)) > 0;
             check(where + ", " + card + ": \"Covered\" is " + (drawn ? "a share" : "of no pension paid, not 100%"), w.contains("no pension paid") == !drawn && (drawn || !w.contains("100%")), w.toString());
             double[] bars = b.covered();
@@ -574,10 +572,10 @@ public final class OpeningPoliciesCheck {
                 standsOn(city + " on the Policy tab", b, g, d.card());
             }
             b.promises("Out of work");
-            check(city + " on the Policy tab: EI's cover card is insured to the same figure, at today's unskilled wage", b.says("Insured to, at today's unskilled wage")
+            check(city + " on the Policy tab: EI's cover card is insured to the same figure, at today's unskilled wage", b.says("Insurable wage ceiling · Unskilled basis")
                     && b.says(Money.moneyFull(Unemployment.insuredCapAt(g.getUnskilledWage())) + " a month"));
             b.promises("Health");
-            check(city + " on the Policy tab: the health premium's card says there is no payroll either", b.says(OpeningBench.noPayroll()) && !b.says("Against this month's payroll."));
+            check(city + " on the Policy tab: the health premium's card says there is no payroll either", b.says("No payroll") && !b.says("This month's payroll"));
             // ...with a pension promised and a contribution, months on: each card turns to the month's own figure in the month that strikes it.
             policy(g).setContributionRate(.0595);
             policy(g).setPensionReplacement(.45);
@@ -596,7 +594,7 @@ public final class OpeningPoliciesCheck {
                 }
                 b.promises("Health");
                 check(city + ", month " + g.getMonth() + ": the health premium's card, against " + (em.getWageBill() > 0 ? "this month's payroll" : "none"),
-                        b.says(OpeningBench.noPayroll()) == !(em.getWageBill() > 0) && b.says("Against this month's payroll.") == em.getWageBill() > 0);
+                        b.says("No payroll") == !(em.getWageBill() > 0) && b.says("This month's payroll") == em.getWageBill() > 0);
             }
             check("fixture: " + city + "'s months had one with no wage paid, one with a payroll and one with a pension to pay", noWage && wage && pension);
             b.close();

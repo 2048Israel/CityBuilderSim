@@ -825,8 +825,7 @@ public final class OpeningBench {
         });
     }
 
-    /** What a card says whose figures come off the wages while none is paid (EIF1), and whether any word on show reads exactly this. */
-    public static String noPayroll() { return PolicyScreen.NO_PAYROLL; }
+    /** Whether these exact words are visible in the panel or its dock. */
     public boolean says(String word) throws Exception { return read(() -> words(page()).contains(word) || dock() != null && words(dock()).contains(word)); }
 
     /** The contribution card's "Covered" bars, before and after, at the thumb where it stands: the figures its bars are drawn to. */
@@ -841,6 +840,17 @@ public final class OpeningBench {
 
     /** A card's words, found by its title. */
     public List<String> card(String title) throws Exception { return read(() -> words(cardOf(title))); }
+
+    /** The Policy slider's visible reading carries its range and step. */
+    public String cardRange(String title) throws Exception {
+        return read(() -> {
+            Node slider = under(cardOf(title), n -> n instanceof javafx.scene.control.Slider && PagePictures.shown(n));
+            if (slider == null || !(slider.getProperties().get("kept.reading") instanceof Labeled reading)
+                    || !PagePictures.shown(reading)) return null;
+            javafx.scene.control.Tooltip tip = Kept.tipOf(reading);
+            return tip == null ? null : tip.getText();
+        });
+    }
 
     /** A card's own action pressed (its "Set ..." on the policy screen), by the first of its words. */
     public void action(String starts) throws Exception {
