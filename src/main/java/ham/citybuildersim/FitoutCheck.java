@@ -802,6 +802,21 @@ public final class FitoutCheck {
         Map<BuildingsTemplate, Long> run = new LinkedHashMap<>();
         run.put(f.farm, 6L);
         run.put(depot, 1L);
+        // Count the real sites-output reads while this basket weighs alternate farm fits.
+        int[] siteReads = {0};
+        bm.setSitesAtEveryPost(() -> { siteReads[0]++; return g.getBuildingOutputAtEveryPost(); });
+        try {
+            Game.BuildRun fresh = WorksValue.bareWhile(() -> g.quoteBuildRun(run));
+            int freshReads = siteReads[0];
+            siteReads[0] = 0;
+            Game.BuildRun held = g.quoteBuildRun(run);
+            check("holding current foreign terms keeps both orders' invoices exact",
+                    HeldQuotesCheck.same(fresh.rows(), held.rows()) && HeldQuotesCheck.same(fresh.total(), held.total()), "");
+            check("alternate fits share the sites-output read without repricing the basket",
+                    siteReads[0] > 0 && siteReads[0] < freshReads, siteReads[0] + " reads held, " + freshReads + " fresh");
+        } finally {
+            bm.setSitesAtEveryPost(g::getBuildingOutputAtEveryPost);
+        }
         double invoice = g.buildRunInvoice(run), charged = 0;
         boolean placed = true;
         for (Map.Entry<BuildingsTemplate, Long> e : run.entrySet()) {
