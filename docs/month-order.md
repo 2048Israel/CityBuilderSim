@@ -8,7 +8,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 
 1. **L16236** `restorePendingMap();` → [Game.restorePendingMap](map/Game.md) (L3104)  
    _Restore the optional saved picture before this month's purchases or construction can change its land stamp._
-2. **L16244** `reformTheMoneys();` → [Game.reformTheMoneys](map/Game.md) (L27568)  
+2. **L16244** `reformTheMoneys();` → [Game.reformTheMoneys](map/Game.md) (L27578)  
    _THE MONEYS REFORM THEMSELVES (CUR1), in the gap between two presses where the player's own reform lands, before anything in the coming month is built, struck or priced: at a shared date every money..._
 3. **L16252** `autoSalesThisMonth.clear();`  
    _AUTOMATIC BUILDING FIRST (0.7.73; AutoBuilder), when the player has it on: between the presses, where the player's own Build lands, on the city the last press left and at the prices it was quoted -..._
@@ -691,5 +691,5 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 4. **L807** `foundingBank();` → [Game.foundingBank](map/Game.md) (L964)
 5. **L808** `foundingYard();` → [Game.foundingYard](map/Game.md) (L1050)
 6. **L809** `if (starting && founding.isUnfitted()) unfitTheFounding();` → [Founding.isUnfitted](map/Founding.md) (L489), [Game.unfitTheFounding](map/Game.md) (L1587)
-7. **L810** `if (starting) {` → [Game.foundOnGold](map/Game.md) (L1612), [Game.foundInLocalMoney](map/Game.md) (L27267), [Game.publishDebtMarket](map/Game.md) (L17842)
+7. **L810** `if (starting) {` → [Game.foundOnGold](map/Game.md) (L1612), [Game.foundInLocalMoney](map/Game.md) (L27269), [Game.publishDebtMarket](map/Game.md) (L17842)
 

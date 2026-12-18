@@ -596,7 +596,7 @@ public final class FoundingScreen {
         HBox header = new HBox(Palette.GAP, caption("Starting money"));
         header.setAlignment(Pos.CENTER_LEFT);
         customTreasury = new Label();
-        customTreasury.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_HEAD));
+        customTreasury.setStyle(Palette.words(Palette.SIZE_SECTION - 1, Palette.TEXT_HEAD));
         header.getChildren().add(customTreasury);
         return new VBox(6, header, grid);
     }
