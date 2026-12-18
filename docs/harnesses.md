@@ -2,7 +2,7 @@
 
 Generated 2026-12-18 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**327 harness files, 42,864 labelled assertions.** AllChecks runs 327 of them.
+**327 harness files, 42,891 labelled assertions.** AllChecks runs 327 of them.
 
 ## Which harnesses read which class
 
@@ -120,7 +120,8 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [CreditRulesPane](map/CreditRulesPane.md) | **none** |
 | [Credits](map/Credits.md) | CreditsCheck, PackagingCheck, SoundCheck |
 | [Crime](map/Crime.md) | BuildAdviceCheck, CrimeCheck, EssentialWorksCheck, KeptCheck, LongPlaytest, PanelPagesCheck, ScaleCheck |
-| [Currency](map/Currency.md) | AlertsCheck, AuctionCheck, BooksPanelCheck, BuildMenuCheck, CurrencyCheck, DenominationCheck, FittingCheck, FormatsCheck, FundCheck, HistoryCheck, KeptCheck, LandCheck, LandClassCheck, LongPlaytest, MoneySignCheck, MoneyWordsCheck, NewGameCheck, ReadPathCheck, SaveCompatibilityCheck, SaveFileCheck, SaveSafetyCheck, YearBookCheck |
+| [Currency](map/Currency.md) | AlertsCheck, AuctionCheck, BooksPanelCheck, BuildMenuCheck, CurrencyCheck, DenominationCheck, FittingCheck, FormatsCheck, FundCheck, HistoryCheck, KeptCheck, LandCheck, LandClassCheck, LongPlaytest, MoneySignCheck, MoneyWordsCheck, NewGameCheck, OpeningPoliciesCheck, ReadPathCheck, SaveCompatibilityCheck, SaveFileCheck, SaveSafetyCheck, YearBookCheck |
+| [CurrencyTable](map/CurrencyTable.md) | **none** |
 | [Danger](map/Danger.md) | MoneyPagesCheck |
 | [DataSave](map/DataSave.md) | CurrencyRegimeCheck, EarthTerrainCheck, FittingCheck, GoldMiningCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HousingInventoryCheck, LandmassCheck, LicenceFeesCheck, MapCheck, ModernEngineeringCheck, MoneyDatesCheck, MoneySignCheck, NewGameCheck, PolicyOpenCheck, PopulationCheck, PostwarRecipeCheck, PublicLicenceCheck, RateRuleCheck, ReloadCheck, ReplayCheck, SaveCompatibilityCheck, SaveFileCheck, SaveSlotCheck |
 | [Debt](map/Debt.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BondPremiumCheck, BorrowCheck, BorrowScreenCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, ChartCheck, CreditCheck, CurrencyCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, DrawnEdgeCheck, ER1Check, FinancesPanelCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, GdpCheck, GovernmentViewCheck, HoldersCheck, IssueCapCheck, KeptCheck, LandCheck, LongPlaytest, MapWaitCheck, MoneyReformCheck, NewGameCheck, ReadPathCheck, RestructureCheck, SankeyCheck, SaveCompatibilityCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorStatementCheck, TreasuryCheck, WorksFinanceCheck |
@@ -177,11 +178,12 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [FollowRules](map/FollowRules.md) | ReplayCheck |
 | [FoodIndustry](map/FoodIndustry.md) | BooksCheck, CreditCheck, FoodIndustryCheck, WaterCheck |
 | [FoodProcessing](map/FoodProcessing.md) | CurrencyCheck, FoodProcessingCheck, GapOrderCheck |
-| [ForeignAccounts](map/ForeignAccounts.md) | AlertsCheck, AshbourneCheck, BankRulesCheck, BorrowScreenCheck, CapitalFlowCheck, CarryTradeCheck, CreditsCheck, CurrencyCheck, CurrencyRegimeCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, ER1Check, ExchangeRateCheck, ExpectationsCheck, FB13Check, ForeignCheck, ForeignCrewsCheck, ForeignDebtCheck, GoldMiningCheck, GoldStandardCheck, HoldersCheck, InterestAbroadCheck, InterventionCheck, KeptCheck, LabourCheck, LandCheck, LandNationsCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneyReformCheck, MoneySignCheck, MoneyWordsCheck, NewGameCheck, OilCheck, PackageCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PolicyOpenCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, SankeyCheck, SaveCompatibilityCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck, VaultMoneysCheck, WorldMoneysCheck |
+| [ForeignAccounts](map/ForeignAccounts.md) | AlertsCheck, AshbourneCheck, BankRulesCheck, BorrowScreenCheck, CapitalFlowCheck, CarryTradeCheck, CreditsCheck, CurrencyCheck, CurrencyRegimeCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, ER1Check, ExchangeRateCheck, ExpectationsCheck, FB13Check, ForeignCheck, ForeignCrewsCheck, ForeignDebtCheck, GoldMiningCheck, GoldStandardCheck, HoldersCheck, InterestAbroadCheck, InterventionCheck, KeptCheck, LabourCheck, LandCheck, LandNationsCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneyReformCheck, MoneySignCheck, MoneyWordsCheck, NewGameCheck, OilCheck, OpeningPoliciesCheck, PackageCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PolicyOpenCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, SankeyCheck, SaveCompatibilityCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck, VaultMoneysCheck, WorldMoneysCheck |
 | [ForeignCouponView](map/ForeignCouponView.md) | FB13Check |
 | [Forestry](map/Forestry.md) | BuildCardCheck, BuildingDataCheck, CurrencyCheck, ForestryCheck, IndustryViewCheck, WoodProductsCheck, ZoningCheck |
 | [Formats](map/Formats.md) | AgricultureCheck, AlertsCheck, AuctionCheck, BooksPanelCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, CarCheck, CurrencyCheck, FarmlandReserveCheck, FirstHourCheck, FittingCheck, FoodProcessingCheck, FormatsCheck, FreightViewCheck, FundCheck, KeptCheck, LandCheck, MapWaitCheck, MaterialsCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, PanelPagesCheck, PolicyPagesCheck, PolicyPreviewCheck, ScaleCheck, SectorFlowCheck, SectorPictureCheck, SulphideLeachCheck, TradeCostCheck, WellCheck, ZoningCheck |
 | [Founding](map/Founding.md) | AlertsCheck, ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BorrowCheck, BorrowScreenCheck, BridgeCheck, BridgeMapCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CarCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, CentralBankCostCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, DeathCareFirstCheck, DemoCapCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DriverlessTruckCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, ExchangeRateCheck, FarmlandReserveCheck, FieldOperatorsCheck, FirstHourCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FreightViewCheck, FundCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GridCheck, GroceryCheck, GroundInputCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HouseholdCheck, HousingCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, KeptCheck, LandCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LaunchNoteCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MedicineCheck, MiningCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OutsideCheck, PartnerCallsCheck, PartnersCheck, PassThroughCheck, PlanCheck, PolicyOpenCheck, PolicyPreviewCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PriceLevelCheck, QuarryingCheck, RailCheck, RailDrawCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RoadCheck, SaveCompatibilityCheck, SaveFileCheck, SaveSafetyCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StepsCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, VanCheck, Village1900Check, WageLadderCheck, WaterFirstCheck, WaterStaffCheck, WellCheck, WholesaleFundingCheck, WorksFinanceCheck, WorldCheck, WorldMoneysCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [FoundingMoney](map/FoundingMoney.md) | NewGameCheck, OpeningPoliciesCheck |
 | [FoundingName](map/FoundingName.md) | FirstHourCheck, NewGameCheck |
 | [FoundingSchools](map/FoundingSchools.md) | AshbourneCheck, ChildcareCheck, DeathCareFirstCheck, DiscoveryCheck, EducationCheck, FoundingSchoolsCheck, HousingCheck, KeptCheck, LongPlaytest, PanelPagesCheck, SchoolAttendanceCheck, Village1900Check |
 | [FoundingScreen](map/FoundingScreen.md) | **none** |
@@ -542,7 +544,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [VaultTable](map/VaultTable.md) | **none** |
 | [VaultView](map/VaultView.md) | MoneyReformCheck, PartnersCheck, SaveCompatibilityCheck |
 | [WageBand](map/WageBand.md) | AlertsCheck, ArrivalMixCheck, AshbourneMendsCheck, BankCheck, BorrowCheck, BuildAdviceCheck, BuildCardCheck, CapitalGainsCheck, EducationCheck, EssentialWorksCheck, HeldQuotesCheck, HouseholdCheck, HousingMarketCheck, HungerCheck, InvestCheck, KeptCheck, LabourCheck, LongPlaytest, NewUnitCheck, OutsideCheck, PanelPagesCheck, PolicyCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PowerPlanCheck, PrizeCheck, SaveFileCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, StaffingDrawCheck, StaffingTieCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterStaffCheck, ZoningCheck |
-| [WageLadder](map/WageLadder.md) | InvestCheck, LabourCheck, PriceLevelCheck, PrizeCheck, ScaleCheck, WageLadderCheck |
+| [WageLadder](map/WageLadder.md) | InvestCheck, LabourCheck, NewGameCheck, PriceLevelCheck, PrizeCheck, ScaleCheck, WageLadderCheck |
 | [WalkRows](map/WalkRows.md) | **none** |
 | [WantedPosts](map/WantedPosts.md) | StaffingTieCheck, WantedPostsCheck |
 | [WaterSettled](map/WaterSettled.md) | SaveFileCheck, WaterFirstCheck |
@@ -552,11 +554,11 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [WorksValue](map/WorksValue.md) | AshbourneMendsCheck, AutoBuildCheck, BuildAdviceCheck, ChildcareCheck, EssentialWorksCheck, HeldQuotesCheck, HomePowerCheck, LabourCheck, NewUnitCheck, PowerPlanCheck, PowerWiresCheck, SubstationCheck, WaterFirstCheck, WorksFinanceCheck |
 | [World](map/World.md) | BridgeCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, CrossingCheck, DrawnEdgeCheck, EarthCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, FB13Check, FittingCheck, ForestryCheck, GatewayCheck, GlobeCheck, GridCheck, HydroCheck, InterestAbroadCheck, IslandLinkCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, MapWaitCheck, MiningCheck, NewGameCheck, OilCheck, OpeningPoliciesCheck, PartnerCallsCheck, PlanCheck, PortCheck, PowerPlanCheck, PowerPlantsCheck, PriceLevelCheck, QuarryingCheck, QuayRailCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, SulphideLeachCheck, TruckRouteCheck, WaterCheck, WellCheck, WorldCheck, ZoningCheck |
 | [WorldChain](map/WorldChain.md) | WorldMarketCheck |
-| [WorldData](map/WorldData.md) | CopperRefiningCheck, DenominationCheck, DeterminismCheck, GlobeCheck, GoldPriceCheck, InterestAbroadCheck, LandNationsCheck, MapCheck, MoneyReformCheck, NationsCheck, PartnerCallsCheck, PartnersCheck, PegAnchorCheck, PriceLevelCheck, RES5Check, RankingsCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldDataCheck, WorldMarketCheck, WorldMeasuresCheck, WorldMoneysCheck |
+| [WorldData](map/WorldData.md) | CopperRefiningCheck, DenominationCheck, DeterminismCheck, GlobeCheck, GoldPriceCheck, InterestAbroadCheck, LandNationsCheck, MapCheck, MoneyReformCheck, NationsCheck, NewGameCheck, PartnerCallsCheck, PartnersCheck, PegAnchorCheck, PriceLevelCheck, RES5Check, RankingsCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldDataCheck, WorldMarketCheck, WorldMeasuresCheck, WorldMoneysCheck |
 | [WorldEconomy](map/WorldEconomy.md) | CentralBankCheck, FoundingSchoolsCheck, FundCheck, GoldStandardCheck, HousingChoiceCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, NewGameCheck, RealDollarCheck, SaveFileCheck, SkipReportCheck |
 | [WorldMarket](map/WorldMarket.md) | CopperRefiningCheck, DenominationCheck, ForeignCheck, GlobeCheck, InterestAbroadCheck, MonetaryCheck, PartnerCallsCheck, PartnersCheck, PriceLevelCheck, ReadPathCheck, SaveFileCheck, WorldMarketCheck, WorldMoneysCheck |
 | [WorldMeasures](map/WorldMeasures.md) | DrawnEdgeCheck, FirstGoalCheck, LabourCheck, NeedsBarCheck, PolicyPreviewCheck, RankingsCheck, WorldMeasuresCheck |
-| [WorldMoneys](map/WorldMoneys.md) | AshbourneCheck, BorrowCheck, BorrowScreenCheck, DebtMoneysCheck, ExchangeRateCheck, FB13Check, GlobeCheck, GoldMiningCheck, GoldStandardCheck, InterestAbroadCheck, KeptCheck, MoneyReformCheck, PriceLevelCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldMoneysCheck |
+| [WorldMoneys](map/WorldMoneys.md) | AshbourneCheck, BorrowCheck, BorrowScreenCheck, DebtMoneysCheck, ExchangeRateCheck, FB13Check, GlobeCheck, GoldMiningCheck, GoldStandardCheck, InterestAbroadCheck, KeptCheck, MoneyReformCheck, NewGameCheck, PriceLevelCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldMoneysCheck |
 | [YearBook](map/YearBook.md) | CapitalGainsCheck, ChartCheck, ClockCheck, HistoryCheck, InterestAbroadCheck, MoneyReformCheck, PowerViewCheck, RankingsCheck, ReadPathCheck, ResearchViewCheck, SaveCompatibilityCheck, ScaleCheck, WorldMoneysCheck, YearBookCheck |
 | [YieldCurve](map/YieldCurve.md) | AshbourneCheck, AuctionCheck, BankRulesCheck, CallCheck, CurrencyRegimeCheck, CurveCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, HeldQuotesCheck, IssueCapCheck, LongPlaytest, RateRuleCheck |
 | [Zoning](map/Zoning.md) | CurrencyCheck, FarmlandReserveCheck, ForestryCheck, KeptCheck, LandCheck, LandClassCheck, LandmassCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, SaveFileCheck, SectorsViewCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
@@ -35556,7 +35558,7 @@ _(no printed sections or labelled assertions found)_
   - L910 an unchanged redraw on
   - L912 a month on
 
-## NewGameCheck.java - 187 labelled assertions
+## NewGameCheck.java - 200 labelled assertions
 
 > Does "Start New Game" actually start a new game?
 > 
@@ -35602,189 +35604,203 @@ _(no printed sections or labelled assertions found)_
 - **L507 13. THE GROUND IT STANDS ON (0.7.56)**
 - **L510 14. THE REAL EARTH (0.7.121)**
 - **L513 15. A NEW CITY AFTER A REFORMED ONE (FX4)**
-- **L516 16. THE NAME ON THE FOUND-A-CITY PAGE (FN1)**
-- **L519 17-19. A FOUNDING FINDS NO OTHER CITY (NGR1)**
-- **L566 6**
-  - L570 the defaults are the two constants
-  - L572 ...in the default world, Danzik, its money named after it
-  - L576 the Standard preset is the constants
-  - L580 ...and Lean and Wealthy are their own constants
-  - L587 a city founded on the defaults opens with exactly them
-  - L592 ...named Danzik, in money named after it
-  - L607 fixture:
-  - L630 each preset and a custom founding opens with exactly its treasury and vault
-  - L631 ...the vault bought at the opening rate, booked as the purchase it is
-  - L632 ...an Insane one lives it without borrowing, overdrawn for the central bank's advance
-  - L633 ...and lives its first month with the audit closed
-  - L650 a city at the
-  - L652 ...and runs two years, every month audited
-  - L675 an Insane city places nothing before it borrows
-  - L676 ...borrows the village's invoice on the build screen's bond and places ten houses and a shop
-  - L678 ...and runs two years, every month audited
-  - L682 newGame() with a founding - the menu's door - founds exactly it
-  - L693 an empty treasury is not a custom city: refused at the door
-  - L695 ...but nothing at all is the Insane preset, the one founding under the bounds
-  - L697 ...as is one under the floor or over the ceiling
-  - L700 ...and a vault below nothing or over its ceiling
-  - L704 ...and a city with no name, or a name too long for the title
-- **L709 7**
-  - L722 fixture: Arden, in its crown, founded and lived in
-  - L724 saved
-  - L726 the city's name comes back
-  - L727 ...and its money, whole: name, plural, code and both symbols
-  - L729 ...and the treasury and vault it was founded with, not what it has now
-  - L732 ...and the world it was founded into, which the world's own save carries
-  - L734 the slot list names the city
-  - L745 fixture: the save carried all eight of the founding's keys
-  - L749 fixture: the stripped save loads
-  - L750 a save from before 0.7.10 loads as Danzik
-  - L751 ...in the Danzik dollar, every city's before: Danzik dollars, DZD, $ and D$
-  - L755 ...founded with D$2.5B and US$1B, the Wealthy preset's
-  - L757 ...and otherwise the city it was: its own cash and vault
-  - L760 ...and the slot list says Danzik too
-- **L762 8**
-  - L766 Arden gives the Arden dollar, the Arden dollars
-  - L768 ...A$ beside a US dollar and $ alone, ARD
-  - L787 the edges: accents, other scripts, stops, short names and the world's code
-  - L792 the world's code is never derived
-  - L795 typed by hand: its name, an s for the plural, and the code upper-cased
-  - L797 ...written $ alone and its initial and $ beside a US dollar
-  - L800 ...a name that ends in s is its own plural
-  - L801 the world's code is never accepted, in any case
-  - L804 ...nor a code that is not exactly three letters A to Z
-  - L808 ...nor a name with no letter in it
-  - L810 a founding in the world's money is no founding
-  - L813 the foreign money stays the US dollar, US$, USD
-- **L817 9**
-  - L822 a city founded on the defaults beside Arden is Danzik, in its own money
-  - L824 ...and Arden is still Arden, in its crown, with its own founding
-  - L828 Start New Game on Arden's own object founds Danzik on the defaults, nothing of Arden's
-  - L831 ...and after loading Arden: its name, its money and its world all left behind
-- **L834 10**
-  - L848 founding at each of the means the screen once offered sets the world's mean
-  - L849 ...and back-casts its first year at that mean
-  - L850 ...and the default is among them
-  - L851 ...and the founding with nothing chosen, which is every new city's now, is at the default mean
-  - L861 a new city after a
-- **L865 11**
-  - L879 (a) the Standard treasury pays for the village and at least one of the first works
-  - L896 (b) ...and not the others as well: after any one of them, the rest need a bond
-  - L935 fixture: a new city places the founding village
-  - L936 ...and is charged for it exactly what whatItBuys() says
-  - L941 ...and quoted for each first work exactly what it says, the yard spent
-  - L956 (c) fixture: a year on, the water plant is more than its treasury holds
-  - L959 (c) the page's gap is the plant's invoice less the treasury
-  - L961 (c) the page's bond is at one of the five maturities
-  - L968 (c) the page's note is still quoted: six months, covering the gap
-  - L982 (c) a Standard city short of the water plant is quoted the bond
-  - L985 ...whose cash covers the gap
-  - L999 ...with the smallest face that does: the face one granule down does not cover it
-  - L1029 ...and so at every maturity and size, not this one alone: a short quote is asserted short, and any other covers its
-  - L1035 (c) a new city borrowing for it gets it: the bond issues
-  - L1037 ...and lands exactly the cash it was quoted
-  - L1039 ...on the books as a term bond of BUILD_BOND_YEARS, at the face quoted
-  - L1042 ...and the plant is ordered
-  - L1051 ...and built
-  - L1052 ...and every month of it the audit closed
-- **L1102 12. the dial and the rollover a player founds with**
-  - L1106 \"Found with defaults\": the dial is the autopilot's
-  - L1107 ...and the treasury rolls what falls due in the same structure
-  - L1112 the founding screen's own city, likewise
-  - L1116 a city built bare keeps the hand on the dial and rolls nothing, for its builder to state
-  - L1120 fixture: a month played on the autopilot
-  - L1122 fixture: the player's hand takes the dial
-  - L1123 saved
-  - L1126 a save with the hand on the dial reloads with the hand on it
-  - L1133 saved
-  - L1135 ...one on the autopilot reloads on it
-  - L1136 ...and its rollover as it was set
-  - L1140 fixture: the save carried both keys
-  - L1146 fixture: the older save loads
-  - L1147 a save from before either key loads with the hand on the dial
-  - L1149 ...and rolls nothing, as it was played
-  - L1156 fixture: the founding screen's city founded the 1900 way, on its \"1900\" chip
-  - L1157 a 1900 city: the bank is open from the founding, so the rule has the dial from the first month
-  - L1159 ...and it rolls in the same structure
-  - L1160 saved
-  - L1162 ...and its save reloads with the rule on the dial
-  - L1164 the player's hand takes the dial from the rule in the first month, at 4%
-- **L1186 13. the ground a city stands on**
-  - L1197 the defaults, every preset and a custom city: the default world
-  - L1199 ...and a city founded on the defaults stands on it
-  - L1205 fixture: a founding on world
-  - L1208 a city founded on another world stands on it
-  - L1210 ...and its World is that seed's, the one every asker shares
-  - L1213 ...and its land is on it: a centre round that world's founding site (0.7.57)
-  - L1216 ...while the founding's other choices are as they were
-  - L1220 saved
-  - L1223 the save carries the seed
-  - L1225 ...and the city it loads stands on the same world
-  - L1235 fixture: the save without the seed loads
-  - L1236 a save from before 0.7.56 reads the seed its name, treasury, ground and month make
-  - L1238 ...the same one on every load
-  - L1239 saved
-  - L1240 ...and its next save keeps it
-  - L1242 a save one month on derives another: the month is in it
-  - L1247 Start New Game after a city on world
-  - L1257 the dice rolls 1 to ROLLED_SEED_MAX (
-  - L1258 a typed seed is a whole number: 4127, 1,234, -5
-  - L1262 ...and nothing else: a word, a fraction, nothing, past a long
-- **L1288 14. the real Earth**
-  - L1296 the defaults and every preset stand on a generated world: no spot, no data
-  - L1299 onEarth() puts a founding on the Earth round a spot, the game's data, its seed and choices kept
-  - L1305 fixture: EarthCheck's fixture is beside the classes
-  - L1311 fixture: Rotterdam's spot on the fixture has no problem
-  - L1314 a city founded on the Earth stands on it: its World the key's, its land the snap's site
-  - L1317 ...its record the spot and the data
-  - L1320 saved
-  - L1322 the save carries the kind, the spot and the data
-  - L1326 ...and the city it loads stands on the same Earth
-  - L1331 a spot in the sea is a problem, in the founding card's words
-  - L1339 ...which the game will not found, the city on screen left as it was
-  - L1343 Start New Game after an Earth city founds on the default generated world
-- **L1386 15. a new city after a reformed one founds at the founding unit (FX4)**
-  - L1391 the fixture: the first city is reformed, its unit no longer 1
-  - L1394 the new city founds at the founding unit
-  - L1400 ...and reads the parity a city never reformed reads
-  - L1402 ...and its rate is not pulled away from that city's
-- **L1415 16. the name on the Found-a-city page: blank, a place searched, or the player's own (FN1)**
-  - L1417 the page opens blank, not on
-  - L1419 ...and a blank name is the model's refusal, so the start button waits with its hint
-  - L1423 a place picked from the search names the blank city
-  - L1425 ...and the city then founds, its money named after the place
-  - L1428 the field echoing the name the search set is not the player's edit
-  - L1429 the next place searched replaces a name the search filled
-  - L1432 a player who changes the name the search filled owns it
-  - L1433 ...and a place searched afterwards leaves it alone
-  - L1437 a name typed before any search is the player's
-  - L1438 ...and a place searched leaves it, however many are
-  - L1440 the player clearing the field leaves it nobody's
-  - L1441 ...so the next place searched fills it again
-  - L1443 spaces alone are not a name the player wrote
-  - L1447 the page opening afresh blanks a typed name too, and the next place fills it
-  - L1452 a place's name longer than a city may have is cut to fit, and passes the model's check
-  - L1455 a place with no name that will do leaves the city blank
-  - L1461 fixture: EarthCheck's fixture is beside the classes
-  - L1466 fixture: the search finds Rotterdam
-  - L1469 a place the Earth search found names the city with its own name, trimmed
-  - L1481 ...and every place's name in a sample of
-- **L1524 17. a founding finds no other city in the game (NGR1)**
-  - L1593 the fixture:
-  - L1597 after
-  - L1640 the independent founding's actual month
-- **L1737 18. a field that does not say it outlives the city is put back (NGR1)**
-  - L1749 no field of the city's is final, for a founding could not put it back
-  - L1750 every field the game keeps says why
-  - L1768 the fixture: all
-  - L1771 after a game of nobody's fields: refounding replaces both real prior identities and clears their pair, origin and write session
-- **L1877 19. what the window keeps of a city (NGR1)**
-  - L1903 the fixture: the window, its tabs and their parts are found (
-  - L1929 every figure, flag and word of the last city's is put back, or is named as the window's
-  - L1930 ...and every one so named is there to be
-  - L1931 nothing is dialled up, staged or read of the new city
-  - L1932 the caps are the defaults
-  - L1933 the business open is the new city's, of the same trade
-  - L1935 the clock is paused, on the city's first day
+- **L517 16. THE NAME ON THE FOUND-A-CITY PAGE (FN1)**
+- **L520 17-19. A FOUNDING FINDS NO OTHER CITY (NGR1)**
+- **L567 6**
+  - L571 the defaults are the two constants
+  - L573 ...in the default world, Danzik, its money named after it
+  - L577 the Standard preset is the constants
+  - L581 ...and Lean and Wealthy are their own constants
+  - L588 a city founded on the defaults opens with exactly them
+  - L593 ...named Danzik, in money named after it
+  - L608 fixture:
+  - L631 each preset and a custom founding opens with exactly its treasury and vault
+  - L632 ...the vault bought at the opening rate, booked as the purchase it is
+  - L633 ...an Insane one lives it without borrowing, overdrawn for the central bank's advance
+  - L634 ...and lives its first month with the audit closed
+  - L651 a city at the
+  - L653 ...and runs two years, every month audited
+  - L676 an Insane city places nothing before it borrows
+  - L677 ...borrows the village's invoice on the build screen's bond and places ten houses and a shop
+  - L679 ...and runs two years, every month audited
+  - L683 newGame() with a founding - the menu's door - founds exactly it
+  - L694 an empty treasury is not a custom city: refused at the door
+  - L696 ...but nothing at all is the Insane preset, the one founding under the bounds
+  - L698 ...as is one under the floor or over the ceiling
+  - L701 ...and a vault below nothing or over its ceiling
+  - L705 ...and a city with no name, or a name too long for the title
+- **L710 7**
+  - L723 fixture: Arden, in its crown, founded and lived in
+  - L725 saved
+  - L727 the city's name comes back
+  - L728 ...and its money, whole: name, plural, code and both symbols
+  - L730 ...and the treasury and vault it was founded with, not what it has now
+  - L733 ...and the world it was founded into, which the world's own save carries
+  - L735 the slot list names the city
+  - L746 fixture: the save carried all eight of the founding's keys
+  - L750 fixture: the stripped save loads
+  - L751 a save from before 0.7.10 loads as Danzik
+  - L752 ...in the Danzik dollar, every city's before: Danzik dollars, DZD, $ and D$
+  - L756 ...founded with D$2.5B and US$1B, the Wealthy preset's
+  - L758 ...and otherwise the city it was: its own cash and vault
+  - L761 ...and the slot list says Danzik too
+- **L763 8**
+  - L767 Arden gives the Arden dollar, the Arden dollars
+  - L769 ...A$ beside a US dollar and $ alone, ARD
+  - L788 the edges: accents, other scripts, stops, short names and the world's code
+  - L793 the world's code is never derived
+  - L795 a derived and a typed code both skip national codes
+  - L799 the vault's codes are reserved
+  - L802 every nation's quote is the last historical year's and its code is reserved
+  - L807 a click on Bogota without a place name reaches Colombia
+  - L812 typed by hand: its name, an s for the plural, and the code upper-cased
+  - L814 ...written $ alone and its initial and $ beside a US dollar
+  - L817 ...a name that ends in s is its own plural
+  - L818 the world's code is never accepted, in any case
+  - L821 ...nor a code that is not exactly three letters A to Z
+  - L825 ...nor a name with no letter in it
+  - L827 a founding in the world's money is no founding
+  - L830 the foreign money stays the US dollar, US$, USD
+- **L834 9**
+  - L839 a city founded on the defaults beside Arden is Danzik, in its own money
+  - L841 ...and Arden is still Arden, in its crown, with its own founding
+  - L845 Start New Game on Arden's own object founds Danzik on the defaults, nothing of Arden's
+  - L848 ...and after loading Arden: its name, its money and its world all left behind
+- **L851 10**
+  - L865 founding at each of the means the screen once offered sets the world's mean
+  - L866 ...and back-casts its first year at that mean
+  - L867 ...and the default is among them
+  - L868 ...and the founding with nothing chosen, which is every new city's now, is at the default mean
+  - L878 a new city after a
+- **L882 11**
+  - L896 (a) the Standard treasury pays for the village and at least one of the first works
+  - L913 (b) ...and not the others as well: after any one of them, the rest need a bond
+  - L952 fixture: a new city places the founding village
+  - L953 ...and is charged for it exactly what whatItBuys() says
+  - L958 ...and quoted for each first work exactly what it says, the yard spent
+  - L973 (c) fixture: a year on, the water plant is more than its treasury holds
+  - L976 (c) the page's gap is the plant's invoice less the treasury
+  - L978 (c) the page's bond is at one of the five maturities
+  - L985 (c) the page's note is still quoted: six months, covering the gap
+  - L999 (c) a Standard city short of the water plant is quoted the bond
+  - L1002 ...whose cash covers the gap
+  - L1016 ...with the smallest face that does: the face one granule down does not cover it
+  - L1046 ...and so at every maturity and size, not this one alone: a short quote is asserted short, and any other covers its
+  - L1052 (c) a new city borrowing for it gets it: the bond issues
+  - L1054 ...and lands exactly the cash it was quoted
+  - L1056 ...on the books as a term bond of BUILD_BOND_YEARS, at the face quoted
+  - L1059 ...and the plant is ordered
+  - L1068 ...and built
+  - L1069 ...and every month of it the audit closed
+- **L1119 12. the dial and the rollover a player founds with**
+  - L1123 \"Found with defaults\": the dial is the autopilot's
+  - L1124 ...and the treasury rolls what falls due in the same structure
+  - L1129 the founding screen's own city, likewise
+  - L1133 a city built bare keeps the hand on the dial and rolls nothing, for its builder to state
+  - L1137 fixture: a month played on the autopilot
+  - L1139 fixture: the player's hand takes the dial
+  - L1140 saved
+  - L1143 a save with the hand on the dial reloads with the hand on it
+  - L1150 saved
+  - L1152 ...one on the autopilot reloads on it
+  - L1153 ...and its rollover as it was set
+  - L1157 fixture: the save carried both keys
+  - L1163 fixture: the older save loads
+  - L1164 a save from before either key loads with the hand on the dial
+  - L1166 ...and rolls nothing, as it was played
+  - L1173 fixture: the founding screen's city founded the 1900 way, on its \"1900\" chip
+  - L1174 a 1900 city: the bank is open from the founding, so the rule has the dial from the first month
+  - L1176 ...and it rolls in the same structure
+  - L1177 saved
+  - L1179 ...and its save reloads with the rule on the dial
+  - L1181 the player's hand takes the dial from the rule in the first month, at 4%
+- **L1203 13. the ground a city stands on**
+  - L1214 the defaults, every preset and a custom city: the default world
+  - L1216 ...and a city founded on the defaults stands on it
+  - L1222 fixture: a founding on world
+  - L1225 a city founded on another world stands on it
+  - L1227 ...and its World is that seed's, the one every asker shares
+  - L1230 ...and its land is on it: a centre round that world's founding site (0.7.57)
+  - L1233 ...while the founding's other choices are as they were
+  - L1237 saved
+  - L1240 the save carries the seed
+  - L1242 ...and the city it loads stands on the same world
+  - L1252 fixture: the save without the seed loads
+  - L1253 a save from before 0.7.56 reads the seed its name, treasury, ground and month make
+  - L1255 ...the same one on every load
+  - L1256 saved
+  - L1257 ...and its next save keeps it
+  - L1259 a save one month on derives another: the month is in it
+  - L1264 Start New Game after a city on world
+  - L1274 the dice rolls 1 to ROLLED_SEED_MAX (
+  - L1275 a typed seed is a whole number: 4127, 1,234, -5
+  - L1279 ...and nothing else: a word, a fraction, nothing, past a long
+- **L1305 14. the real Earth**
+  - L1313 the defaults and every preset stand on a generated world: no spot, no data
+  - L1316 onEarth() puts a founding on the Earth round a spot, the game's data, its seed and choices kept
+  - L1322 fixture: EarthCheck's fixture is beside the classes
+  - L1328 fixture: Rotterdam's spot on the fixture has no problem
+  - L1331 a city founded on the Earth stands on it: its World the key's, its land the snap's site
+  - L1334 ...its record the spot and the data
+  - L1337 saved
+  - L1339 the save carries the kind, the spot and the data
+  - L1343 ...and the city it loads stands on the same Earth
+  - L1348 a spot in the sea is a problem, in the founding card's words
+  - L1356 ...which the game will not found, the city on screen left as it was
+  - L1360 Start New Game after an Earth city founds on the default generated world
+- **L1403 15. a new city after a reformed one founds at the founding unit (FX4)**
+  - L1408 the fixture: the first city is reformed, its unit no longer 1
+  - L1411 the new city founds at the founding unit
+  - L1417 ...and reads the parity a city never reformed reads
+  - L1419 ...and its rate is not pulled away from that city's
+- **L1425 the currency at founding, before the first month plays**
+  - L1429 refuse the rate
+  - L1456 the opening fare is local and saves
+  - L1459 a direct reload of the opening fare does not convert it twice
+  - L1471 a later reform is counted from this founding
+  - L1473 all three saved dials exceed the original dollar caps
+  - L1476 the reformed city saves
+  - L1479 reload caps the fare, fixed grant and fuel duty in the saved unit
+  - L1482 reload keeps both the opening rate and the later reform
+  - L1488 the constructor and run also convert once
+- **L1527 16. the name on the Found-a-city page: blank, a place searched, or the player's own (FN1)**
+  - L1529 the page opens blank, not on
+  - L1531 ...and a blank name is the model's refusal, so the start button waits with its hint
+  - L1535 a place picked from the search names the blank city
+  - L1537 ...and the city then founds, its money named after the place
+  - L1540 the field echoing the name the search set is not the player's edit
+  - L1541 the next place searched replaces a name the search filled
+  - L1544 a player who changes the name the search filled owns it
+  - L1545 ...and a place searched afterwards leaves it alone
+  - L1549 a name typed before any search is the player's
+  - L1550 ...and a place searched leaves it, however many are
+  - L1552 the player clearing the field leaves it nobody's
+  - L1553 ...so the next place searched fills it again
+  - L1555 spaces alone are not a name the player wrote
+  - L1559 the page opening afresh blanks a typed name too, and the next place fills it
+  - L1564 a place's name longer than a city may have is cut to fit, and passes the model's check
+  - L1567 a place with no name that will do leaves the city blank
+  - L1573 fixture: EarthCheck's fixture is beside the classes
+  - L1578 fixture: the search finds Rotterdam
+  - L1581 a place the Earth search found names the city with its own name, trimmed
+  - L1593 ...and every place's name in a sample of
+- **L1636 17. a founding finds no other city in the game (NGR1)**
+  - L1705 the fixture:
+  - L1709 after
+  - L1752 the independent founding's actual month
+- **L1849 18. a field that does not say it outlives the city is put back (NGR1)**
+  - L1861 no field of the city's is final, for a founding could not put it back
+  - L1862 every field the game keeps says why
+  - L1880 the fixture: all
+  - L1883 after a game of nobody's fields: refounding replaces both real prior identities and clears their pair, origin and write session
+- **L1989 19. what the window keeps of a city (NGR1)**
+  - L2015 the fixture: the window, its tabs and their parts are found (
+  - L2041 every figure, flag and word of the last city's is put back, or is named as the window's
+  - L2042 ...and every one so named is there to be
+  - L2043 nothing is dialled up, staged or read of the new city
+  - L2044 the caps are the defaults
+  - L2045 the business open is the new city's, of the same trade
+  - L2047 the clock is paused, on the city's first day
 
 ## NewUnitCheck.java - 108 labelled assertions
 
@@ -36269,7 +36285,7 @@ _(no printed sections or labelled assertions found)_
   - L681 ...and a twin that never read it ends its months the same: the treasury, the wells' crude, the refiners' products
   - L688 ...and reading it makes no production row (asked of a sector that buys no product)
 
-## OpeningPoliciesCheck.java - 164 labelled assertions
+## OpeningPoliciesCheck.java - 178 labelled assertions
 
 > The founding page's second step, "Starting policies": three questions - pensions, EI, food assistance, each None, Lean or Generous - a figure
 > for what comes off every wage, and a Fine-tune of five dials, asked before the city is founded and put on it as it is (ui/OpeningPolicies,
@@ -36378,89 +36394,104 @@ _(no printed sections or labelled assertions found)_
   - L883 a Random for a card that was left picks no spot for the next city
   - L884 ...and names nothing: the name field is what it was
   - L890 on a generated world the Where line follows the seed typed
-- **L906 11. the keys and the thumb: P does nothing on step 2 or in the dive, Enter founds what the reading shows, the window's fence alone holds ...**
-  - L912 P on step 1
-  - L916 P on step 1 is the main screen's, as it always was: the main screen shows
-  - L919 P on step 2
-  - L924 P opens no menu over step 2: the page and its step stand
-  - L928 ...nor with Fine-tune open: the dials are still beside step 2
-  - L932 the clock, running, plays no month under step 2 in
-  - L935 P in the dive
-  - L940 the dive is made and its landing is held
-  - L943 P does nothing in the dive: the page stands and the dive goes on
-  - L947 the clock, running, plays no month under the dive in
-  - L950 ...and the dive lands on its map: P did not abort it
-  - L955 Enter with a thumb held
-  - L959 the thumb is held at
-  - L963 Back with the thumb held keeps the rate its reading showed: the contribution is staged at
-  - L967 the thumb is held at
-  - L971 Enter with the thumb held founds the rate its reading showed: food assistance
-  - L973 ...and the contribution Back kept:
-  - L977 the figure shown with a thumb held
-  - L979 step 2 opens on
-  - L985 with the contribution's thumb held at
-  - L987 ...and \"Off every wage\" has moved with the thumb, off the founding's
-  - L991 Enter with the thumb held: the city's payslip loses
-  - L997 the fence let down
-  - L1000 Enter goes on to step 2 and is still down
-  - L1003 with the window's fence let down, the next Enter is the page's own and starts the city: the page keeps no fence of its own
-  - L1031 More options is open
-  - L1039 New city opens the founding page on the Earth
-- **L1043 12. the founding globe: its ground follows the seed, a click picks only what is seen, + and - zoom**
-  - L1048 a seed typed on the Earth
-  - L1051 the globe's picture is drawn on the spot's own world, with the seed the page holds,
-  - L1055 a seed typed on the Earth repaints the ground close to the spot: the picture on show is drawn on the world of seed 123456789
-  - L1058 Random's spot is measured and Next is lit
-  - L1059 Random's new seed and spot are drawn too: the picture on show is the world of the seed
-  - L1063 a seed typed on a generated world
-  - L1066 the globe's picture is drawn on the spot's own world, with the seed the page holds,
-  - L1070 the page is on a generated world, and the globe still has its spot
-  - L1072 a seed typed on a generated world repaints the ground close to the spot: the picture on show is drawn on the world of seed 987654321
-  - L1078 a click left of the picture
-  - L1081 the globe is close,
-  - L1082 a click is made left of the picture
-  - L1083 a click left of the globe's picture picks nothing: the ground there is not on show, and the spot is the one it was
-  - L1085 a click is made inside the picture
-  - L1086 ...and a click inside it picks, as it did
-  - L1089 a click after the window grew
-  - L1092 the globe was still and a click was made in the turn it was made larger
-  - L1093 a click made after the window grew, before the picture is drawn again, lands on the ground the picture on show has there,
-  - L1099 the zoom buttons
-  - L1101 the main screen's globe has no zoom button: its picture is as it was
-  - L1103 the founding globe has a + and a - button
-  - L1104 ...with the tooltips main's had: \"Closer\" and \"Wider\"
-  - L1113 ...in the window and clear of the page's panels
-  - L1116 the main screen's globe has none again once the page is left
-  - L1119 zoom by the buttons
-  - L1122 the globe is wide enough that a button's step does not snap to whole plots,
-  - L1125 the + button zooms in: the scale is smaller
-  - L1128 the - button zooms out: back to the scale it had
-  - L1131 the + button zooms by two wheel notches: two notches of the wheel in give the scale it gave,
-  - L1134 the - button zooms by two wheel notches: two notches of the wheel out give the scale it gave,
-  - L1139 the - button stops where the wheel does, at the widest view:
-  - L1143 the + button stops where the wheel does, at the closest view:
-  - L1146 the - and + keys
-  - L1152 the buttons zoom in and out again,
-  - L1154 the globe has the focus
-  - L1156 the + key, the globe focused, zooms in as the + button does
-  - L1158 the - key, the globe focused, zooms out as the - button does
-  - L1160 the = key, which is + without shift, zooms in
-  - L1162 the numpad's - zooms out
-  - L1164 the numpad's + zooms in
-  - L1168 the + key with the page's button focused zooms in as well
-  - L1170 ...and the - key zooms out
-  - L1174 the - and = keys zoom nothing while a name is being typed
-  - L1194 fixture:
-  - L1203 New city opens the founding page
-  - L1204 the Earth's data is here and the page stands on it
-  - L1206 Random picks a spot and its card is measured, so Next is lit
-  - L1213 Next opens step 2
-  - L1224 New city opens the founding page
-  - L1225 the Earth's lookup has answered
-  - L1228 the page stands on a generated world
-  - L1235 Next is lit on the generated world with its choices made
-  - L1237 Next opens step 2
-  - L1243 Start dives into the spot and the city opens on its map
+- **L899 the founding quote follows the place until edited**
+  - L900 Generated starts at par
+  - L904 the quick start owes the page a spot
+  - L909 a new seed clears the old choice and its progress line
+  - L914 Bogota shows its own peso at Colombia's rate
+  - L922 even with the fields open, Ottawa follows Canada until edited
+  - L927 zero blocks Next
+  - L930 an edited rate keeps the whole peso after a move
+  - L933 a reserved code falls back to the city's code in both the field and the choice
+  - L938 manual name and sign survive a move
+  - L945 the table picks Japan's quote and keeps it on a move
+  - L951 one click restores the local dollar and keeps par on a move
+  - L957 Enter takes the visible sub-dollar quote
+  - L959 the city opens at that quote
+  - L963 the picture city has a name and Start is enabled
+- **L982 11. the keys and the thumb: P does nothing on step 2 or in the dive, Enter founds what the reading shows, the window's fence alone holds ...**
+  - L988 P on step 1
+  - L992 P on step 1 is the main screen's, as it always was: the main screen shows
+  - L995 P on step 2
+  - L1000 P opens no menu over step 2: the page and its step stand
+  - L1004 ...nor with Fine-tune open: the dials are still beside step 2
+  - L1008 the clock, running, plays no month under step 2 in
+  - L1011 P in the dive
+  - L1016 the dive is made and its landing is held
+  - L1019 P does nothing in the dive: the page stands and the dive goes on
+  - L1023 the clock, running, plays no month under the dive in
+  - L1026 ...and the dive lands on its map: P did not abort it
+  - L1031 Enter with a thumb held
+  - L1035 the thumb is held at
+  - L1039 Back with the thumb held keeps the rate its reading showed: the contribution is staged at
+  - L1043 the thumb is held at
+  - L1047 Enter with the thumb held founds the rate its reading showed: food assistance
+  - L1049 ...and the contribution Back kept:
+  - L1053 the figure shown with a thumb held
+  - L1055 step 2 opens on
+  - L1061 with the contribution's thumb held at
+  - L1063 ...and \"Off every wage\" has moved with the thumb, off the founding's
+  - L1067 Enter with the thumb held: the city's payslip loses
+  - L1073 the fence let down
+  - L1076 Enter goes on to step 2 and is still down
+  - L1079 with the window's fence let down, the next Enter is the page's own and starts the city: the page keeps no fence of its own
+  - L1107 More options is open
+  - L1115 New city opens the founding page on the Earth
+- **L1119 12. the founding globe: its ground follows the seed, a click picks only what is seen, + and - zoom**
+  - L1124 a seed typed on the Earth
+  - L1127 the globe's picture is drawn on the spot's own world, with the seed the page holds,
+  - L1131 a seed typed on the Earth repaints the ground close to the spot: the picture on show is drawn on the world of seed 123456789
+  - L1134 Random's spot is measured and Next is lit
+  - L1135 Random's new seed and spot are drawn too: the picture on show is the world of the seed
+  - L1139 a seed typed on a generated world
+  - L1142 the globe's picture is drawn on the spot's own world, with the seed the page holds,
+  - L1146 the page is on a generated world, and the globe still has its spot
+  - L1148 a seed typed on a generated world repaints the ground close to the spot: the picture on show is drawn on the world of seed 987654321
+  - L1154 a click left of the picture
+  - L1157 the globe is close,
+  - L1158 a click is made left of the picture
+  - L1159 a click left of the globe's picture picks nothing: the ground there is not on show, and the spot is the one it was
+  - L1161 a click is made inside the picture
+  - L1162 ...and a click inside it picks, as it did
+  - L1165 a click after the window grew
+  - L1168 the globe was still and a click was made in the turn it was made larger
+  - L1169 a click made after the window grew, before the picture is drawn again, lands on the ground the picture on show has there,
+  - L1175 the zoom buttons
+  - L1177 the main screen's globe has no zoom button: its picture is as it was
+  - L1179 the founding globe has a + and a - button
+  - L1180 ...with the tooltips main's had: \"Closer\" and \"Wider\"
+  - L1189 ...in the window and clear of the page's panels
+  - L1192 the main screen's globe has none again once the page is left
+  - L1195 zoom by the buttons
+  - L1198 the globe is wide enough that a button's step does not snap to whole plots,
+  - L1201 the + button zooms in: the scale is smaller
+  - L1204 the - button zooms out: back to the scale it had
+  - L1207 the + button zooms by two wheel notches: two notches of the wheel in give the scale it gave,
+  - L1210 the - button zooms by two wheel notches: two notches of the wheel out give the scale it gave,
+  - L1215 the - button stops where the wheel does, at the widest view:
+  - L1219 the + button stops where the wheel does, at the closest view:
+  - L1222 the - and + keys
+  - L1228 the buttons zoom in and out again,
+  - L1230 the globe has the focus
+  - L1232 the + key, the globe focused, zooms in as the + button does
+  - L1234 the - key, the globe focused, zooms out as the - button does
+  - L1236 the = key, which is + without shift, zooms in
+  - L1238 the numpad's - zooms out
+  - L1240 the numpad's + zooms in
+  - L1244 the + key with the page's button focused zooms in as well
+  - L1246 ...and the - key zooms out
+  - L1250 the - and = keys zoom nothing while a name is being typed
+  - L1270 fixture:
+  - L1279 New city opens the founding page
+  - L1280 the Earth's data is here and the page stands on it
+  - L1282 Random picks a spot and its card is measured, so Next is lit
+  - L1289 Next opens step 2
+  - L1300 New city opens the founding page
+  - L1301 the Earth's lookup has answered
+  - L1304 the page stands on a generated world
+  - L1311 Next is lit on the generated world with its choices made
+  - L1313 Next opens step 2
+  - L1319 Start dives into the spot and the city opens on its map
 
 ## OrderBookCheck.java - 101 labelled assertions
 

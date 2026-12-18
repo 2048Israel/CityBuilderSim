@@ -25,7 +25,7 @@
 
 **Uses:** [Palette](Palette.md) (1)
 
-**Used by (2):** [FoundingScreen](FoundingScreen.md), [MoneySignCheck](MoneySignCheck.md)
+**Used by (3):** [CurrencyTable](CurrencyTable.md), [FoundingScreen](FoundingScreen.md), [MoneySignCheck](MoneySignCheck.md)
 
 ## Constants
 
