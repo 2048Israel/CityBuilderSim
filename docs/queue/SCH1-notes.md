@@ -1255,3 +1255,11 @@ The box scratch directories were `/home/jerus/cbs/scratch/SCH1-profile.kaBBX5` a
 The third dry stopped at the merge of `400b775ee` with `1c0ecd9af`, before any harness ran (`/home/jerus/cbs/runs/cbs-gate-SCH1-2gmh9Orv`). The merge keeps GLB1-B's two steps on the globe, its None, Lean and Generous starting policies, and its button and keyboard navigation. SCH1 removes the equipment choice from both layouts of More options. The shared player founding path starts Earth and generated cities with 1900 equipment. The engine still supports all-fitted cities and their saves.
 
 OpeningPoliciesCheck opens More options to look for the retired controls and founds 1900 cities through both Enter and Start the city. Its generated-city comparisons use an independently constructed 1900 founding and retain the gold case. The fast build compiled with zero firm Stale findings. OpeningPoliciesCheck, FirstHourCheck, NewGameCheck, FoundingSchoolsCheck, UiSteadyCheck and PanelPagesCheck all passed on the gate box (375 seconds). All four display harnesses ran under Monocle. The logs are in `target/SCH1-GLB1-B/checks`.
+
+## December 18 — currency reform and the opening invoice
+
+The fourth dry on `b8d5484f7` against `1c0ecd9af` reported one new failure in MoneyReformCheck section 15. Its inventory lacked the call from EquipmentFit to `Game.openingFitInvoices(long)`, introduced in `f0325c189`. The dry is kept at `/home/jerus/cbs/runs/cbs-gate-SCH1-BxUR6QXh`.
+
+The inventory now records that call as a read. EquipmentFit uses the callback within one decision to compare candidate fit totals in the city's current unit. Only those alternatives share the foreign crew terms. A new decision creates fresh terms. At settlement, the build gate checks the currency epochs and reprices the order before money moves.
+
+The fast build compiled with zero firm Stale findings. MoneyReformCheck, MoneyWordsCheck and FitoutCheck all passed on the laptop while the box ran LND1-B (334 seconds). MoneyReformCheck found zero unpinned calls and proved all 1,225 reads free of money writes. Its pre-reform construction offers were refused with cash, debt and construction intact, and fresh offers built and fitted in the new unit. FitoutCheck confirmed the shared terms gave the same invoices as fresh calculations. Logs are in `target/SCH1-reform-pin/checks`.

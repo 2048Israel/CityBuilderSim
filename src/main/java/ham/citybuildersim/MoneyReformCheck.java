@@ -2521,6 +2521,8 @@ public class MoneyReformCheck {
             GapFunding.name(GapFunding.Way,int)java.lang.String GapFunding.overdraft(Game,double)GapFunding.Quote
             GapFunding.paper(Game,GapFunding.Way,double,int,Auction.Cap)GapFunding.Quote GapFunding.terms(GapFunding.Way)int[] GapFunding.termsInMonths(GapFunding.Way)int[]
             TreasuryFund.valueAfterToRaise(double)double
+            = read: fit alternatives are priced in the current unit, with foreign terms held for one decision. The next decision after a reform quotes in the new unit. The settlement gate checks the epochs and reprices before payment.
+            Game.openingFitInvoices(long)java.util.function.ToDoubleFunction
             = read: the construction and fitting quotes and their result records expose the terms and what was placed; their settlement has its own gate
             Bank.feesForNewBranches(long,long)double Game.buildersSalesRate()double Game.fittingSupplierRate(Good)double
             Game.BuildQuote.plan()FleetPlan Game.BuildQuote.unitsBeyondYard()double
