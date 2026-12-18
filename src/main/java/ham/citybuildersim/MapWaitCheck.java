@@ -1948,7 +1948,7 @@ public final class MapWaitCheck {
                 settled && !b.quickPicksPending() && b.quickPickButtonsShown() > 0);
         check("the first office draw, its reopening and the answered redraw read nothing of the Earth's file on FX", fxReads(gate) == 0);
 
-        // Finding 14b: while ONLY land-quick-picks is held, hovering a frontier square still completes on land-quote without waiting!
+        // Finding 14b: while QUICK_PICKS is busy with a pending quick-pick search, hovering a frontier square still completes on QUOTES (land-quote) without waiting!
         {
             long[] hov = frontierPlot(b, c.g.getCityLand(), c.g.getLandManager().getMarket());
             if (hov != null) {
@@ -1956,30 +1956,34 @@ public final class MapWaitCheck {
                 b.putPlot(hov[0], hov[1], (bounds[0] + bounds[2]) / 2, bounds[3] / 2);
                 b.settle(false);
                 Gate gIso = coldInputs(fixture, b);
-                gIso.hold((pos, t) -> t.getName().equals("land-quick-picks") || t.getName().equals(FX));
+                gIso.hold((pos, t) -> t.getName().equals(FX));
                 held[0] = gIso;
-                b.coldQuickPicks();
-                b.redrawOffice();
-                until(() -> gIso.stuck(1));
-                boolean stuckQp = gIso.stuck(1) && b.quickPicksPending();
-                b.hoverPlot(hov[0], hov[1]);
-                long deadline = System.currentTimeMillis() + 3_000;
-                boolean hoverDone = false;
-                while (System.currentTimeMillis() < deadline) {
-                    if (b.hoverVisible()) {
-                        List<String> hl = b.hoverLines();
-                        if (hl.stream().anyMatch(l -> l.contains("Click to add") && !l.contains("Pricing"))) {
-                            hoverDone = true;
-                            break;
+                Runnable releaseQp = b.holdQuickPicksWorker();
+                try {
+                    b.coldQuickPicks();
+                    b.redrawOffice();
+                    boolean qpWaiting = b.quickPicksPending();
+                    b.hoverPlot(hov[0], hov[1]);
+                    b.settle(false);
+                    long deadline = System.currentTimeMillis() + 4_000;
+                    boolean hoverDone = false;
+                    while (System.currentTimeMillis() < deadline) {
+                        if (b.hoverVisible()) {
+                            List<String> hl = b.hoverLines();
+                            if (hl.stream().anyMatch(l -> l.contains("Click to add")) && hl.stream().noneMatch(l -> l.contains("Pricing") || l.contains("Quoting"))) {
+                                hoverDone = true;
+                                break;
+                            }
                         }
+                        Thread.sleep(30);
                     }
-                    Thread.sleep(25);
+                    check("Finding 14: hover quote on land-quote completes while land-quick-picks is busy (waiting=" + qpWaiting
+                            + " hoverDone=" + hoverDone + " pending=" + b.quickPicksPending() + " lines=" + b.hoverLines() + ")",
+                            qpWaiting && hoverDone && b.quickPicksPending() && fxReads(gIso) == 0);
+                    b.exitPointer();
+                } finally {
+                    releaseQp.run();
                 }
-                check("Finding 14: hover quote on land-quote completes while land-quick-picks is held (stuck=" + stuckQp
-                        + " hoverDone=" + hoverDone + " pending=" + b.quickPicksPending() + " lines=" + b.hoverLines() + ")",
-                        stuckQp && hoverDone && b.quickPicksPending());
-                b.exitPointer();
-                gIso.letGo();
                 b.settleQuickPicks();
             }
         }

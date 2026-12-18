@@ -840,6 +840,18 @@ public final class MapWaitBench {
         });
     }
 
+    /** (LND1-B) Occupies the dedicated quick-picks worker until the returned Runnable is called (proves hover on QUOTES is not blocked; REV-LND1-B #14). */
+    public Runnable holdQuickPicksWorker() throws Exception {
+        java.util.concurrent.CountDownLatch entered = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+        MapView.QUICK_PICKS.execute(() -> {
+            entered.countDown();
+            try { release.await(15, TimeUnit.SECONDS); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); }
+        });
+        if (!entered.await(5, TimeUnit.SECONDS)) throw new AssertionError("QUICK_PICKS worker did not start");
+        return release::countDown;
+    }
+
     /** (LND1-B) Runs an action on the FX thread and redraws the Land office panel cleanly. */
     public void onFx(Runnable r) throws Exception {
         fx(() -> { r.run(); return null; });
