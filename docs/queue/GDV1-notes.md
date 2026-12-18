@@ -24,3 +24,27 @@ The report is `docs/studies/GDV1.md`.
   monthly log change is ~100%; exports' 13.5%, at 168% of GDP. The desk's guess (inventories) is
   wrong: inventories' contribution sd is 5% of GDP but uncorrelated with GDP's swing.
 - **Real figures** by a helper: `target/gdv1/real/real.md` (scripts and raw downloads beside it).
+- **By sector** (`target/gdv1/sectors.py`, `sectors-main.txt`): the Construction sector's own exports
+  ("Work sold abroad", FC2: the builders' spare points sold abroad, `Construction.sellPointsAbroad()`,
+  settled by `Game.settleForeignCrews()`) are ~10% of GDP with an sd of log change of ~560% and 0.60
+  of GDP growth's variance in years 11-50 (0.81 in years 4-10). Seed 0: ~330 a month when nothing is
+  built at home, 0 in every month a home site runs, ~30 in months 326-330. Manufacturing's gross
+  exports and imports swing together and net out (0.02).
+- **The mechanism, traced by a helper (Explore, file:line in its report, kept here):**
+  1. The price of a point sold abroad is the exchange rate times the founding cost per point of
+     whatever has points owed on site, or of the whole standing city when nothing is on site
+     (`BuildingManager.exportPriceOf` ~7476, the base ~283-313; `BuildersShort` ~188). A road or a
+     water plant costs ~1 a point, a house 26.6: the same crews' month sells for ~12x less when a small
+     site is open at home. Pricing, not activity.
+  2. The knee: while the home queue holds more than 9 months of work at full staffing, the price is 0
+     and nothing is sold (`BuildersShort` ~47-65). A burst order passes it at once, so the sale stops
+     even in a month with 109 of home work.
+  3. Home work is booked as work put in place (revenue recognised as points are applied,
+     `Construction` ~510-521; `Game` ~17451), as agencies book it. The orders really come in bursts:
+     in the played city the auto-builder (on in LongPlaytest only, `startAutomaticWorks`; off for a
+     player by default, `AutoBuilder` ~222) orders a service when the stock falls under a 15% margin,
+     sized to open within 12 months, and businesses order their own. Past ~20 months queued the work
+     goes to foreign crews (imports), which offsets much of a big burst.
+- **What a player sees monthly:** History's "GDP (month)" trace, the Economy page's "this month",
+  Summary's "Monthly GDP", the time-skip report's "Monthly GDP" change. The strip, History's
+  "GDP (yr)" and the Economy page's trend are twelve-month figures.
