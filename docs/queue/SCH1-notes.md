@@ -1206,3 +1206,46 @@ On the exact main control, nine of the ten harnesses passed on the laptop. Coppe
 ### For the manual
 
 The schooling and jobs description above still applies. No additional player instructions are needed for these repairs.
+
+## December 18 — the cost of the played month
+
+The second whole-suite dry, `/home/jerus/cbs/runs/cbs-gate-SCH1-c6dAqRWV`, tested `e925e7308` against `0bbeb54d5`. All 75 lines from the first dry passed. The suite had only recorded reds and stopped on cost. Months 2000–2399 took 15.47 yardsticks against RLY1's 13.01 raw or 12.98 at the dry's load, a rise of 2.49 yardsticks (+19.2%). The two CPU readings were 90.5 and 76.6 ms. The final cities had 3,849,646 and 3,583,081 people respectively.
+
+### What grew
+
+We played the stock LongPlaytest, same seed, player and data files on the gate box, with main at `30c9ce6f6` and SCH1 at `58e9425d8`. Main's intervening records and SCH1's last notes commit left the respective model sources identical to the dry. First we used MKT1's 3 ms JFR sampler inside the model thread's 400 timed months. We then reversed the build order and used direct CPU clocks and operation counters with JFR off. Both pairs reproduced the gate populations and home-market row counts.
+
+Across the timed window, mean opening population grew 5.7%, from 2,304,904 to 2,436,755. Sale cohorts grew from 584 to 721, while standing buildings fell from 298,206 to 230,320. The home market considered 787 versus 1,128 search rows per month against 34.8 versus 51.3 offer groups. It actually tested affordability 13,624 versus 28,579 times and evaluated 17,874 versus 33,354 down-payment tiers. This is the additional work of matching buyers to available homes.
+
+The JFR samples also found repeated work. Orders reread the same Construction Depot wage basis while pricing successive building types. Alternate fits for one order recalculated current foreign construction terms. A staffing evaluation looked up the same withheld posts for its total and for its job breakdown. In rental clearing, each demand cell and each home class scanned the lease book for its own rows.
+
+### Exact cost repairs
+
+- A single weighted construction price now reads the founding and current depot wage basis once. Each fit keeps its own price, site, points, stock and supplier calculation. Within an unchanged fitting decision, candidate orders share the standing foreign terms. Nine numeric comparisons in the mixed fixture matched bit for bit. Wage reads fell from 69 to 10 on the standing case and from 42 to 10 on the mixed queue. In FitoutCheck both basket invoices and the total match the fresh calculation, with eight sites-output reads against thirteen.
+- Each staffing evaluation reads the withheld-post vector once. Grid rounding, the idle-builder deduction and the exclusion of the sector's own sites retain their order. A mixed fixture with withheld posts made 169 offered-share reads against 338 and kept every staffing value.
+- The rental summary and emergency doubling group leases by cell or home before summing. Each sum visits its matching leases in original encounter order and uses the same compensated sum. HousingChoiceCheck expands two census rows to fifty with the same four fractional leases. Source lease visits stay at eight, down from 208 in the old fifty-row case. Four actual late-city openings reduced 5,556,207 lease visits to 104,556 for the same rental outcomes.
+
+| Gate-box rolling run, 400 months | RLY1 | SCH1 before | SCH1 with all three repairs |
+| --- | ---: | ---: | ---: |
+| Model-thread CPU per month, ms | 77.549 | 91.941 | 74.247 |
+| Yardstick, ms | 5.988 | 5.918 | 5.449 |
+| Raw yardsticks per month | 12.951 | 15.537 | 13.625 |
+| Home-market CPU per month, ms | 11.428 | 21.512 | 19.218 |
+
+At the repaired run's measured load, main cost 12.565 yardsticks and the previous SCH1 code cost 15.132. The repair therefore saves 1.507 yardsticks (10.0%) on SCH1's own city at runtime commit `76f94d514`. The remaining increase over main is 1.060 yardsticks (8.4%). The home market accounts for 1.675 measured yardsticks of additional work. Its CPU per affordability check fell from 839 to 672 ns, and per evaluated down-payment tier from 639 to 576 ns. The rest of the month is 0.615 yardsticks cheaper in aggregate. These are measured phase costs including the purchases that close. The elapsed gate timings also depend on concurrent box load.
+
+### How much the larger city explains
+
+At the final load, the main home market took 1.852 yardsticks. A buyer reached an eligible offer 147,354 times per month on main and 269,579 times in SCH1. At main's cost per reached offer, the extra volume accounts for 1.536 yardsticks per month (`1.852 × (269579 / 147354 − 1)`). The estimate from evaluated down-payment tiers is 1.604. Both estimate the same phase. The ship file uses 1.54. The direct clock puts the whole phase increase at 1.675. Public works still costs 0.410 more and private investment 0.154 more, while the map including sidings costs 1.215 less. Before repairs the disjoint JFR samples attributed +1.617 of the dry's 2.49 yardsticks to home sales, +0.883 to public works, +0.572 to investment, +0.450 to demographics, +0.202 to household accounts and −1.372 to the map. Sampling guided the repairs. The final costs come from direct clocks.
+
+As a separate control, both executables played one month from each other's native opening cities at months 2025, 2125, 2225 and 2325. We ran 192 measured months in ABBA build order, six repetitions per opening per process, with a common 6.393 ms yardstick. RLY1 used 38.067 yardsticks on its own openings and 43.910 on SCH1's. The repaired executable used 36.107 on RLY1's openings and 38.537 on SCH1's. Averaging both ways of changing one factor gives +4.136 for city state and −3.667 for executable and rules. Home sales alone split +1.816 for the city and −0.295 for the executable. One-month timings include work to rebuild the map on load. The city effect ranged from −1.049 to +15.061 across the four openings. The uninterrupted 400 months supply the ship figures.
+
+### City and checks
+
+Eight complete played-city CSVs (bank, bonds, borrowing, building, housing, labour, month and population) matched byte for byte before and after the repairs. Across all 400 measured months the state and work counters agreed except for the withheld-post reads intentionally removed. The five native maps at months 1995, 2025, 2125, 2225 and 2325 matched byte for byte. Data and history at those five checkpoints matched field for field apart from the separately founded cities' save timestamps, publication tokens and city/timeline IDs.
+
+The four same-opening rental replays also matched on rental, cash, audit, history and map results. An early digest-only pass discarded its original files, so the cause of its four differing city digests cannot be recovered. The repeat kept complete before, after and repeated-before saves from the same inputs. Every model number and ordered array matched. Only the save timestamp, pair token and timeline ID differed in values. JSON object member order can also vary between controls.
+
+At `be8cb8864`, `batch-check.sh --fast` compiled and reported zero firm Stale findings. The gate box ran 20 named harnesses in 319 seconds. Eighteen passed, including LongPlaytest, both new regression cases, FleetOrderSweepCheck, HeldQuotesCheck, MonetaryCheck and SaveFileCheck. HousingDoorCheck's bank-capital trim fixture and Village1900Check's rent comparison reproduced their recorded reds. The uninstrumented LongPlaytest in that group measured 13.75 yardsticks, 5.7% over matched RLY1. The stock cost judge read both ship measurements against a scratch copy of the ledger. The cost repairs require a fresh whole-suite dry.
+
+The box scratch directories were `/home/jerus/cbs/scratch/SCH1-profile.kaBBX5` and `/home/jerus/cbs/scratch/SCH1-timing.DF02wP`. Their profiles, driver, data hashes and phase tables are collected under `target/SCH1-cost-final/box` and `timing`. The native comparisons are under `timing/canonical-full` and `rental-fix/target/gate-replay-other/evidence`. The final named suite and logs are under `target/SCH1-cost-final/verify/named-checks`.
