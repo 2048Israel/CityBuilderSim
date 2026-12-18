@@ -1,6 +1,6 @@
 # MenuGlobe.java - 924 lines · 56 methods · 13 constants · interface
 
-`ham/citybuildersim/ui/MenuGlobe.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/MenuGlobe.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > The title screen's Earth. The founding camera, the map's own texture and one
 > button for each city, projected through the very frame on show.

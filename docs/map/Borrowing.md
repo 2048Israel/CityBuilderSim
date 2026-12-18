@@ -1,6 +1,6 @@
 # Borrowing.java - 451 lines · 38 methods · 7 constants · model
 
-`ham/citybuildersim/Borrowing.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Borrowing.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > What the city may borrow, what it is quoted, what the quote does to the city, and the one door that books it: the model behind the
 > borrow screen's page and its ticket.

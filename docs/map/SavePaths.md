@@ -1,6 +1,6 @@
 # SavePaths.java - 79 lines · 6 methods · 0 constants · model
 
-`ham/citybuildersim/SavePaths.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SavePaths.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > Physical save paths, including absent targets beneath real parents.
 

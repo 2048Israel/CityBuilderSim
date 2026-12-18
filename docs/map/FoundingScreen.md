@@ -1,6 +1,6 @@
 # FoundingScreen.java - 1,648 lines · 97 methods · 16 constants · interface
 
-`ham/citybuildersim/ui/FoundingScreen.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/FoundingScreen.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > Found a city: two steps in a panel at the left of the menu's globe - where, its name and its money; then its starting policies - and the
 > dive into the spot that founds it.

@@ -1,10 +1,10 @@
-# gate of Merge batch/SVS1: save safety before the launch (Jerus, 2026-12-12 18:2x, desk chat: "And yes move them from parked to list"): DS-SAVE findings 2, 3, 5, 6, 7 and 8 (two writers on one slot, a city of two dates after a crash, a failed retry eating the good backup, quit dropping the latest play, one autosave for every city, a broken month becoming the autosave); right after SAVE1, on the same files, 0.9.352
-# date: 2026-12-17
+# gate of Merge batch/RLY1: the railway sidings' slowdown (Jerus, 2026-12-17 14:44, desk chat, on 0.9.351's note: "Yes fix railway slowdown"; his own, no place taken): the time in CityRuns.laySidings grows faster than the sidings asked for (MKT1's gate: Game.reconcileMap from 5.76% to 20.39% of the month); measure, make the map's cost grow no faster than the city, exact if it can be, 0.9.353
+# date: 2026-12-18
 # earth-2.bin: named
-# selection: the whole suite - the simulation: Game.java, GameFiles.java, HistoryInstallFailure.java, +4 more
+# selection: the whole suite - the simulation: CityRuns.java
 # nightly: 2026-12-16 03:09 0.9.344 60c11b625 4,000 months: OK in 926 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 0 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-16-60c11b625-orgkRbBR
-# suite: 314 harnesses run in 2329s: 303 passed, 11 failed
-# cost: on box: month 14.37 yardsticks (main 14.13, +1.7%), +1.8% at matched load (main scaled to 14.12, the yardstick 6.18 ms against 6.20), 88.8 ms (main 87.6, +1.4%), at 3583081 people, 25 sectors, 368 home-market rows; 312 harnesses, 31.6 s a harness (main 31.4, +0.6%), 9851 s summed, 2329 s wall
+# suite: 316 harnesses run in 2138s: 305 passed, 11 failed
+# cost: on box: month 13.01 yardsticks (main 14.37, -9.5%), -8.1% at matched load (main scaled to 14.15, the yardstick 5.89 ms against 6.18), 76.6 ms (main 88.8, -13.7%), at 3583081 people, 25 sectors, 368 home-market rows; 312 harnesses, 31.4 s a harness (main 31.6, -0.6%), 9789 s summed, 2138 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED

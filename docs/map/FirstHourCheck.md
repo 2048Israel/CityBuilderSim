@@ -1,6 +1,6 @@
 # FirstHourCheck.java - 3,041 lines · 109 methods · 50 constants · harnesses
 
-`ham/citybuildersim/FirstHourCheck.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FirstHourCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the
 > founding's second step (the starting policies), the advice box's next step, and the tutorial: its offer at a founding,

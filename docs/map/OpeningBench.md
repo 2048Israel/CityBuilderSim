@@ -1,6 +1,6 @@
 # OpeningBench.java - 941 lines · 146 methods · 5 constants · interface
 
-`ham/citybuildersim/ui/OpeningBench.java` - generated 2026-12-17 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/OpeningBench.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
 > The real window from its main menu, for OpeningPoliciesCheck (FO2, restated for GLB1-B): a city founded the way a player founds one - New
 > city on the main screen, the spot, Next, the starting policies, Start - and the founding page's two steps read and pressed as a player meets them.
