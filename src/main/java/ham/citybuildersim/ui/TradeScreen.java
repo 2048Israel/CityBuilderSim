@@ -1016,11 +1016,11 @@ final class TradeScreen {
         double thin = ForeignAccounts.THIN_COVER / COVER_SCALE, comfortable = ForeignAccounts.COMFORTABLE_COVER / COVER_SCALE;
         double w = ForeignAccounts.PARITY_WATCH / PARITY_SCALE, f = ForeignAccounts.PARITY_FAR / PARITY_SCALE;
         GridPane trio = equalColumns(3, Palette.GAP);
-        trio.add(Kept.scope("cover", () -> gaugeColumn("IMPORT COVER", cover, new double[] {thin, comfortable, 1},
+        trio.add(Kept.scope("cover", () -> gaugeColumn("IMPORT COVER", COVER_LIMITS, cover, new double[] {thin, comfortable, 1},
                 new String[] {Palette.BAD, Palette.WARN, Palette.GOOD}, COVER_INFO, () -> open(VAULT, COVER))), 0, 0);
-        trio.add(Kept.scope("backing", () -> gaugeColumn("FOREIGN DEPOSIT COVER", backing, new double[] {CapitalFlows.PANIC_BACKING / 2, .5, 1},
+        trio.add(Kept.scope("backing", () -> gaugeColumn("FOREIGN DEPOSIT COVER", BACKING_LIMIT, backing, new double[] {CapitalFlows.PANIC_BACKING / 2, .5, 1},
                 new String[] {Palette.BAD, Palette.WARN, Palette.GOOD}, BACKING_INFO, () -> open(VAULT, LEAVE))), 1, 0);
-        trio.add(Kept.scope("parity", () -> gaugeColumn("FROM PARITY", parity, new double[] {w, f, 1},
+        trio.add(Kept.scope("parity", () -> gaugeColumn("FROM PARITY", PARITY_LIMITS, parity, new double[] {w, f, 1},
                 new String[] {Palette.TEXT_SPENT, Palette.WARN, Palette.BAD}, PARITY_INFO, () -> open(VAULT, RATE_CARD))), 2, 0);
         VBox c = Kept.column(10, top, trio);
         c.setMaxWidth(Double.MAX_VALUE);
@@ -1040,11 +1040,10 @@ final class TradeScreen {
         return info;
     }
 
-    /** Each gauge keeps its reading, active warnings and the city's mark on the band. */
-    private VBox gaugeColumn(String name, Gauge g, double[] edges, String[] tones, String info, Runnable go) {
+    /** Each gauge keeps its reading, warning, thresholds and the city's mark on the band. */
+    private VBox gaugeColumn(String name, String limits, Gauge g, double[] edges, String[] tones, String info, Runnable go) {
         String ink = g.muted() ? Palette.TEXT_SPENT : g.chipTone() == null || Palette.TEXT_MUTED.equals(g.chipTone()) ? Palette.TEXT_HEAD : g.chipTone();
-        boolean warn = Palette.BAD.equals(ink) || Palette.WARN.equals(ink);
-        Label k = wordsIn(warn ? name + g.status() : name, Palette.words(Palette.SIZE_CAPTION, warn ? ink : Palette.TEXT_LABEL));
+        Label k = wordsIn(g.heading(name, limits), Palette.words(Palette.SIZE_CAPTION, g.warning() ? ink : Palette.TEXT_LABEL));
         Label v = wordsIn(g.reading(), BuildScreen.figureAt(Palette.SIZE_HEADING + 2, ink));
         Node bar = bandTrack(g.at(), edges, tones, null, 0, 8, g.muted());
         VBox col = Kept.column(4, k, v, bar);
@@ -1240,7 +1239,7 @@ final class TradeScreen {
         VBox c = page && all.isEmpty() ? card(head) : doorCard(() -> open(GOODS), head);
         if (narrow && !fx.isMonthCounted()) c.getChildren().add(Kept.scope("hint", () -> muted(hint)));
         if (all.isEmpty()) {
-            c.getChildren().add(Kept.scope("nothing", () -> line("No transactions abroad", NOTHING_CROSSED)));
+            c.getChildren().add(Kept.scope("nothing", () -> emptyTrade(fx.isMonthCounted())));
             return c;
         }
         List<GoodRow> top = all.subList(0, Math.min(shown, all.size()));
@@ -1268,6 +1267,11 @@ final class TradeScreen {
 
     /** WHAT WE TRADE's (i). */
     static final String TRADE_INFO = "Imports and exports from company accounts. Includes services.";
+
+    /** Empty goods and services rows say nothing about the financial account. */
+    static Label emptyTrade(boolean counted) {
+        return words(counted ? "No imports or exports" : "No imports or exports recorded yet", Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL);
+    }
 
     /** The empty month's whole (the spec's M2). */
     static final String NOTHING_CROSSED = "No trade, borrowing or repayments abroad this month.";
@@ -1448,7 +1452,14 @@ final class TradeScreen {
      */
     record Gauge(String reading, String chip, String chipTone, double at, boolean muted) {
         String status() { return chip == null ? "" : " · " + chip; }
+        boolean warning() { return !muted && (Palette.BAD.equals(chipTone) || Palette.WARN.equals(chipTone)); }
+        String heading(String name, String limits) { return name + (warning() ? status() : "") + "\n" + limits; }
     }
+
+    /** The thresholds on each shock card, in the order of the coloured bands. */
+    static final String COVER_LIMITS = String.format("Limits %.0f, %.0f months", ForeignAccounts.THIN_COVER, ForeignAccounts.COMFORTABLE_COVER);
+    static final String BACKING_LIMIT = String.format("Run risk <%.0f%%", CapitalFlows.PANIC_BACKING * 100);
+    static final String PARITY_LIMITS = String.format("Limits %.0f%%, %.0f%%", ForeignAccounts.PARITY_WATCH * 100, ForeignAccounts.PARITY_FAR * 100);
 
     /** Import cover on 0 to 12 months: red under THIN_COVER "crisis pricing", amber under COMFORTABLE_COVER "thin", green "comfortable" (pure). */
     Gauge cover() {
@@ -1804,9 +1815,9 @@ final class TradeScreen {
         List<Segment> under = List.of(
                 seg(shares, Palette.BUSINESS_LIGHT, "Local shares held abroad\n" + dFull(shares)),
                 seg(bonds, Palette.BUSINESS_DARK, "the businesses' bonds the world holds, at face\n" + dFull(bonds)),
-                seg(parked, sand, "foreign money parked in the bank\n" + dFull(parked)),
-                seg(owed, Palette.MONEY_DARK, "City debt in US$\n" + dFull(owed)),
-                seg(wholesale, Palette.RAMP_REST, "Local wholesale bank debt\n" + dFull(wholesale)));
+                seg(parked, sand, FOREIGN_DEPOSITS + "\n" + dFull(parked)),
+                seg(owed, Palette.MONEY_DARK, CITY_DEBT + "\n" + dFull(owed)),
+                seg(wholesale, Palette.RAMP_REST, WHOLESALE_DEBT + "\n" + dFull(wholesale)));
         double scale = Math.max(abroad, here);
         VBox c = card(cardHead(Icons.TRADE, Palette.MONEY, "FOREIGN ASSETS AND LIABILITIES",
                 HOLDINGS_INFO, null));
@@ -1825,9 +1836,9 @@ final class TradeScreen {
             keyIf(lines, fx.getReserves(), Palette.MONEY, "the vault", d(fx.getReserves()) + " · " + usd(mr().shownUsd(fx.getReservesUsd())));
             keyIf(lines, shares, Palette.BUSINESS_LIGHT, "the city's shares", d(shares));
             keyIf(lines, bonds, Palette.BUSINESS_DARK, "Corporate bonds", d(bonds));
-            keyIf(lines, wholesale, Palette.RAMP_REST, "bank wholesale debt", d(wholesale));
-            keyIf(lines, parked, sand, "Foreign deposits", d(parked));
-            keyIf(lines, owed, Palette.MONEY_DARK, "City debt in US$", d(owed) + " · " + usd(mr().shownUsd(fx.getForeignDebtUsd())));
+            keyIf(lines, wholesale, Palette.RAMP_REST, WHOLESALE_DEBT, d(wholesale));
+            keyIf(lines, parked, sand, FOREIGN_DEPOSITS, d(parked));
+            keyIf(lines, owed, Palette.MONEY_DARK, CITY_DEBT, d(owed) + " · " + usd(mr().shownUsd(fx.getForeignDebtUsd())));
             c.getChildren().add(lines);
             return c;
         }
@@ -1839,9 +1850,9 @@ final class TradeScreen {
         VBox right = Kept.column(4,
                 keyLine(Palette.BUSINESS_LIGHT, "the city's shares", d(shares)),
                 keyLine(Palette.BUSINESS_DARK, "Corporate bonds", d(bonds)),
-                keyLine(Palette.RAMP_REST, "bank wholesale debt", d(wholesale)),
-                keyLine(sand, "Foreign deposits", d(parked)),
-                keyLine(Palette.MONEY_DARK, "City debt in US$", d(owed) + " · " + usd(mr().shownUsd(fx.getForeignDebtUsd()))));
+                keyLine(Palette.RAMP_REST, WHOLESALE_DEBT, d(wholesale)),
+                keyLine(sand, FOREIGN_DEPOSITS, d(parked)),
+                keyLine(Palette.MONEY_DARK, CITY_DEBT, d(owed) + " · " + usd(mr().shownUsd(fx.getForeignDebtUsd()))));
         key.add(left, 0, 0);
         key.add(right, 1, 0);
         c.getChildren().add(key);
@@ -1922,8 +1933,7 @@ final class TradeScreen {
             }
             column.getChildren().add(statementLine("What it holds of them",
                     money(market.faceHeldByWorld()) + " of face", Palette.TEXT_HEAD));
-            column.getChildren().add(statementNote(
-                    "Foreign investors buy bonds when expected returns after losses exceed the world rate."));
+            column.getChildren().add(foreignBondOrders());
         }
 
         column.getChildren().add(statementHead("The two together"));
@@ -1961,6 +1971,12 @@ final class TradeScreen {
                     "Currency swaps affect reserves, outside the balance of payments."));
         }
         return column;
+    }
+
+    /** BondMarket.postWorld submits orders for part of the gap to the target, with no guarantee of a trade. */
+    static Label foreignBondOrders() {
+        return statementNote("Foreign investors bid below target holdings and offer to sell any excess. Their target is zero during a run"
+                + " or when yields after expected losses do not exceed the world rate plus the country risk premium.");
     }
 
     /* =====================================================================
@@ -2028,7 +2044,7 @@ final class TradeScreen {
         }
         List<GoodRow> rows = byBusiness ? businessRows(t) : goodRows(t);
         if (rows.isEmpty()) {
-            c.getChildren().add(Kept.scope("nothing crossed", () -> said("No transactions abroad", NOTHING_CROSSED)));
+            c.getChildren().add(Kept.scope("nothing crossed", () -> emptyTrade(fx.isMonthCounted())));
             return c;
         }
         boolean all = openLines.contains("goods:all");
@@ -2291,9 +2307,8 @@ final class TradeScreen {
             also.add(chipInfo(forgivenChip(fx.getForgiven(), d(Math.abs(fx.getForgiven()))), Palette.TEXT_LABEL, forgivenInfo(fx.getForgiven())));
         }
         if (fx.getRepudiated() > 0) {
-            also.add(chipInfo("walked away from " + d(fx.getRepudiated()), Palette.BAD,
-                    "What the city refused to pay abroad, since founding. It flatters every ratio for a year and costs "
-                            + "the city the window abroad for five."));
+            also.add(chipInfo(DEFAULTED_DEBT + " " + d(fx.getRepudiated()), Palette.BAD,
+                    "Debt ratios can look better for a year after default. Foreign borrowing is barred for five years."));
         }
         if (!also.isEmpty()) c.getChildren().add(Kept.scope("also", () -> chips(also.toArray(new Node[0]))));
         return c;
@@ -3832,17 +3847,15 @@ final class TradeScreen {
         // UX12: in the panel a line that is nothing is left out.
         boolean narrow = ui.narrowNow();
         if (!narrow || gross > 0) c.getChildren().add(Kept.scope("row:vault", () -> cardLine("in the vault", usd(mr().shownUsd(fx.getReservesUsd())) + " · " + d(gross), null)));
-        if (!narrow || debt > 0) c.getChildren().add(Kept.scope("row:paper", () -> cardLine("City debt in US$", d(debt) + (debt > 0 ? " · " + usd(mr().shownUsd(fx.getForeignDebtUsd())) : ""), null)));
-        if (!narrow || parked > 0) c.getChildren().add(Kept.scope("row:parked", () -> cardLine("Withdrawable foreign deposits", d(parked), null)));
-        if (!narrow || wholesale > 0) c.getChildren().add(Kept.scope("row:wholesale", () -> cardLine("Local wholesale bank debt", d(wholesale), null)));
+        if (!narrow || debt > 0) c.getChildren().add(Kept.scope("row:paper", () -> cardLine(CITY_DEBT, d(debt) + (debt > 0 ? " · " + usd(mr().shownUsd(fx.getForeignDebtUsd())) : ""), null)));
+        if (!narrow || parked > 0) c.getChildren().add(Kept.scope("row:parked", () -> cardLine(FOREIGN_DEPOSITS, d(parked), null)));
+        if (!narrow || wholesale > 0) c.getChildren().add(Kept.scope("row:wholesale", () -> cardLine(WHOLESALE_DEBT, d(wholesale), null)));
         if (!narrow || own != 0) c.getChildren().add(Kept.scope("row:own", () -> cardLine("Net reserves", d(own) + (own > 0 ? " · " + usd(mr().shownUsd(fx.toUsd(own))) : ""),
                 own < 0 ? Palette.BAD : null)));
         if (!narrow || Math.abs(fx.netForeignPosition()) >= Money.foldAt(NOTHING)) c.getChildren().add(Kept.scope("row:position", () -> cardLine("Treasury position", signedD(fx.netForeignPosition()), null,
-                "The vault less the dollar paper - the figure a country is judged on. A city with "
-                        + "deep reserves and deeper dollar debt is not rich, and the reserve line on its own says it is. "
-                        + "The parked money is not in it; the city's own, above, takes it off too.")));
+                ONE_POT_INFO)));
         if (fx.getRepudiated() > 0) {
-            c.getChildren().add(Kept.scope("row:repudiated", () -> cardLine("walked away from, since founding", d(fx.getRepudiated()), Palette.BAD)));
+            c.getChildren().add(Kept.scope("row:repudiated", () -> cardLine(DEFAULTED_DEBT + " since founding", d(fx.getRepudiated()), Palette.BAD)));
         }
         // UX22: what the vault is in, in a line of its own (VaultTable has each money where it holds more than the dollar).
         if (gross > 0) c.getChildren().add(Kept.scope("in", () -> muted(vault.applies()
@@ -3856,8 +3869,13 @@ final class TradeScreen {
         return c;
     }
 
-    /** WHOSE IT IS's (i) (the spec's R4, and B11: the method's name is out of it). */
-    static final String ONE_POT_INFO = "Reserves less foreign claims, including deposits available for immediate withdrawal.";
+    /** The city's foreign debt includes other currencies converted to US dollars at current cross rates. */
+    static final String CITY_DEBT = "City debt abroad", FOREIGN_DEPOSITS = "Withdrawable foreign deposits",
+            WHOLESALE_DEBT = "Local wholesale bank debt", DEFAULTED_DEBT = "Defaulted foreign debt";
+
+    /** ForeignAccounts.netForeignPosition and Game.getOwnReserves, respectively. */
+    static final String ONE_POT_INFO = "Treasury position is reserves less city debt abroad. "
+            + "Net reserves also deduct withdrawable foreign deposits and local wholesale bank debt.";
 
     /**
      * One bar of the vault with the claims against it eaten out of the left
@@ -3866,20 +3884,20 @@ final class TradeScreen {
      * run past the vault the bar is all claims and a mark says where the
      * vault ends.
      */
-    VBox claimBar(double gross, double debt, double parked, double wholesale, double own) {
+    static VBox claimBar(double gross, double debt, double parked, double wholesale, double own) {
         double scale = Math.max(gross, debt + parked + wholesale);
         if (!(scale > 0)) return Kept.column(0);
         String sand = Palette.CATEGORIES[4];
         List<Segment> parts = new ArrayList<>();
-        if (debt > 0) parts.add(seg(debt, Palette.MONEY_DARK, "City debt in US$\n" + dFull(debt)));
-        if (parked > 0) parts.add(seg(parked, sand, "parked here and free to leave\n" + dFull(parked)));
-        if (wholesale > 0) parts.add(seg(wholesale, Palette.RAMP_REST, "bank term wholesale debt\n" + dFull(wholesale)));
-        if (own > 0) parts.add(seg(own, Palette.MONEY, "the city's own\n" + dFull(own)));
-        List<Tick> ticks = List.of(new Tick(gross, Palette.TEXT_MAX, 2, "the vault ends here", "the vault ends here: " + dFull(gross)));
+        if (debt > 0) parts.add(seg(debt, Palette.MONEY_DARK, CITY_DEBT + "\n" + money(debt)));
+        if (parked > 0) parts.add(seg(parked, sand, FOREIGN_DEPOSITS + "\n" + money(parked)));
+        if (wholesale > 0) parts.add(seg(wholesale, Palette.RAMP_REST, WHOLESALE_DEBT + "\n" + money(wholesale)));
+        if (own > 0) parts.add(seg(own, Palette.MONEY, "Net reserves\n" + money(own)));
+        List<Tick> ticks = List.of(new Tick(gross, Palette.TEXT_MAX, 2, "Gross reserves", "Gross reserves " + money(gross)));
         VBox box = Kept.column(4, segmentBar(parts, scale, ticks, 0, 22),
-                keyRow(debt > 0 ? swatch(Palette.MONEY_DARK, "dollar paper") : null,
-                        parked > 0 ? swatch(sand, "parked money") : null,
-                        wholesale > 0 ? swatch(Palette.RAMP_REST, "bank wholesale") : null,
+                keyRow(debt > 0 ? swatch(Palette.MONEY_DARK, CITY_DEBT) : null,
+                        parked > 0 ? swatch(sand, FOREIGN_DEPOSITS) : null,
+                        wholesale > 0 ? swatch(Palette.RAMP_REST, WHOLESALE_DEBT) : null,
                         own > 0 ? swatch(Palette.MONEY, "Net reserves") : null));
         return box;
     }
@@ -4356,34 +4374,32 @@ final class TradeScreen {
         return c;
     }
 
-    /** The two claims, side by side (the spec's R5, under "details"), and what was walked away from (R6). */
+    /** Foreign claims by debtor and term (R5), and defaults since founding (R6). */
     Node claimsGrid() {
-        ForeignAccounts fx = ui.game.getForeignAccounts();
-        double debt = fx.getForeignDebt(), parked = ui.game.getCapitalFlows().getStock();
+        return claimsGrid(ui.game.getForeignAccounts(), ui.game.getCapitalFlows().getStock(), ui.game.getBank().getForeignWholesale());
+    }
+
+    static Node claimsGrid(ForeignAccounts fx, double parked, double wholesale) {
         VBox column = column();
-        column.getChildren().add(statementHead("The claims are not alike"));
-        GridPane t = grid(new double[] {160, 126, 130, 130}, rightAfterFirst(4));
-        gridHead(t, "", "amount", "when it is due", "whose claim");
-        t.add(gridCell("Dollar paper", Palette.TEXT_BODY, Palette.SIZE_CAPTION, false), 0, 1);
-        t.add(gridCell(money(debt), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true), 1, 1);
-        t.add(gridCell("on a maturity date", Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 2, 1);
-        t.add(gridCell("the treasury's", Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 3, 1);
-        t.add(gridCell("Parked money", Palette.TEXT_BODY, Palette.SIZE_CAPTION, false), 0, 2);
+        column.getChildren().add(statementHead("Foreign debt and deposits"));
+        GridPane t = grid(new double[] {214, 116, 110, 100}, rightAfterFirst(4));
+        gridHead(t, "", "Amount", "Due", "Debtor");
+        t.add(gridCell(CITY_DEBT, Palette.TEXT_BODY, Palette.SIZE_CAPTION, false), 0, 1);
+        t.add(gridCell(money(fx.getForeignDebt()), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true), 1, 1);
+        t.add(gridCell("At maturity", Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 2, 1);
+        t.add(gridCell("Treasury", Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 3, 1);
+        t.add(gridCell(FOREIGN_DEPOSITS, Palette.TEXT_BODY, Palette.SIZE_CAPTION, false), 0, 2);
         t.add(gridCell(money(parked), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true), 1, 2);
-        t.add(gridCell("whenever it likes", Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 2, 2);
-        t.add(gridCell("the bank's", Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 3, 2);
-        double wholesale = ui.game.getBank().getForeignWholesale();
-        t.add(gridCell("Wholesale funds", Palette.TEXT_BODY, Palette.SIZE_CAPTION, false), 0, 3);
+        t.add(gridCell("On demand", Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 2, 2);
+        t.add(gridCell("Bank", Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 3, 2);
+        t.add(gridCell(WHOLESALE_DEBT, Palette.TEXT_BODY, Palette.SIZE_CAPTION, false), 0, 3);
         t.add(gridCell(money(wholesale), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true), 1, 3);
-        t.add(gridCell("one-year term", Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 2, 3);
-        t.add(gridCell("the bank's, local money", Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 3, 3);
+        t.add(gridCell("One-year term", Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 2, 3);
+        t.add(gridCell("Bank", Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 3, 3);
         column.getChildren().add(t);
-        column.getChildren().add(statementNote("Net reserves also deduct withdrawable deposits."));
+        column.getChildren().add(statementNote(ONE_POT_INFO));
         if (fx.getRepudiated() > 0) {
-            Kept.scope("walked away", () -> {
-                column.getChildren().add(statementHead("Defaulted debt"));
-                column.getChildren().add(statementLine("Repudiated", moneyFull(fx.getRepudiated()), Palette.BAD));
-            });
+            column.getChildren().add(statementLine(DEFAULTED_DEBT + " since founding", moneyFull(fx.getRepudiated()), Palette.BAD));
         }
         return column;
     }

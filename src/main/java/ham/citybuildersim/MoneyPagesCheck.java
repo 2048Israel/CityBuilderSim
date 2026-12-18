@@ -2965,6 +2965,10 @@ public class MoneyPagesCheck {
                 String fold = w[2].replace("#", n);
                 check("...it opens the page wide" + (fold.isEmpty() ? "" : ", its table on show"), shut && opened && (fold.isEmpty() || words.stream().anyMatch(x -> x.startsWith(fold))),
                         words.stream().filter(x -> x.startsWith("details")).toList().toString());
+                if (w[1].equals("Reserve coverage"))
+                    check("WRD1-C 24 the open reserve table shows all three claims and the deductions", words.containsAll(List.of("City debt abroad",
+                            "Withdrawable foreign deposits", "Local wholesale bank debt",
+                            "Treasury position is reserves less city debt abroad. Net reserves also deduct withdrawable foreign deposits and local wholesale bank debt.")), words.toString());
                 if (page.equals("bank/Lending"))
                     check("pricing assumptions stay visible beside the quote table", words.contains("Prime term")
                             && words.contains(Bank.PRIME_TERM_MONTHS + " months") && words.contains("Loss given default")
@@ -3026,7 +3030,11 @@ public class MoneyPagesCheck {
         });
         b.open(MoneyBench.RESERVES);
         check("fixture: the vault holds something and money is parked against it", fx.getReserves() > 0 && hot.getStock() > 0);
-        check("the parked money has its line", b.words().contains("Withdrawable foreign deposits"));
+        List<String> claims = b.words();
+        check("WRD1-C 24 withdrawable deposits have a key and a row", java.util.Collections.frequency(claims, "Withdrawable foreign deposits") == 2, claims.toString());
+        int net = claims.lastIndexOf("Net reserves");
+        check("WRD1-C 24 the reserve card shows the city's net reserves", net >= 0 && net + 1 < claims.size()
+                && claims.get(net + 1).startsWith(b.tradeD(g.getOwnReserves())), claims.toString());
         List<javafx.scene.Node> own = b.nodesOf("Treasury position");
         change(() -> hot.setStockForTest(0));
         check("...and none when there is none", !b.words().contains("Withdrawable foreign deposits"));
@@ -3037,6 +3045,8 @@ public class MoneyPagesCheck {
         int k = ForeignAccounts.moneyIndex("CHF");
         check("fixture: the city owes francs (" + owes + ") and holds none (it said \"" + said + "\")", owes > 0 && fx.getHolding(k) == 0);
         b.open(MoneyBench.RESERVES);
+        check("WRD1-C 24 the key and row include franc debt in city debt abroad", fx.getForeignDebt() > 0
+                && java.util.Collections.frequency(b.words(), "City debt abroad") == 2, b.words().toString());
         check("the vault's card in the panel says what is owed in a money it has none of", b.words().stream().anyMatch(w -> w.startsWith("Debt in currencies with no reserves")), b.words().toString());
         change(() -> vault(0));
         check("fixture: the vault is empty", fx.getReserves() == 0);
@@ -3054,7 +3064,21 @@ public class MoneyPagesCheck {
     /** A button of the floor card pressed where the form has it: docked beside the panel, or in the wide page's column. */
     static boolean floor(String starts) throws Exception { return b.pressFloor(starts); }
 
+    /** The labels on each shock card, independent of the explanatory tooltip and the other gauges on the vault page. */
+    static void shockLimits(List<String> words, String page) {
+        check("WRD1-C 5 the import warning and both limits are on " + page, words.contains(String.format(
+                "IMPORT COVER · crisis pricing\nLimits %.0f, %.0f months", ForeignAccounts.THIN_COVER, ForeignAccounts.COMFORTABLE_COVER)), words.toString());
+        String run = String.format("\nRun risk <%.0f%%", CapitalFlows.PANIC_BACKING * 100);
+        check("WRD1-C 5 the run limit is on " + page, words.stream().anyMatch(w -> w.startsWith("FOREIGN DEPOSIT COVER") && w.endsWith(run)), words.toString());
+        String parity = String.format("\nLimits %.0f%%, %.0f%%", ForeignAccounts.PARITY_WATCH * 100, ForeignAccounts.PARITY_FAR * 100);
+        check("WRD1-C 5 both parity limits are on " + page, words.stream().anyMatch(w -> w.startsWith("FROM PARITY") && w.endsWith(parity)), words.toString());
+    }
+
     static void tradeOverviewAndVault() throws Exception {
+        FollowBench.fx(() -> {
+            MoneyBench.tradeReadings(MoneyPagesCheck::check);
+            return null;
+        });
         found(MONTHS);
         ForeignAccounts fx = g.getForeignAccounts();
         CapitalFlows hot = g.getCapitalFlows();
@@ -3076,6 +3100,7 @@ public class MoneyPagesCheck {
             b.open("trade/Overview");
             if (wide) b.wide();
             List<String[]> gauges = b.gauges();
+            shockLimits(b.words(), "the Overview" + form);
             int cover = ForeignAccounts.coverLevel(fx.importCover());
             check("the cover gauge is red under " + ForeignAccounts.THIN_COVER + " months, as the model's coverLevel reads it" + form,
                     cover == 2 && MoneyBench.BAD.equals(gauges.get(0)[2]) && b.words().contains(gauges.get(0)[0]), gauges.get(0)[2] + " " + gauges.get(0)[0]);
@@ -3123,6 +3148,7 @@ public class MoneyPagesCheck {
             b.open(MoneyBench.VAULT);
             if (wide) b.wide();
             List<String> words = b.words();
+            shockLimits(words, "the vault page" + form);
             String thresholds = b.tradeThresholds();
             check("on the vault page the cover's lines stand at THIN_COVER and COMFORTABLE_COVER" + form,
                     words.contains(String.format("%.0f months", ForeignAccounts.THIN_COVER)) && words.contains(String.format("%.0f months", ForeignAccounts.COMFORTABLE_COVER))

@@ -1,5 +1,7 @@
 package ham.citybuildersim.ui;
 
+import ham.citybuildersim.CapitalFlows;
+import ham.citybuildersim.ForeignAccounts;
 import ham.citybuildersim.Game;
 
 import java.util.ArrayList;
@@ -231,11 +233,13 @@ public final class MoneyBench {
 
     /** Every word on the page, in order. */
     public List<String> words() throws Exception {
-        return FollowBench.fx(() -> {
-            List<String> out = new ArrayList<>();
-            every(frame.ui.frame.sheet, n -> { if (n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) out.add(l.getText()); });
-            return out;
-        });
+        return FollowBench.fx(() -> words(frame.ui.frame.sheet));
+    }
+
+    private static List<String> words(Node root) {
+        List<String> out = new ArrayList<>();
+        every(root, n -> { if (n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) out.add(l.getText()); });
+        return out;
     }
 
     /** The colours a page writes these words in, each time it says them. */
@@ -1092,6 +1096,40 @@ public final class MoneyBench {
 
     /** Whether the exchange is on buying. */
     public boolean buying() throws Exception { return FollowBench.fx(() -> frame.ui.tradeScreen.tradeBuying); }
+
+    /** The Trade labels on their own, including cases the young city need not have reached. */
+    public static void tradeReadings(java.util.function.BiConsumer<String, Boolean> check) {
+        TradeScreen.Gauge thin = new TradeScreen.Gauge("4 months", "thin", Palette.WARN, 4 / TradeScreen.COVER_SCALE, false);
+        TradeScreen.Gauge run = new TradeScreen.Gauge("10%", "a run likely", Palette.BAD, .05, false);
+        TradeScreen.Gauge fixed = new TradeScreen.Gauge("held fixed", "pinned", Palette.TEXT_MUTED, 0, true);
+        check.accept("WRD1-C 5 import cover keeps the warning and both limits", thin.heading("IMPORT COVER", TradeScreen.COVER_LIMITS)
+                .equals(String.format("IMPORT COVER · thin\nLimits %.0f, %.0f months", ForeignAccounts.THIN_COVER, ForeignAccounts.COMFORTABLE_COVER)));
+        check.accept("WRD1-C 5 a likely run keeps the deposit warning and limit", run.heading("FOREIGN DEPOSIT COVER", TradeScreen.BACKING_LIMIT)
+                .equals(String.format("FOREIGN DEPOSIT COVER · a run likely\nRun risk <%.0f%%", CapitalFlows.PANIC_BACKING * 100)));
+        check.accept("WRD1-C 5 parity limits remain visible at a fixed rate", fixed.heading("FROM PARITY", TradeScreen.PARITY_LIMITS)
+                .equals(String.format("FROM PARITY\nLimits %.0f%%, %.0f%%", ForeignAccounts.PARITY_WATCH * 100, ForeignAccounts.PARITY_FAR * 100)));
+
+        String orders = TradeScreen.foreignBondOrders().getText();
+        check.accept("WRD1-C 6 foreign bond orders account for losses and country risk",
+                orders.contains("yields after expected losses do not exceed the world rate plus the country risk premium"));
+        check.accept("WRD1-C 6 bids below target, offers above target and a zero target during a run",
+                orders.contains("bid below target holdings and offer to sell any excess") && orders.contains("target is zero during a run"));
+        check.accept("WRD1-C 7 empty goods leave borrowing and repayments open", TradeScreen.emptyTrade(true).getText().equals("No imports or exports"));
+        check.accept("WRD1-C 7 a pending month reports only what is recorded", TradeScreen.emptyTrade(false).getText().equals("No imports or exports recorded yet"));
+
+        ForeignAccounts fx = new ForeignAccounts();
+        fx.forgiveDebt(2_000);
+        fx.takeForeignDebt(10_000, 1.5);
+        List<String> key = words(TradeScreen.claimBar(50_000, fx.getForeignDebt(), 1_000, 4_000, 30_000));
+        List<String> rows = words(TradeScreen.claimsGrid(fx, 1_000, 4_000));
+        List<String> claims = List.of("City debt abroad", "Withdrawable foreign deposits", "Local wholesale bank debt");
+        check.accept("WRD1-C 24 reserve key and claim rows name all three deductions", key.containsAll(claims) && key.contains("Net reserves") && rows.containsAll(claims));
+        check.accept("WRD1-C 24 the treasury deducts city debt and net reserves also deduct deposits and wholesale debt",
+                rows.contains("Treasury position is reserves less city debt abroad. Net reserves also deduct withdrawable foreign deposits and local wholesale bank debt."));
+        check.accept("WRD1-C 24 claims and defaults retain the amounts and due dates", rows.containsAll(List.of(
+                Money.money(fx.getForeignDebt()), Money.money(1_000), Money.money(4_000), "At maturity", "On demand", "One-year term",
+                "Defaulted foreign debt since founding", Money.money(fx.getRepudiated()))));
+    }
 
     /** The text actually installed on the shock card's (i), in the page on screen. */
     public String tradeThresholds() throws Exception {
