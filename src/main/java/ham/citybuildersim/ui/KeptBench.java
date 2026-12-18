@@ -4505,11 +4505,11 @@ public final class KeptBench {
         ui.financesScreen.borrowCap = Auction.Cap.DEFAULT;
     }
 
-    /** How many holdings the fund's page says paid something in the month just landed ("paid +D$26k this month"). */
+    /** How many holdings the fund's page says paid something in the month just landed ("Income +D$26k this month"). */
     public int paidLines() {
         int[] n = {0};
         each(column, node -> {
-            if (node instanceof Label l && l.getText() != null && l.getText().startsWith("paid +")) n[0]++;
+            if (node instanceof Label l && l.getText() != null && l.getText().startsWith("Income +")) n[0]++;
         });
         return n[0];
     }

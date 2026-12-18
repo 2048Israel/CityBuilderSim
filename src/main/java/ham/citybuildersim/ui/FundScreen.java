@@ -1663,7 +1663,7 @@ final class FundScreen {
             card.getChildren().add(Kept.scope("none", () -> line("No holdings.")));
             return card;
         }
-        card.getChildren().add(Kept.scope("find", () -> searchBox(holdingAsked, "Company, coupon or year", 360, typed -> {
+        card.getChildren().add(Kept.scope("find", () -> searchBox(holdingAsked, "Find a holding", 360, typed -> {
             holdingAsked = typed;
             redraw();
         }, () -> {

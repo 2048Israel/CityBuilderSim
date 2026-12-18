@@ -966,7 +966,7 @@ public class MoneyPagesCheck {
         // A central-bank sheet row identifies the actual Statement; an empty sentence on another screen cannot opt in.
         if (nodes.stream().noneMatch(n -> CentralBankStatements.S_ASSETS.equals(n.getProperties().get("statement.row")))) return null;
         for (Node n : nodes) if (n instanceof Labeled l && (l.getText().equals("No income or expenses yet")
-                || l.getText().equals("Nothing earned or paid, this month or last."))) {
+                || l.getText().equals("No income or expenses in either month"))) {
             // folded(): the sentence's box, inside the summary's column; its parent is the retained profit part.
             Node summary = n.getParent().getParent();
             return new IncomeOpening(Set.copyOf(nodes), nodes.stream().filter(x -> under(x, summary)).collect(java.util.stream.Collectors.toSet()), summary.getParent());
@@ -987,7 +987,7 @@ public class MoneyPagesCheck {
         check("old summary nodes retire or are reused inside the real income statement", reusedInside);
         List<Node> part = after.stream().filter(n -> under(n, opening.part())).toList();
         List<String> said = words(opening.part());
-        boolean title = said.contains(t.title()) && said.stream().noneMatch(s -> s.startsWith("Nothing earned or paid"));
+        boolean title = said.contains(t.title()) && said.stream().noneMatch(s -> s.startsWith("No income or expenses"));
         check("first income replaces the summary with the actual statement title", title);
         List<String> expected = new ArrayList<>(), drawn = new ArrayList<>();
         boolean figures = true;
@@ -1001,7 +1001,7 @@ public class MoneyPagesCheck {
             Node drawnRow = part.stream().filter(n -> row.id().equals(n.getProperties().get("statement.row"))).findFirst().orElse(null);
             if (drawnRow == null) { figures = false; continue; }
             List<String> rowWords = words(drawnRow);
-            int at = rowWords.indexOf(row.label());
+            int at = rowWords.indexOf(MoneyBench.bankLabel(row));
             if (row.kind() != SectorStatements.Kind.HEAD) figures &= at >= 0 && at + 2 < rowWords.size()
                     && rowWords.get(at + 1).equals(MoneyBench.figure(t, row.now()))
                     && rowWords.get(at + 2).equals(MoneyBench.figure(t, t.thenKnown() ? row.then() : Double.NaN));
@@ -1949,7 +1949,7 @@ public class MoneyPagesCheck {
             Runnable back = put(cb, poor);
             b.open("central/Overview");
             if (wide) b.wide();
-            String owed = "equity " + MoneyBench.money(cb.equity()) + (cb.totalAssets() > 0 ? ", " + MoneyBench.share1(cb.equity() / cb.totalAssets()) + " of what it holds" : ", it holds nothing");
+            String owed = "Equity " + MoneyBench.money(cb.equity()) + (cb.totalAssets() > 0 ? " · " + MoneyBench.share1(cb.equity() / cb.totalAssets()) + " of assets" : " · No assets");
             check("...an equity under nothing is red, by Danger.equity" + form, cb.equity() < 0 && MoneyBench.BAD.equals(Danger.equity(cb)) && b.tonesOf(owed).contains(MoneyBench.BAD), owed);
             change(back);
             check("...and over nothing it is not red" + form, Danger.equity(cb).equals(eq) && !b.tonesOf(eqWords).contains(MoneyBench.BAD));
@@ -2721,10 +2721,10 @@ public class MoneyPagesCheck {
         {MoneyBench.GOODS, "Each good's gap", "details ▾  each good's gap"}, {MoneyBench.PARTNERS, "Each nation's money", ""}, {MoneyBench.THE_RATE, "The rule the rate follows", "details ▾  the rule the rate follows"},
         {MoneyBench.RESERVES, "The move this month", "details ▾  the eight over the years"}, {MoneyBench.RESERVES, "The two claims", "details ▾  the two claims"},
         {"trade/nation", "# more goods, and each good's bars", "details ▾  # more goods"}, 
-        {"bank/Lending", "the businesses one by one", "details ▾  the businesses' bonds it holds"},
-        {"bank/Funding", "what is banked", "details ▾  what is banked"},
-        {"bank/Its books/statement", "its capital, against", "details ▾  its capital, against"}, {"bank/Its books", "the order book", ""},
-        {"bonds", "All ", ""}};
+        {"bank/Lending", "Borrowers, risk and bonds", "details ▾  Corporate bond holdings"},
+        {"bank/Funding", "Funding and branches", "details ▾  Funding and branches"},
+        {"bank/Its books/statement", "Capital, payouts and ownership", "details ▾  Capital, payouts and ownership"}, {"bank/Its books", "Order book · Bids and asks", ""},
+        {"bonds", "# bonds · Prices and holders", ""}, {"bonds", "One bond · Price and holders", ""}};
 
     static void trade() throws Exception {
         ForeignAccounts fx = g.getForeignAccounts();

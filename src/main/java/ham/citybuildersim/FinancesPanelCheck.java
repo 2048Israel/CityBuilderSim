@@ -1374,7 +1374,7 @@ public class FinancesPanelCheck {
             else check("in the panel the rules are docked beside it: " + FinancesBench.FUND_DOCK, FinancesBench.FUND_DOCK.equals(b.docked()) && b.dockedCards() == 1
                     && b.dockSays("FUND RULES") && !b.says("FUND RULES") && b.dockSays("PAY IN") && b.dockSays("ANNUAL CONTRIBUTION"), b.docked() + ", " + b.dockedCards() + " cards");
             check("the switch has the two rules, % of value first" + form, b.settings().containsAll(FinancesBench.FUND_RULES) && FinancesBench.FUND_RULES.equals(List.of("% of value", "Income")));
-            check("the model starts on A share of its worth, with the steps dial drawn" + form, rule() == TreasuryFund.WithdrawalRule.SHARE_OF_WORTH && b.rulesSay("WHAT IT WOULD DO"));
+            check("the model starts on A share of its worth, with the steps dial drawn" + form, rule() == TreasuryFund.WithdrawalRule.SHARE_OF_WORTH && b.rulesSay("MONTHLY WITHDRAWAL") && b.rulesSay("ESTIMATE"));
             check("...and what it owes is the model's figure, " + Money.money(g.fundTransferDue()) + form, Money.money(g.fundTransferDue()).equals(b.fundOwes("due")) && b.fundOwes("earned") == null,
                     b.fundOwes("due") + " / " + b.fundOwes("earned"));
 
@@ -1385,13 +1385,13 @@ public class FinancesPanelCheck {
             check("...what it owes is the model's figure, " + Money.money(g.fundTransferDue()) + ", the month's dividends and coupons" + form,
                     same(g.fundTransferDue(), owed) && Money.money(g.fundTransferDue()).equals(b.fundOwes("due")) && Money.money(owed).equals(b.fundOwes("earned")),
                     b.fundOwes("due") + " / " + b.fundOwes("earned") + " against " + Money.money(owed));
-            check("...and the steps dial is drawn only under A share of its worth" + form, !b.rulesSay("WHAT IT WOULD DO"));
+            check("...and the steps dial is drawn only under A share of its worth" + form, !b.rulesSay("MONTHLY WITHDRAWAL") && !b.rulesSay("ESTIMATE"));
             if (!wide) check("...the rules still docked" + form, FinancesBench.FUND_DOCK.equals(b.docked()) && b.dockedCards() == 1);
 
             b.press(FinancesBench.FUND_RULES.get(0));
             check("pressing A share of its worth sets it back" + form, rule() == TreasuryFund.WithdrawalRule.SHARE_OF_WORTH, String.valueOf(rule()));
             check("...with its steps dial and what it owes, the model's figure, " + Money.money(g.fundTransferDue()) + form,
-                    b.rulesSay("WHAT IT WOULD DO") && Money.money(g.fundTransferDue()).equals(b.fundOwes("due")) && b.fundOwes("earned") == null, b.fundOwes("due") + " / " + b.fundOwes("earned"));
+                    b.rulesSay("MONTHLY WITHDRAWAL") && b.rulesSay("ESTIMATE") && Money.money(g.fundTransferDue()).equals(b.fundOwes("due")) && b.fundOwes("earned") == null, b.fundOwes("due") + " / " + b.fundOwes("earned"));
 
             // The chart flags the rescue where the fund drew on it: a mark a resolution.
             check("the worth's chart is given a mark for each of the bank's rescues (" + fund.getResolutions().size() + ")" + form, FinancesBench.fundRescueMarks(g) == fund.getResolutions().size());

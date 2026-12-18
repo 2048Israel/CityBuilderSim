@@ -515,7 +515,7 @@ public final class FinancesBench {
     }
 
     /** Words typed in the fund's search box, over the map of what it holds. */
-    public void typeInSearch(String words) throws Exception { frame.act(() -> boxPrompted("find a company").setText(words)); }
+    public void typeInSearch(String words) throws Exception { frame.act(() -> boxPrompted("Company, coupon or year").setText(words)); }
 
     /** Words typed in the holdings table's own box. */
     public void typeInHoldings(String words) throws Exception { frame.act(() -> boxPrompted("Find a holding").setText(words)); }
