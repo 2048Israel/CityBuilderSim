@@ -47,3 +47,33 @@ deadline in the probe, halting only its own process. `fixture.out` and
 `fixture.err` are the run through month 143. `out/<step>.jfr` and
 `out/<step>/slot-10*` hold profiles and checkpoints. No probe, raw data,
 new harness, dial, gate or queue row goes in the repository.
+
+## First break on main
+
+- ★ Continue from the month-143 checkpoint in a fresh scratch directory
+  and JVM. Same population, plots, cash and bounds on reload. The reset
+  matters for the smaller heap and slower opening at the last complete
+  step. The wider square included the remaining Luxembourg ground
+  (another 2.2266 km² attributed to that seller). Months 144–146 passed at
+  159,488.4096 km². The first took 62,442.7 ms. The other two together
+  took 1,017.0 ms. Save, reload and all four pages completed.
+- At month 146 the next draft priced another 1,350,461.0304 km² in
+  873.905 seconds, reaching for 1,509,949.44 km² in all. The purchase
+  was still in `LandMarket.listMissing` after 925.954 seconds. The
+  1,800-second deadline halted the probe's JVM (PID 44984). No return
+  from `buyParcel`, no month 147, no save of that partial state. This is
+  the stop required by the brief. No continent or planet run.
+- `scale.out` and `scale.err` are that continuation. Use
+  `out/c1e2-partial.jfr` from minute 29 for the failed step. The final
+  destination was empty after the halt. JDK 21 `jfr.exe summary` counted
+  127,262 execution samples across threads. `Stats.java` used JFR's
+  consumer to separate the main thread by phase (`summary.out`,
+  `counts.out`). `tab.py` reduces the raw month, file and redraw lines.
+  The last stack was relisting but 49,131 of 55,213 purchase samples
+  through minute 29 were in `Landmasses.readOwned`. Heap at cutoff
+  (0.608 GB) was a live reading before any requested GC. There was no
+  observed out-of-memory error or evidence of a cent saturation.
+- ★ Project only the map work on the first month and the draft at observed
+  rates. For memory, a structural lower bound is more defensible than
+  fitting heap across the JVM restart. The report separates a dry-area
+  equivalent from the entire square and lists the work each assumes.
