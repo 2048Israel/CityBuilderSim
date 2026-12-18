@@ -2234,17 +2234,14 @@ final class PolicyScreen {
             case RETENTION -> "The bank keeps this share of each uninsured loan it sells. The city covers insured losses.";
             default -> d.explanation;
         };
-        String benchmark = switch (d) {
-            case CARD_RATE_CAP -> "Canada  60% before January 2025 · 35% since";
-            case CARD_MINIMUM -> "Minimum  Interest + " + pct0(Bank.CARD_MIN_PRINCIPAL) + " if higher · Typical 3% · Quebec 5%";
-            case STRESS_ADD -> "Canada  Insured October 2016 · 5-year posted rate\nUninsured January 2018 · Higher of posted or contract + 2 points\nFloor since June 2021  5.25% · City  No floor";
-            case MIN_DOWN -> "Below " + pct0(ham.citybuildersim.HomeLoan.INSURED_BELOW) + "  Insurance premium added to loan";
-            case AMORTIZATION -> "Canada  40 years (2006–08) · Insured 25 (2012) · First home 30 (December 2024)";
-            case RETENTION -> "US  5% · Insured loans exempt";
+        String rule = switch (d) {
+            case CARD_MINIMUM -> "Minimum if higher · Interest + " + pct0(Bank.CARD_MIN_PRINCIPAL) + " of principal";
+            case STRESS_ADD -> "Rate floor · None";
+            case MIN_DOWN -> "Below " + pct0(ham.citybuildersim.HomeLoan.INSURED_BELOW) + " · Insurance premium added to loan";
             default -> null;
         };
         VBox c = cardBody(ruleHead(lendingIcon(d), d.label, definition, null));
-        if (benchmark != null) c.getChildren().add(muted(benchmark));
+        if (rule != null) c.getChildren().add(line(rule, null));
         c.getChildren().add(CreditRulesPane.ladder(rules, d, this::showPolicyMenu, PANEL_DIAL).compact().build());
         c.setStyle(cardStyle(Palette.EDGE));
         return c;
@@ -3349,8 +3346,7 @@ final class PolicyScreen {
     }
 
     /** The bank's line (B5, D12). */
-    static final String BANK_INFO = "The commercial bank pays profit tax at Retail’s rate. Set it under Retail. "
-            + "The bank pays a month in arrears. This estimate shows next month’s bill on the profit just reported.";
+    static final String BANK_INFO = "Set the bank’s profit tax rate under Retail. Tax on this month’s profit is due next month.";
 
     /** A sector's booked payment or a band's estimate at the rates shown. Only total wage tax is booked here.
      * The bank follows Retail. Its booked payment and the two estimates cover different months. */
@@ -3713,9 +3709,9 @@ final class PolicyScreen {
             if (lever == null) {
                 row = taxLine(false, () -> toggleTax(key), title, figure(now.equals(then) ? now : now + " → " + then,
                         Palette.SIZE_BODY, Palette.TEXT_LABEL));
-                if (open) notes = Kept.scope("notes", () -> Kept.column(4, muted(BANK_INFO),
-                        beforeAfter(Effect.of("Estimated bill next month", p.before(), p.after(), PolicyScreen::amount)
-                                .delta(PolicyScreen::moneyMove), 0)));
+                    if (open) notes = Kept.scope("notes", () ->
+                            beforeAfter(Effect.of("Estimated bill next month", p.before(), p.after(), PolicyScreen::amount)
+                                    .delta(PolicyScreen::moneyMove).info(BANK_INFO), 0));
             } else {
                 double at = baseAt(lever);
                 VBox detail = open ? Kept.scope("notes", () -> taxNotes(ownRateTitle(p.name()), OFFSET_INFO, p.base(), "Sales".equals(which))) : null;
@@ -6143,25 +6139,33 @@ final class PolicyScreen {
 
     /** Each aim's line, from the model's constants (star 13). */
     String aimSays(DebtManager.Aim a) {
+        ForeignAccounts fx = ui.game.getForeignAccounts();
         return switch (a) {
-            case INFLATION -> ui.game.getForeignAccounts().getRegime() == ForeignAccounts.Regime.GOLD
+            case INFLATION -> fx.getRegime() == ForeignAccounts.Regime.GOLD
                     ? "Inflation only · No dollar link or gold defence"
                     : "Taylor rule";
-            case CURRENCY -> aimsOwner(ui.game.getForeignAccounts()) + " rate " + pct2(ui.game.getDebtManager().tieRate())
+            case CURRENCY -> aimsOwner(fx) + " rate " + pct2(ui.game.getDebtManager().tieRate())
                     + " + " + pointsOf(DebtManager.CURRENCY_WEIGHT) + " per 1% currency gap";
-            case MIX -> "Taylor rule + " + pointsOf(DebtManager.CURRENCY_WEIGHT) + " per 1% currency gap";
+            case MIX -> mixBase(fx) + " + " + pointsOf(DebtManager.CURRENCY_WEIGHT) + " per 1% currency gap";
             case GOLD -> "US rate + spread · Zero at " + pct0(DebtManager.GOLD_DEFENCE_FROM) + " cover · "
                     + pointsOf(DebtManager.GOLD_DEFENCE * 100) + " at " + pct0(ForeignAccounts.COVER_RATIO);
+        };
+    }
+
+    /** Mix adds the currency spread to the prevailing anchor where a tie is in force. */
+    static String mixBase(ForeignAccounts fx) {
+        return switch (fx.getRegime()) {
+            case PEG, GOLD -> aimsOwner(fx) + " rate";
+            default -> "Taylor rule";
         };
     }
 
     /** WHAT THE DIAL AIMS AT's (i). */
     String aimInfo() {
         ForeignAccounts fx = ui.game.getForeignAccounts();
-        // Under a peg the rate is the anchor's (WN4b); under a band, and for a peg to the US$, it is the US's, and the text is what it was.
-        return "With automatic rates the currency rule adds " + pointsOf(DebtManager.CURRENCY_WEIGHT)
-                + " to " + aimsOwner(fx) + " rate per 1% gap from target. A mix adds that spread to the inflation rule. "
-                + "The peg fixes the base rate. Gold defence adds " + pointsOf(DebtManager.GOLD_DEFENCE * 100) + " at "
+        return "Automatic currency spread · " + pointsOf(DebtManager.CURRENCY_WEIGHT)
+                + " per 1% gap from target. Currency adds it to " + aimsOwner(fx) + " rate. Mix adds it to "
+                + mixBase(fx) + ". Gold defence adds " + pointsOf(DebtManager.GOLD_DEFENCE * 100) + " at "
                 + pct0(ForeignAccounts.COVER_RATIO) + " cover, falling to zero at " + pct0(DebtManager.GOLD_DEFENCE_FROM) + ". " + usRateInfo();
     }
 
@@ -6489,7 +6493,7 @@ final class PolicyScreen {
         boolean measured = bal.isHungerMeasured(), hungry = hunger.rate() > 0;
         out.add(new Whom(PromisesFlow.HUNGRY, PromisesFlow.FOOD_DOOR, Icons.FOOD, CityNeeds.food(g).level(),
                 !measured ? "Food assistance" : hungry ? smallShare(hunger.rate()) : "0%",
-                measured ? "of residents measured lacked food" : "No purchases yet",
+                measured ? "of residents measured lacked food" : "Not measured",
                 hungry ? "Unaffordable " + smallShare(hunger.pricedOut()) + " · Supply shortage " + smallShare(hunger.shortOfStock())
                         + (unmeasured.isEmpty() ? "" : " · " + unmeasured) : unmeasured,
                 List.<String[]>of(new String[] {"Voucher", pct0(policy.getFoodAssistance())}), flow.promise(PromisesFlow.HUNGRY).amount()));
@@ -7044,8 +7048,8 @@ final class PolicyScreen {
         HouseholdBalance hb = ui.game.getHouseholdBalance();
         Hunger h = hunger(hb);
         String rest = CityNeeds.unmeasured(hb);
-        String price = "Unaffordable  " + smallShare(h.pricedOut());
-        String shortage = "Supply shortage  " + smallShare(h.shortOfStock());
+        String price = "Unaffordable  " + (hb.isHungerMeasured() ? smallShare(h.pricedOut()) : "—");
+        String shortage = "Supply shortage  " + (hb.isHungerMeasured() ? smallShare(h.shortOfStock()) : "—");
         List<Segment> halves = List.of(
                 new Segment(h.pricedOut(), Palette.PEOPLE, false, null, null, price, null),
                 new Segment(h.shortOfStock(), Palette.PEOPLE_LIGHT, false, null, null, shortage, null));
@@ -7053,7 +7057,7 @@ final class PolicyScreen {
                 keySwatch(Palette.PEOPLE, price, false, Palette.SIZE_LABEL),
                 keySwatch(Palette.PEOPLE_LIGHT, shortage, false, Palette.SIZE_LABEL));
         Label figure = figure(hb.isHungerMeasured()
-                ? smallShare(h.rate()) + " of residents measured lacked food" : "—", Palette.SIZE_LEAD, Palette.TEXT_HEAD);
+                ? smallShare(h.rate()) + " of residents measured lacked food" : "Not measured", Palette.SIZE_LEAD, Palette.TEXT_HEAD);
         figure.setWrapText(true);
         figure.setMinWidth(0);
         VBox c = card(cardHead(Icons.FOOD, Palette.PEOPLE, "FOOD SHORTAGES", h.info(), null), figure,
