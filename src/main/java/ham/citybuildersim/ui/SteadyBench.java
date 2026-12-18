@@ -148,6 +148,18 @@ public final class SteadyBench {
         });
     }
 
+    /** The words and scroll offset in the page's viewport before a month. */
+    public ham.citybuildersim.KeptScrollReading pageReading() throws Exception {
+        return FollowBench.fx(() -> ham.citybuildersim.KeptScrollReading.take(PagePictures.pageScroller(stage.getScene().getRoot())));
+    }
+
+    public FrameBench.WordHold pageWordsHeld(ham.citybuildersim.KeptScrollReading before) throws Exception {
+        return FollowBench.fx(() -> {
+            ScrollPane sp = PagePictures.pageScroller(stage.getScene().getRoot());
+            return new FrameBench.WordHold(before.lost(sp, STILL), before.witness(sp));
+        });
+    }
+
     /** The pages of the walk with something standing over the map (UX5): the card of a building, a set lit, a set lit beside a page. */
     public static final List<String> HOOKS = List.of("map-card", "map-lit", "map-panel");
 

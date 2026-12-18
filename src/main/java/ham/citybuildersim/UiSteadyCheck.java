@@ -37,7 +37,7 @@ import java.util.List;
  *      window's root is never wider or taller than the window: "expands without stopping".
  *
  *   4. A MONTH KEEPS THE PLACE. The page's scroller set a third of the way down, a month played and the page
- *      redrawn as the clock does, the scroller is at the same pixel (Kept: "the scroll never moves").
+ *      redrawn as the clock does, the surviving word stays where it was (KAN1). With none, the old offset is clamped to the new travel.
  *
  *   5. WHAT STANDS OVER THE MAP STAYS (UX5). With a building's card open, and with a set of buildings lit, on the ground
  *      and beside a page in the panel, an unchanged redraw moves neither the card, the lit legend nor the map; a month
@@ -168,17 +168,13 @@ public class UiSteadyCheck {
                         String.format("page %.1fx%.1f then up to %.1fx%.1f, root %.1fx%.1f in %.1fx%.1f",
                                 b.pageWidth, b.pageHeight, widest, tallest, last.rootWidth, last.rootHeight, last.windowWidth, last.windowHeight)));
 
-                double before = bench.placePage(PLACE);
-                if (before >= 0) {
+                if (bench.placePage(PLACE) >= 0) {
+                    KeptScrollReading reading = bench.pageReading();
                     bench.month();
-                    double[] after = bench.pageHold();
-                    // Held: at the same pixel, or, where the month made the page shorter than the place it stood at, at its new end.
-                    boolean shorter = after[0] >= 0 && after[1] < before - SteadyBench.STILL;
-                    boolean ok = after[0] >= 0 && (Math.abs(after[0] - before) <= SteadyBench.STILL
-                            || shorter && Math.abs(after[0] - after[1]) <= SteadyBench.STILL);
-                    s4.append(line("4. " + page + ": a month keeps the page's scroller at its pixel", ok,
-                            after[0] < 0 ? String.format("%.1f px before, no page scroller after", before)
-                                    : String.format("%.1f px before, %.1f after, of %.1f", before, after[0], after[1])));
+                    var held = bench.pageWordsHeld(reading);
+                    boolean ok = held.lost() == null;
+                    s4.append(line("4. " + page + ": a month keeps the words in view at their pixel", ok,
+                            held.witness() == null ? held.lost() : held.lost() + ", " + held.witness()));
                     if (!ok) placePages[0]++;
                 }
                 if (hooks) {

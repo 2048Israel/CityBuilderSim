@@ -2474,6 +2474,15 @@ public class PanelPagesCheck {
         // THE ALARMS' ORDER, on a city with a red alarm and amber ones (the 1900 city, founded): red before amber, the worst three drawn, "Nothing needs you here" not said.
         // (No city of this check has none: the line is asserted for the rule, with an alarm standing, here and above.)
         fresh(files -> LongPlaytest.probeCity(files, null));
+        // Simulate a loss of jobs large enough for a red unemployment alarm. The founding jobs mix need not cause one.
+        PopulationManager earlyJobs = g.getPopulationManager();
+        long[] posts = earlyJobs.getJobs().clone();
+        long posted = java.util.Arrays.stream(posts).sum();
+        long enoughForRed = Math.max(0, (long) Math.floor(earlyJobs.getLabourForce() * (1 - CityNeeds.JOBLESS_FAR)) - 1);
+        if (posted > enoughForRed) {
+            for (int j = 0; j < posts.length; j++) posts[j] = posts[j] * enoughForRed / posted;
+            earlyJobs.updateJobs(posts);
+        }
         b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
         for (boolean wide : new boolean[] {false, true}) {
             String form = wide ? "people wide" : "people";
@@ -2482,7 +2491,9 @@ public class PanelPagesCheck {
             List<PanelBench.AlarmFacts> early = b.alarms();
             List<String> page = b.words();
             check("fixture: the 1900 city has a red alarm and amber ones (" + early.stream().map(a -> a.kind() + a.level()).toList() + ")",
-                    early.stream().anyMatch(a -> a.level() == 2) && early.stream().anyMatch(a -> a.level() == 1) && early.size() >= 3, early.toString());
+                    earlyJobs.getUnemploymentRate() > CityNeeds.JOBLESS_FAR
+                    && early.stream().anyMatch(a -> a.kind().equals("idle") && a.level() == 2)
+                    && early.stream().anyMatch(a -> a.level() == 1) && early.size() > 3, early.toString());
             boolean order = true, topThree = true;
             for (int i = 1; i < early.size(); i++) order &= early.get(i - 1).level() >= early.get(i).level();
             for (int i = 0; i < early.size(); i++) topThree &= (page.contains(early.get(i).line()) && page.contains(early.get(i).figure())) == (i < 3);

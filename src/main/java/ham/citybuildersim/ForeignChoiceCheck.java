@@ -418,14 +418,16 @@ public class ForeignChoiceCheck {
     static Verdict verdict(Game g, BuildingsTemplate t, String payer) {
         BuildingManager bm = g.getBuildingManager();
         BuildingManager.AbroadTerms terms = bm.abroadTermsOf(t, payer, g.orderWaitOutput());
-        BuildingsStacks.Contract c = contractOf(bm.getStack(t), payer);
+        BuildingsStacks stack = bm.getStack(t);
+        BuildingsStacks.Contract c = contractOf(stack, payer);
         if (terms == null || c == null) return null;
         double rB = Math.max(0, Math.min(TaxPolicy.MAX_INCOME_TAX, g.getEconomyManager().getTaxPolicy().effectiveSalesRate(g.getSectors().construction())));
         double gross = terms.extra() / (1 - rB);
         double cost = gross * (1 - c.getRecovered() * rB);
         double annual = g.getEconomyManager().getBusinessDebtManager().projectRate(payer, 0);
         double rate = g.getBusinessInvestment().realTestRate(annual) / 12;
-        double perMonth = g.getBusinessInvestment().order(payer, t, 1).profit() * terms.buildings();
+        // A house at the margin of a large site can earn less than the first one. Judge the payer's share of the actual site.
+        double perMonth = g.getBusinessInvestment().siteEarnings(g, stack, payer, terms.buildings());
         double saving = BuildersShort.broughtForward(perMonth, rate, terms.monthsAbroad(), terms.monthsHome());
         double buildingsCost = g.getBusinessInvestment().getCostOf(t, 1) * terms.buildings();
         double interest = BuildersShort.interestSaved(buildingsCost, rate,
@@ -1060,7 +1062,7 @@ public class ForeignChoiceCheck {
                 terms != null && terms.monthsHome() == INF && Double.isFinite(terms.monthsAbroad()), String.valueOf(terms == null ? null : terms.monthsHome() + " / " + terms.monthsAbroad()));
         if (terms == null) return;
         double cost = costOnSite(live, house, v);
-        double perMonth = live.getBusinessInvestment().order(RE, house, 1).profit() * terms.buildings();
+        double perMonth = live.getBusinessInvestment().siteEarnings(live, bm.getStack(house), RE, terms.buildings());
         double rate = v.rate();
         double interest = BuildersShort.interestSaved(cost, rate, terms.monthsAbroad(), terms.monthsHome());
         double earnings = BuildersShort.broughtForward(perMonth, 0, terms.monthsAbroad(), terms.monthsHome());
