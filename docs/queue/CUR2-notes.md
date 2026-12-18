@@ -257,3 +257,22 @@ to the played city. CUR2's additional conversion and constant seeding
 are skipped at par. The new lower reform ceiling test is for units
 between the last two powers of ten. Par reforms only reach powers of
 ten. No change to the par simulation in the mends, no 80 requested.
+
+## REV-CUR2 round 2
+
+Nine findings passed. Number 3 still failed when quick start named
+the city. Its successful answer already has the measured card, so it
+skips pick(). The first search after the answer overwrote the name
+before the currency kept it. ★ Bind the first nonblank name in
+followPlace(), shared by both routes.
+
+OpeningPoliciesCheck holds a real quick-start answer until the player
+edits the rate to 60 or picks yen. It requires a name and a playable
+card on releasing that answer alone, then searches for a place with
+a different code. On 7d7ff4996 the Panshi dollar became the Bogota
+dollar (PAN to BOG), and the Zamora yen became the Bogota yen (ZAM
+to BOG). Both manual cases passed. On 47c793ab8 both paths preserve
+the full currency and rate. See target/r3-red.txt and target/r3-green.txt.
+The focused run was at 1280×720. --fast passed with zero firm findings.
+OpeningPoliciesCheck, FirstHourCheck and UiSteadyCheck passed on the
+box in 290 seconds. No changes to the simulation, saves or format.

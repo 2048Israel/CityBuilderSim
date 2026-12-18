@@ -4,7 +4,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 890 files, 976,368 lines, 46,430 methods, 9,659 constants. `GameVersion.VERSION` is "0.9.357", `SAVE_FORMAT` 69.
+**The tree:** 890 files, 976,400 lines, 46,432 methods, 9,659 constants. `GameVersion.VERSION` is "0.9.357", `SAVE_FORMAT` 69.
 
 ## model (370 files)
 
@@ -776,7 +776,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [OilCheck.java](OilCheck.md) | 2,471 | 48 | Fuel, from the oil in the ground to the drivers' tanks (0.7.62, batch K; the project's spec-land.md 2.7 and section 3's K entry). | 3 |
 | [OilViewCheck.java](OilViewCheck.md) | 706 | 20 | The oil industry screen (0.7.96, batch O12; docs/studies/spec-oil.md 2.13): OilView's figures, words, chart and levers, held to the model's own rea... | 1 |
 | [OpeningOrderCheck.java](OpeningOrderCheck.md) | 1,056 | 50 | R7. | 0 |
-| [OpeningPoliciesCheck.java](OpeningPoliciesCheck.md) | 1,445 | 54 | The founding page's second step, "Starting policies": three questions - pensions, EI, food assistance, each None, Lean or Generous - a figure for w... | 0 |
+| [OpeningPoliciesCheck.java](OpeningPoliciesCheck.md) | 1,477 | 56 | The founding page's second step, "Starting policies": three questions - pensions, EI, food assistance, each None, Lean or Generous - a figure for w... | 0 |
 | [OrderBookCheck.java](OrderBookCheck.md) | 639 | 33 | The limit-order book (0.7.12), on its own: the rules any instrument trades by, proved on a book that knows nothing about what it trades. | 1 |
 | [OrderDoorCheck.java](OrderDoorCheck.md) | 709 | 25 | An order at the door (FB15, 2026-11-20): a landlord's order sized, and its owners asked, at the price buildFor() charges; a project's order the len... | 6 |
 | [OrderSearchCheck.java](OrderSearchCheck.md) | 1,139 | 34 | The order searches against the countdowns they replaced (0.7.54; the order's size is a formula since BA1). | 5 |

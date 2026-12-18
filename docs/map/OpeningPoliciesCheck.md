@@ -1,4 +1,4 @@
-# OpeningPoliciesCheck.java - 1,445 lines · 54 methods · 7 constants · harnesses
+# OpeningPoliciesCheck.java - 1,477 lines · 56 methods · 7 constants · harnesses
 
 `ham/citybuildersim/OpeningPoliciesCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      redraw before it lands leaves it its place; the dive locks the whole panel and a spot picked in it moves nothing and cancels nothing; a
 > ... (13 more lines in the source)
 
-**Uses:** [OpeningBench](OpeningBench.md) (139), [Game](Game.md) (33), [Founding](Founding.md) (24), [TaxPolicy](TaxPolicy.md) (9), [Unemployment](Unemployment.md) (9), [SaveFileCheck](SaveFileCheck.md) (7), [SteadyBench](SteadyBench.md) (6), [EarthData](EarthData.md) (4), [FoundingMoney](FoundingMoney.md) (4), [EconomyManager](EconomyManager.md) (3), [Money](Money.md) (2), [GameFiles](GameFiles.md) (2), [EarthSite](EarthSite.md) (2), [ForeignAccounts](ForeignAccounts.md) (2), [GamePrefs](GamePrefs.md) (2), [Sector](Sector.md) (1), [PolicyPreview](PolicyPreview.md) (1), [TempDirs](TempDirs.md) (1), [Currency](Currency.md) (1), [World](World.md) (1)
+**Uses:** [OpeningBench](OpeningBench.md) (141), [Game](Game.md) (33), [Founding](Founding.md) (26), [TaxPolicy](TaxPolicy.md) (9), [Unemployment](Unemployment.md) (9), [SaveFileCheck](SaveFileCheck.md) (7), [SteadyBench](SteadyBench.md) (6), [EarthData](EarthData.md) (4), [FoundingMoney](FoundingMoney.md) (4), [EconomyManager](EconomyManager.md) (3), [Money](Money.md) (2), [GameFiles](GameFiles.md) (2), [EarthSite](EarthSite.md) (2), [ForeignAccounts](ForeignAccounts.md) (2), [Currency](Currency.md) (2), [GamePrefs](GamePrefs.md) (2), [Sector](Sector.md) (1), [PolicyPreview](PolicyPreview.md) (1), [TempDirs](TempDirs.md) (1), [World](World.md) (1)
 
 ## Sections
 
@@ -81,8 +81,8 @@
 | 716 | · 9 |
 | 787 | · 10 |
 | 912 | · 11 |
-| 1168 | · 12 |
-| 1336 | · the fixtures |
+| 1200 | · 12 |
+| 1368 | · the fixtures |
 
 ## Constants
 
@@ -106,7 +106,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 95 | 1351 | **type** `public final class OpeningPoliciesCheck` | The founding page's second step, "Starting policies": three questions - pensions, EI, food assistance, each None, Lean or Generous - a figure for what comes off every wage, and a Fine-tune of five dials, asked before ... |
+| 95 | 1383 | **type** `public final class OpeningPoliciesCheck` | The founding page's second step, "Starting policies": three questions - pensions, EI, food assistance, each None, Lean or Generous - a figure for what comes off every wage, and a Fine-tune of five dials, asked before ... |
 | 107 | 3 | **type** `record Question(String name, List<String> keys, double[] none, double[] lean, double[] generous)` | One of Jerus's questions: its name, the dials it sets (by key) and, for each choice, the value of each dial in the order of the keys. |
 | 108 | 1 | `double[] values(String choice)` _(in OpeningPoliciesCheck.Question)_ |  |
 | 121 | 6 | **type** `record Dial(String key, String page, String set, java.util.function.ToDoubleFunction<TaxPolicy> now)` | The five dials: their PROMISES page, the words of the card's own button that sets them there, and where the city keeps them. |
@@ -187,45 +187,47 @@
 | 794 | 3 | `static boolean at(double[] spot, EarthData.Place p)` |  |
 | 798 | 113 | `static void theCityShown() throws Exception` |  |
 
-### 11 (lines 912-1167)
+### 11 (lines 912-1199)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 915 | 67 | `static void openingMoney(OpeningBench b, Game g) throws Exception` | CUR2 on section 10's window. |
-| 984 | 61 | `static void earlyMoney(OpeningBench b) throws Exception` | A rate or table choice before the first place must stick to its first name. |
-| 1046 | 5 | `static void search(OpeningBench b, String place) throws Exception` |  |
-| 1053 | 7 | `static void caseOf(String name, Callable<Void> c) throws Exception` | One case of the section: a fixture or a press that cannot be made stops that case only, as a FAIL line, and the next case goes on. |
-| 1061 | 106 | `static void keysAndTheThumb() throws Exception` |  |
+| 984 | 73 | `static void earlyMoney(OpeningBench b) throws Exception` | A rate or table choice before the first place must stick to its first name. |
+| 1058 | 7 | `static void unnamedCity(OpeningBench b) throws Exception` |  |
+| 1066 | 11 | `static void editEarlyMoney(OpeningBench b, boolean table) throws Exception` |  |
+| 1078 | 5 | `static void search(OpeningBench b, String place) throws Exception` |  |
+| 1085 | 7 | `static void caseOf(String name, Callable<Void> c) throws Exception` | One case of the section: a fixture or a press that cannot be made stops that case only, as a FAIL line, and the next case goes on. |
+| 1093 | 106 | `static void keysAndTheThumb() throws Exception` |  |
 
-### 12 (lines 1168-1335)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1171 | 3 | `static boolean sameGround(double[] a, double[] b)` | Whether two places (latitude, longitude in degrees) are the same to a metre. |
-| 1176 | 1 | `static boolean sameScale(double a, double b)` | Whether two scales (km a pixel) are one, to a millionth. |
-| 1179 | 4 | `static boolean drawnOn(OpeningBench b, long seed, double[] spot) throws Exception` | Whether the globe's picture on show was drawn on the Earth world of a seed round a spot: the world the page names for a view centred on its spot. |
-| 1185 | 4 | `static void moreOpen(OpeningBench b) throws Exception` | More options open, where the world's seed is. |
-| 1191 | 6 | `static void toTheGlobe(OpeningBench b) throws Exception` | The founding page just opened, no spot picked: the globe as the page leaves it, wide. |
-| 1198 | 137 | `static void theGlobe() throws Exception` |  |
-
-### the fixtures (lines 1336-1445)
+### 12 (lines 1200-1367)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1338 | 1 | `static Game game(String label)` |  |
-| 1340 | 6 | `static OpeningBench bench(Game g, double w, double h) throws Exception` |  |
-| 1348 | 5 | `static void fixture(String label, boolean ok, String detail)` | A fixture that must hold for the case to mean anything: its failure is a FAIL line, and stops the section. |
-| 1355 | 9 | `static void toStepOne(OpeningBench b) throws Exception` | Step 1 as a player reaches it: the main screen, New city, the Earth known, Random, and Next lit. |
-| 1366 | 5 | `static void toStepTwo(OpeningBench b) throws Exception` | Step 2 as a player reaches it: step 1, then Next. |
-| 1376 | 18 | `static void toStepTwo(OpeningBench b, Founding f) throws Exception` | Step 2 as a player reaches it on a generated world: Generated, the city's name, the world's seed and the path's, the gold box, then Next. |
-| 1396 | 4 | `static void start(OpeningBench b) throws Exception` | Start pressed, and the dive into the spot waited out: the city is founded and open on its map. |
-| 1402 | 3 | `static void found(OpeningBench b, Founding f) throws Exception` | A city founded as a harness or a picture founds one, no page: the city opens on its map with nothing promised. |
-| 1406 | 1 | `static TaxPolicy policy(Game g)` |  |
-| 1408 | 4 | `static boolean nothingPromised(Game g)` |  |
-| 1413 | 4 | `static String firstOff(List<String> a, List<String> b)` |  |
-| 1419 | 5 | `static void sameCity(String label, Game one, Game two) throws Exception` | Independent foundings' saves, apart from their identities and each write's metadata. |
-| 1425 | 9 | `static<T> T quietly(Callable<T> c) throws Exception` |  |
-| 1435 | 3 | `static void close(String label, double actual, double expected)` |  |
-| 1439 | 1 | `static void check(String label, boolean ok)` |  |
-| 1441 | 4 | `static void check(String label, boolean ok, String detail)` |  |
+| 1203 | 3 | `static boolean sameGround(double[] a, double[] b)` | Whether two places (latitude, longitude in degrees) are the same to a metre. |
+| 1208 | 1 | `static boolean sameScale(double a, double b)` | Whether two scales (km a pixel) are one, to a millionth. |
+| 1211 | 4 | `static boolean drawnOn(OpeningBench b, long seed, double[] spot) throws Exception` | Whether the globe's picture on show was drawn on the Earth world of a seed round a spot: the world the page names for a view centred on its spot. |
+| 1217 | 4 | `static void moreOpen(OpeningBench b) throws Exception` | More options open, where the world's seed is. |
+| 1223 | 6 | `static void toTheGlobe(OpeningBench b) throws Exception` | The founding page just opened, no spot picked: the globe as the page leaves it, wide. |
+| 1230 | 137 | `static void theGlobe() throws Exception` |  |
+
+### the fixtures (lines 1368-1477)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1370 | 1 | `static Game game(String label)` |  |
+| 1372 | 6 | `static OpeningBench bench(Game g, double w, double h) throws Exception` |  |
+| 1380 | 5 | `static void fixture(String label, boolean ok, String detail)` | A fixture that must hold for the case to mean anything: its failure is a FAIL line, and stops the section. |
+| 1387 | 9 | `static void toStepOne(OpeningBench b) throws Exception` | Step 1 as a player reaches it: the main screen, New city, the Earth known, Random, and Next lit. |
+| 1398 | 5 | `static void toStepTwo(OpeningBench b) throws Exception` | Step 2 as a player reaches it: step 1, then Next. |
+| 1408 | 18 | `static void toStepTwo(OpeningBench b, Founding f) throws Exception` | Step 2 as a player reaches it on a generated world: Generated, the city's name, the world's seed and the path's, the gold box, then Next. |
+| 1428 | 4 | `static void start(OpeningBench b) throws Exception` | Start pressed, and the dive into the spot waited out: the city is founded and open on its map. |
+| 1434 | 3 | `static void found(OpeningBench b, Founding f) throws Exception` | A city founded as a harness or a picture founds one, no page: the city opens on its map with nothing promised. |
+| 1438 | 1 | `static TaxPolicy policy(Game g)` |  |
+| 1440 | 4 | `static boolean nothingPromised(Game g)` |  |
+| 1445 | 4 | `static String firstOff(List<String> a, List<String> b)` |  |
+| 1451 | 5 | `static void sameCity(String label, Game one, Game two) throws Exception` | Independent foundings' saves, apart from their identities and each write's metadata. |
+| 1457 | 9 | `static<T> T quietly(Callable<T> c) throws Exception` |  |
+| 1467 | 3 | `static void close(String label, double actual, double expected)` |  |
+| 1471 | 1 | `static void check(String label, boolean ok)` |  |
+| 1473 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 

@@ -61,7 +61,7 @@
 | 637 | THE KEYS |
 | 749 | THE GLOBE'S MARKS |
 | 769 | THE SPOT: THE SEARCH, RANDOM, A CLICK, AND ITS CARD |
-| 1074 | MORE OPTIONS: THE REST OF WHAT THE PAGE HELD, IN A SECOND PANEL |
+| 1072 | MORE OPTIONS: THE REST OF WHAT THE PAGE HELD, IN A SECOND PANEL |
 | 1635 | THE WORLD BEYOND THE CITY: HISTORICAL OR RANDOM (WN1; spec-nations 7, board 4) |
 | 1665 | WHAT A KEYSTROKE CHANGES |
 | 1695 | THE CHOICES, AS THE MODEL READS THEM |
@@ -224,7 +224,7 @@
 |---:|---:|---|---|
 | 754 | 14 | `private void syncGlobe()` | The globe told what the page holds: a click picks only on the Earth, and the spot and its site's ring are marked once there is a spot. |
 
-### THE SPOT: THE SEARCH, RANDOM, A CLICK, AND ITS CARD (lines 769-1073)
+### THE SPOT: THE SEARCH, RANDOM, A CLICK, AND ITS CARD (lines 769-1071)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -240,18 +240,18 @@
 | 913 | 30 | `private void randomSpot()` | Random: a new seed, and the place it picks, which names the city as a search's pick does (the quick start's one click, TOUR1). |
 | 952 | 3 | `static boolean goodStart(EarthSite.Card c)` | Whether a spot's card makes a good first city: a city may be founded there, not on ice or in a desert, with a river or lake within the card's reach for its first water plant (EarthSite.NO_FRESH_WORDS, NO_WATER_WORDS: ... |
 | 963 | 50 | `void quickStart()` | The quick start's spot (TOUR1): Random spot's draw - a new seed and the place it picks, the city named for it - made again until the place's card is goodStart(), at most QUICK_TRIES times, the cards measured on the wo... |
-| 1018 | 12 | `void pick(double lat, double lon, boolean closer)` | A spot picked - by a click, the search or Random: the search emptied, the view centred on it (and closer, `closer`), its card measured. |
-| 1032 | 41 | `private void measure()` | The card for the spot as chosen now, measured on the worker; the lines show the measuring until it comes back. |
+| 1018 | 10 | `void pick(double lat, double lon, boolean closer)` | A spot picked - by a click, the search or Random: the search emptied, the view centred on it (and closer, `closer`), its card measured. |
+| 1030 | 41 | `private void measure()` | The card for the spot as chosen now, measured on the worker; the lines show the measuring until it comes back. |
 
-### MORE OPTIONS: THE REST OF WHAT THE PAGE HELD, IN A SECOND PANEL (lines 1074-1634)
+### MORE OPTIONS: THE REST OF WHAT THE PAGE HELD, IN A SECOND PANEL (lines 1072-1634)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1078 | 6 | `private static Hyperlink link(String words, Runnable go)` |  |
-| 1085 | 27 | `private VBox currencyRow()` |  |
-| 1113 | 5 | `private void showTable()` |  |
-| 1119 | 7 | `private void chooseCurrency(CurrencyTable.Entry entry)` |  |
-| 1127 | 3 | `private void followPlace()` |  |
+| 1076 | 6 | `private static Hyperlink link(String words, Runnable go)` |  |
+| 1083 | 27 | `private VBox currencyRow()` |  |
+| 1111 | 5 | `private void showTable()` |  |
+| 1117 | 7 | `private void chooseCurrency(CurrencyTable.Entry entry)` |  |
+| 1125 | 5 | `private void followPlace()` |  |
 | 1132 | 3 | `private void pin()` | The first edit keeps all four fields together, including a quote the player never retyped. |
 | 1136 | 9 | `private void editMoney()` |  |
 | 1146 | 7 | `private double rate()` |  |
