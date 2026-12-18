@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — LST1, sale listings in a long city — 2026-12-18, ready, see docs/queue/LST1-notes.md
 The housing market now looks up each class's asking prices in order.
