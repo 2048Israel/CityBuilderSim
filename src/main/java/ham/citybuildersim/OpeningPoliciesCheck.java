@@ -983,20 +983,32 @@ public final class OpeningPoliciesCheck {
     /** A rate or table choice before the first place must stick to its first name. */
     static void earlyMoney(OpeningBench b) throws Exception {
         for (boolean table : new boolean[] { false, true }) {
-            b.toMenu();
-            b.press("New city");
-            b.replaceIfAsked(WAIT_MS);
-            fixture("an unnamed Earth city", b.until(WAIT_MS, b::earthKnown) && b.nameShown().isBlank(), b.nameShown());
-            b.press(MORE);
-            if (table) {
-                b.press("Currency table");
-                b.typeMoney("currencySearch", "JPY");
-                String japan = b.buttons().stream().filter(s -> s.startsWith("Japan ")).findFirst().orElseThrow();
-                b.focus(japan);
-                b.key(KeyCode.ENTER);
-                check("Enter picks the focused currency row", !b.hasButton(japan) && b.step() == 1);
-                if (b.hasButton(japan)) b.press(japan);
-            } else b.typeMoney("currencyRate", "60");
+            unnamedCity(b);
+            b.holdAnswers(true);
+            try {
+                b.quickStart();
+                fixture("quick start's answer is waiting for the unnamed city",
+                        b.until(WAIT_MS, () -> b.held() == 1) && !b.spotChosen() && b.nameShown().isBlank(), b.words().toString());
+                editEarlyMoney(b, table);
+                b.releaseHeld();
+                // A successful quick start brings the measured card itself. A fallback would need a second answer.
+                fixture("quick start supplied the first name and card", b.spotChosen() && !b.nameShown().isBlank()
+                        && b.enabled(NEXT) && b.held() == 0, b.words().toString());
+            } finally {
+                b.holdAnswers(false);
+            }
+            Founding quick = b.choices();
+            String next = quick.getCurrency().code().equals("BOG") ? "Ottawa" : "Bogota";
+            search(b, next);
+            Founding moved = b.choices();
+            check("quick start keeps the " + (table ? "yen choice" : "edited rate") + " and first currency on a move",
+                    quick.getCurrency().code().equals(Currency.deriveCode(quick.getCityName()))
+                            && (table ? quick.getCurrency().name().endsWith(" yen") : quick.getRate() == 60)
+                            && moved.getCityName().equals(next) && moved.getCurrency().equals(quick.getCurrency())
+                            && moved.getRate() == quick.getRate(), quick.getCurrency() + " -> " + moved.getCurrency());
+
+            unnamedCity(b);
+            editEarlyMoney(b, table);
             search(b, "Bogota");
             Founding first = b.choices();
             search(b, "Ottawa");
@@ -1041,6 +1053,26 @@ public final class OpeningPoliciesCheck {
             b.toMenu();
             check("leaving the open table releases the founding controls", b.releasedFoundingPage());
         }
+    }
+
+    static void unnamedCity(OpeningBench b) throws Exception {
+        b.toMenu();
+        b.press("New city");
+        b.replaceIfAsked(WAIT_MS);
+        fixture("an unnamed Earth city", b.until(WAIT_MS, b::earthKnown) && b.nameShown().isBlank(), b.nameShown());
+        b.press(MORE);
+    }
+
+    static void editEarlyMoney(OpeningBench b, boolean table) throws Exception {
+        if (table) {
+            b.press("Currency table");
+            b.typeMoney("currencySearch", "JPY");
+            String japan = b.buttons().stream().filter(s -> s.startsWith("Japan ")).findFirst().orElseThrow();
+            b.focus(japan);
+            b.key(KeyCode.ENTER);
+            check("Enter picks the focused currency row", !b.hasButton(japan) && b.step() == 1);
+            if (b.hasButton(japan)) b.press(japan);
+        } else b.typeMoney("currencyRate", "60");
     }
 
     static void search(OpeningBench b, String place) throws Exception {

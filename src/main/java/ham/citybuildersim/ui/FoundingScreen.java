@@ -1021,8 +1021,6 @@ public final class FoundingScreen {
         spotLat = lat;
         spotLon = EarthProj.normaliseLon(lon);
         if (spotPlace == null) spotCountry = null;
-        // An edit before naming borrows the first name only, even when later places rename the city.
-        if (pinnedCity != null && pinnedCity.isBlank() && !cityName.isBlank()) pinnedCity = cityName;
         followPlace();
         globe.centre(spotLat, spotLon, closer);
         measure();
@@ -1126,6 +1124,8 @@ public final class FoundingScreen {
 
     private void followPlace() {
         if (pinnedCity == null) model = earth ? CurrencyTable.at(spotCountry, spotLat, spotLon) : null;
+        // An edit before naming borrows the first name only, whether quick start or a pick supplied it.
+        else if (pinnedCity.isBlank() && !cityName.isBlank()) pinnedCity = cityName;
     }
 
     /** The first edit keeps all four fields together, including a quote the player never retyped. */
