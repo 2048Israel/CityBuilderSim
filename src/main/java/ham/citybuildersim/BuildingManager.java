@@ -153,7 +153,10 @@ public class BuildingManager {
     /** The builders' labour index: their wage bill a point today over at founding. One with no wages to read. */
     public double buildersWageIndex() {
         if (buildersWages == null) return 1;
-        double then = buildersWages.perPointAtFounding();
+        return buildersWageIndex(buildersWages.perPointAtFounding());
+    }
+
+    private double buildersWageIndex(double then) {
         double now = buildersWages.perPointToday();
         // Before the labour market has priced anybody (a city not yet stepped)
         // there is no wage today to read, and the price is the founding one.
@@ -188,12 +191,24 @@ public class BuildingManager {
         if (buildersWages == null) return cash;
         double then = buildersWages.perPointAtFounding();
         if (!(then > 0)) return cash;
+        return nonMaterialCost(cash, points, then, buildersWageIndex(then));
+    }
+
+    private double nonMaterialCost(double cash, double points, double then, double wageIndex) {
         // The cash cost is struck at the expected price level (0.7.42), so its
         // founding labour is the cash over that level, taken out at the level
         // and put back at today's wages - see THE CASH IS STRUCK AT THE
         // EXPECTED LEVEL.
         double labourThen = Math.min(cash / expectedLevel, points * then);
-        return cash - labourThen * expectedLevel + labourThen * buildersWageIndex();
+        return cash - labourThen * expectedLevel + labourThen * wageIndex;
+    }
+
+    /** Each template in one price calculation uses the same depot crew and wages. */
+    private java.util.function.ToDoubleFunction<BuildingsTemplate> nonMaterialCosts() {
+        double then = buildersWages == null ? 0 : buildersWages.perPointAtFounding();
+        if (!(then > 0)) return BuildingsTemplate::getCashCost;
+        double index = buildersWageIndex(then);
+        return t -> nonMaterialCost(t.getCashCost(), t.getConstructionPoints(), then, index);
     }
 
     /** ...its labour part alone, at today's wages. */
@@ -247,8 +262,8 @@ public class BuildingManager {
     public double basePricePerPoint() {
         // Found once in a reading of the advice (AP12, WorksValue's THE DEAREST READS): every order it quotes asks for it.
         WorksValue.Reading held = WorksValue.readingOf(this);
-        return held == null ? pricePerPointOf(this::nonMaterialCost)
-                : held.figure(WorksValue.Figure.BASE_PRICE_PER_POINT, () -> pricePerPointOf(this::nonMaterialCost));
+        return held == null ? pricePerPointOf(nonMaterialCosts())
+                : held.figure(WorksValue.Figure.BASE_PRICE_PER_POINT, () -> pricePerPointOf(nonMaterialCosts()));
     }
 
     /**
@@ -7243,7 +7258,7 @@ public class BuildingManager {
         java.util.Map<BuildingsTemplate, Double> site = new java.util.LinkedHashMap<>();
         if (placed && siteAhead != null) siteAhead.forEach((t, p) -> { if (t != null && p != null && p > 0) site.merge(t, p, Double::sum); });
         if (placed) site.merge(of, own, Double::sum);
-        double base = placed ? pricePerPointWith(this::nonMaterialCost, site) : now.base();
+        double base = placed ? pricePerPointWith(nonMaterialCosts(), site) : now.base();
         double world = placed ? exchangeRate * pricePerPointWith(BuildingsTemplate::getFoundingCashCost, site) : now.world();
         double first = BuildersShort.excessShare(world, base);
         double threshold = BuildersShort.thresholdMonths(first);
@@ -8968,8 +8983,11 @@ public class BuildingManager {
      * A post is counted once, whoever pays it.
      */
     public long getPostsWithheld(JobType type) {
+        return getPostsWithheld(type, heldPosts());
+    }
+
+    private long getPostsWithheld(JobType type, HeldPosts held) {
         // ...and the grid units' posts the wires' load does not call for (ASH1, THE GRID UNITS' POSTS), whether or not a sector hook is set.
-        HeldPosts held = heldPosts();
         if (held != null) {
             long withheld = gridWithheld(held.grid[type.ordinal()]);
             if (offeredShare != null) {
@@ -8993,6 +9011,18 @@ public class BuildingManager {
             withheld += e.getValue() - postsOffered(e.getValue(), offeredShareOf(e.getKey(), type));
         }
         return withheld;
+    }
+
+    /** Read the job counts and their total together, with the same rounding as a single job's count. */
+    long getPostsWithheld(JobType[] jobs, long[] byJob) {
+        HeldPosts held = heldPosts();
+        long total = 0;
+        for (JobType job : jobs) {
+            long withheld = getPostsWithheld(job, held);
+            byJob[job.ordinal()] = withheld;
+            total += withheld;
+        }
+        return total;
     }
 
     /**

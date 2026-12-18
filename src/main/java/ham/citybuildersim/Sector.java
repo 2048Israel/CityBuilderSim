@@ -923,14 +923,18 @@ public abstract class Sector implements Shipper {
         // to those posts when the work comes, so they are not spare for a new
         // building. See BuildingManager.getPostsWithheld().
         BuildingManager bm = game.getBuildingManager();
-        if (crewsSpokenFor && bm != null && bm.getPostsWithheld() > 0) {
-            posts = posts.clone();
-            ham.citybuildersim.sectors.Construction builders = game.getSectors() != null ? game.getSectors().construction() : null;
-            String idleBuilders = builders != null && builders.isIdleAtCoreCrew() ? builders.key() : null;
-            for (JobType job : JobType.values()) {
-                long withheld = bm.getPostsWithheld(job);
-                if (idleBuilders != null) withheld -= bm.getPostsWithheld(idleBuilders, job);
-                posts[WageBand.of(job).ordinal()] += withheld;
+        if (crewsSpokenFor && bm != null) {
+            JobType[] jobs = JobType.values();
+            long[] withheldByJob = new long[jobs.length];
+            if (bm.getPostsWithheld(jobs, withheldByJob) > 0) {
+                posts = posts.clone();
+                ham.citybuildersim.sectors.Construction builders = game.getSectors() != null ? game.getSectors().construction() : null;
+                String idleBuilders = builders != null && builders.isIdleAtCoreCrew() ? builders.key() : null;
+                for (JobType job : jobs) {
+                    long withheld = withheldByJob[job.ordinal()];
+                    if (idleBuilders != null) withheld -= bm.getPostsWithheld(idleBuilders, job);
+                    posts[WageBand.of(job).ordinal()] += withheld;
+                }
             }
         }
         /*
