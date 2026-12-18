@@ -1119,6 +1119,11 @@ public class UserInterface extends Application {
                 // ESC ON THE FOUNDING PAGE (GLB1-B) closes its second panel, or goes back from step 2 to step 1, or does nothing during the dive;
                 // from step 1 with nothing open it is the general Esc below, the main screen.
                 e.consume();
+            } else if (FoundingScreen.SCREEN.equals(currentScreen) && !typing && e.getCode() == javafx.scene.input.KeyCode.P
+                    && foundingScreen.ignoresP()) {
+                // P ON THE FOUNDING PAGE (REV-GLB1-B round 1, 11) is the main screen's on step 1, as everywhere; on step 2 and in the dive it
+                // does nothing, so a stray key discards no starting policy and aborts no dive.
+                e.consume();
             } else if (e.getCode() == javafx.scene.input.KeyCode.ESCAPE
                     || (!typing && e.getCode() == javafx.scene.input.KeyCode.P)) {
                 // A tooltip still up would hang over the menu.

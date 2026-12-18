@@ -6,16 +6,14 @@ import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
+import javafx.scene.control.Labeled;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
 import javafx.scene.control.Tooltip;
-import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
@@ -25,6 +23,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
@@ -140,9 +139,6 @@ public final class FoundingScreen {
     private boolean tutorial;
     /** Start was pressed and the globe is diving: nothing on the page founds, or goes back, until it lands. */
     private boolean diving;
-    /** The Enter that moved the page to step 2 is still down: it acts on nothing it opened (the fence, TOUR2). Let go by the scene's key release. */
-    private boolean enterDown;
-    private Scene fenceScene;
     /**
      * The visit: raised by show() and by leaving the page, so work for a card that was left (a lookup, Random, the quick start, a measure, the
      * landing) is dropped when it lands unless its visit, the screen and the globe are still the page's (REV-GLB1-B round 1, 7).
@@ -255,7 +251,6 @@ public final class FoundingScreen {
         moreOpen = false;
         fineOpen = false;
         diving = false;
-        enterDown = false;
         ui.openingPolicies.reset();
         name.reset();
         cityName = name.text();
@@ -291,7 +286,7 @@ public final class FoundingScreen {
                 if (!wanted(mine, on)) return;
                 earthData = d;
                 earth = d.here();
-                draw();
+                rebuild();
                 // THE QUICK START (TOUR1): on the real Earth, in a player's launch, the page opens with Random already pressed, on a good first spot.
                 if (earth && ui.launched() && Double.isNaN(spotLat)) quickStart();
             });
@@ -331,23 +326,49 @@ public final class FoundingScreen {
         StackPane.setMargin(host, new Insets(MARGIN_TOP, 0, 0, MARGIN_LEFT));
         ui.titleContent().getChildren().addAll(globe, host);
         globe.found(site);
-        Scene scene = host.getScene();
-        if (scene != null && scene != fenceScene) {
-            fenceScene = scene;
-            scene.addEventFilter(KeyEvent.KEY_RELEASED, e -> { if (e.getCode() == KeyCode.ENTER) enterDown = false; });
-        }
         panels();
     }
 
-    /** Every later draw of the page: the panels again over the title layer's own children, so the globe never leaves the scene. */
-    void draw() {
-        if (host == null || globe == null || host.getParent() != ui.titleContent() || globe.getParent() != ui.titleContent()
-                || !SCREEN.equals(ui.currentScreen)) {
+    /** Whether the page's host and the globe stand on the title layer of this screen, as enter() left them. */
+    private boolean onTheLayer() {
+        return host != null && globe != null && host.getParent() == ui.titleContent() && globe.getParent() == ui.titleContent()
+                && SCREEN.equals(ui.currentScreen);
+    }
+
+    /**
+     * The page built again from nothing, as the page's own changes ask for it (a step, a second panel, a choice that changes what is drawn):
+     * every control new, over the title layer's own children, so the globe never leaves the scene.
+     */
+    void rebuild() {
+        if (!onTheLayer()) {
             enter();
             return;
         }
         ui.clearMenu(SCREEN, this::draw, true);
         panels();
+    }
+
+    /**
+     * Every draw the window asks of the page (UserInterface.redraw): the page as it stands, its figures and lines written again in the nodes on show.
+     * A redraw with nothing changed makes, loses and moves no node, and the control that had the focus keeps it (REV-GLB1-B round 1, 16); a page
+     * built new is the same page (OpeningPoliciesCheck 7).
+     */
+    void draw() {
+        if (!onTheLayer()) {
+            enter();
+            return;
+        }
+        ui.clearMenu(SCREEN, this::draw, true);
+        written();
+    }
+
+    /** What a page's nodes are told once they are built, or when nothing about the page itself has changed: the lock, the figures, the spot's lines and its measure. */
+    private void written() {
+        host.setDisable(diving);   // the dive locks the whole panel (REV-GLB1-B round 1, 6)
+        refresh();
+        fillSpot();
+        // A spot's card is the founding's as chosen now: measured again if the seed moved while the page showed the generated world.
+        if (step == 1 && earth && !Double.isNaN(spotLat)) measure();
     }
 
     /** The step's panel and, beside it, the second one if it is open. */
@@ -360,14 +381,10 @@ public final class FoundingScreen {
         beforeChip = afterChip = null;
         primary = backButton = null;
         spotBox = null;
-        host.setDisable(diving);   // the dive locks the whole panel (REV-GLB1-B round 1, 6)
         host.getChildren().setAll(step == 1 ? stepOne() : stepTwo());
         if (step == 1 && moreOpen) addMoreOptions();
-        else if (step == 2 && fineOpen) host.getChildren().add(panelOf(PANEL_W, ui.openingPolicies.fineTune(this::draw)));
-        refresh();
-        fillSpot();
-        // A spot's card is the founding's as chosen now: measured again if the seed moved while the page showed the generated world.
-        if (step == 1 && earth && !Double.isNaN(spotLat)) measure();
+        else if (step == 2 && fineOpen) host.getChildren().add(panelOf(PANEL_W, ui.openingPolicies.fineTune(this::rebuild)));
+        written();
     }
 
     /** A panel of a width: the main menu's ground and edge, its parts one under the next. */
@@ -449,7 +466,7 @@ public final class FoundingScreen {
     private VBox stepOne() {
         Hyperlink more = new Hyperlink(moreOpen ? "Fewer options" : "More options");
         more.setStyle(Palette.words(Palette.SIZE_SECTION - 1, Palette.ACCENT) + " -fx-padding: 0;");
-        more.setOnAction(e -> { moreOpen = !moreOpen; draw(); });
+        more.setOnAction(e -> { moreOpen = !moreOpen; rebuild(); });
 
         whyNot = Kept.newLabel();
         whyNot.setWrapText(true);
@@ -541,7 +558,7 @@ public final class FoundingScreen {
         }
         step = 2;
         fineOpen = false;
-        draw();
+        rebuild();
     }
 
     /* =====================================================================
@@ -552,16 +569,16 @@ public final class FoundingScreen {
         Runnable toStepOne = () -> {
             step = 1;
             fineOpen = false;
-            draw();
+            rebuild();
         };
         return panelOf(PANEL_W, head("Starting policies", "2 of 2"),
-                ui.openingPolicies.policies(this::draw, this::toggleFineTune, fineOpen),
+                ui.openingPolicies.policies(this::rebuild, this::toggleFineTune, fineOpen),
                 foot(toStepOne, "Start the city", this::start));
     }
 
     private void toggleFineTune() {
         fineOpen = !fineOpen;
-        draw();
+        rebuild();
     }
 
     /* =====================================================================
@@ -571,11 +588,11 @@ public final class FoundingScreen {
     /**
      * Enter, and what UserInterface's key filter asks of the page: Next on step 1 when it is lit (Start the city on the tutorial's), Start on
      * step 2. True when it acted - or (0.7.121) when Enter in the search picked its first hit instead - so the key is consumed; false leaves
-     * it to the focused control. The Enter that moved the page to step 2 acts on nothing it opened: it is down until the scene sees it
-     * released (the fence, TOUR2), and nothing acts during the dive.
+     * it to the focused control. Nothing acts during the dive. The Enter that moved the page to step 2 has repeats that act on nothing it opened, and the
+     * window's input fence (InputFence, TOUR2) alone holds them, while it is up: the page keeps no fence of its own (REV-GLB1-B round 1, 20).
      */
     boolean foundIfReady() {
-        if (diving || enterDown) return true;
+        if (diving) return true;
         // The search's own Enter where it has the focus in its window (the owner, as a window not in front has it too).
         if (step == 1 && earth && searchField != null && searchField.getScene() != null && searchField.getScene().getFocusOwner() == searchField
                 && !searchText.isBlank()) {
@@ -589,12 +606,17 @@ public final class FoundingScreen {
                 refresh();
                 return false;
             }
-            enterDown = true;
             next();
             return true;
         }
         return start();
     }
+
+    /**
+     * P on the founding page: the main screen's on step 1, as it is everywhere, and nothing on step 2 or in the dive - a stray key discards no
+     * starting policy and aborts no dive (REV-GLB1-B round 1, 11; UserInterface's key filter).
+     */
+    boolean ignoresP() { return step == 2 || diving; }
 
     /**
      * Esc, before the main screen's: an open second panel closes, else step 2 goes back to step 1. False on step 1 with nothing open, and the
@@ -605,12 +627,12 @@ public final class FoundingScreen {
         if (step == 1 ? moreOpen : fineOpen) {
             if (step == 1) moreOpen = false;
             else fineOpen = false;
-            draw();
+            rebuild();
             return true;
         }
         if (step == 2) {
             step = 1;
-            draw();
+            rebuild();
             return true;
         }
         return false;
@@ -655,7 +677,7 @@ public final class FoundingScreen {
     /** A dive that ended without a city: the panel and the globe are the player's again. */
     private void unlock() {
         diving = false;
-        draw();
+        rebuild();
     }
 
     /* =====================================================================
@@ -682,37 +704,58 @@ public final class FoundingScreen {
        THE SPOT: THE SEARCH, RANDOM, A CLICK, AND ITS CARD
        ===================================================================== */
 
-    /** The spot's lines while the search is empty: what is picked and measured, or where the card is not here yet. While text is typed, its hits take their place. */
+    /** The spot's lines, written in the box: those the box already shows are left on show, so a redraw with nothing changed makes no node (REV-GLB1-B round 1, 16). */
     private void fillSpot() {
         syncGlobe();
         if (spotBox == null) return;
-        spotBox.getChildren().clear();
+        List<Node> now = spotLines();
+        if (!sameLines(spotBox.getChildren(), now)) spotBox.getChildren().setAll(now);
+    }
+
+    /** The key under which a line holds the words of its tooltip, for sameLines() to read. */
+    private static final String LINE_TIP = "founding.lineTip";
+
+    /** Whether the lines made are the lines on show: each of a class, words, style and tooltip with its own. */
+    private static boolean sameLines(List<Node> shown, List<Node> now) {
+        if (shown.size() != now.size()) return false;
+        for (int i = 0; i < now.size(); i++) {
+            Node a = shown.get(i), b = now.get(i);
+            if (a.getClass() != b.getClass() || !java.util.Objects.equals(a.getStyle(), b.getStyle())
+                    || !java.util.Objects.equals(a.getProperties().get(LINE_TIP), b.getProperties().get(LINE_TIP))
+                    || !java.util.Objects.equals(((Labeled) a).getText(), ((Labeled) b).getText())) return false;
+        }
+        return true;
+    }
+
+    /** The spot's lines while the search is empty: what is picked and measured, or where the card is not here yet. While text is typed, its hits take their place. */
+    private List<Node> spotLines() {
+        List<Node> lines = new ArrayList<>();
         if (!searchText.isBlank()) {
             List<EarthData.Place> hits = hits();
             for (EarthData.Place p : hits) {
                 Hyperlink h = new Hyperlink(p.name().trim() + "  ·  " + EarthSite.latLonWords(p.lat(), p.lon()));
                 h.setStyle(Palette.words(Palette.SIZE_HEADING, Palette.TEXT_HEAD) + " -fx-padding: 2 0 2 0;");
                 h.setOnAction(e -> pickPlace(p));
-                spotBox.getChildren().add(h);
+                lines.add(h);
             }
             if (hits.isEmpty() && earthData != null && earthData.here()) {
-                spotBox.getChildren().add(line(NO_PLACE_WORDS, Palette.TEXT_MUTED));
+                lines.add(line(NO_PLACE_WORDS, Palette.TEXT_MUTED));
             }
-            return;
+            return lines;
         }
         if (Double.isNaN(spotLat)) {
-            spotBox.getChildren().add(line(seeking == cardAsked ? SEEKING_WORDS : NO_SPOT_WORDS, Palette.TEXT_MUTED));
-            return;
+            lines.add(line(seeking == cardAsked ? SEEKING_WORDS : NO_SPOT_WORDS, Palette.TEXT_MUTED));
+            return lines;
         }
         EarthSite.Card c = card;
         String where = (spotPlace != null ? spotPlace + " · " : "") + EarthSite.latLonWords(spotLat, spotLon);
         if (c == null || cardKey == null) {
-            spotBox.getChildren().addAll(line(where, Palette.TEXT_HEAD), line("Measuring the ground within 5 km…", Palette.TEXT_MUTED));
-            return;
+            lines.addAll(List.of(line(where, Palette.TEXT_HEAD), line("Measuring the ground within 5 km…", Palette.TEXT_MUTED)));
+            return lines;
         }
         if (!c.hasSite()) {
-            spotBox.getChildren().addAll(line(where, Palette.TEXT_HEAD), line(c.refusal(), Palette.BAD_SOFT));
-            return;
+            lines.addAll(List.of(line(where, Palette.TEXT_HEAD), line(c.refusal(), Palette.BAD_SOFT)));
+            return lines;
         }
         // The card's other lines - the ground, the geology, the iron, the relief and the sea, the landmass and the seed - are a tooltip on these.
         // A water warning says what the water line says: the warning alone when it shows, the line in the tooltip (desk-chat, GLB1-B).
@@ -731,11 +774,15 @@ public final class FoundingScreen {
         more.setMaxWidth(460);
         Label siteLine = line(siteWords(c), Palette.TEXT_HEAD);
         siteLine.setStyle(Palette.strong(Palette.SIZE_HEADING + 1, Palette.TEXT_HEAD));
-        spotBox.getChildren().add(siteLine);
-        if (!waterWarned) spotBox.getChildren().add(line(waterWords(c), Palette.TEXT_BODY));
-        if (c.refusal() != null) spotBox.getChildren().add(line(c.refusal(), Palette.BAD_SOFT));
-        else for (String w : c.warnings()) spotBox.getChildren().add(line(w, Palette.WARN));
-        for (Node n : spotBox.getChildren()) Tooltip.install(n, more);
+        lines.add(siteLine);
+        if (!waterWarned) lines.add(line(waterWords(c), Palette.TEXT_BODY));
+        if (c.refusal() != null) lines.add(line(c.refusal(), Palette.BAD_SOFT));
+        else for (String w : c.warnings()) lines.add(line(w, Palette.WARN));
+        for (Node n : lines) {
+            Tooltip.install(n, more);
+            n.getProperties().put(LINE_TIP, more.getText());
+        }
+        return lines;
     }
 
     /** The card's line before a spot is picked; how the page is used. */
@@ -990,7 +1037,7 @@ public final class FoundingScreen {
                         + " mark it wherever a US dollar is beside it."));
         Hyperlink own = new Hyperlink(ownCurrency ? "name it after the city" : "name it yourself");
         own.setStyle(Palette.words(Palette.SIZE_SECTION - 1, Palette.ACCENT) + " -fx-padding: 0 0 0 2;");
-        own.setOnAction(e -> { ownCurrency = !ownCurrency; draw(); });
+        own.setOnAction(e -> { ownCurrency = !ownCurrency; rebuild(); });
         FlowPane moneyRow = new FlowPane(0, 2, currencyLine, own);
         moneyRow.setPrefWrapLength(wide);
         VBox block = new VBox(6, moneyRow);
@@ -1020,9 +1067,9 @@ public final class FoundingScreen {
                     + " the interface's font must draw it.", Currency.MAX_SIGN_LENGTH)));
             sign.textProperty().addListener((o, was, now) -> { typedSign = now; refresh(); });
             beforeChip = kindChip("", !signAfter, true, true);
-            beforeChip.setOnAction(x -> { if (signAfter) { signAfter = false; draw(); } });
+            beforeChip.setOnAction(x -> { if (signAfter) { signAfter = false; rebuild(); } });
             afterChip = kindChip("", signAfter, false, true);
-            afterChip.setOnAction(x -> { if (!signAfter) { signAfter = true; draw(); } });
+            afterChip.setOnAction(x -> { if (!signAfter) { signAfter = true; rebuild(); } });
             HBox place = new HBox(0, beforeChip, afterChip);
             HBox signRow = new HBox(Palette.GAP, sign, place);
             signRow.setAlignment(Pos.CENTER_LEFT);
@@ -1047,7 +1094,7 @@ public final class FoundingScreen {
     private VBox amountsBlock() {
         Hyperlink custom = new Hyperlink("Set your own amounts");
         custom.setStyle(Palette.words(Palette.SIZE_SECTION - 1, Palette.ACCENT) + " -fx-padding: 0;");
-        custom.setOnAction(e -> { preset = Founding.Preset.CUSTOM; draw(); });
+        custom.setOnAction(e -> { preset = Founding.Preset.CUSTOM; rebuild(); });
         VBox block = new VBox(6, custom);
         if (preset == Founding.Preset.CUSTOM) {
             // Today's Custom fields, opened in place by the link.
@@ -1122,13 +1169,13 @@ public final class FoundingScreen {
     private HBox kindChips() {
         boolean here = earthData != null && earthData.here();
         Button e = kindChip(earthData == null ? "Earth …" : "Earth", earth, true, here);
-        e.setOnAction(x -> { if (here && !earth) { earth = true; draw(); } });
+        e.setOnAction(x -> { if (here && !earth) { earth = true; rebuild(); } });
         if (!here) e.setTooltip(new Tooltip(earthData == null ? "Looking for the Earth's data." : earthData.words()));
         else e.setTooltip(new Tooltip("The real Earth: pick a spot on the globe, search for a place, or let the seed pick one."
                 + " The coasts, lakes, rivers and rocks are the real ones; the seed draws the detail below the data and the fields."));
         Button g = kindChip("Generated", earthData != null && !earth, false, true);
         // Leaving the Earth drops what its worker still owes: the quick start's spot and seed would land on the generated page (REV-TOUR1).
-        g.setOnAction(x -> { if (earth) { earth = false; cardAsked++; draw(); } });
+        g.setOnAction(x -> { if (earth) { earth = false; cardAsked++; rebuild(); } });
         g.setTooltip(new Tooltip("A world made from the seed: its own coast, lakes, river and ore."));
         HBox row = new HBox(0, e, g);
         row.setAlignment(Pos.CENTER_LEFT);
@@ -1138,9 +1185,9 @@ public final class FoundingScreen {
     /** The 1900 founding and the all-fitted one, the page's default (R1d call 2), kept in the founding record; their words are the (i) by the caption. */
     private VBox equipmentBlock() {
         Button historical = kindChip("1900", historicalEquipment, true, true);
-        historical.setOnAction(e -> { historicalEquipment = true; draw(); });
+        historical.setOnAction(e -> { historicalEquipment = true; rebuild(); });
         Button fitted = kindChip("All fitted", !historicalEquipment, false, true);
-        fitted.setOnAction(e -> { historicalEquipment = false; draw(); });
+        fitted.setOnAction(e -> { historicalEquipment = false; rebuild(); });
         HBox row = new HBox(0, historical, fitted);
         String words = historicalEquipment
                 ? "Start on 1901's wages, with equipment fitted only when it pays. The household basket follows the year."
@@ -1159,10 +1206,10 @@ public final class FoundingScreen {
     /** The two path chips and its seed, and by the caption an (i) with the words for the path chosen. */
     private VBox pathBlock() {
         Button historical = kindChip("Historical", path == Nations.Path.HISTORICAL, true, true);
-        historical.setOnAction(e -> { if (path != Nations.Path.HISTORICAL) { path = Nations.Path.HISTORICAL; draw(); } });
+        historical.setOnAction(e -> { if (path != Nations.Path.HISTORICAL) { path = Nations.Path.HISTORICAL; rebuild(); } });
         historical.setTooltip(new Tooltip(pathWords(Nations.Path.HISTORICAL)[1]));
         Button random = kindChip("Random", path == Nations.Path.RANDOM, false, true);
-        random.setOnAction(e -> { if (path != Nations.Path.RANDOM) { path = Nations.Path.RANDOM; draw(); } });
+        random.setOnAction(e -> { if (path != Nations.Path.RANDOM) { path = Nations.Path.RANDOM; rebuild(); } });
         random.setTooltip(new Tooltip(pathWords(Nations.Path.RANDOM)[1]));
         HBox chips = new HBox(0, historical, random);
         chips.setAlignment(Pos.CENTER_LEFT);
@@ -1223,7 +1270,7 @@ public final class FoundingScreen {
         // tip opens, not on every keystroke - drawing a new world's centre takes a moment.
         if (p == Founding.Preset.INSANE) tip.setOnShowing(e -> tip.setText(Currency.using(chosenMoney(), this::insaneWords)));
         Tooltip.install(card, tip);
-        card.setOnMouseClicked(e -> { preset = p; draw(); });
+        card.setOnMouseClicked(e -> { preset = p; rebuild(); });
         return card;
     }
 
@@ -1449,6 +1496,7 @@ public final class FoundingScreen {
         }
 
         if (primary != null) primary.setDisable(diving || problem() != null);
+        if (backButton != null) backButton.setDisable(diving);
         if (whyNot != null) {
             String why = otherProblem();
             whyNot.setText(why == null ? "" : why);

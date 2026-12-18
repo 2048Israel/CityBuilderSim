@@ -337,3 +337,30 @@ three founding checks by name, suite OK, 236 s):
 - 9 "a landing that finds the quit question up founds nothing"
   (UserInterface.exitAsked(): quitDialog, which the exit's saving card
   and its failure card hold too).
+
+### Slice RB (Sonnet): 4, 11, 16, 20
+
+OpeningPoliciesCheck section 11 and section 7's fits() extended; the
+three founding checks by name, suite OK (laptop: the box held SCH1's dry).
+Red on 418727da3, green after:
+- 4 "Back with the thumb held keeps the rate its reading showed: the
+  contribution is staged at 3.00%" (staged {}), "Enter with the thumb held
+  founds the rate its reading showed: food assistance 45%" (0.0). Fine-
+  tune stages the shown value through Ladder.onTrack, no redraw; Ladder
+  itself unchanged (not settle(): one hook, every way on).
+- 11 "P opens no menu over step 2: the page and its step stand"
+  (showMainMenu), "P does nothing in the dive...", "...and the dive lands
+  on its map: P did not abort it" (FoundingScreen.ignoresP()). Main's
+  running-clock check restored for step 2 and the dive; green on HEAD as
+  well (the founding page is a game menu), so a guard, not a red.
+- 16 "an unchanged redraw moves, makes and loses no node" and "...the
+  focus stays on the node that had it" (the focus went to the globe), on
+  all four states at both sizes; "the page kept is the page built new"
+  restored (green on HEAD: both sides rebuilt). draw() (ui.redraw) writes
+  in place; rebuild() is the page's own changes; fillSpot keeps unchanged
+  lines. OpeningPolicies has no Kept pool, so in place, not Kept.
+- 20 "with the window's fence let down, the next Enter is the page's own
+  and starts the city: the page keeps no fence of its own" (enterDown,
+  fenceScene and the release filter gone; InputFence alone). The exact
+  step in FirstHourCheck and FirstHourBench.mark()'s wait for a pending
+  dive were green on HEAD too: tightened, not red.

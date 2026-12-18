@@ -1270,6 +1270,7 @@ public final class FirstHourBench {
      * built, and a dialog over it. Not the month: a clock a change starts may land one.
      */
     public String mark() throws Exception {
+        waitOutDive();
         return read(() -> String.join(" | ",
                 ui.currentScreen,
                 !ui.tour.up() ? "no tour" : ui.tour.offering() ? "the offer" : "card " + (ui.tour.index() + 1),
@@ -1282,6 +1283,18 @@ public final class FirstHourBench {
                 ui.game.getCityName() == null ? "no city" : ui.game.getCityName(),
                 "built " + buildings(ui.game),
                 ui.replayDialog() == null ? "no dialog" : "a dialog"));
+    }
+
+    /** How long a dive of the founding page is waited out before the window is read (ms): the flight and its landing. */
+    static final int DIVE_MS = 120_000;
+
+    /**
+     * A dive the founding page has under way waited out, up to DIVE_MS: a city it founds as it lands is part of what a press did, so the mark is
+     * read once it has landed, never while the globe is still on its way (REV-GLB1-B round 1, 20).
+     */
+    private void waitOutDive() throws Exception {
+        long end = System.currentTimeMillis() + DIVE_MS;
+        while (System.currentTimeMillis() < end && read(() -> Boolean.TRUE.equals(field("diving")))) Thread.sleep(POLL_MS);
     }
 
     /** A key pressed and kept down: its press alone. */

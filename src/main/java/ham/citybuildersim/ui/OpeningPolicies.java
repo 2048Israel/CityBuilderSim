@@ -327,6 +327,9 @@ final class OpeningPolicies {
             Ladder ladder = d.grid().readBy(d.read())
                     .current(founding(d.key()))
                     .showing(value(d.key()))
+                    // What the reading shows is what is staged (REV-GLB1-B round 1, 4): a thumb held and not let go is staged as it moves, so Enter, Next,
+                    // Back and Start take the rate shown. Staged and not redrawn: the release is what redraws.
+                    .onTrack(v -> set(d.key(), v))
                     .stages(v -> { set(d.key(), v); changed.run(); })
                     // No line under the slider at all (GLB1-B, Jerus 2026-12-17: "small text below buttons is basically banned"; no "it is" before it, desk-chat).
                     .endsLine(false)

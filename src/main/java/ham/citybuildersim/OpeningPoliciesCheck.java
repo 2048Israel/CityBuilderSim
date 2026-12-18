@@ -3,6 +3,7 @@ package ham.citybuildersim;
 import com.google.gson.JsonElement;
 import ham.citybuildersim.ui.Money;
 import ham.citybuildersim.ui.OpeningBench;
+import ham.citybuildersim.ui.SteadyBench;
 import javafx.scene.input.KeyCode;
 
 import java.io.OutputStream;
@@ -75,6 +76,10 @@ import java.util.concurrent.Callable;
  *      redraw before it lands leaves it its place; the dive locks the whole panel and a spot picked in it moves nothing and cancels nothing; a
  *      landing that finds the quit question up founds nothing and unlocks; work for a card that was left (a Random) lands on nothing in the
  *      next visit; and on a generated world the Where line follows the seed typed.
+ *
+ *  11. THE KEYS AND THE THUMB (REV-GLB1-B round 1, findings 4, 11 and 20): P does nothing on step 2 or in the dive, and the clock running
+ *      under either plays no month of the open city; Enter, Back and Esc with a Fine-tune thumb held found and keep the rate its reading
+ *      shows; the page keeps no fence of its own, so an Enter after the window's fence is let down is the page's.
  */
 public final class OpeningPoliciesCheck {
 
@@ -135,6 +140,9 @@ public final class OpeningPoliciesCheck {
     /** The longest a spot is given to be picked and measured, and a window to look for the Earth (ms). */
     static final long WAIT_MS = 120_000;
 
+    /** How long the clock is left running under the page (ms): a month at its ordinary speed and more. */
+    static final int CLOCK_MS = 6000;
+
     private OpeningPoliciesCheck() { }
 
     public static void main(String[] args) throws Exception {
@@ -167,6 +175,7 @@ public final class OpeningPoliciesCheck {
         fitsAndHoldsStill();
         onePreview();
         theCityShown();
+        keysAndTheThumb();
     }
 
     /* ----- 1 ----- */
@@ -601,22 +610,25 @@ public final class OpeningPoliciesCheck {
             toStepOne(b);
             double[] window = b.windowSize();
             check(at + ": the window is the size asked", Math.abs(window[0] - size[0]) < 1 && Math.abs(window[1] - size[1]) < 1, Arrays.toString(window));
-            fits(at + ", step 1", b, window);
+            fits(at + ", step 1", b, window, NEXT);
             b.press(MORE);
-            fits(at + ", step 1 with More options open", b, window);
+            fits(at + ", step 1 with More options open", b, window, FEWER);
             b.press(FEWER);
             b.press(NEXT);
-            fits(at + ", step 2", b, window);
+            fits(at + ", step 2", b, window, START);
             for (Question q : QUESTIONS) b.choose(q.name(), GENEROUS);
-            fits(at + ", step 2 with Generous on all three", b, window);
+            fits(at + ", step 2 with Generous on all three", b, window, START);
             b.press(FINE);
-            fits(at + ", step 2 with Fine-tune open", b, window);
+            fits(at + ", step 2 with Fine-tune open", b, window, HIDE);
             b.close();
         }
     }
 
-    /** One state of the page held to the window: whole, inside it, with no room to scroll, and still under a redraw with nothing changed. */
-    static void fits(String how, OpeningBench b, double[] window) throws Exception {
+    /**
+     * One state of the page held to the window: whole, inside it, with no room to scroll. And still under a redraw with nothing changed (REV-GLB1-B
+     * round 1, 16): no node moved, made or lost, the control that had the focus keeps it, and the page as it stands is the page a fresh draw builds.
+     */
+    static void fits(String how, OpeningBench b, double[] window, String focused) throws Exception {
         List<double[]> panels = b.panelBoxes();
         boolean inside = !panels.isEmpty();
         for (double[] p : panels) inside &= p[0] >= 0 && p[1] >= 0 && p[0] + p[2] <= window[0] + .5 && p[1] + p[3] <= window[1] + .5;
@@ -624,11 +636,22 @@ public final class OpeningPoliciesCheck {
         check(how + ": every button stands inside the window", b.buttonsOutside().isEmpty(), b.buttonsOutside().toString());
         check(how + ": nothing scrolls", b.scrollRoom() < 1, b.scrollRoom() + " px over");
         check(how + ": nothing is cut short, past its panel or the window, or over other words", b.faults().isEmpty(), b.faults().toString());
+        b.focus(focused);
+        Object owner = b.focusOwner();
+        fixture(how + ": \"" + focused + "\" has the focus", owner != null, "no node has it");
+        SteadyBench.Shape was = b.shape();
         List<String> kept = b.drawn();
         b.redraw();
+        SteadyBench.Diff d = SteadyBench.compare(was, b.shape());
+        check(how + ": an unchanged redraw moves, makes and loses no node", d.moved.isEmpty() && d.made.isEmpty() && d.lost.isEmpty() && d.scrolled.isEmpty(),
+                SteadyBench.Diff.few(d.moved) + SteadyBench.Diff.few(d.made) + SteadyBench.Diff.few(d.lost));
         List<String> again = b.drawn();
-        check(how + ": an unchanged redraw puts every node, word and box where it was", kept.equals(again), firstOff(kept, again));
+        check(how + ": ...and puts every word and box where it was", kept.equals(again), firstOff(kept, again));
+        check(how + ": ...and the focus stays on the node that had it, \"" + focused + "\"", b.focusOwner() == owner, String.valueOf(b.focusOwner()));
         check(how + ": ...and takes nothing off the title layer and puts nothing on it: the globe stays", b.layerChanges() == 0, b.layerChanges() + " changes");
+        b.redrawNew();
+        List<String> fresh = b.drawn();
+        check(how + ": the page kept is the page built new, every node, word and box as a fresh draw makes it", kept.equals(fresh), firstOff(kept, fresh));
     }
 
     /* ----- 9 ----- */
@@ -803,6 +826,105 @@ public final class OpeningPoliciesCheck {
         b.press("Generated");
         b.typeSeed("123456789");
         check("on a generated world the Where line follows the seed typed", b.words().contains(String.format("A generated world, seed %,d.", 123456789L)), b.words().toString());
+        b.close();
+    }
+
+    /* ----- 11 ----- */
+
+    /** One case of the section: a fixture or a press that cannot be made stops that case only, as a FAIL line, and the next case goes on. */
+    static void caseOf(String name, Callable<Void> c) throws Exception {
+        try {
+            c.call();
+        } catch (IllegalStateException | java.util.concurrent.ExecutionException e) {
+            check(name + ": the case stopped", false, String.valueOf(e.getMessage()));
+        }
+    }
+
+    static void keysAndTheThumb() throws Exception {
+        out.println("--- 11. the keys and the thumb: P does nothing on step 2 or in the dive, Enter founds what the reading shows, the window's fence alone holds repeats ---");
+        Game g = game("keys");
+        OpeningBench b = bench(g, 1280, 720);
+        String founding = OpeningBench.foundingScreen();
+
+        // 11: P is the main screen's on step 1, as it is everywhere, and nothing on step 2.
+        caseOf("P on step 1", () -> {
+            toStepOne(b);
+            b.focus(NEXT);
+            b.key(KeyCode.P);
+            check("P on step 1 is the main screen's, as it always was: the main screen shows", b.screen().equals(OpeningBench.mainMenu()), b.screen());
+            return null;
+        });
+        caseOf("P on step 2", () -> {
+            int month = g.getMonth();
+            toStepTwo(b);
+            b.focus(START);
+            b.key(KeyCode.P);
+            check("P opens no menu over step 2: the page and its step stand", b.screen().equals(founding) && b.step() == 2, b.screen() + " step " + b.step());
+            b.press(FINE);
+            b.focus(HIDE);
+            b.key(KeyCode.P);
+            check("...nor with Fine-tune open: the dials are still beside step 2", b.screen().equals(founding) && b.step() == 2 && b.hasButton(HIDE), b.screen() + " step " + b.step());
+            b.clock(true);
+            Thread.sleep(CLOCK_MS);
+            b.clock(false);
+            check("the clock, running, plays no month under step 2 in " + CLOCK_MS / 1000 + " s", g.getMonth() == month && b.screen().equals(founding), g.getMonth() + " against " + month + " on " + b.screen());
+            return null;
+        });
+        caseOf("P in the dive", () -> {
+            toStepTwo(b);
+            b.focus(START);
+            b.holdAnswers(true);
+            b.press(START);
+            fixture("the dive is made and its landing is held", b.until(WAIT_MS, () -> b.held() > 0), "held " + b.held());
+            int month = g.getMonth();
+            b.key(KeyCode.P);
+            check("P does nothing in the dive: the page stands and the dive goes on", b.screen().equals(founding) && b.diving(), b.screen() + " diving " + b.diving());
+            b.clock(true);
+            Thread.sleep(CLOCK_MS);
+            b.clock(false);
+            check("the clock, running, plays no month under the dive in " + CLOCK_MS / 1000 + " s", g.getMonth() == month, g.getMonth() + " against " + month);
+            b.holdAnswers(false);
+            quietly(() -> { b.releaseHeld(); return null; });
+            check("...and the dive lands on its map: P did not abort it", b.until(30_000, () -> b.screen().equals(OpeningBench.mapScreen())), b.screen());
+            return null;
+        });
+
+        // 4: what the reading shows is what is staged when the page goes on, thumb held or not.
+        caseOf("Enter with a thumb held", () -> {
+            toStepTwo(b);
+            b.press(FINE);
+            b.drag("contrib", .03);
+            fixture("the thumb is held at " + OpeningBench.reads("contrib", .03) + " and its reading says so", b.dialView("contrib").readShown().equals(OpeningBench.reads("contrib", .03)),
+                    b.dialView("contrib").readShown());
+            b.press(BACK);
+            b.press(NEXT);
+            check("Back with the thumb held keeps the rate its reading showed: the contribution is staged at " + OpeningBench.reads("contrib", .03),
+                    Math.abs(b.promises().getOrDefault("contrib", 0.0) - .03) < 1e-9, b.promises().toString());
+            b.press(FINE);
+            b.drag("foodAssistance", .45);
+            fixture("the thumb is held at " + OpeningBench.reads("foodAssistance", .45) + " and its reading says so", b.dialView("foodAssistance").readShown().equals(OpeningBench.reads("foodAssistance", .45)),
+                    b.dialView("foodAssistance").readShown());
+            quietly(() -> { b.key(KeyCode.ENTER); return null; });
+            boolean landed = b.until(30_000, () -> b.screen().equals(OpeningBench.mapScreen()));
+            check("Enter with the thumb held founds the rate its reading showed: food assistance " + OpeningBench.reads("foodAssistance", .45),
+                    landed && Math.abs(policy(g).getFoodAssistance() - .45) < 1e-9, b.screen() + " " + policy(g).getFoodAssistance());
+            check("...and the contribution Back kept: " + OpeningBench.reads("contrib", .03), landed && Math.abs(policy(g).getContributionRate() - .03) < 1e-9, String.valueOf(policy(g).getContributionRate()));
+            return null;
+        });
+
+        // 20: the window's fence alone holds a key's repeats, and only while it is up.
+        caseOf("the fence let down", () -> {
+            toStepOne(b);
+            b.keyDown(KeyCode.ENTER);
+            fixture("Enter goes on to step 2 and is still down", b.step() == 2, "step " + b.step());
+            b.letFenceDown();
+            quietly(() -> { b.keyDown(KeyCode.ENTER); return null; });
+            check("with the window's fence let down, the next Enter is the page's own and starts the city: the page keeps no fence of its own",
+                    b.until(5000, () -> b.diving() || b.screen().equals(OpeningBench.mapScreen())), b.screen() + " step " + b.step() + " diving " + b.diving());
+            b.keyUp(KeyCode.ENTER);
+            b.until(30_000, () -> b.screen().equals(OpeningBench.mapScreen()));
+            return null;
+        });
         b.close();
     }
 

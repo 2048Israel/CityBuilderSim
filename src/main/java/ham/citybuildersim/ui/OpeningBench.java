@@ -485,6 +485,29 @@ public final class OpeningBench {
     /** The window drawn again in place. */
     public void redraw() throws Exception { act(() -> ui.redraw()); }
 
+    /** The page built again from nothing, as a first draw builds it: what an unchanged redraw is held equal to (REV-GLB1-B round 1, 16). */
+    public void redrawNew() throws Exception { act(() -> ui.foundingScreen.rebuild()); }
+
+    /** The whole scene measured, for SteadyBench.compare(): every node, so a node made, lost or moved by a redraw shows. */
+    public SteadyBench.Shape shape() throws Exception { return read(() -> SteadyBench.measure(stage.getScene())); }
+
+    /** The button or link with these words given the focus, as a click or Tab leaves it. */
+    public void focus(String words) throws Exception { act(() -> control(words, true).requestFocus()); }
+
+    /** The node that has the focus in the window: the node itself, for a harness to hold it the same across a redraw. */
+    public Node focusOwner() throws Exception { return read(() -> stage.getScene().getFocusOwner()); }
+
+    /** A dial's thumb dragged to a value and held there: its reading moves, and the hand is not let go (no release). */
+    public void drag(String key, double value) throws Exception {
+        act(() -> ((javafx.scene.control.Slider) under(dialNode(key), n -> n instanceof javafx.scene.control.Slider)).setValue(value));
+    }
+
+    /** The clock set running by its own switch, or paused. */
+    public void clock(boolean run) throws Exception { act(() -> ui.setClockRunning(run)); }
+
+    /** The window's input fence let down, as if it had heard no key: the window lost its focus with a key down, and that key's release went elsewhere. */
+    public void letFenceDown() throws Exception { act(() -> ui.fence.forget()); }
+
     /** How often the title layer was emptied or filled while the window was drawn again: none, for a redraw that keeps the globe it stands on. */
     public int layerChanges() throws Exception {
         int[] n = {0};

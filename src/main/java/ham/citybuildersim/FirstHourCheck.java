@@ -2678,8 +2678,9 @@ public class FirstHourCheck {
         b.until(WAIT_MS, b::readyToFound);
         check("fixture: the spot measured, Found ready", b.readyToFound());
         b.keyRepeatsThenUp(KeyCode.ENTER, HELD_PRESSES - 1);
-        check("Enter held through Random's measuring: its repeats, once Found is ready, found no city: the founding page stands, held back",
-                b.screen().equals(page) && !b.tourUp() && b.heldBack() > was, b.screen() + ", tour " + b.tourUp() + ", held back " + (b.heldBack() - was));
+        check("Enter held through Random's measuring: its repeats, once Found is ready, found no city: the founding page stands on step 1, held back",
+                b.screen().equals(page) && b.foundingStep() == 1 && !b.tourUp() && b.heldBack() > was,
+                b.screen() + " step " + b.foundingStep() + ", tour " + b.tourUp() + ", held back " + (b.heldBack() - was));
 
         // 8. Next's step goes in its own release: the scene hands the press to what the page hung from, so the click goes to the scene.
         double[] found = STEP_TWO.now(b) ? null : b.buttonAt(NEXT_IT);
