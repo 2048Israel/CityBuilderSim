@@ -279,20 +279,7 @@ public class PolicyPagesCheck {
             young();
             trays();
         }
-        if (runs(11)) {
-            if (b != null) b.frame.shut();
-            g = new Game(GameFiles.scratch("policy-food-unmeasured"));
-            quietly(() -> FollowBench.fx(() -> { g.newGame(Founding.defaults()); return null; }));
-            b = new PolicyBench(g);
-            check("fixture: food shortages have yet to be measured at founding", !g.getHouseholdBalance().isHungerMeasured());
-            b.open("Transfers", "Transfers");
-            b.pressChip("By whom");
-            b.open("Transfers", "Food");
-            List<String> list = b.rowWords(PromisesFlow.HUNGRY), dock = b.dockedWords();
-            check("a missing reading says nothing about purchases", list.contains("Not measured") && !list.contains("No purchases yet"), list.toString());
-            check("neither food shortage shows a measured zero at founding",
-                    dock.contains("Unaffordable  —") && dock.contains("Supply shortage  —"), dock.toString());
-        }
+        if (runs(11)) unmeasuredFood();
         if (b != null) {
             b.frame.shut();
             // This static fixture is finished: keeping it here pins its closed UI.
@@ -301,14 +288,36 @@ public class PolicyPagesCheck {
         check("closed policy-page fixture windows release after their callers return", ham.citybuildersim.ui.RendererBench.closedFixtures(out));
     }
 
-    /** The playtest's young town, this many months on, in a window of its own. */
-    static void found(int months) throws Exception {
-        if (b != null) b.frame.shut();
+    /** The same windowed, scratch-only profile for the played and unplayed cities. */
+    static GameFiles windowedFiles() {
         GameFiles files = GameFiles.scratch("policypagescheck");
         GamePrefs prefs = GamePrefs.load(files);
         prefs.setFullScreen(false);
         prefs.setConstructionOpen(false);
         prefs.save(files);
+        return files;
+    }
+
+    /** newGame has no retail reading. The playtest founding has already seen a sale. */
+    static void unmeasuredFood() throws Exception {
+        if (b != null) b.frame.shut();
+        g = new Game(windowedFiles());
+        quietly(() -> FollowBench.fx(() -> { g.newGame(Founding.defaults()); return null; }));
+        b = new PolicyBench(g);
+        check("fixture: food shortages have yet to be measured at founding", !g.getHouseholdBalance().isHungerMeasured());
+        b.open("Transfers", "Transfers");
+        b.pressChip("By whom");
+        b.open("Transfers", "Food");
+        List<String> list = b.rowWords(PromisesFlow.HUNGRY), dock = b.dockedWords();
+        check("a missing reading says nothing about purchases", list.contains("Not measured") && !list.contains("No purchases yet"), list.toString());
+        check("neither food shortage shows a measured zero at founding",
+                dock.contains("Unaffordable  —") && dock.contains("Supply shortage  —"), dock.toString());
+    }
+
+    /** The playtest's young town, this many months on, in a window of its own. */
+    static void found(int months) throws Exception {
+        if (b != null) b.frame.shut();
+        GameFiles files = windowedFiles();
         quietly(() -> {
             g = FollowBench.fx(() -> LongPlaytest.probeTodayCity(files, null));
             FollowBench.fx(() -> {
