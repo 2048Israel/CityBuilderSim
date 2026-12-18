@@ -139,9 +139,12 @@ public class Denomination {
         return unit > 0 ? foundingDollars / unit : foundingDollars;
     }
 
+    /** Even the smallest offered reform must fit inside the unit limit. */
+    public boolean roomForReform() { return canLop(FACTORS[0]); }
+
     /** Whether the reform button should be offered, given the city's price level. */
     public boolean unlocked(double priceIndex) {
-        return priceIndex >= UNLOCK_AT && unit < MAX_UNIT;
+        return priceIndex >= UNLOCK_AT && roomForReform();
     }
 
     /** Whether a particular factor may be applied. */

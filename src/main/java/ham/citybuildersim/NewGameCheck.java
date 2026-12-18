@@ -796,7 +796,10 @@ public class NewGameCheck {
                 Currency.codeProblem("cop") != null && Currency.cityCode("Bogota", "cop").equals("BOG")
                         && Currency.fromCityName("Eurville").code().equals("EUV")
                         && Currency.cityCode("Bogota", "br").equals("BR"));
-        assertTrue("the vault's codes are reserved", WorldMoneys.EIGHT.stream().allMatch(code -> Currency.codeProblem(code) != null));
+        assertTrue("all vault codes including gold are reserved",
+                ForeignAccounts.CODES.stream().allMatch(code -> Currency.codeProblem(code) != null)
+                        && !Currency.deriveCode("Xauville").equals("XAU")
+                        && Currency.cityCode("Bogota", "xau").equals("BOG"));
         try (WorldData data = WorldData.open(WorldData.locate())) {
             Nations n = new Nations(data, Nations.Path.HISTORICAL, Nations.DEFAULT_SEED);
             assertTrue("every nation's quote is the last historical year's and its code is reserved",
@@ -1421,7 +1424,13 @@ public class NewGameCheck {
     }
 
     /** CUR2. The same ground, purchases and people. Only local prices and balances take the quote. */
-    static void foundingRates(GameFiles files) {
+    static void foundingRates(GameFiles files) throws Exception {
+        Denomination edge = new Denomination();
+        edge.foundAt(.5);
+        for (int factor : new int[] { 1000, 1000, 1000, 100 }) edge.lop(factor);
+        assertTrue("below the unit limit but no offered reform fits", edge.getUnit() < Denomination.MAX_UNIT
+                && java.util.Arrays.stream(Denomination.FACTORS).noneMatch(edge::canLop)
+                && !edge.unlocked(Denomination.UNLOCK_AT));
         System.out.println("\n--- the currency at founding, before the first month plays ---");
         Founding f = Founding.defaults();
         for (double bad : new double[] { 0, -1, Double.NaN, Double.POSITIVE_INFINITY,
@@ -1434,6 +1443,9 @@ public class NewGameCheck {
         for (double rate : new double[] { 60, .5, Founding.MAX_RATE, Founding.MIN_RATE, ForeignAccounts.OPENING_RATE }) {
             String at = "at " + rate + " per US dollar";
             quietly(() -> twin.newGame(f.withRate(rate)));
+            assertTrue(at + " founding changes no epoch and issues no reform notice", twin.moneyEpoch() == 0
+                    && twin.getDecisions().size() == 0 && twin.getMoneyReform().getLast() == null
+                    && twin.getInbox().latest("moneys-reformed") == null && twin.getInbox().latest(Inbox.MONEY_REFUSED) == null);
             Denomination d = twin.getDenomination();
             assertTrue(at + " before play, no reform or price rise", twin.getMonth() == Game.FOUNDING_MONTH
                     && d.getUnit() == 1 / rate && d.getReforms() == 0 && !twin.canReformCurrency()
@@ -1461,6 +1473,9 @@ public class NewGameCheck {
             }
             quietly(() -> twin.simulateMonths(1));
             assertTrue(at + " the first month settles and conserves money", twin.getMonth() == Game.FOUNDING_MONTH + 1 && audited(twin));
+            // The branch stands at founding. Its shareholders pay in on the first press.
+            close(at + " the first branch receives its capital", twin.getBank().paidInCapital(),
+                    Bank.PAID_IN_PER_BRANCH * rate, Bank.PAID_IN_PER_BRANCH * rate * 1e-12);
             if (rate == 60) {
                 TaxPolicy policy = twin.getEconomyManager().getTaxPolicy();
                 policy.setTransitFare(policy.maxTransitFare() * .75);
@@ -1469,7 +1484,7 @@ public class NewGameCheck {
                 policy.setGrantAmount(policy.maxGrantAmount(TaxPolicy.GrantBasis.FIXED) * .75);
                 double factor = Denomination.FACTORS[0];
                 assertTrue("a later reform is counted from this founding", quietly(() -> twin.reformCurrencyForTest(factor))
-                        && d.getReforms() == 1 && d.reformFactor() == factor);
+                        && d.getReforms() == 1 && d.reformFactor() == factor && twin.moneyEpoch() == 1);
                 assertTrue("all three saved dials exceed the original dollar caps",
                         policy.getTransitFare() > TaxPolicy.MAX_TRANSIT_FARE && policy.getFuelDuty() > TaxPolicy.MAX_FUEL_DUTY
                                 && policy.getGrantAmount() > TaxPolicy.MAX_FIXED_GRANT_WAGES * WageLadder.of(f).anchor());
@@ -1487,6 +1502,64 @@ public class NewGameCheck {
         Game direct = quietly(() -> { Game g = new Game(files, f.withRate(60)); g.run(); return g; });
         assertTrue("the constructor and run also convert once", direct.getCash() == plain.getCash() * 60
                 && direct.getForeignAccounts().getRate() == 60);
+        // At a real shared date a large opening quote alone never drops a zero.
+        automaticDate(direct, 1, 0);
+        quietly(() -> twin.newGame(f.withRate(.5)));
+        automaticDate(twin, MoneyReform.DATE_AT, 1);
+
+        // Standard has no land bond. Insane has no vault. Exercise both on the original seed.
+        for (Founding start : new Founding[] { f.withGold(true),
+                Founding.named(f.getCityName(), Founding.Preset.INSANE, WorldEconomy.DEFAULT_MEAN_INFLATION) }) {
+            quietly(() -> plain.newGame(start));
+            for (double rate : new double[] { 60, .5 }) {
+                quietly(() -> twin.newGame(start.withRate(rate)));
+                openingBooks(plain, twin, rate, start.getPreset() == Founding.Preset.INSANE);
+            }
+        }
+    }
+
+    static void automaticDate(Game g, double level, int zeros) throws Exception {
+        int date = MoneyReform.nextDate(g.getMonth());
+        ResearchCheck.atMonth(g, date - 1);
+        PriceIndex prices = g.getPriceIndex();
+        double[] state = prices.toSaveArray();
+        state[4] = 1;
+        state[5] = level;
+        prices.restore(state);
+        int epoch = g.moneyEpoch();
+        String at = "automatic date " + date + " at " + g.getFounding().getRate() + " and CPI " + level;
+        assertTrue(at + " opens on the intended index", prices.getIndex() == level && g.getMoneyReform().isOn());
+        quietly(() -> g.simulateMonths(1));
+        MoneyReform.Reform last = g.getMoneyReform().getLast();
+        Notice notice = g.getInbox().latest("moneys-reformed");
+        assertTrue(at + " drops " + zeros + " city zeros", g.getMonth() == date
+                && g.getDenomination().getReforms() == zeros && g.getDenomination().reformFactor() == Math.pow(10, zeros)
+                && (last == null ? zeros == 0 : last.date() && last.month() == date && last.cityZeros() == zeros)
+                && (zeros == 0 || g.moneyEpoch() == epoch + 1 && notice != null && notice.getRaised() == date));
+    }
+
+    static void openingBooks(Game base, Game local, double rate, boolean insane) {
+        String at = (insane ? "Insane" : "Gold") + " at " + rate;
+        assertTrue(at + " opening capital per branch is local", base.getBank().getPaidInPerBranch() > 0
+                && Math.abs(local.getBank().getPaidInPerBranch() / base.getBank().getPaidInPerBranch() - rate) < 1e-12);
+        DebtManager debt = local.getDebtManager();
+        close(at + " published rate agrees with par", debt.getRate(), base.getDebtManager().getRate(), 1e-12);
+        close(at + " published rate prices the debt now", debt.getRate(), debt.rateOwing(local.getCityDebt(), 0), 1e-12);
+        if (insane) {
+            double usd = Founding.landBondUsd(base.getLandManager().getCityLand());
+            assertTrue(at + " land bond has a dollar principal", usd > 0 && base.getDebtManager().getForeignPrincipalUsd() == usd);
+            close(at + " bond dollars unchanged", debt.getForeignPrincipalUsd(), usd, usd * 1e-12);
+            close(at + " local principal", debt.getAllPrincipal(), usd * rate, usd * rate * 1e-12);
+        } else {
+            ForeignAccounts a = base.getForeignAccounts(), b = local.getForeignAccounts();
+            double cover = a.goldCover(base.getFoundingCash());
+            assertTrue(at + " positive opening gold and cover", a.getHolding(ForeignAccounts.GOLD) > 0
+                    && b.getRegime() == ForeignAccounts.Regime.GOLD && cover > 0 && Double.isFinite(cover)
+                    && b.getHolding(ForeignAccounts.GOLD) == a.getHolding(ForeignAccounts.GOLD)
+                    && b.getHoldingUsd(ForeignAccounts.GOLD) == a.getHoldingUsd(ForeignAccounts.GOLD));
+            close(at + " mint price", b.getMintPrice(), a.getMintPrice() * rate, 1e-12);
+            close(at + " treasury cover", b.goldCover(local.getFoundingCash() * rate), cover, 1e-12);
+        }
     }
 
     static Map<String, Double> openingFigures(Game g) {
@@ -1651,6 +1724,7 @@ public class NewGameCheck {
         after(root, "a load", plain, plain, g -> {
             town(g);
             g.simulateMonths(3);
+            g.awaitSaves(); // The skip's autosave must finish before we copy into its directory.
             try {
                 Path from = saved.getGameFiles().saveFile(USED_SLOT).getParent(), to = g.getGameFiles().saveFile(USED_SLOT).getParent();
                 Files.createDirectories(to);

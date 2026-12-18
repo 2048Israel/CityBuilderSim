@@ -35,7 +35,7 @@ public final class FoundingMoney {
     private static final Set<String> RESERVED = reservedCodes();
 
     private static Set<String> reservedCodes() {
-        Set<String> codes = new HashSet<>(WorldMoneys.EIGHT);
+        Set<String> codes = new HashSet<>(ForeignAccounts.CODES);
         if (FILE != null) {
             for (WorldData.Money m : FILE.moneys()) codes.add(m.code());
             for (WorldData.Nation n : FILE.nations()) if (n.money() != null) codes.add(n.money());
