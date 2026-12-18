@@ -1475,8 +1475,14 @@ public class NationalAccounts {
         return getAnnualGdp() / months * 12;
     }
 
-    public double getGdpPerCapita(long population) {
-        return (population > 0) ? getAnnualGdp() / population : 0;
+    /**
+     * A year of output a person (GDV2): getAnnualisedGdp(), the year the strip shows, over the people on average across
+     * the same months (Game.averagePopulationOverYear() hands it); 0 with nobody. WHY: it divided twelve months of output
+     * by today's population, which reads low in a growing city - a town growing 10% a month read about a third under its
+     * year. GDP per capita is GDP over the mid-year population (World Bank, WDI NY.GDP.PCAP.CD; UN SNA), the year's average.
+     */
+    public double getGdpPerCapita(double averagePopulation) {
+        return (averagePopulation > 0) ? getAnnualisedGdp() / averagePopulation : 0;
     }
 
     /* ------------------------------ growth ---------------------------------- */
@@ -1505,6 +1511,20 @@ public class NationalAccounts {
         if (yearAgo <= 0) return 0;
 
         return (gdp / yearAgo) - 1;
+    }
+
+    /**
+     * The last twelve months' output against the twelve before them, as a fraction, before prices (GDV2): the year's own
+     * growth, which a builders' burst moves by a twelfth of what it moves a month's; NaN with fewer than 24 months recorded
+     * or nothing the year before. What the Economy page shows in place of the month on month.
+     */
+    public double getAnnualGrowth() {
+        int n = history.size();
+        if (n < 24) return Double.NaN;
+        double now = 0, before = 0;
+        for (int i = n - 12; i < n; i++) now += history.get(i);
+        for (int i = n - 24; i < n - 12; i++) before += history.get(i);
+        return before > 0 ? now / before - 1 : Double.NaN;
     }
 
     /** Average monthly GDP over the last twelve, to smooth a lumpy month. */

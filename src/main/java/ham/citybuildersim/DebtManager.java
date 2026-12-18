@@ -1637,6 +1637,7 @@ public class DebtManager {
     }
 
     //setters
+    /** A month of the city's output, as the debt is priced on it: a year's over twelve since GDV2 (EconomyManager.getMonthGdpOverYear()), never one month's burst. */
     public void setGDP(double GDP) {
         this.GDP = GDP;
     }

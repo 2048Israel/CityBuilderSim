@@ -2985,7 +2985,36 @@ public class Game {
      * The city's GDP in real 2015 US$ a year, in whole US$: the last finished month's (realGdp2015Usd(), thousands) at that month's pace, times 12 and
      * 1,000. The one figure the screens set beside a nation's output (PartnersView.nation(), the window header's GDP tile; WN6, D29).
      */
-    public double realGdp2015UsdYear() { return realGdp2015Usd() * 12 * 1000; }
+    public double realGdp2015UsdYear() {
+        // ...a year of it since GDV2: a month over the last twelve (EconomyManager.getMonthGdpOverYear()), not the last month's pace, which a builders' burst moved 40%.
+        return RealDollar.realGdp2015Usd(economyManager.getMonthGdpOverYear(), priceIndex.getIndex(),
+                denomination.money(ForeignAccounts.OPENING_RATE)) * 12 * 1000;
+    }
+
+    /**
+     * The city's people on average over the months its year of output covers (GDV2; NationalAccounts.getGdpPerCapita()):
+     * the graph history's population (HistorySave), the last min(12, months of GDP recorded) months up to its last,
+     * unrecorded ones left out; today's population with none recorded.
+     */
+    public double averagePopulationOverYear() {
+        long now = populationManager.getPopulation();
+        int months = Math.min(12, economyManager.getNationalAccounts().getMonthsRecorded());
+        List<Integer> recorded = historySave == null ? null : historySave.getMonth();
+        if (months <= 0 || recorded == null || recorded.isEmpty()) return now;
+        double sum = 0;
+        int n = 0;
+        for (double p : historySave.monthlyWindow("population", recorded.get(recorded.size() - 1), months)) {
+            if (Double.isNaN(p)) continue;
+            sum += p;
+            n++;
+        }
+        return n > 0 ? sum / n : now;
+    }
+
+    /** GDP per person (GDV2): a year of output over the people on average across it (NationalAccounts.getGdpPerCapita(), averagePopulationOverYear()). What the screens show. */
+    public double getGdpPerPerson() {
+        return economyManager.getNationalAccounts().getGdpPerCapita(averagePopulationOverYear());
+    }
 
     /**
      * The D$'s real effective rate, 100 at founding (RealDollar.realEffectiveRate): the weights are the city's trade with each nation over the last
@@ -14412,7 +14441,7 @@ public class Game {
         }
         return new Auction.Bidders(bank.depositRate(), debtManager.worldRate(),
                 debtManager.countryPremium(), spare, firmsIdle, firmsHeld, worldHeld, hotMoney.isStopped(),
-                economyManager.getMonthGdp(), bankRoom, extra);
+                economyManager.getMonthGdpOverYear(), bankRoom, extra);
     }
 
     /** The auction for this paper, now: fair with the issue on the books, the bidders as they stand, the cap given (the default if none). */
@@ -16948,7 +16977,7 @@ public class Game {
                 debtManager.getRate(),
                 debtManager.worldRate(),
                 debtManager.countryPremium(),
-                economyManager.getMonthGdp(),
+                economyManager.getMonthGdpOverYear(),   // a month over the last twelve (GDV2), as every model reader takes it
                 foreign.getReserves(),
                 yearlyDepreciation(),
                 bank.isInsolvent(),
@@ -16992,7 +17021,7 @@ public class Game {
          * the underlying getters here would be a second definition of one month.
          * Nothing is calculated twice, so nothing can disagree.
          */
-        foreign.takeMonth(lastMoneyAudit, economyManager.getMonthGdp());
+        foreign.takeMonth(lastMoneyAudit, economyManager.getMonthGdpOverYear());
 
         /*
          * ...and the currency reprices on it. After the month is taken, so it
@@ -17852,7 +17881,8 @@ public class Game {
      * why this is one call rather than four scattered ones.
      */
     void priceTheDebtMarket() {
-        debtManager.setGDP(economyManager.getMonthGdp());
+        // ...a month of output over the last twelve (GDV2, EconomyManager.getMonthGdpOverYear()): the debt is priced on a year's.
+        debtManager.setGDP(economyManager.getMonthGdpOverYear());
         debtManager.setTaxRevenue(economyManager.getTaxIncomeNow());
         debtManager.setCashPosition(cash);
         // ...and what it owes its central bank (0.7.0) - see DebtManager.setAdvances().
@@ -19570,7 +19600,7 @@ public class Game {
         @Override public double depositRate()       { return bank.depositRate(); }
         @Override public double worldRate()         { return debtManager.worldRate(); }
         @Override public double countryPremium()    { return debtManager.countryPremium(); }
-        @Override public double monthlyGdp()        { return economyManager.getMonthGdp(); }
+        @Override public double monthlyGdp()        { return economyManager.getMonthGdpOverYear(); }
         @Override public double localPerUsd()       { return foreign.getRate(); }
         @Override public boolean worldRunning()     { return hotMoney.isStopped(); }
         @Override public double unit()              { return denomination.getUnit(); }

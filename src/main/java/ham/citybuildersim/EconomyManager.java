@@ -2873,6 +2873,19 @@ public class EconomyManager {
     }
 
     public double getMonthGdp() { return nationalAccounts.getGdp(); }
+
+    /**
+     * A month of output over the last twelve (GDV2): NationalAccounts.getAnnualisedGdp() over twelve - the year the strip
+     * shows and the city's debt is set against, a younger city's scaled up to a year. What every model reader of GDP
+     * takes: the debt's price (Game.priceTheDebtMarket(), Borrowing), the bond buyers (Auction, BondMarket, Buyback,
+     * through the readings), the hot money (CapitalFlows) and the foreign accounts (ForeignAccounts.takeMonth()).
+     * WHY (GDV1, docs/studies/GDV1.md): they read the one month, getMonthGdp(), times twelve, and a grown city's GDP
+     * swings 19% a month on its builders' bursts, so a burst that put 40% on a month made the city look 40% richer to
+     * all of them that month. A debt ratio is set against a year of output: a calendar year's GDP for the EU's deficit
+     * and debt (Eurostat, EDP), the sum of the last four quarters for a quarterly ratio (Eurostat, quarterly government
+     * debt). The cost, accepted: a trailing year lags a fast-growing city (10% a month reads about 38% under its pace).
+     */
+    public double getMonthGdpOverYear() { return nationalAccounts.getAnnualisedGdp() / 12; }
     public double getYearGdp()  { return yearGDP; }
     public double getGDP()      { return GDP; }
     /** The income rate - the three income taxes together, TaxPolicy.getIncomeTaxRate(): the profit rate once they have parted (0.7.4). */

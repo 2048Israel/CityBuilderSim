@@ -2671,7 +2671,8 @@ public class ForeignAccounts {
      * would be a second definition of the same month, and this codebase has been
      * caught by that four times.
      *
-     * @param monthlyGdp the city's output, for the openness weighting above.
+     * @param monthlyGdp the city's output, a month of it over the last twelve (EconomyManager.getMonthGdpOverYear(), GDV2),
+     *                   for the openness weighting above and what the balance and the interventions are weighed against.
      */
     public void takeMonth(MoneyAudit.Result month, double monthlyGdp) {
         if (month == null) return;
@@ -2709,10 +2710,10 @@ public class ForeignAccounts {
         // A rolling mean, kept as a mean rather than as a window of months: one
         // number, no array to carry in the save, and it settles within a year.
         double weight = Math.min(monthsOfHistory, COVER_WINDOW - 1);
-        // ...and the output, the same mean (XR1): what the balance and the
-        // interventions are weighed against. A city that has not reported a
-        // GDP yet opens the mean on its first.
-        if (monthlyGdp > 0) gdpTrailing = gdpTrailing > 0 ? (gdpTrailing * weight + monthlyGdp) / (weight + 1) : monthlyGdp;
+        // ...and the output (XR1): what the balance and the interventions are weighed against. Since GDV2 it is the
+        // month the caller hands, already a month over the last twelve (EconomyManager.getMonthGdpOverYear()), taken as
+        // it is: a rolling mean of it again would trail the year by a year more. Nothing reported keeps the last.
+        if (monthlyGdp > 0) gdpTrailing = monthlyGdp;
         importsTrailing = (importsTrailing * weight + tradeImports()) / (weight + 1);
         exportsTrailing = (exportsTrailing * weight + exports) / (weight + 1);
         currentTrailing = (currentTrailing * weight + currentAccount()) / (weight + 1);
