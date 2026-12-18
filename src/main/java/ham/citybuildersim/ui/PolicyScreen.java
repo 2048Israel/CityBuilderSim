@@ -3530,8 +3530,6 @@ final class PolicyScreen {
         if (who) {
             cards.add(() -> inDock(this::whoPays));
         } else {
-            Whom row = whom().stream().filter(w -> page.equals(w.page())).findFirst().orElse(null);
-            if (row != null) cards.add(() -> outcomeCard(row));
             cards.add(() -> inDock(() -> {
                 VBox cardsOf = Kept.column(Palette.GAP);
                 switch (page) {
@@ -6496,22 +6494,22 @@ final class PolicyScreen {
         String unmeasured = CityNeeds.unmeasured(bal);
         boolean measured = bal.isHungerMeasured(), hungry = hunger.rate() > 0;
         out.add(new Whom(PromisesFlow.HUNGRY, PromisesFlow.FOOD_DOOR, Icons.FOOD, CityNeeds.food(g).level(),
-                !measured ? "No data" : hungry ? smallShare(hunger.rate()) : "0%",
-                measured ? "of residents measured lacked food" : "No food purchases measured for current residents.",
+                !measured ? "Food assistance" : hungry ? smallShare(hunger.rate()) : "0%",
+                measured ? "of residents measured lacked food" : "No purchases yet",
                 hungry ? "Unaffordable " + smallShare(hunger.pricedOut()) + " · Supply shortage " + smallShare(hunger.shortOfStock())
                         + (unmeasured.isEmpty() ? "" : " · " + unmeasured) : unmeasured,
-                List.<String[]>of(new String[] {"Food assistance", pct0(policy.getFoodAssistance())}), flow.promise(PromisesFlow.HUNGRY).amount()));
+                List.<String[]>of(new String[] {"Voucher", pct0(policy.getFoodAssistance())}), flow.promise(PromisesFlow.HUNGRY).amount()));
 
         // The seniors: the pension against a basket, at the level the hub raises it at.
         int retired = HouseholdAccounts.RETIRED;
         boolean seniors = em.getSeniors() >= .5, none = !(policy.pensionPerSenior() > 0);
         int pension = pensionLevel();
         out.add(new Whom(PromisesFlow.SENIORS, PromisesFlow.PENSIONS_DOOR, Icons.CANE, pension,
-                seniors ? people(em.getSeniors()) : "No",
-                !seniors ? "seniors" : none ? "seniors · No pension" : pension == 2 ? "seniors · Discretionary spending shortfall"
+                seniors ? people(em.getSeniors()) : "Pensions",
+                !seniors ? "No seniors" : none ? "seniors · No pension" : pension == 2 ? "seniors · Discretionary spending shortfall"
                         : pension == 1 ? "seniors · Below basic costs" : "seniors",
                 g.getHouseholds().getRowHouseholds(retired) >= .5 ? "Per retired household · After fixed costs " + moneyFull(bal.getAfterFixed(retired))
-                        + " · Basic basket " + moneyFull(bal.getSubsistence(retired)) : "No retired households yet.",
+                        + " · Basic basket " + moneyFull(bal.getSubsistence(retired)) : seniors ? "No retired households" : "",
                 List.of(new String[] {"pension", pct0(policy.getPensionReplacement())},
                         new String[] {"contribution", pct2(policy.getContributionRate())}),
                 flow.promise(PromisesFlow.SENIORS).amount()));
@@ -6521,8 +6519,8 @@ final class PolicyScreen {
         double eiPaid = flow.promise(PromisesFlow.OUT_OF_WORK).amount();
         int jobs = g.getPopulationManager().getUnemploymentRate() < CityNeeds.JOBLESS_SHORT ? 0 : CityNeeds.jobs(g).level();
         out.add(new Whom(PromisesFlow.OUT_OF_WORK, PromisesFlow.OUT_OF_WORK_DOOR, Icons.BRIEFCASE, jobs,
-                idle >= .5 ? people(idle) : "Nobody", idle >= .5 ? "out of work" + (eiPaid > 0 ? "" : ", paid nothing") : "is out of work",
-                u.onEi() >= .5 ? people(u.onEi()) + " on EI, for up to 12 months · insured to " + moneyFull(insuredMaximum(u)) + " a month" : "nobody on EI",
+                idle >= .5 ? people(idle) : "0", idle >= .5 ? "out of work" + (eiPaid > 0 ? "" : " · No benefits paid") : "out of work",
+                u.onEi() >= .5 ? people(u.onEi()) + " on EI, for up to 12 months · insured to " + moneyFull(insuredMaximum(u)) + " a month" : idle >= .5 ? "0 on EI" : "",
                 List.of(new String[] {"EI", pct0(policy.getEiBenefitRate()) + " of a wage"},
                         new String[] {"premium", pct2(policy.getEiPremiumRate())}), eiPaid));
 
@@ -6541,18 +6539,18 @@ final class PolicyScreen {
             if (g.isAutoSubsidised(sector)) kept++;
         }
         double paid = g.getTotalSubsidyPaid();
-        String held = kept + " of " + all + " protected · " + money(paid) + " paid last month";
+
         out.add(new Whom(PromisesFlow.SECTORS, PromisesFlow.SUBSIDIES_DOOR, Icons.SECTOR, !shut.isEmpty() ? 2 : kept > 0 && paid > 0 ? 1 : 0,
-                !shut.isEmpty() ? String.valueOf(shut.size()) : kept > 0 ? String.valueOf(kept) : "No",
+                !shut.isEmpty() ? String.valueOf(shut.size()) : "Subsidies",
                 !shut.isEmpty() ? (shut.size() == 1 ? "sector cannot borrow" : "sectors cannot borrow")
-                        : kept > 0 ? (kept == 1 ? "sector is protected" : "sectors are protected") : "sector is protected",
-                shut.isEmpty() ? held : String.join(" · ", shut) + " · " + held,
-                List.<String[]>of(new String[] {"protected", kept + " of " + all}), flow.promise(PromisesFlow.SECTORS).amount()));
+                : "Automatic",
+                String.join(" · ", shut),
+                List.<String[]>of(new String[] {"Protected", kept + " of " + all}), flow.promise(PromisesFlow.SECTORS).amount()));
 
         // The sick: who was priced out of care, at the care needs' level.
         double priced = care.getPricedOutTotal();
         out.add(new Whom(PromisesFlow.SICK, PromisesFlow.HEALTH_DOOR, Icons.HEALTH, needLevel(CityNeeds.Kind.CARE),
-                priced >= .5 ? people(priced) : "Nobody", "turned away at a clinic", coverWords(),
+                priced >= .5 ? people(priced) : "0", "priced out of care", care.getGrossCost() > 0 ? coverWords() : "",
                 List.of(new String[] {"fees", times(policy.getHealthFeeScale())}, new String[] {"premium", pct2(policy.getHealthPremiumRate())}),
                 flow.promise(PromisesFlow.SICK).amount()));
 
@@ -6561,9 +6559,9 @@ final class PolicyScreen {
         int unaffordable = unaffordableCourses();
         out.add(new Whom(PromisesFlow.STUDENTS, PromisesFlow.SCHOOLS_DOOR, Icons.SCHOOLHOUSE,
                 unaffordable > 0 ? 2 : needLevel(CityNeeds.Kind.BASIC_SCHOOLS, CityNeeds.Kind.HIGHER_SCHOOL),
-                enrolled >= .5 ? people(enrolled) : "Nobody", enrolled >= .5 ? "students enrolled" : "is enrolled yet",
+                enrolled >= .5 ? people(enrolled) : "0", "students enrolled",
                 unaffordable > 0 ? unaffordable + (unaffordable == 1 ? " course" : " courses") + " at or above the affordability limit. High tuition can prevent enrolment."
-                        : "Tuition waived " + pct0(schools.getTuitionSubsidy()),
+                : "",
                 List.of(new String[] {"Tuition waived", pct0(schools.getTuitionSubsidy())}, new String[] {"price", times(policy.getTuitionScale())}),
                 flow.promise(PromisesFlow.STUDENTS).amount()));
 
@@ -6601,12 +6599,15 @@ final class PolicyScreen {
         return box;
     }
 
-    /** How they are doing: the figure and its words in the level's colour, and the line under them (the row's, and the docked page's outcome card, by the same getter's figures). */
+    /** Keep the outcome on the row while the programme is open beside it. */
     VBox howTheyAre(Whom w) {
         String figureTone = w.level() >= 2 ? Palette.BAD : w.level() == 1 ? Palette.WARN : Palette.TEXT_HEAD;
         Label figure = figure(w.figure(), Palette.SIZE_LEAD, figureTone);
         Label says = words(w.says(), Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD);
         HBox said = Kept.row(6, figure, says);
+        if (PromisesFlow.SICK.equals(w.key()) && w.line().isEmpty()) {
+            said.getChildren().add(infoButton(coverWords(), true));
+        }
         said.setAlignment(Pos.BASELINE_LEFT);
         HBox.setHgrow(says, Priority.ALWAYS);
         VBox how = Kept.column(2, said);
@@ -6616,22 +6617,13 @@ final class PolicyScreen {
         return how;
     }
 
-    /** A promise's page docked starts from the outcome (mockup 6): its row's icon and how they are doing, in the level's own edge. */
-    VBox outcomeCard(Whom w) {
-        String tone = whomTone(w.level());
-        HBox top = Kept.row(10, Kept.scope("icon", () -> iconSquare(w.icon(), tone, 34, 18)), howTheyAre(w));
-        top.setAlignment(Pos.TOP_LEFT);
-        VBox c = cardBody(Kept.scope("outcome head", () -> sectionHead("OUTCOMES", null)), top);
-        c.setStyle(cardStyle(w.level() == 0 ? Palette.EDGE : tone));
-        return c;
-    }
 
-    /** One row: its icon in the level's colour, how they are doing, what it cost last month, and under them the dials that keep the promise; a card that is a door to the sub-page, marked while its page is open beside the panel. */
+    /** One row: its icon in the level's colour, how they are doing, its cost, and under them the dials that keep the promise; a card that is a door to the sub-page, marked while its page is open beside the panel. */
     VBox whomRow(Whom w, boolean open) {
         String tone = whomTone(w.level());
         VBox how = howTheyAre(w);
         Label cost = figure(money(w.cost()), Palette.SIZE_LEAD, Palette.TEXT_HEAD);
-        Label books = words(PromisesFlow.SENIORS.equals(w.key()) ? "Current pension cost" : "last month's books", Palette.SIZE_CAPTION, Palette.TEXT_MUTED);
+        Label books = words(PromisesFlow.SENIORS.equals(w.key()) ? "Current" : "Last month", Palette.SIZE_CAPTION, Palette.TEXT_MUTED);
         books.setMinWidth(Region.USE_PREF_SIZE);
         VBox costed = Kept.column(0, cost, books);
         costed.setAlignment(Pos.TOP_RIGHT);
@@ -7065,7 +7057,7 @@ final class PolicyScreen {
                 keySwatch(Palette.PEOPLE, price, false, Palette.SIZE_LABEL),
                 keySwatch(Palette.PEOPLE_LIGHT, shortage, false, Palette.SIZE_LABEL));
         Label figure = figure(hb.isHungerMeasured()
-                ? smallShare(h.rate()) + " of residents measured lacked food" : "No purchases measured", Palette.SIZE_LEAD, Palette.TEXT_HEAD);
+                ? smallShare(h.rate()) + " of residents measured lacked food" : "—", Palette.SIZE_LEAD, Palette.TEXT_HEAD);
         figure.setWrapText(true);
         figure.setMinWidth(0);
         VBox c = card(cardHead(Icons.FOOD, Palette.PEOPLE, "FOOD SHORTAGES", h.info(), null), figure,
@@ -7099,9 +7091,9 @@ final class PolicyScreen {
     /** The dial card's status (pure: the probe reads it): who a voucher would go to at the last sale's price. */
     String foodStatus(double share) {
         double households = PolicyPreview.foodAssistanceHouseholds(ui.game);
-        if (!(households > 0)) return "No eligible households · Food costs ≤ 50% of income after bills";
-        return Money.people(households) + (share > 0 ? " households with vouchers" : " households would hold a voucher")
-                + " · Food costs > 50% after bills";
+        if (!(households > 0)) return null;
+        return Money.people(households) + (share > 0 ? " households with vouchers" : " eligible households")
+                + " · Food > 50% of income after bills";
     }
 
     /**
@@ -7119,7 +7111,9 @@ final class PolicyScreen {
         DoubleFunction<List<Effect>> effects = foodEffects(policy);
         String status = foodStatus(share);
         return dialCard(new DialCard(Icons.FOOD, Palette.MONEY, "FOOD ASSISTANCE",
-                "Vouchers cover this share of eligible purchases. Eligibility depends on income after fixed bills and annual investment income.",
+                "Vouchers cover a share of food purchases when food costs exceed half of income after fixed bills."
+                        + " Income includes annual investment income."
+                        + (status == null ? " No eligible households." : ""),
                 pct0(share) + " of eligible purchases", status, null, ladder, want, effects,
                 null,
                 "Estimates use the last sale. Vouchers can change who gets food. " + CAVEAT,
@@ -7178,11 +7172,10 @@ final class PolicyScreen {
     VBox whoWouldGetIt() {
         List<AidRow> rows = aidRows();
         VBox c = card(cardHead(Icons.POPULATION, Palette.PEOPLE, "ELIGIBILITY",
-                "Each kind of household a voucher would reach at the last sale's price: how much of what it needs it got"
-                + " at that sale - the bar, a basket a head the whole of it - how many of them its means test lets in,"
-                + " and how many were paid one. Before the dial is on, nobody was paid.", null));
+                "At the last sale, one basket per person met the full need. Each row shows what households bought,"
+                        + " how many qualified and how many received vouchers.", null));
         if (rows.isEmpty()) {
-            c.getChildren().add(Kept.scope("nobody", () -> muted("No households above the 50% threshold")));
+            c.getChildren().add(Kept.scope("nobody", () -> muted("0 eligible households")));
             return c;
         }
         List<RankRow> ranked = new ArrayList<>();

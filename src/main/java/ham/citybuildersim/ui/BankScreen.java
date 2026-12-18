@@ -1020,13 +1020,6 @@ final class BankScreen {
         return bankNotOpenYet(bank) ? "NOT OPEN YET" : stanceWord(bank);
     }
 
-    /** The overview's sentence under the stance, the same swap. */
-    String statusNow(Bank bank) {
-        return bankNotOpenYet(bank)
-                ? "Central bank lending available"
-                : bank.status();
-    }
-
     /** The stance in a word or three, on its chip (the spec's D18). */
     static String stanceWord(Bank bank) {
         return switch (bank.payoutStance()) {
@@ -1596,14 +1589,15 @@ final class BankScreen {
             }
             if (Double.isFinite(before)) bar.animateFirst(Math.min(before, g.top() * BAND_SCALE), 600);
         }
-        // The verdict (UX22, mockup 7) is on the gauge: the stance as its chip over the model's own sentence, beside the ratio that binds.
-        VBox verdict = Kept.column(4, Kept.scope("stance", () -> chip(stanceNow(bank), stanceTone(bank))),
-                words(statusNow(bank), Palette.SIZE_BODY, Palette.TEXT_LABEL));
+        // The opening card already explains who lends until the bank opens.
+        VBox verdict = Kept.column(4, Kept.scope("stance", () -> chip(stanceNow(bank), stanceTone(bank))));
+        if (!bankNotOpenYet(bank)) verdict.getChildren().add(words(bank.status(), Palette.SIZE_BODY, Palette.TEXT_LABEL));
         verdict.setMinWidth(0);
         HBox.setHgrow(verdict, Priority.ALWAYS);
         HBox top = Kept.row(Palette.GAP_LOOSE, fig, verdict);
         top.setAlignment(Pos.CENTER_LEFT);
-        VBox c = doorCard(() -> openPage(CAPITAL), cap, top, line(g.line()), bar, muted(g.key()), muted(g.other()));
+        VBox c = doorCard(() -> openPage(CAPITAL), Kept.row(6, cap, infoButton(capitalTip(bank), true)),
+                top, line(g.line()), bar, muted(g.other()));
         Kept.tip(c, "Open Capital & owners to compare both ratios.", 300);
         return c;
     }
@@ -5268,7 +5262,7 @@ final class BankScreen {
             body.add(Kept.scope("consolidated", () -> PanelPieces.note(String.format("Consolidation this month · 1 for %,.0f · Price × %,.0f", 1 / split, 1 / split), Palette.TEXT_MUTED)));
         }
         body.add(Kept.scope("stake", this::stakeRow));
-        return PanelPieces.dockCard(Icons.PIE, Palette.MONEY, "ITS OWNERS", Kept.scope("info", () -> infoButton(ui.sectorScreen.ownersPolicy(company), true)),
+        return PanelPieces.dockCard(Icons.PIE, Palette.MONEY, "OWNERSHIP", Kept.scope("info", () -> infoButton(ui.sectorScreen.ownersPolicy(company), true)),
                 true, body.toArray(new Node[0]));
     }
 

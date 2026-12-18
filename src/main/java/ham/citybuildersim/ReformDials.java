@@ -114,7 +114,7 @@ final class ReformDials {
             if (!reformed) return;
 
             checkDial(bench, when, factor, policyDial(bench, "Fuel duty", "fuelDuty", "Taxes", "Fuel duty", "THE FUEL DUTY", fuel));
-            checkDial(bench, when, factor, policyDial(bench, "Fixed student grant", "grantAmount", "Transfers", "Schools", "WHAT A STUDENT IS GRANTED", student));
+            checkDial(bench, when, factor, policyDial(bench, "Fixed student grant", "grantAmount", "Transfers", "Schools", "STUDENT GRANT", student));
             checkDial(bench, when, factor, policyDial(bench, "Minimum wage", "floor", "Wages", "The floor", "THE MINIMUM WAGE", wage));
             checkDial(bench, when, factor, new Dial("Transit fare", "fare", bench.infrastructureAt("Transit"), bench::slider, fare));
             if (hosted) {
@@ -353,8 +353,8 @@ final class ReformDials {
         fresh(bench, bench.central("Currency reform", KeptBench.CENTRAL_DIALS));
         Set<String> words = MoneyWordsCheck.pageWords(bench);
         check("the reform card gives the unit limit as the reason",
-                words.contains("The currency unit has reached its maximum. Further reform is unavailable."),
-                words.stream().filter(w -> w.startsWith("Not yet:") || w.startsWith("The currency unit")).toList().toString());
+                words.contains("Maximum unit reached · Further reform unavailable"),
+                words.stream().filter(w -> w.startsWith("Not yet:") || w.startsWith("Maximum unit")).toList().toString());
 
         double face = game.getDenomination().money(500_000);
         game.getDebtManager().getDebt().add(new LongTermBond(face, 120, game.getMonth(), .05));
@@ -437,16 +437,23 @@ final class ReformDials {
     }
 
     private static boolean positiveStep(Slider bar) {
+        Label reading = KeptBench.readingOf(bar);
+        if (reading != null && KeptBench.tooltipOf(reading) instanceof javafx.scene.control.Tooltip tip) {
+            String words = tip.getText();
+            int at = words.indexOf("Step ");
+            if (at >= 0) return positiveAmount(words.substring(at + "Step ".length()));
+        }
         String lead = "one step is ";
         for (String words : KeptBench.wordsUnder(bar.getParent().getParent())) {
             int at = words.indexOf(lead);
-            if (at >= 0) {
-                String step = words.substring(at + lead.length());
-                int end = step.indexOf('·');
-                return positive(end < 0 ? step : step.substring(0, end));
-            }
+            if (at >= 0) return positiveAmount(words.substring(at + lead.length()));
         }
         return false;
+    }
+
+    private static boolean positiveAmount(String step) {
+        int end = step.indexOf('·');
+        return positive(end < 0 ? step : step.substring(0, end));
     }
 
     private static void checkExchange(KeptBench bench, KeptBench.Page page, String when, String name,

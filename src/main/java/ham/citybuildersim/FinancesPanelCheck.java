@@ -1071,11 +1071,11 @@ public class FinancesPanelCheck {
             double[] size = b.pageHeights();
             check("fixture: the page is taller than its window at this size" + form, size[1] > size[0] + 100, size[0] + " px of window, " + size[1] + " px of page");
 
-            // Each chip pressed from the far end of the page, so the press has somewhere to scroll from.
+            // The wide page continues past Rate into charts. Start below it there, above it in the panel.
             for (int i = 0; i < chips.size(); i++) {
                 String chip = chips.get(i), card = cards.get(i);
                 boolean last = i == chips.size() - 1;
-                b.scrollPage(last ? 0 : 1);
+                b.scrollPage(last && !wide ? 0 : 1);
                 if (i == 0 || last) check("fixture: the " + card + " card is out of the window before its chip is pressed" + form, !inView(card), String.valueOf(b.cardTop(card)));
                 check("the " + chip + " chip is drawn and presses" + form, b.pressButton(chip));
                 check("...and the " + card + " card's top is in the window" + form, inView(card), b.cardTop(card) + " under the window's top of " + b.pageHeights()[0]);
@@ -1694,7 +1694,7 @@ public class FinancesPanelCheck {
         check("...and the button, with the Cards chip pressed, names the kind: Order " + Money.money(step) + " of " + kindWords + form,
                 card.stream().anyMatch(w -> w.startsWith("Order ") && w.contains(Money.money(step)) && w.endsWith(" of " + kindWords)), card.toString());
         String shown = loansFigure(card);
-        boolean placed = pressLoans("Order ", true);
+        boolean placed = pressLoans("Order " + shown + " of " + kindWords, false);
         double rose = fund.getPackageOrder(cards) - order0;
         check("pressing Order places the fund's order of cards by the amount the figure showed (" + shown + ")" + form, placed && rose > 0 && Money.money(rose).equals(shown) && same(rose, step),
                 rose + " against " + step);

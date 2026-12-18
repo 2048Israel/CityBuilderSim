@@ -113,7 +113,7 @@ import java.util.Set;
  *   9. DOCKED BESIDE THE PANEL (UX23, slice 18; mockups 3 and 6). Who pays, and each of Transfers' six pages, opened in the panel, dock beside it: the
  *      dock showing under its own page key with its head ("Taxes › Who pays", "Transfers › Pensions") and a ×, the path line still naming the page (Back closes it), Taxes' page
  *      or the list by whom (the promise's row marked open, and no other) standing under it in the panel, and the dock's page the same cards the wide page
- *      draws - Who pays' switch, figures and list; a promise's page starting from the outcome (the row's figure and words, by the same getter) and then
+ *      draws - Who pays' switch, figures and list; the open promise's row keeping its outcome (figure, words and warning) and then
  *      its own cards. The × puts it away (the area alone, nothing docked). Laid wide (Wide pressed) the sub-page is the page as it was, nothing docked,
  *      under the path Policy > area > page. Every docked page is swept at both windows (MoneyBench's measure sweeps the dock while it shows).
  *
@@ -2427,12 +2427,12 @@ public class PolicyPagesCheck {
             check(at + ": its level is the alarm's line (" + expectedLevel(w.key()) + ")", w.level() == expectedLevel(w.key()), w.level() + " against " + expectedLevel(w.key()));
             check(at + ": its icon is " + ROW_ICONS.get(w.key()).substring(0, 12) + "... and its page is the promise's door (" + p.door() + ")",
                     ROW_ICONS.get(w.key()).equals(w.icon()) && p.door().equals(w.page()), w.icon() + " " + w.page());
-            String basis = PromisesFlow.SENIORS.equals(w.key()) ? "Current pension cost" : "last month's books";
+            String basis = PromisesFlow.SENIORS.equals(w.key()) ? "Current" : "Last month";
             check(at + ": its cost is " + Money.money(p.amount()) + " on the right basis (" + basis + ")", w.cost() == p.amount()
                     && said.contains(Money.money(p.amount())) && said.contains(basis), said.toString());
             if (PromisesFlow.HUNGRY.equals(w.key())) {
                 HouseholdBalance h = g.getHouseholdBalance();
-                String share = !h.isHungerMeasured() ? "No data" : h.getHungerRate() > 0 ? Pieces.smallShare(h.getHungerRate()) : "0%";
+                String share = !h.isHungerMeasured() ? "No purchases yet" : h.getHungerRate() > 0 ? Pieces.smallShare(h.getHungerRate()) : "0%";
                 check(at + ": food coverage separates unmeasured residents from a measured zero",
                         said.contains(share) && w.line().contains(CityNeeds.unmeasured(h))
                                 && (!h.isHungerMeasured() || said.contains("of residents measured lacked food")), said.toString());
@@ -2448,8 +2448,8 @@ public class PolicyPagesCheck {
             all++;
             if (g.isAutoSubsidised(s)) kept++;
         }
-        String protection = kept + " of " + all + " protected";
-        String held = sectors.stream().filter(s -> protectionAt(s, protection) >= 0).findFirst().orElse("");
+        String protection = "Protected " + kept + " of " + all;
+        String held = String.join(" ", sectors);
         int protectionAt = protectionAt(held, protection);
         check(city + ": the standing subsidies are ONE row: the count protected and the total paid (" + kept + " of " + all + ", " + Money.money(g.getTotalSubsidyPaid()) + ")",
                 held.contains(Money.money(g.getTotalSubsidyPaid())) && rows.stream().filter(w -> w.key().equals(PromisesFlow.SECTORS)).count() == 1, sectors.toString());
@@ -2564,7 +2564,7 @@ public class PolicyPagesCheck {
             check("...and the cover says last month's books, the EI paid (" + books + ")", books.contains(Money.money(em.getEiBenefits())), books);
             b.open("Transfers", "Transfers");
             List<String> row = b.rowWords(PromisesFlow.OUT_OF_WORK);
-            check("...and the row says last month's books with the same figure", row.contains("last month's books") && row.contains(Money.money(em.getEiBenefits())), row.toString());
+            check("...and the row says last month's books with the same figure", row.contains("Last month") && row.contains(Money.money(em.getEiBenefits())), row.toString());
         } finally {
             try {
                 if (policy().getEiBenefitRate() != originalRate) {
@@ -2843,11 +2843,12 @@ public class PolicyPagesCheck {
         check(city + ", " + head + ": ...the list by whom stands under it in the panel with this row marked open and no other (" + row.key() + ")",
                 list.contains("PROGRAMMES") && b.whomDrawn().size() == 6 && b.whomOpen().equals(List.of(row.key())), b.whomOpen() + " of " + b.whomDrawn());
         boolean line = !row.line().isEmpty();
-        check(city + ", " + head + ": ...the dock starts from the outcome: how they are doing, the row's own figure \"" + row.figure() + "\" and words (PolicyBench.whom(), by the same getter)" + (line ? " and line" : ""),
-                dock.size() > 5 && dock.get(0).equals(head) && "×".equals(dock.get(1)) && "OUTCOMES".equals(dock.get(2)) && dock.get(3).equals(row.figure()) && dock.get(4).equals(row.says())
-                        && (!line || dock.get(5).equals(row.line())), dock.subList(0, Math.min(7, dock.size())).toString());
+        List<String> outcome = b.rowWords(row.key());
+        check(city + ", " + head + ": the open row keeps its outcome, figure and warning beside the dock",
+                dock.size() > 2 && dock.get(0).equals(head) && "×".equals(dock.get(1)) && !dock.contains("OUTCOMES")
+                && outcome.contains(row.figure()) && outcome.contains(row.says()) && (!line || outcome.contains(row.line())), outcome.toString());
         check(city + ", " + head + ": ...then the page's own cards (" + sub[1] + ", " + sub[2] + ") in their order, the dock's and not the panel's",
-                dock.indexOf(sub[1]) > 4 && dock.indexOf(sub[2]) > dock.indexOf(sub[1]) && !list.contains(sub[1]) && !list.contains(sub[2]), dock.indexOf(sub[1]) + " " + dock.indexOf(sub[2]));
+                dock.indexOf(sub[1]) >= 2 && dock.indexOf(sub[2]) > dock.indexOf(sub[1]) && !list.contains(sub[1]) && !list.contains(sub[2]), dock.indexOf(sub[1]) + " " + dock.indexOf(sub[2]));
         boolean closed = b.closeDock();
         check(city + ", " + head + ": the × puts it away: the list alone (Transfers), nothing docked and no row open",
                 closed && "Transfers/Transfers".equals(b.at()) && b.docked() == null && b.dockedWords().isEmpty() && b.whomOpen().isEmpty(), closed + " " + b.at() + " " + b.docked());

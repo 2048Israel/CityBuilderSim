@@ -2332,7 +2332,7 @@ public class MoneyPagesCheck {
     static void sheetNote(boolean wide, String note, String what, String form) throws Exception {
         if (!wide) {
             b.open("bank/Its books/statement");
-            check("the panel's statement names the families' line as its key does" + form, b.words().contains("Lent to the families")
+            check("the panel's statement names the families' line as its key does" + form, b.rowWords(SectorStatements.sheetId(Bank.Sheet.FAMILIES)).contains("Household loans")
                     && !b.words().contains("The families' credit lines"), families());
             return;
         }
