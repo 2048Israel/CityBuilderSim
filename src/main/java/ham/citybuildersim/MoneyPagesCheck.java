@@ -378,6 +378,30 @@ public class MoneyPagesCheck {
         b.open(MoneyBench.STATEMENT);
         check("...and one with a month to it is the statement", b.pageWords().contains(incomeTitle), b.pageWords().toString());
         check("...and the dials are there all the same", lands(MoneyBench.RATE));
+
+        // A first loss has no opening loss. Two rollovers a month apart and an auction have distinct costs and face amounts.
+        Runnable restore = put(cb, new double[was.length]);
+        change(() -> {
+            cb.buyAtIssue(42, 40);
+            cb.startMonth();
+            cb.payInterestOnReserves(12);
+            cb.closeMonth();
+            cb.buyAtIssue(105, 100);
+            cb.buyAtAuction(48, 50);
+        });
+        b.open("central/Overview");
+        words = b.words();
+        check("a first loss is new and carried forward, never prior", cb.getLossAdded() == 12 && cb.getLossCarried() == 12
+                && words.stream().anyMatch(s -> s.contains("New loss " + MoneyBench.money(12))
+                        && s.contains("Loss carried forward " + MoneyBench.money(12))), words.toString());
+        b.open(MoneyBench.HOLDS);
+        words = b.words();
+        int first = words.indexOf("Rollover face value"), last = words.lastIndexOf("Rollover face value");
+        check("both rollover face amounts exclude the auction and are distinct from the price",
+                cb.getBoughtPaper() == 153 && cb.getParAtIssue() == 100 && cb.getParAtIssueLifetime() == 140
+                        && first >= 0 && last > first && last + 1 < words.size()
+                        && words.get(first + 1).equals(MoneyBench.money(100)) && words.get(last + 1).equals(MoneyBench.money(140)), words.toString());
+        change(restore);
     }
 
     /** The central bank put as an array says; what it returns puts it back (its two dials are kept outside the array). */
@@ -614,6 +638,10 @@ public class MoneyPagesCheck {
         check("fixture: the peg ties the rate", market.isTied());
         check("a tied rate has no slider and no step: it says whose rate it is tied to", b.sliders(MoneyBench.RATE) == 0
                 && b.cardWords(MoneyBench.RATE).stream().anyMatch(w -> w.startsWith("Linked to")), b.cardWords(MoneyBench.RATE).toString());
+        b.open("central/Overview");
+        check("the policy rate tile names the rate the peg follows", b.words().stream()
+                .anyMatch(s -> s.startsWith("Linked to ") && s.endsWith(" rate")), b.words().toString());
+        b.openDial(MoneyBench.RATE);
         boolean auto = market.isAutopilot();
         DebtManager.Aim aim = market.getAim();
         double spread = market.getPegSpread();
@@ -648,6 +676,9 @@ public class MoneyPagesCheck {
         boolean gold = way == ForeignAccounts.Regime.GOLD;
         change(() -> g.setCurrencyRegime(way));
         check("fixture: the regime is " + way.words, fx.getRegime() == way);
+        String owner = gold || fx.getPegAnchor() == 0 ? "the US's" : ForeignAccounts.MONEY_NAME[fx.getPegAnchor()] + "'s";
+        String base = owner + " rate";
+        check("Mix adds its spread to the anchor under " + way.words, b.mixWords().startsWith(base + " + "), b.mixWords());
         for (DebtManager.Aim a : DebtManager.Aim.values()) {
             change(() -> market.setAim(a));
             for (boolean rules : new boolean[] {true, false}) {
@@ -2094,6 +2125,8 @@ public class MoneyPagesCheck {
             if (wide) b.wide();
             String full = MoneyBench.money(cb.getAdvancesToTreasury()) + " of " + MoneyBench.money(cb.ceiling());
             check("...at its ceiling it is red, by Danger.advances" + form, cb.ceilingBound() && MoneyBench.BAD.equals(Danger.advances(cb)) && b.tonesOf(full).contains(MoneyBench.BAD), full);
+            check("treasury advances are labelled separately from the amount" + form,
+                    b.words().stream().anyMatch(s -> s.contains("Treasury advances " + MoneyBench.money(cb.getAdvancesToTreasury()))), full);
             change(unlent);
             change(() -> cb.setAdvancesCeilingMonths(months));
             for (String[] door : new String[][] {{"THE POLICY RATE", MoneyBench.RATE}, {"INFLATION TARGET", MoneyBench.TARGET}, {"STRICTNESS", MoneyBench.STRICT}, {"BOND TARGET", MoneyBench.HOLDINGS},
@@ -2932,6 +2965,15 @@ public class MoneyPagesCheck {
                 String fold = w[2].replace("#", n);
                 check("...it opens the page wide" + (fold.isEmpty() ? "" : ", its table on show"), shut && opened && (fold.isEmpty() || words.stream().anyMatch(x -> x.startsWith(fold))),
                         words.stream().filter(x -> x.startsWith("details")).toList().toString());
+                if (page.equals("bank/Lending"))
+                    check("pricing assumptions stay visible beside the quote table", words.contains("Prime term")
+                            && words.contains(Bank.PRIME_TERM_MONTHS + " months") && words.contains("Loss given default")
+                            && words.contains("Required return") && words.contains("Expected losses in prime"), words.toString());
+                if (page.equals("bank/Its books/statement"))
+                    check("the statement retains the payout limits and the rescue-share exception",
+                            words.contains("Listed rescue shares · Manual sales only") && words.contains("+ 1/12 of excess monthly")
+                            && words.contains(Bank.RESTORATION_MONTHS + " months at or above minimum")
+                            && words.contains(String.format("%.0f%% of net profit", Bank.PAYOUT_IN_BAND * 100)), words.toString());
                 met.add(w[0] + "/" + w[1]);
                 b.panel();
             }

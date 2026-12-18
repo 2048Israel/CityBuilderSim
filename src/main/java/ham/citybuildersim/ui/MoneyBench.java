@@ -845,6 +845,11 @@ public final class MoneyBench {
     /** The verdict's chip and the gauge's figure, as the page says them. */
     public static String stanceWord(ham.citybuildersim.Bank bank) { return BankScreen.stanceWord(bank); }
 
+    /** The Mix option in Policy, under the regime and anchor now in force. */
+    public String mixWords() throws Exception {
+        return FollowBench.fx(() -> frame.ui.policyScreen.aimSays(ham.citybuildersim.DebtManager.Aim.MIX));
+    }
+
     public static String capital(ham.citybuildersim.Bank bank) { return BankScreen.capitalFigure(bank); }
 
     /** A spread over prime as a borrower's row says it: "+2.06 pts". */
