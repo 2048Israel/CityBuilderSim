@@ -355,7 +355,7 @@ public final class ResearchCatalog {
                 string(o, "requires"), flag(o, "fee"), string(o, "feeNote"), work, string(o, "study"), flag(o, "projected"), string(o, "window"));
     }
 
-    /** Reports each need that is not a code in the catalogue and each that history dates after its entry; the entry stays. */
+    /** Reports each need that is not a code in the catalogue, each that history dates after its entry, and each loop of needs (reportLoops()); the entry stays. */
     private void reportNeeds() {
         for (Entry e : entries) {
             for (String need : e.needs()) {
@@ -370,6 +370,29 @@ public final class ResearchCatalog {
                 }
             }
         }
+        Set<String> done = new HashSet<>();
+        for (Entry e : entries) reportLoops(e, done, new ArrayList<>());
+    }
+
+    /**
+     * Reports each loop of needs once (RW2; RW1.md: "Check that ordering and acyclicity on catalogue load"): a code that needs, through other codes,
+     * itself can never be open, and the city's dates release a parent before what needs it (Research.arrivalsOf()); the entries stay. `path` is
+     * the codes being followed, in order; `done` those whose needs are all followed.
+     */
+    private void reportLoops(Entry e, Set<String> done, List<String> path) {
+        if (done.contains(e.code())) return;
+        int at = path.indexOf(e.code());
+        if (at >= 0) {
+            report("\"" + e.code() + "\" is in a loop of needs: " + String.join(" needs ", path.subList(at, path.size())) + " needs " + e.code() + ".");
+            return;
+        }
+        path.add(e.code());
+        for (String need : e.needs()) {
+            Entry n = byCode.get(need);
+            if (n != null && n != e) reportLoops(n, done, path);
+        }
+        path.remove(path.size() - 1);
+        done.add(e.code());
     }
 
     /** Every report is a println, like the rest of the game's log. */

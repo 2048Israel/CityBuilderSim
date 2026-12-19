@@ -486,7 +486,32 @@ public class ScaleCheck {
                         usedInput.spend() * usedK, usedInput.credit() * usedK, usedInput.price())));
     }
 
+    /** The default city has no waiver. Exercise a saved bill with eligible places in all three services. */
+    static void careWaiverScale() {
+        Healthcare care = new Healthcare();
+        care.setFeeScale(2.25);
+        double[] offered = new double[CareType.values().length], eligible = new double[offered.length];
+        for (CareType kind : CareType.values()) if (kind.servesTheLiving()) {
+            offered[kind.ordinal()] = 8;
+            eligible[kind.ordinal()] = .25;
+        }
+        care.advanceMonth(0, 0, offered, null, eligible, true, 0, 0, 0, 0);
+        Gson json = new Gson();
+        JsonObject save = new JsonObject();
+        save.add("healthcare", json.toJsonTree(care.getState()));
+        people(save, 4);
+        Healthcare copy = new Healthcare();
+        assertTrue("the scaled care bill loads with four times the waived fees at the original rate",
+                copy.restore(json.fromJson(save.get("healthcare"), double[].class))
+                && care.getWaivedFees() > 0 && copy.getWaivedFees() == 4 * care.getWaivedFees());
+        for (CareType kind : CareType.values()) if (kind.servesTheLiving()) {
+            assertTrue("four times the paying patients at the same fee for " + kind,
+                    copy.feesFrom(kind) == 4 * care.feesFrom(kind));
+        }
+    }
+
     static void run(Path root) throws Exception {
+        careWaiverScale();
         paperDeskRemainder(root);
 
         /* ============== 1. the fixture, and its copy K times over ============== */
@@ -2482,12 +2507,16 @@ public class ScaleCheck {
             for (int i = 0; i < a.size(); i++) if (i != Crime.SENTENCE_MONTHS + 3 && i != base + 4) a.set(i, times(a.get(i), k));
         }
         // The burials and the care: the plots used and the unburied, the money, the deaths and burials and cremations, the plots
-        // built and the cremation capacity, the full-service bill, and the people served by kind (16 to 18); the coverage by kind
-        // (13 to 15) stays.
+        // built and the cremation capacity, the full-service bill, the people served (16 to 18) and eligible places (20 to 22).
+        // Coverage (13 to 15) and the fee multiplier used for the waiver (19, or -1 for off) stay fixed.
         if (d.has("healthcare")) {
             JsonArray a = d.getAsJsonArray("healthcare");
-            expect(a, 19, "healthcare");
-            for (int i = 0; i < a.size(); i++) if (i < 13 || i > 15) a.set(i, times(a.get(i), k));
+            int waiver = Healthcare.STATE_BEFORE_WAIVER;
+            expect(a, waiver + 4, "healthcare");
+            for (int i = 0; i < a.size(); i++) {
+                if (i == waiver || (i >= Healthcare.STATE_BEFORE_COVERAGE && i < Healthcare.STATE_BEFORE_SERVED)) continue;
+                a.set(i, times(a.get(i), k));
+            }
         }
         // The schools: past the tuition dial (0), the people who have ever graduated and every cohort in flight, the month's pay,
         // upkeep, subsidy and tuition, the people enrolled and finished and what each kind cost and took in fees; the coverage by

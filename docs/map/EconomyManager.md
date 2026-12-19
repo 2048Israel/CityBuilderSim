@@ -1,4 +1,4 @@
-# EconomyManager.java - 3,122 lines · 313 methods · 10 constants · model
+# EconomyManager.java - 3,124 lines · 313 methods · 10 constants · model
 
 `ham/citybuildersim/EconomyManager.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
@@ -71,7 +71,7 @@
 | 1388 | `EconomyManager.NRRP_FULL_BELOW` | `350 * PriceLevel.FACTOR` | ...in full for a unit worth up to this, in founding thousands: $350,000. |
 | 1390 | `EconomyManager.NRRP_NONE_FROM` | `450 * PriceLevel.FACTOR` | ...and none for a unit worth this or more: $450,000. |
 | 1863 | `EconomyManager.BUDGET_NOISE` | `1e-12` | The share of its terms (what the settle leaves it, what it could raise) under which a purchase budget is arithmetic noise and reads nothing (est.: a double carries sixteen digits, and a budget is the sum of two figure... |
-| 3023 | `EconomyManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
+| 3025 | `EconomyManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
 
 ## Fields (state)
 
@@ -179,7 +179,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 29 | 3094 | **type** `public class EconomyManager` | The private economy: every sector, every market, the credit desk, the tax policy and the national accounts, and the month they run in. |
+| 29 | 3096 | **type** `public class EconomyManager` | The private economy: every sector, every market, the credit desk, the tax policy and the national accounts, and the month they run in. |
 
 ### THE CITY'S PARTS (lines 31-61)
 
@@ -641,15 +641,15 @@
 | 2945 | 1 | `public SalesTaxLedger.State getSalesTaxState()` |  |
 | 2948 | 5 | `public boolean restoreSalesTaxState(SalesTaxLedger.State state)` | The month's VAT back, AND the total that came out of it - one fact. |
 
-### PRINTERS, RESET, THE REFORM (lines 2954-3122)
+### PRINTERS, RESET, THE REFORM (lines 2954-3124)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 2958 | 3 | `public void printWageTaxInfo()` |  |
-| 2962 | 35 | `public void printCityStats()` |  |
-| 2999 | 4 | `static String debtToGdpLine(double debt, double yearGdp)` | The report's debt-to-GDP line: a dash, not "NaN%", while there is no GDP to divide by (months 1 and 2). |
-| 3004 | 18 | `public void resetEconomyManager()` |  |
-| 3025 | 4 | `static { ... }` |  |
-| 3037 | 80 | `public void redenominate(double scale)` | Every figure the economy manager holds, and every sector and market under it, in the new unit. |
-| 3118 | 4 | `private static void scaleArray(double[] values, double scale)` |  |
+| 2963 | 36 | `public void printCityStats(double gdpPerPerson)` | The financial report the Reports setting prints each month; its GDP lines read what the screens show (GDV2, REV-GDV2 10): the month, the year (NationalAccounts.getAnnualisedGdp()) and per person over the year's people... |
+| 3001 | 4 | `static String debtToGdpLine(double debt, double yearGdp)` | The report's debt-to-GDP line: a dash, not "NaN%", while there is no GDP to divide by (months 1 and 2). |
+| 3006 | 18 | `public void resetEconomyManager()` |  |
+| 3027 | 4 | `static { ... }` |  |
+| 3039 | 80 | `public void redenominate(double scale)` | Every figure the economy manager holds, and every sector and market under it, in the new unit. |
+| 3120 | 4 | `private static void scaleArray(double[] values, double scale)` |  |
 

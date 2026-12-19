@@ -712,6 +712,8 @@ public class HouseholdAccounts {
 
     /** The treatment fees the households were billed - Healthcare.getTreatmentFees() - and the same at full service. */
     private double careBilled, careFull;
+    /** Paying heads on EI when the service waived the other two cells' fees, or -1 under the ordinary split. */
+    private double onEiPayers = -1;
 
     /** ...and each by row: the billed over the heads who paid, the full over every head. */
     private final double[] rowCareBilled = new double[ROWS];
@@ -730,9 +732,17 @@ public class HouseholdAccounts {
      * (fullTreatmentFees). Set before updateByTier().
      */
     public void setCareBills(double treatmentBilled, double treatmentAtFullService) {
+        setCareBills(treatmentBilled, treatmentAtFullService, -1);
+    }
+
+    void setCareBills(double treatmentBilled, double treatmentAtFullService, double onEiPayers) {
         this.careBilled = Math.max(0, treatmentBilled);
         this.careFull = Math.max(0, treatmentAtFullService);
+        this.onEiPayers = onEiPayers;
     }
+
+    /** Part of the out-of-work row's fees due solely from households on EI. */
+    double treatmentOnEi() { return onEiPayers >= 0 ? rowCareBilled[UNEMPLOYED] : 0; }
 
     private double carePaidOf(int row) {
         return carePaid == null || row >= carePaid.length ? 1
@@ -854,6 +864,9 @@ public class HouseholdAccounts {
         }
         double carePayingHeads = careHeads - Math.max(0, carePayingPeople[ORPHANS])
                 - Math.max(0, carePayingPeople[PRISONERS]);
+        // Only treatment is waived. Leave the funeral levy on the usual heads.
+        double treatmentHeads = carePayingHeads;
+        if (onEiPayers >= 0) treatmentHeads += onEiPayers - carePayingPeople[UNEMPLOYED];
         for (int r = 0; r < ROWS; r++) {
             rowDoors[r] = doorsPerRow != null && r < doorsPerRow.length
                     ? Math.max(0, doorsPerRow[r]) : housePerRow[r];
@@ -917,6 +930,12 @@ public class HouseholdAccounts {
             // it would have been had all of the row's people paid.
             rowCareBilled[r] = r == ORPHANS || r == PRISONERS || carePayingHeads <= 0 ? 0
                     : careBilled * carePayingPeople[r] / carePayingHeads;
+            if (onEiPayers >= 0 && r != ORPHANS && r != PRISONERS) {
+                double patients = r == UNEMPLOYED ? onEiPayers : carePayingPeople[r];
+                rowCareBilled[r] = treatmentHeads > 0 ? careBilled * patients / treatmentHeads : 0;
+                rowHealthcare[r] = rowCareBilled[r] + (carePayingHeads > 0
+                        ? (healthcare - careBilled) * carePayingPeople[r] / carePayingHeads : 0);
+            }
             rowCareFull[r] = r == ORPHANS || r == PRISONERS || payingHeads <= 0 ? 0
                     : careFull * peoplePerRow[r] / payingHeads;
             /*
@@ -1823,6 +1842,7 @@ public class HouseholdAccounts {
         careBilled = 0;
         careFull = 0;
         carePaid = null;
+        onEiPayers = -1;
     }
 
     /** The households' income statement, in the new unit. Headcounts and the shares who paid do not move. */

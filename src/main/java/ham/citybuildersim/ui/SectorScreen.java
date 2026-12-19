@@ -5057,16 +5057,16 @@ final class SectorScreen {
     }
 
     /**
-     * Where a piece came from: "found here, May 1973 · 1.5 years before the world" for one the city's researchers found first, "from abroad,
-     * June 1974" for one the world had on history's date (a discovery, or a year later than the founding), and "known since the founding" for the
-     * rest. The years are the discovery's own (ResearchView.Discovery.yearsAhead()), one decimal and always "years", as the discovery's flag on City
-     * History says them.
+     * Where a piece came from: "Local discovery May 1973 · 1.5 years ahead of global adoption" for one the city's researchers found first,
+     * "Imported · June 1974" for one that came from abroad (a discovery, or a year later than the founding), and "Since founding" for the rest.
+     * The years are those gained on the arrival from abroad (ResearchView.Discovery.yearsGained(): today's rule, the world's date; RW1's, the
+     * arrival twenty years after it, so never below nothing), one decimal and always "years".
      */
     static String originWords(ResearchView.PieceRow row) {
         ResearchView.Discovery from = row.from();
         if (from != null) {
             return from.source() == ResearchView.Source.HERE
-                    ? String.format(java.util.Locale.ROOT, "Local discovery %s · %.1f years ahead of global adoption", CityCalendar.format(from.month()), from.yearsAhead())
+                    ? String.format(java.util.Locale.ROOT, "Local discovery %s · %.1f years ahead of global adoption", CityCalendar.format(from.month()), from.yearsGained())
                     : "Imported · " + CityCalendar.format(from.month());
         }
         Equipment piece = row.piece();

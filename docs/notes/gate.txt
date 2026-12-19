@@ -1,10 +1,10 @@
-# gate of Merge batch/WRD1-C: few words on Sectors, Trade, Services, People and Government, 0.9.360
+# gate of Merge batch/RW2: research dates and work, play unchanged, RW1's first proposed row (Jerus, 2026-12-18 ~18:35, desk chat: "Ya rw2, then rw3 after luanch or before maybe but for now after"), his own, no place taken: the research preview tells invention, adoption and waiting apart (ResearchCatalog, Research, ResearchPreview, ResearchView); the dates derived from the existing codes, no rule switched on, LongPlaytest's trace byte-identical. RW3 waits in the parked list with his "maybe"., 0.9.362
 # date: 2026-12-19
 # earth-2.bin: named
-# selection: the whole suite - the simulation: ReformDials.java
+# selection: the whole suite - the simulation: Research.java, ResearchCatalog.java, ResearchPreview.java, +1 more
 # nightly: 2026-12-18 03:18 0.9.354 1c0ecd9af 4,000 months: OK in 1092 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 0 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-18-1c0ecd9af-1njo9310
-# suite: 318 harnesses run in 2402s: 309 passed, 9 failed
-# cost: on box: month 14.57 yardsticks (main 13.98, +4.2%), +1.1% at matched load (main scaled to 14.41, the yardstick 6.66 ms against 6.06), 97.0 ms (main 84.7, +14.5%), at 3849646 people, 25 sectors, 449 home-market rows; 315 harnesses, 32.5 s a harness (main 32.6, -0.3%), 10223 s summed, 2402 s wall; ## cost says the model is untouched, and it is not (src/main/java/ham/citybuildersim/ReformDials.java)
+# suite: 317 harnesses run in 2415s: 308 passed, 9 failed
+# cost: on box: month 13.71 yardsticks (main 14.00, -2.1%), -1.5% at matched load (main scaled to 13.92, the yardstick 5.96 ms against 6.06), 81.7 ms (main 84.9, -3.8%), at 3849646 people, 25 sectors, 449 home-market rows; 315 harnesses, 32.2 s a harness (main 32.4, -0.5%), 10153 s summed, 2415 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED

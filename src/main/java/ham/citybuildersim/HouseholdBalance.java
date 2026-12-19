@@ -779,6 +779,7 @@ public class HouseholdBalance {
             freshWeight[c.row()]+=fresh[i]*earning;
         }
         double[] bills=splitByPeople(fresh,fees);
+        assignTreatment(fresh, bills, null, accounts.treatmentOnEi());
         Household[] housingCells=housingCensusCells(families,fresh);
         java.util.Map<String,HousingResources> result=new java.util.LinkedHashMap<>();
         // ...a boarder's board is the housing rent it now is (RES3, REV-RES3b on d713bb421): the settlement billed it in the
@@ -934,7 +935,8 @@ public class HouseholdBalance {
          the two units, a hair of borrowing came out positive in one twin
          and exactly zero in the other, and the gate on holding money
          abroad reads that sign. The bill follows heads; the people it is
-         for are relieved at the row.
+         for are relieved at the row. The waiver makes one exception:
+         treatment in the out-of-work row falls only on those still on EI.
 
          THE TEST. After every cell has settled and planned, each is asked
          what share of its FULL-SERVICE treatment bill fits after a basket
@@ -957,6 +959,30 @@ public class HouseholdBalance {
 
     /** The care bills the households skipped this month, summed over the city: what they ate instead. */
     private double lastCareSkipped;
+    private boolean careWaiver;
+    private double treatmentOnEi, unpaidTreatmentOnEi;
+
+    /** Today's access rule and the previous month's bill can differ after a policy change. */
+    void setCareWaiver(boolean waive, HouseholdAccounts accounts) {
+        careWaiver = waive;
+        treatmentOnEi = accounts.treatmentOnEi();
+    }
+
+    double unpaidTreatmentOnEi() { return unpaidTreatmentOnEi; }
+
+    /** Remove the per-head treatment charge from the mixed row and put it on the one paying cell. */
+    private void assignTreatment(double[] fresh, double[] fees, double[] billed, double treatment) {
+        if (!(treatment > 0)) return;
+        int payer = unemployedIndex[UnemployedHousehold.Status.ON_EI.ordinal()];
+        double heads = 0;
+        for (int i : unemployedIndex) heads += fresh[i] * cells[i].headcount();
+        if (!(heads > 0)) return;
+        for (int i : unemployedIndex) {
+            double due = i == payer && fresh[i] > 0 ? treatment / fresh[i] : 0;
+            fees[i] += due - treatment * cells[i].headcount() / heads;
+            if (billed != null) billed[i] = due;
+        }
+    }
 
     /**
      * Hands the strike the month's treatment bills, by row: what the
@@ -1573,6 +1599,7 @@ public class HouseholdBalance {
         lastCardInterestKept = 0;
         lastInstalmentKept = 0;
         java.util.Arrays.fill(lastUnpaidRowFees, 0);
+        unpaidTreatmentOnEi = 0;
         lastUnsettledIncome = 0;
         lastUnsettledFees = 0;
         lastFeesToNobody = 0;
@@ -1713,14 +1740,14 @@ public class HouseholdBalance {
          * ...AND THE TWO TREATMENT BILLS BESIDE THEM (2026-09-19), per
          * household by the same heads: what the row was billed for treatment
          * and what it would have been billed at full service, for the
-         * affordability test at the bottom of the loop. The bill itself is
-         * not re-split here - see the banner on setCareBills() for why the
-         * relief stays at the row.
+         * affordability test at the bottom of the loop. Only the waiver
+         * changes which people within a row receive the bill.
          */
         double[] careBilledPer = careBillByRow == null ? new double[cells.length]
                 : splitByPeople(fresh, careBillByRow);
         double[] careFullPer = careBillFullByRow == null ? new double[cells.length]
                 : splitByPeople(fresh, careBillFullByRow);
+        assignTreatment(fresh, feesPer, careBilledPer, treatmentOnEi);
         careBillByRow = null;
         careBillFullByRow = null;
         double[] buffer = new double[cells.length];
@@ -1845,7 +1872,8 @@ public class HouseholdBalance {
              * a caller that does not price care, or a fee scale of 0 -
              * everybody is served.
              */
-            c.affordCare(careFullPer[i], careBilledPer[i]);
+            boolean covered = careWaiver && UnemployedHousehold.eligibleForCareWaiver(c);
+            c.affordCare(covered ? 0 : careFullPer[i], careBilledPer[i]);
             lastCareSkipped += c.careSkipped * c.households;
         }
         /*
@@ -6009,6 +6037,9 @@ public class HouseholdBalance {
         for (int k = 0; k < bill.length; k++) lastUnpaid[k] += bill[k] * share * hh;
         lastUnpaid[Unpaid.PAST_THE_BILLS.ordinal()] += Math.max(0, past - bills) * hh;
         lastUnpaidRowFees[c.row()] += bill[Unpaid.ROW_FEES.ordinal()] * share * hh;
+        if (treatmentOnEi > 0 && c == unemployed(UnemployedHousehold.Status.ON_EI)) {
+            unpaidTreatmentOnEi = treatmentOnEi * share;
+        }
         double interestKept = cardInterest * share, instalmentKept = instalment * share;
         c.keepOwed(interestKept, instalmentKept);
         c.unfunded = Math.max(0, c.unfunded - interestKept - instalmentKept);
@@ -6293,6 +6324,7 @@ public class HouseholdBalance {
         double[] payShare = new double[cells.length], ei = new double[cells.length];
         double[] disposablePer = splitIncome(census, fresh, rowDisposable, payShare, ei);
         double[] feesPer = splitByPeople(fresh, rowFees);
+        assignTreatment(fresh, feesPer, null, treatmentOnEi);
 
         // Restore the same positive owners and positions the monthly settlement used.
         for (int i = 0; i < cells.length; i++) cells[i].households = fresh[i];
@@ -7536,6 +7568,8 @@ public class HouseholdBalance {
         plannedSpend *= scale;
         lastDepositInterest *= scale;
         lastCareSkipped *= scale;
+        treatmentOnEi *= scale;
+        unpaidTreatmentOnEi *= scale;
         // The grocer's prices and the vouchers paid are money (0.7.43); the
         // baskets they bought are not.
         satiationPrice *= scale;

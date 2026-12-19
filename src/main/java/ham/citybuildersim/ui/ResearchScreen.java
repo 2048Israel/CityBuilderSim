@@ -311,7 +311,11 @@ final class ResearchScreen {
         return touches == null ? "" : CODE_NOTE.matcher(touches.trim()).replaceAll("").trim();
     }
 
-    /** One problem in reach: its icon, its name, and what it touches under it (research.json's words for it; none where it names nothing). */
+    /**
+     * One problem in reach: its icon, its name, and what it touches under it (research.json's words for it; none where it names nothing); at the right
+     * (RW2), when it arrives from abroad if the city does not find it first, a label and its figure, with its three dates in the (i): invented
+     * abroad, research from, from abroad (ResearchView.Dates).
+     */
     HBox problemRow(Entry e) {
         Label name = PolicyScreen.words(e.name(), Palette.SIZE_BODY, Palette.TEXT_HEAD);
         VBox text = Kept.column(0, name);
@@ -319,7 +323,15 @@ final class ResearchScreen {
         if (!touches.isEmpty()) text.getChildren().add(Kept.scope("touches", () -> PolicyScreen.muted(touches)));
         text.setMinWidth(0);
         HBox.setHgrow(text, Priority.ALWAYS);
-        HBox row = Kept.row(8, Kept.scope("icon", () -> iconSquare(Icons.FLASK, Palette.DISCOVERY, 22, 12)), text);
+        ResearchView.Dates dates = ResearchView.dates(ui.game, e);
+        HBox arrival = Kept.scope("arrival", () -> {
+            HBox when = Kept.row(6, PolicyScreen.figure(ResearchView.ARRIVAL_LABEL, Palette.SIZE_LABEL, Palette.TEXT_MUTED),
+                    PolicyScreen.figure(ResearchView.arrivalWords(dates), Palette.SIZE_BODY, Palette.TEXT_HEAD),
+                    infoButton(ResearchView.datesInfo(dates), false));
+            when.setAlignment(Pos.CENTER_RIGHT);
+            return when;
+        });
+        HBox row = Kept.row(8, Kept.scope("icon", () -> iconSquare(Icons.FLASK, Palette.DISCOVERY, 22, 12)), text, arrival);
         row.setAlignment(Pos.CENTER_LEFT);
         row.getProperties().put(PROBLEM_OF, e.code());
         return row;
@@ -514,7 +526,7 @@ final class ResearchScreen {
     /** How the city came to know a discovery: "found here in June 1973, 4.6 years before the world" or "from abroad, June 1955", with the mark after it for a projected row ("from abroad, June 2028 (projected, 2027-2030)"). */
     static String whenWords(Discovery d) {
         return ResearchView.marked(d.entry(), d.source() == Source.HERE
-                ? String.format(Locale.ROOT, "found here in %s, %.1f years before the world", CityCalendar.format(d.month()), d.yearsAhead())
+                ? "found here in " + CityCalendar.format(d.month()) + ", " + ResearchView.aheadWords(d)
                 : "from abroad, " + CityCalendar.format(d.month()));
     }
 
@@ -526,9 +538,9 @@ final class ResearchScreen {
         return b.toString();
     }
 
-    /** "+1.5y": how many years ahead of the world a find was, one decimal. */
+    /** "+1.5y": how many years before its arrival from abroad a find came (Discovery.yearsGained(): on today's dates, before the world), one decimal: the line's label (TIMELINE_INFO). */
     static String aheadWords(Discovery d) {
-        return String.format(Locale.ROOT, "+%.1fy", d.yearsAhead());
+        return String.format(Locale.ROOT, "+%.1fy", d.yearsGained());
     }
 
     /** The sector's verdict on a piece, in words. */
@@ -617,7 +629,7 @@ final class ResearchScreen {
 
     /**
      * Where a timeline child belongs, as the draw says it and layout places it: its row (a field's number); for a dot its month, the month its line
-     * ends at (the world's, held at the city's month), its code, whether it was found here, its colour, the figure over it and whether its line runs
+     * ends at (its arrival from abroad, RW1.md's "end the line at A"; on today's dates the world's; held at the city's month), its code, whether it was found here, its colour, the figure over it and whether its line runs
      * past the city's month.
      */
     private record Place(Kind kind, int row, int month, int to, String code, boolean here, String colour, String ahead, boolean past) { }
@@ -672,14 +684,14 @@ final class ResearchScreen {
         Tooltip tip = Kept.tip(r, dotWords(d), 200);
         tip.setWrapText(true);
         tip.setMaxWidth(420);
-        r.getProperties().put(PLACE, new Place(Kind.DOT, row, d.month(), Math.min(d.worldMonth(), now), d.entry().code(), here, colour,
-                here ? aheadWords(d) : "", here && d.worldMonth() > now));
+        r.getProperties().put(PLACE, new Place(Kind.DOT, row, d.month(), Math.min(d.arrival(), now), d.entry().code(), here, colour,
+                here ? aheadWords(d) : "", here && d.arrival() > now));
         return r;
     }
 
     /**
-     * The timeline's pane: a row a field, its name at the left, a dot a discovery, the year ticks along the foot and each found-here dot's line to the
-     * world's date. A kept box (Kept.Staging) whose children the draw makes through Kept - the names and the dots - and which PLACES them when it is laid
+     * The timeline's pane: a row a field, its name at the left, a dot a discovery, the year ticks along the foot and each found-here dot's line to its
+     * arrival from abroad (the world's date, on today's dates). A kept box (Kept.Staging) whose children the draw makes through Kept - the names and the dots - and which PLACES them when it is laid
      * out, from the Place each carries and the width it has: that is the one width a draw cannot know, and what the stacking, the rows' heights and the
      * ticks depend on. The lines, the ticks and the rules are drawn on a canvas of its own under the children, the way a picture draws its parts.
      * Its height answers the width it is asked at (content bias horizontal), so a narrower page gets taller rows where dots stack.

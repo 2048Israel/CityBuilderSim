@@ -1,4 +1,4 @@
-# UnemployedHousehold.java - 88 lines · 14 methods · 0 constants · model
+# UnemployedHousehold.java - 93 lines · 15 methods · 0 constants · model
 
 `ham/citybuildersim/UnemployedHousehold.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
@@ -29,7 +29,7 @@
 > with their own kind when priced out or short of doors, and no door when
 > both valves fail. The rent share that decides is handed in by Game.
 
-**Uses:** [PayTier](PayTier.md) (2), [Household](Household.md) (1)
+**Uses:** [Household](Household.md) (2), [PayTier](PayTier.md) (2)
 
 **Used by (17):** [DeathRecordCheck](DeathRecordCheck.md), [FamilyModel](FamilyModel.md), [Game](Game.md), [HealthCheck](HealthCheck.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdAccounts](HouseholdAccounts.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdCheck](HouseholdCheck.md), [HouseholdFlowCheck](HouseholdFlowCheck.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [LongPlaytest](LongPlaytest.md), [Offending](Offending.md), [OutsideCheck](OutsideCheck.md), [PeopleScreen](PeopleScreen.md), [SaveFileCheck](SaveFileCheck.md)
 
@@ -52,20 +52,21 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 31 | 58 | **type** `public class UnemployedHousehold extends Household` | Adults who are out of work, as one ledger per situation. |
+| 31 | 63 | **type** `public class UnemployedHousehold extends Household` | Adults who are out of work, as one ledger per situation. |
 | 34 | 9 | **type** `public enum Status` | Where one of them stands. |
 | 40 | 1 | `Status(String label)` _(in UnemployedHousehold.Status)_ |  |
 | 41 | 1 | `public String label()` _(in UnemployedHousehold.Status)_ |  |
 | 46 | 4 | `public UnemployedHousehold(Status status)` |  |
 | 51 | 1 | `public Status status()` |  |
-| 53 | 1 | `public PayTier tier()` |  |
-| 54 | 1 | `public int row()` |  |
-| 55 | 1 | `public boolean isRetired()` |  |
-| 56 | 1 | `public int grownUps()` |  |
-| 57 | 1 | `public int size()` |  |
-| 60 | 1 | `public double earningWeight()` | The EI bill is split among those still drawing it. |
-| 63 | 1 | `public boolean canBeEvicted()` | Only once EI has ended - Jerus: "EI ends, savings gone". |
-| 77 | 1 | `public int stockGroup()` | THE OUT OF WORK CARRY THE UNSKILLED TIER'S MONEY, NOT THE CITY'S. |
-| 80 | 5 | `public String label()` | "Out of work, on EI": the status with its first letter lowered, unless that letter opens an acronym (0.7.27; it was all lower case, "on ei" and "ei run out", before). |
-| 87 | 1 | `public String key()` | "UNEMPLOYED:ON_EI". |
+| 54 | 3 | `static boolean eligibleForCareWaiver(Household c)` | The two out-of-work cells with no income. |
+| 58 | 1 | `public PayTier tier()` |  |
+| 59 | 1 | `public int row()` |  |
+| 60 | 1 | `public boolean isRetired()` |  |
+| 61 | 1 | `public int grownUps()` |  |
+| 62 | 1 | `public int size()` |  |
+| 65 | 1 | `public double earningWeight()` | The EI bill is split among those still drawing it. |
+| 68 | 1 | `public boolean canBeEvicted()` | Only once EI has ended - Jerus: "EI ends, savings gone". |
+| 82 | 1 | `public int stockGroup()` | THE OUT OF WORK CARRY THE UNSKILLED TIER'S MONEY, NOT THE CITY'S. |
+| 85 | 5 | `public String label()` | "Out of work, on EI": the status with its first letter lowered, unless that letter opens an acronym (0.7.27; it was all lower case, "on ei" and "ei run out", before). |
+| 92 | 1 | `public String key()` | "UNEMPLOYED:ON_EI". |
 

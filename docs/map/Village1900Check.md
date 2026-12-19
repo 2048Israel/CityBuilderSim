@@ -1,4 +1,4 @@
-# Village1900Check.java - 1,009 lines · 30 methods · 11 constants · harnesses
+# Village1900Check.java - 1,081 lines · 31 methods · 14 constants · harnesses
 
 `ham/citybuildersim/Village1900Check.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
@@ -63,20 +63,20 @@
 > model's own constants and methods (RealEstate.TARGET_RENT_BURDEN, Sector.MIN_STAFFABLE_TO_ORDER, Recipes.homeScale(),
 > ArrivalMix.tradeShareAt()) and the twins' figures, with the margins below stated once.
 
-**Uses:** [Game](Game.md) (45), [LongPlaytest](LongPlaytest.md) (40), [JobType](JobType.md) (17), [Recipes](Recipes.md) (15), [PopulationManager](PopulationManager.md) (13), [BuildingsTemplate](BuildingsTemplate.md) (13), [WageBand](WageBand.md) (12), [EducationCheck](EducationCheck.md) (12), [AutoBuilder](AutoBuilder.md) (10), [AgeBand](AgeBand.md) (6), [EducationType](EducationType.md) (6), [Sector](Sector.md) (5), [GameFiles](GameFiles.md) (4), [BuildingsStacks](BuildingsStacks.md) (4), [Good](Good.md) (4), [HousingMarket](HousingMarket.md) (3), [ArrivalMix](ArrivalMix.md) (3), [FoundingSchools](FoundingSchools.md) (2), [RealEstate](RealEstate.md) (2), [AdultStage](AdultStage.md) (2), [BuildAdvice](BuildAdvice.md) (2), [TimeSkipReport](TimeSkipReport.md) (2), [TreasuryFund](TreasuryFund.md) (2), [Migration](Migration.md) (1), [HousingChoice](HousingChoice.md) (1), [Fitout](Fitout.md) (1), [FleetOrderSweepCheck](FleetOrderSweepCheck.md) (1), [RecipeChange](RecipeChange.md) (1), [Founding](Founding.md) (1), [PriceLevel](PriceLevel.md) (1)... and 2 more
+**Uses:** [Game](Game.md) (47), [LongPlaytest](LongPlaytest.md) (39), [JobType](JobType.md) (17), [Recipes](Recipes.md) (15), [PopulationManager](PopulationManager.md) (13), [WageBand](WageBand.md) (12), [BuildingsTemplate](BuildingsTemplate.md) (12), [EducationCheck](EducationCheck.md) (12), [AutoBuilder](AutoBuilder.md) (10), [AgeBand](AgeBand.md) (6), [EducationType](EducationType.md) (6), [Sector](Sector.md) (5), [BuildingsStacks](BuildingsStacks.md) (5), [GameFiles](GameFiles.md) (4), [Good](Good.md) (4), [HousingMarket](HousingMarket.md) (3), [ArrivalMix](ArrivalMix.md) (3), [FoundingSchools](FoundingSchools.md) (2), [RealEstate](RealEstate.md) (2), [AdultStage](AdultStage.md) (2), [TimeSkipReport](TimeSkipReport.md) (2), [TreasuryFund](TreasuryFund.md) (2), [Migration](Migration.md) (1), [HousingChoice](HousingChoice.md) (1), [Fitout](Fitout.md) (1), [FleetOrderSweepCheck](FleetOrderSweepCheck.md) (1), [RecipeChange](RecipeChange.md) (1), [BuildAdvice](BuildAdvice.md) (1), [Founding](Founding.md) (1), [PriceLevel](PriceLevel.md) (1)... and 2 more
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 162 | · 2 |
-| 232 | · 3 |
-| 449 | · 4 |
-| 595 | · 5 |
-| 639 | · 6 |
-| 683 | · 7 |
-| 702 | · 8 |
-| 760 | · the fixture |
+| 164 | · 2 |
+| 234 | · 3 |
+| 451 | · 4 |
+| 666 | · 5 |
+| 710 | · 6 |
+| 754 | · 7 |
+| 773 | · 8 |
+| 831 | · the fixture |
 
 ## Constants
 
@@ -93,6 +93,9 @@
 | 105 | `Village1900Check.FIRST_PLANT` | `"Fabrication Shop"` | The exporters' first plant. |
 | 108 | `Village1900Check.HOUSE` | `"House"` | The house the homes are weighed by: the village's own, 60 of them laid by hand at the founding. |
 | 111 | `Village1900Check.HOME` | `Recipes.HOMES_1900, APPRENTICES = PopulationManager.APPRENTICES_1900` | The switches as this run was started: each fix section's city plays at its own, so -Dr1g.home=off or -Dr1g.apprentices=off takes it out. |
+| 567 | `Village1900Check.SHORTFALL_SLOT` | `10` | The scratch slot the 1900 village is kept in before its works passes, for the shortfall: a check's, never 1-9. |
+| 570 | `Village1900Check.SHORTFALL_PLAY` | `"village1900-1900"` | The play whose village is kept for the shortfall: the 1900 village of section 1, no other. |
+| 573 | `Village1900Check.SHORTFALL_CASH` | `0.1` | The share of its cash the shortfall leaves the village before the works pass that paid its first road from cash: too little for the road. |
 
 ## Fields (state)
 
@@ -108,88 +111,91 @@
 | 122 | `final java.util.List<Integer> windowed` |  |
 | 123 | `RoadFunding roads` |  |
 | 124 | `Game g` |  |
-| 453 | `double cashBefore, debtBefore, groundBefore` |  |
-| 454 | `long[] sitesBefore` |  |
-| 455 | `double proceeds, face, proceedsThisMonth, capitalThisMonth, groundThisMonth, cityMaterialsThisMonth` |  |
-| 456 | `int closingMonth` |  |
-| 458 | `final List<RoadOpened> roads` |  |
+| 455 | `double cashBefore, debtBefore, groundBefore` |  |
+| 456 | `long[] sitesBefore` |  |
+| 457 | `double proceeds, face, proceedsThisMonth, capitalThisMonth, groundThisMonth, cityMaterialsThisMonth` |  |
+| 458 | `int closingMonth` |  |
+| 460 | `boolean keeping` | Whether the village is still kept before each works pass (until its first road on a bond, or its first paid from cash that bought ground), and the month of that cash road (-1: a bond came first, or neither). |
+| 461 | `int keptMonth` |  |
+| 463 | `final List<RoadOpened> roads` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 70 | 940 | **type** `public class Village1900Check` | Why the 1900 city stalls (R1g's finding), and what R1g's two switches change: the playtest's village founded the 1900 way, played the playtest's way for five years beside its twin founded today's way. |
+| 70 | 1012 | **type** `public class Village1900Check` | Why the 1900 city stalls (R1g's finding), and what R1g's two switches change: the playtest's village founded the 1900 way, played the playtest's way for five years beside its twin founded today's way. |
 | 76 | 1 | `static void check(String label, boolean ok)` |  |
 | 78 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 114 | 13 | **type** `static final class Seen` | What one city shows at the gate month and at the end. |
 | 125 | 1 | `Seen(boolean the1900Way)` _(in Village1900Check.Seen)_ |  |
-| 128 | 33 | `public static void main(String[] args)` |  |
+| 128 | 35 | `public static void main(String[] args)` |  |
 
-### 2 (lines 162-231)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 164 | 60 | `static void rent(Seen y1900, Seen today, Seen schoolless)` |  |
-| 226 | 5 | `static double[] halfShares(HousingMarket market)` | The households in paid half shares and all the households the market's leases hold. |
-
-### 3 (lines 232-448)
+### 2 (lines 164-233)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 234 | 33 | `static void skills(Seen y1900, Seen today)` |  |
-| 269 | 20 | `static void workingDepots(Game g)` | Compare a real called-back depot with the catalogue crew for the same number of modern depots. |
-| 291 | 65 | `static void workshop(Game g)` | Make the same shop work on the same date before and after a paid high-speed tool fitting. |
-| 358 | 77 | `static Game[] aggregateDemand(Game...played)` | One native public-works order calls for the standing crews, without changing either played sample or its calendar. |
-| 437 | 11 | `static double[] skillState(Game g)` | Stocks and kept school/apprentice flows observed before and after the fixture's order and native jobs phase. |
+| 166 | 60 | `static void rent(Seen y1900, Seen today, Seen schoolless)` |  |
+| 228 | 5 | `static double[] halfShares(HousingMarket market)` | The households in paid half shares and all the households the market's leases hold. |
 
-### 4 (lines 449-594)
+### 3 (lines 234-450)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 452 | 89 | **type** `static final class RoadFunding` | Reconcile the automatic works pass and its closing budget in the unmodified played town. |
-| 457 | 1 | **type** `record RoadOpened(BuildingsTemplate template, long atLeast)` _(in Village1900Check.RoadFunding)_ |  |
-| 460 | 57 | `void observe(Game g, boolean after)` _(in Village1900Check.RoadFunding)_ |  |
-| 518 | 4 | `void observeSiteSettlement(Game g, double cashBeforeSettlement)` _(in Village1900Check.RoadFunding)_ |  |
-| 523 | 11 | `void closed(Game g)` _(in Village1900Check.RoadFunding)_ |  |
-| 535 | 5 | `boolean allOpened(Game g)` _(in Village1900Check.RoadFunding)_ |  |
-| 542 | 3 | `static boolean cents(double a, double b)` |  |
-| 546 | 48 | `static void stall(Seen y1900, Seen today)` |  |
+| 236 | 33 | `static void skills(Seen y1900, Seen today)` |  |
+| 271 | 20 | `static void workingDepots(Game g)` | Compare a real called-back depot with the catalogue crew for the same number of modern depots. |
+| 293 | 65 | `static void workshop(Game g)` | Make the same shop work on the same date before and after a paid high-speed tool fitting. |
+| 360 | 77 | `static Game[] aggregateDemand(Game...played)` | One native public-works order calls for the standing crews, without changing either played sample or its calendar. |
+| 439 | 11 | `static double[] skillState(Game g)` | Stocks and kept school/apprentice flows observed before and after the fixture's order and native jobs phase. |
 
-### 5 (lines 595-638)
+### 4 (lines 451-665)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 597 | 41 | `static void home(Seen home, Seen stalled, Seen today)` |  |
+| 454 | 107 | **type** `static final class RoadFunding` | Reconcile the automatic works pass and its closing budget in the unmodified played town. |
+| 462 | 1 | **type** `record RoadOpened(BuildingsTemplate template, long atLeast)` _(in Village1900Check.RoadFunding)_ |  |
+| 465 | 72 | `void observe(Game g, boolean after)` _(in Village1900Check.RoadFunding)_ |  |
+| 538 | 4 | `void observeSiteSettlement(Game g, double cashBeforeSettlement)` _(in Village1900Check.RoadFunding)_ |  |
+| 543 | 11 | `void closed(Game g)` _(in Village1900Check.RoadFunding)_ |  |
+| 555 | 5 | `boolean allOpened(Game g)` _(in Village1900Check.RoadFunding)_ |  |
+| 562 | 3 | `static boolean cents(double a, double b)` |  |
+| 580 | 36 | `static void shortfall(Seen y1900)` | THE BOND PATH, CAUSED (GDV2, REV-GDV2 6): when the played village paid every road from cash, the city as it stood before the works pass of its first that bought ground, kept by the observer, loaded with a tenth of its... |
+| 617 | 48 | `static void stall(Seen y1900, Seen today)` |  |
 
-### 6 (lines 639-682)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 641 | 41 | `static void apprentices(Seen taught, Seen stalled)` |  |
-
-### 7 (lines 683-701)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 685 | 15 | `static void todayUnmoved(Seen on, Seen off)` |  |
-
-### 8 (lines 702-759)
+### 5 (lines 666-709)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 704 | 43 | `static void walk(Seen home)` |  |
-| 749 | 11 | `static void quietly(Runnable step)` | Runs a step with the console quiet, the model's chatter left out of the report. |
+| 668 | 41 | `static void home(Seen home, Seen stalled, Seen today)` |  |
 
-### the fixture (lines 760-1009)
+### 6 (lines 710-753)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 770 | 3 | `static Seen play(String label, boolean the1900Way, boolean home, boolean apprentices)` | A city founded on the playtest's founding, the 1900 way or today's, founded and played as LongPlaytest.main() founds and plays it: the same switches, the automatic works on before the village is laid, the founding's m... |
-| 775 | 84 | `static Seen play(String label, boolean the1900Way, boolean home, boolean apprentices, FoundingSchools schools)` | ...and with the founding schools given, or its founding's own where none is (EDU2). |
-| 861 | 21 | `static void months(Seen seen, int n)` | Up to n of the player's months (LongPlaytest.runPlayer()), never past MONTHS: the gate weighed at the end of GATE_MONTH, the last arrivals summed. |
-| 884 | 11 | `static void weigh(Seen seen)` | The staffing gate on the exporters' first plant, and the diploma posts it wants. |
-| 897 | 6 | `static double[] postsByBand(Game g)` | The city's posts by wage band, as the playtest's labour trace adds them. |
-| 905 | 25 | `static void lastHorse(Game g)` | R1g: the last horse leaves no feed behind on a reused output row (the played city's reload fault). |
-| 932 | 67 | `static void schoolPlusDegrees()` | REV-R1gc2-1: gross school leavers cover the quota even when degrees make the diploma band's net flow smaller. |
-| 1001 | 8 | `static long standing(Game g, String sector)` | How many buildings of a sector stand. |
+| 712 | 41 | `static void apprentices(Seen taught, Seen stalled)` |  |
+
+### 7 (lines 754-772)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 756 | 15 | `static void todayUnmoved(Seen on, Seen off)` |  |
+
+### 8 (lines 773-830)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 775 | 43 | `static void walk(Seen home)` |  |
+| 820 | 11 | `static void quietly(Runnable step)` | Runs a step with the console quiet, the model's chatter left out of the report. |
+
+### the fixture (lines 831-1081)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 841 | 3 | `static Seen play(String label, boolean the1900Way, boolean home, boolean apprentices)` | A city founded on the playtest's founding, the 1900 way or today's, founded and played as LongPlaytest.main() founds and plays it: the same switches, the automatic works on before the village is laid, the founding's m... |
+| 846 | 85 | `static Seen play(String label, boolean the1900Way, boolean home, boolean apprentices, FoundingSchools schools)` | ...and with the founding schools given, or its founding's own where none is (EDU2). |
+| 933 | 21 | `static void months(Seen seen, int n)` | Up to n of the player's months (LongPlaytest.runPlayer()), never past MONTHS: the gate weighed at the end of GATE_MONTH, the last arrivals summed. |
+| 956 | 11 | `static void weigh(Seen seen)` | The staffing gate on the exporters' first plant, and the diploma posts it wants. |
+| 969 | 6 | `static double[] postsByBand(Game g)` | The city's posts by wage band, as the playtest's labour trace adds them. |
+| 977 | 25 | `static void lastHorse(Game g)` | R1g: the last horse leaves no feed behind on a reused output row (the played city's reload fault). |
+| 1004 | 67 | `static void schoolPlusDegrees()` | REV-R1gc2-1: gross school leavers cover the quota even when degrees make the diploma band's net flow smaller. |
+| 1073 | 8 | `static long standing(Game g, String sector)` | How many buildings of a sector stand. |
 

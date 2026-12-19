@@ -1539,8 +1539,8 @@ public final class PolicyBench {
 
     /* ----- Research (UX23): the one page as it draws it ----- */
 
-    /** One problem in reach as drawn: its code and every word on its row (its name, and what it touches under it). */
-    public record ProblemView(String code, List<String> words) { }
+    /** One problem in reach as drawn: its code, every word on its row (its name, what it touches and its arrival), and every tooltip or (i) popover text under it. */
+    public record ProblemView(String code, List<String> words, List<String> tips) { }
 
     /** One lever's line as drawn: the key it is staged under, every word on it, and whether its dial is shut (disabled, greyed). */
     public record LeverLine(String key, List<String> words, boolean shut) { }
@@ -1584,7 +1584,7 @@ public final class PolicyBench {
             if (!PagePictures.shown(m)) return;
             if (icon[0] == null && m instanceof javafx.scene.shape.SVGPath path) icon[0] = path.getContent();
             Object problem = m.getProperties().get(ResearchScreen.PROBLEM_OF), lever = m.getProperties().get(ResearchScreen.LEVER_OF);
-            if (problem != null) problems.add(new ProblemView((String) problem, labelsOf(m)));
+            if (problem != null) problems.add(new ProblemView((String) problem, labelsOf(m), tipsOf(m)));
             if (lever != null) {
                 boolean[] shut = {false};
                 FrameBench.walk(m, k -> shut[0] |= k instanceof Slider && k.isDisable());
@@ -1592,6 +1592,31 @@ public final class PolicyBench {
             }
         });
         return new FieldCard(field, icon[0], labelsOf(card), problems, levers);
+    }
+
+    /** Every tooltip (Kept.tipOf) and every (i) popover text under a node, in walk order (each popover opened and put away). */
+    private static List<String> tipsOf(Node under) {
+        List<String> out = new ArrayList<>();
+        FrameBench.walk(under, n -> {
+            if (!PagePictures.shown(n)) return;
+            javafx.scene.control.Tooltip t = Kept.tipOf(n);
+            if (t != null && t.getText() != null && !t.getText().isBlank()) out.add(t.getText());
+            if (n instanceof javafx.scene.shape.SVGPath path && Icons.INFO.equals(path.getContent())) {
+                Node button = n;
+                while (button != null && button != under && button.getOnMouseClicked() == null) button = button.getParent();
+                if (button != null && button.getOnMouseClicked() != null) {
+                    Pieces.closePopover();
+                    FrameBench.click(button);
+                    for (javafx.stage.Window w : javafx.stage.Window.getWindows()) {
+                        if (w instanceof javafx.stage.Popup pop && pop.isShowing()) {
+                            for (Node c : pop.getContent()) out.addAll(labelsOf(c));
+                        }
+                    }
+                    Pieces.closePopover();
+                }
+            }
+        });
+        return out;
     }
 
     /** The words on the page that take more than one line: a label that wraps whose height is over a line and a half of its own font's (the muted prose under a figure is one line at most). */

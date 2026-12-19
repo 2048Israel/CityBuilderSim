@@ -1,4 +1,4 @@
-# PolicyBench.java - 1,640 lines · 139 methods · 5 constants · interface
+# PolicyBench.java - 1,665 lines · 140 methods · 5 constants · interface
 
 `ham/citybuildersim/ui/PolicyBench.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
@@ -11,7 +11,7 @@
 > not change), and the window is its FrameBench's, so a Policy page is measured as the Bank's and Trade's are. Every method here
 > is one more door or one more reading of the same window; a later slice that draws another page adds its own.
 
-**Uses:** [FrameBench](FrameBench.md) (61), [PolicyScreen](PolicyScreen.md) (61), [FollowBench](FollowBench.md) (59), [PagePictures](PagePictures.md) (32), [Pieces](Pieces.md) (32), [ResearchScreen](ResearchScreen.md) (9), [Frame](Frame.md) (8), [Game](Game.md) (7), [FloorView](FloorView.md) (6), [Kept](Kept.md) (5), [SankeyPane](SankeyPane.md) (4), [PageDock](PageDock.md) (3), [MoneyBench](MoneyBench.md) (2), [LandScreen](LandScreen.md) (2), [ZoningScreen](ZoningScreen.md) (2), [Ladder](Ladder.md) (2), [Palette](Palette.md) (2), [ChartModel](ChartModel.md) (2), [Sankey](Sankey.md) (1), [KeptBench](KeptBench.md) (1)
+**Uses:** [FrameBench](FrameBench.md) (63), [PolicyScreen](PolicyScreen.md) (61), [FollowBench](FollowBench.md) (59), [Pieces](Pieces.md) (34), [PagePictures](PagePictures.md) (33), [ResearchScreen](ResearchScreen.md) (9), [Frame](Frame.md) (8), [Game](Game.md) (7), [Kept](Kept.md) (6), [FloorView](FloorView.md) (6), [SankeyPane](SankeyPane.md) (4), [PageDock](PageDock.md) (3), [MoneyBench](MoneyBench.md) (2), [LandScreen](LandScreen.md) (2), [ZoningScreen](ZoningScreen.md) (2), [Ladder](Ladder.md) (2), [Palette](Palette.md) (2), [ChartModel](ChartModel.md) (2), [Sankey](Sankey.md) (1), [KeptBench](KeptBench.md) (1), [Icons](Icons.md) (1)
 
 **Used by (3):** [KeptCheck](KeptCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyPreviewCheck](PolicyPreviewCheck.md)
 
@@ -30,7 +30,7 @@
 | 1434 | · History, as a decision's door opens it |
 | 1458 | · Promises (UX23): the list by whom and the flow, as the page draws them |
 | 1540 | · Research (UX23): the one page as it draws it |
-| 1621 | · the pulses |
+| 1646 | · the pulses |
 
 ## Constants
 
@@ -54,7 +54,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 26 | 1615 | **type** `public final class PolicyBench` | Policy in the game's own window, for PolicyPagesCheck: each page opened by the screen's own door, a hub tile or a link pressed as a player's hand presses it, what the hub says of the city (its needs and its tiles) as ... |
+| 26 | 1640 | **type** `public final class PolicyBench` | Policy in the game's own window, for PolicyPagesCheck: each page opened by the screen's own door, a hub tile or a link pressed as a player's hand presses it, what the hub says of the city (its needs and its tiles) as ... |
 | 29 | 1 | **type** `public record NeedView(String tone, String figure, String sentence, String line, String area, String dial, ...` | One thing the hub puts to the player, as PolicyScreen.needs() says it: the screen's own record, copied out of the package. |
 | 32 | 1 | **type** `public record TileView(String area, String title, String figure, String unit, String line, String more, int...` | One area's tile, as PolicyScreen.tiles() says it. |
 | 39 | 5 | `public PolicyBench(Game g) throws Exception` |  |
@@ -255,23 +255,24 @@
 | 1514 | 15 | `public FlowView flow() throws Exception` | The flow drawn on the page, or null when there is none (the switch on By whom, or a month with nothing paid). |
 | 1531 | 8 | `public void pressNode(String key) throws Exception` | A node of the flow clicked once, as the pointer would: its door opens. |
 
-### Research (UX23): the one page as it draws it (lines 1540-1620)
+### Research (UX23): the one page as it draws it (lines 1540-1645)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1543 | 1 | **type** `public record ProblemView(String code, List<String> words)` | One problem in reach as drawn: its code and every word on its row (its name, and what it touches under it). |
+| 1543 | 1 | **type** `public record ProblemView(String code, List<String> words, List<String> tips)` | One problem in reach as drawn: its code, every word on its row (its name, what it touches and its arrival), and every tooltip or (i) popover text under it. |
 | 1546 | 1 | **type** `public record LeverLine(String key, List<String> words, boolean shut)` | One lever's line as drawn: the key it is staged under, every word on it, and whether its dial is shut (disabled, greyed). |
 | 1549 | 1 | **type** `public record FieldCard(String field, String icon, List<String> words, List<ProblemView> problems, List<Lev...` | One field's card as drawn: its field, the path of its icon, every word on it, its problems and its lever lines, in order. |
 | 1552 | 1 | **type** `public record Way(String words, String door)` | The alarm's ways in as drawn: the pill's words and where it goes ("Build/Education", or "prize" for the scroll to the first prize line). |
 | 1555 | 1 | **type** `public record ResearchPageView(boolean alarm, List<Way> ways, List<FieldCard> fields, List<String> lanes)` | The page as drawn: whether the alarm is on it, its ways in, the field cards top to bottom and the timeline's lanes (the fields), top to bottom. |
 | 1558 | 20 | `public ResearchPageView researchPage() throws Exception` | The Research page on show, read from the nodes the screen marked (ResearchScreen's FIELD_OF and the others). |
 | 1579 | 17 | `private static FieldCard fieldCard(Node card, String field)` |  |
-| 1598 | 12 | `public List<String> wrappedWords() throws Exception` | The words on the page that take more than one line: a label that wraps whose height is over a line and a half of its own font's (the muted prose under a figure is one line at most). |
-| 1612 | 8 | `public String needsLink(String area) throws Exception` | What the hub's row of this area has beside it as its second way in: its words and its door ("A school" and "Build/Education"), or null where it has none. |
+| 1598 | 23 | `private static List<String> tipsOf(Node under)` | Every tooltip (Kept.tipOf) and every (i) popover text under a node, in walk order (each popover opened and put away). |
+| 1623 | 12 | `public List<String> wrappedWords() throws Exception` | The words on the page that take more than one line: a label that wraps whose height is over a line and a half of its own font's (the muted prose under a figure is one line at most). |
+| 1637 | 8 | `public String needsLink(String area) throws Exception` | What the hub's row of this area has beside it as its second way in: its words and its door ("A school" and "Build/Education"), or null where it has none. |
 
-### the pulses (lines 1621-1640)
+### the pulses (lines 1646-1665)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1623 | 17 | `private void act(Runnable r) throws Exception` |  |
+| 1648 | 17 | `private void act(Runnable r) throws Exception` |  |
 

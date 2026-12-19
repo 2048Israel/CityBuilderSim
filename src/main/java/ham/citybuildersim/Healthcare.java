@@ -506,6 +506,14 @@ public class Healthcare {
                              double[] offered, double[] affordable,
                              double deaths, double burialShare,
                              double plotsBuilt, double cremationCapacity) {
+        advanceMonth(staffedPayroll, upkeep, offered, affordable, null, false,
+                deaths, burialShare, plotsBuilt, cremationCapacity);
+    }
+
+    /** Eligible shares are of all places offered, including those priced out while the waiver is off. */
+    void advanceMonth(double staffedPayroll, double upkeep,
+                      double[] offered, double[] affordable, double[] eligible, boolean waive,
+                      double deaths, double burialShare, double plotsBuilt, double cremationCapacity) {
 
         this.payroll = Math.max(0, staffedPayroll);
         this.upkeep = Math.max(0, upkeep);
@@ -532,6 +540,8 @@ public class Healthcare {
         java.util.Arrays.fill(this.offered, 0);
         java.util.Arrays.fill(this.served, 0);
         java.util.Arrays.fill(this.affordable, 1);
+        java.util.Arrays.fill(eligiblePlaces, 0);
+        waiverScale = waive ? careFeeScale : -1;
         if (offered != null) {
             for (int i = 0; i < offered.length && i < this.offered.length; i++) {
                 this.offered[i] = Math.max(0, offered[i]);
@@ -539,15 +549,12 @@ public class Healthcare {
                     this.affordable[i] = clamp(affordable[i]);
                 }
                 this.served[i] = this.offered[i] * this.affordable[i];
+                if (eligible != null) eligiblePlaces[i] = this.offered[i] * eligible[i];
             }
         }
 
-        // Charged on the TREATED - this.served, struck just above from the
-        // offered and the share who could pay - not on the offered[] argument.
-        double[] treated = this.served;
-        treatmentFees = feeOn(treated, CareType.GENERAL, feeNow(CareType.GENERAL))
-                + feeOn(treated, CareType.CHILDCARE, feeNow(CareType.CHILDCARE))
-                + feeOn(treated, CareType.SENIOR, feeNow(CareType.SENIOR));
+        // The city already pays the entire service bill. It recovers only the patients' part.
+        treatmentFees = feesFrom(CareType.GENERAL) + feesFrom(CareType.CHILDCARE) + feesFrom(CareType.SENIOR);
         // ...and what the same beds would have raised at 1x with everybody
         // paying: the same three terms in the same order on the people
         // offered care, so that at 1x with nobody turned away it is the line
@@ -608,6 +615,21 @@ public class Healthcare {
 
     /** People treated this month, by kind of care. Reporting only. */
     private final double[] served = new double[CareType.values().length];
+    private final double[] eligiblePlaces = new double[CareType.values().length];
+    // Scale used for the completed month's waiver, or -1 for no waiver. The live dial may have changed.
+    private double waiverScale = -1;
+
+    boolean waiverApplied() { return waiverScale >= 0; }
+
+    /** Treatment fees the city would cover on this month's places at the proposed scale. */
+    public double waiverCostAt(double scale) {
+        return Math.max(0, scale) * (feeOn(eligiblePlaces, CareType.GENERAL, generalFee)
+                + feeOn(eligiblePlaces, CareType.CHILDCARE, childcareFee)
+                + feeOn(eligiblePlaces, CareType.SENIOR, seniorFee));
+    }
+
+    /** Treatment fees covered by the city in the completed month. */
+    public double getWaivedFees() { return waiverCostAt(waiverScale); }
 
     /** People the staffed beds could have treated this month, before the fee turned anybody away; the builder reads the shortfall next month. */
     private final double[] offered = new double[CareType.values().length];
@@ -625,8 +647,11 @@ public class Healthcare {
         return care == null || care.ordinal() >= served.length ? 0 : served[care.ordinal()];
     }
 
-    /** ...and what they were charged for it - the people who paid, at today's scaled fee. */
+    /** Patient receipts. On a waived bill use the same completed scale as the city's share, even after a dial change. */
     public double feesFrom(CareType care) {
+        if (waiverApplied() && care != null && care.servesTheLiving()) {
+            return Math.max(0, getServed(care) - eligiblePlaces[care.ordinal()]) * (feeAtOne(care) * waiverScale);
+        }
         return getServed(care) * feeNow(care);
     }
 
@@ -720,7 +745,13 @@ public class Healthcare {
      * city's own business. Funeral fees are not in it: they are not scaled.
      */
     public double breakEvenScale() {
-        return treatmentFeesAtOne > 0 ? getGrossCost() / treatmentFeesAtOne : 0;
+        return breakEvenScale(waiverApplied());
+    }
+
+    /** Fee scale needed to recover the service cost from patients under the selected policy. */
+    public double breakEvenScale(boolean waive) {
+        double base = treatmentFeesAtOne - (waive ? waiverCostAt(1) : 0);
+        return base > 0 ? getGrossCost() / base : 0;
     }
 
     public double getPayroll()       { return payroll; }
@@ -916,7 +947,11 @@ public class Healthcare {
             // of each against a treatment line that was carried whole.
             served[CareType.CHILDCARE.ordinal()],
             served[CareType.GENERAL.ordinal()],
-            served[CareType.SENIOR.ordinal()]
+            served[CareType.SENIOR.ordinal()],
+            waiverScale,
+            eligiblePlaces[CareType.CHILDCARE.ordinal()],
+            eligiblePlaces[CareType.GENERAL.ordinal()],
+            eligiblePlaces[CareType.SENIOR.ordinal()]
         };
     }
 
@@ -929,6 +964,9 @@ public class Healthcare {
     /** ...and before the three kinds' served counts were (A3, 2026-10). */
     static final int STATE_BEFORE_SERVED = 16;
 
+    /** Before CFW1 the last entry was the number served in senior care. */
+    static final int STATE_BEFORE_WAIVER = STATE_BEFORE_SERVED + 3;
+
     /**
      * Refused whole on a length mismatch, per the standing rule - the shapes
      * from before the full-service bill and before the coverages (both
@@ -939,6 +977,7 @@ public class Healthcare {
      */
     public boolean restore(double[] state) {
         if (state == null || (state.length != getState().length
+                && state.length != STATE_BEFORE_WAIVER
                 && state.length != STATE_BEFORE_FULL_BILL
                 && state.length != STATE_BEFORE_COVERAGE
                 && state.length != STATE_BEFORE_SERVED)) return false;
@@ -967,7 +1006,15 @@ public class Healthcare {
         if (state.length > i) {
             served[CareType.CHILDCARE.ordinal()] = Math.max(0, state[i++]);
             served[CareType.GENERAL.ordinal()]   = Math.max(0, state[i++]);
-            served[CareType.SENIOR.ordinal()]    = Math.max(0, state[i]);
+            served[CareType.SENIOR.ordinal()]    = Math.max(0, state[i++]);
+        }
+        waiverScale = -1;
+        java.util.Arrays.fill(eligiblePlaces, 0);
+        if (state.length > STATE_BEFORE_WAIVER) {
+            waiverScale = state[i++];
+            eligiblePlaces[CareType.CHILDCARE.ordinal()] = state[i++];
+            eligiblePlaces[CareType.GENERAL.ordinal()]   = state[i++];
+            eligiblePlaces[CareType.SENIOR.ordinal()]    = state[i];
         }
         return true;
     }

@@ -1,4 +1,4 @@
-# AlertRow.java - 758 lines · 44 methods · 16 constants · interface
+# AlertRow.java - 759 lines · 44 methods · 16 constants · interface
 
 `ham/citybuildersim/ui/AlertRow.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
@@ -31,9 +31,9 @@
 | line | section |
 |---:|---|
 | 147 | · laid, and drawn |
-| 501 | · the ambers' short names |
-| 575 | · the card a mark opens |
-| 716 | · each kind's icon |
+| 502 | · the ambers' short names |
+| 576 | · the card a mark opens |
+| 717 | · each kind's icon |
 
 ## Constants
 
@@ -51,10 +51,10 @@
 | 76 | `AlertRow.WARN_GROUND` | `"#2c2614", WARN_EDGE = "#8a6d1f"` | A warning's ground, edge and icon; a bad one's are the alert grounds and BAD_SOFT (Palette). |
 | 114 | `AlertRow.FULL_PADDING` | `5, FULL_ICON = 19, FULL_FIGURE = 11` |  |
 | 115 | `AlertRow.WATCH_COUNT` | `16, WATCH_WORDS = 13, WATCH_GAP = 8, WATCH_HEAD_GAP = 5` |  |
-| 504 | `AlertRow.BANK_TRUST` | `"central bank credibility"` | What the chip calls the prices amber, the bank's credit with the people (TOUR1: it said "trust"). |
-| 507 | `AlertRow.BANK_CAPITAL` | `"bank capital"` | ...the bank's minimum capital (TOUR1: "capital"). |
-| 510 | `AlertRow.FIRMS_BUST` | `"sectors with defaults or restructuring"` | Sectors with defaults or restructuring this month. |
-| 513 | `AlertRow.DOLLAR_DEBT_NAME` | `"dollar debt"` | ...the city's debt in US dollars (TOUR1: "owed"). |
+| 505 | `AlertRow.BANK_TRUST` | `"central bank credibility"` | What the chip calls the prices amber, the bank's credit with the people (TOUR1: it said "trust"). |
+| 508 | `AlertRow.BANK_CAPITAL` | `"bank capital"` | ...the bank's minimum capital (TOUR1: "capital"). |
+| 511 | `AlertRow.FIRMS_BUST` | `"sectors with defaults or restructuring"` | Sectors with defaults or restructuring this month. |
+| 514 | `AlertRow.DOLLAR_DEBT_NAME` | `"dollar debt"` | ...the city's debt in US dollars (TOUR1: "owed"). |
 
 ## Fields (state)
 
@@ -62,7 +62,7 @@
 |---:|---|---|
 | 78 | `private final UserInterface ui` |  |
 | 81 | `final HBox row` | The marks, over the map and the sheet; not picked between them. |
-| 90 | `private final Scale shrink` | The row's shrink from its left corner, 1 while its marks fit (GDV2). |
+| 90 | `private final Scale shrink` | The row's shrink across from its left corner, 1 while its marks fit (GDV2). |
 | 93 | `final VBox tip` | The card a mark opened, over everything on the stage. |
 | 95 | `final Kept.Pool pool` |  |
 | 96 | `private final Kept.Pool tipPool` |  |
@@ -79,17 +79,17 @@
 | 122 | `private Insets margin` |  |
 | 125 | `private Region staged` | The stage and the scene the row's own watchers are on. |
 | 126 | `private Scene hooked` |  |
-| 458 | `private List<String> all` |  |
+| 459 | `private List<String> all` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 46 | 713 | **type** `final class AlertRow` | The alert row (UX3, UX23): a mark for every red alert the game warns of, each with its figure under its icon, the reds in the needs' order (people, services, ground, money, business, the game's: {@link Alerts#groupOf}... |
+| 46 | 714 | **type** `final class AlertRow` | The alert row (UX3, UX23): a mark for every red alert the game warns of, each with its figure under its icon, the reds in the needs' order (people, services, ground, money, business, the game's: {@link Alerts#groupOf}... |
 | 117 | 1 | **type** `private record MarkWidth(String figure, int count, double inside)` | Only the latest reading per kind is measured; an unchanged redraw measures no new text nodes. |
 | 128 | 18 | `AlertRow(UserInterface ui)` |  |
 
-### laid, and drawn (lines 147-500)
+### laid, and drawn (lines 147-501)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -107,49 +107,49 @@
 | 256 | 12 | `private double wholeWidth(Alerts.Alert a)` | The full box's preferred width: content, padding and border; the corner badge has a -6px right margin. |
 | 269 | 5 | `private double width(String text, javafx.scene.text.Font font)` |  |
 | 276 | 5 | `private void fit()` | The room between the row's left and the needs bar: past it the chip's names give way, whole names at a time, and no mark does. |
-| 283 | 10 | `private void shrinkToFit()` | Past the room even compact, the whole row shrinks from its left until its last mark meets the room fit() gave it (the marks' own widths outweigh that maximum): no mark is cut or dropped at any count of reds (GDV2). |
-| 294 | 27 | `private void drawMarks()` |  |
-| 323 | 4 | `private static void spaced(Node n, double extra)` | The room before a node, over the row's gap; none where it stands first in a group. |
-| 329 | 26 | `private Node mark(Alerts.Alert a)` | One red alert's mark: its icon with its figure under it (beside it over the wide sheet), its count where the kind has several, a white ring while its card is open. |
-| 357 | 13 | `private Node compactMark(Alerts.Alert a, boolean open, String tone)` | A compact mark: the figure alone on the alert's colour (the icon where it has no figure), as narrow as it and its padding; the title is the tooltip and the card's. |
-| 372 | 13 | `private StackPane hands(StackPane mark, Alerts.Alert a)` | A mark's count, tooltip and its two hands: a click opens its card (a second closes it), a right click puts it away. |
-| 387 | 33 | `private Node watch()` | The ambers' chip: "N alerts" over their short names; it opens Alerts on its watch list. |
-| 421 | 15 | `private StackPane box(String ground, String edge, boolean open, Node inside, double side)` |  |
-| 438 | 13 | `private Label badge(String n)` | How many a mark stands for, on its corner. |
-| 457 | 43 | **type** `static final class Names extends Label` | The ambers' names under the chip's count: as many whole names as its width takes, and "and N more" for the rest, or none where not even one fits (the count above says how many). |
-| 461 | 6 | `void set(List<String> names)` _(in AlertRow.Names)_ | The names to show, in the row's order. |
-| 469 | 1 | `List<String> all()` _(in AlertRow.Names)_ | The names it was given, every one, in the row's order (what it says when the width takes them all). |
-| 472 | 9 | `String fitting(double width)` _(in AlertRow.Names)_ | The words for a width: the first names that fit whole, then "and N more" for the rest ("+N" is the fold UX23 took away). |
-| 482 | 5 | `private double wide(String s)` _(in AlertRow.Names)_ |  |
-| 489 | 3 | `protected double computePrefWidth(double height)` _(in AlertRow.Names)_ |  |
-| 494 | 5 | `protected void layoutChildren()` _(in AlertRow.Names)_ |  |
+| 287 | 7 | `private void shrinkToFit()` | Past the room even compact, the whole row shrinks across from its left until its last mark meets the room fit() gave it (the marks' own widths outweigh that maximum): no mark is cut or dropped at any count of reds (GD... |
+| 295 | 27 | `private void drawMarks()` |  |
+| 324 | 4 | `private static void spaced(Node n, double extra)` | The room before a node, over the row's gap; none where it stands first in a group. |
+| 330 | 26 | `private Node mark(Alerts.Alert a)` | One red alert's mark: its icon with its figure under it (beside it over the wide sheet), its count where the kind has several, a white ring while its card is open. |
+| 358 | 13 | `private Node compactMark(Alerts.Alert a, boolean open, String tone)` | A compact mark: the figure alone on the alert's colour (the icon where it has no figure), as narrow as it and its padding; the title is the tooltip and the card's. |
+| 373 | 13 | `private StackPane hands(StackPane mark, Alerts.Alert a)` | A mark's count, tooltip and its two hands: a click opens its card (a second closes it), a right click puts it away. |
+| 388 | 33 | `private Node watch()` | The ambers' chip: "N alerts" over their short names; it opens Alerts on its watch list. |
+| 422 | 15 | `private StackPane box(String ground, String edge, boolean open, Node inside, double side)` |  |
+| 439 | 13 | `private Label badge(String n)` | How many a mark stands for, on its corner. |
+| 458 | 43 | **type** `static final class Names extends Label` | The ambers' names under the chip's count: as many whole names as its width takes, and "and N more" for the rest, or none where not even one fits (the count above says how many). |
+| 462 | 6 | `void set(List<String> names)` _(in AlertRow.Names)_ | The names to show, in the row's order. |
+| 470 | 1 | `List<String> all()` _(in AlertRow.Names)_ | The names it was given, every one, in the row's order (what it says when the width takes them all). |
+| 473 | 9 | `String fitting(double width)` _(in AlertRow.Names)_ | The words for a width: the first names that fit whole, then "and N more" for the rest ("+N" is the fold UX23 took away). |
+| 483 | 5 | `private double wide(String s)` _(in AlertRow.Names)_ |  |
+| 490 | 3 | `protected double computePrefWidth(double height)` _(in AlertRow.Names)_ |  |
+| 495 | 5 | `protected void layoutChildren()` _(in AlertRow.Names)_ |  |
 
-### the ambers' short names (lines 501-574)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 520 | 8 | `static String shortName(Alerts.Alert a)` | What the chip calls an amber: the mockup's short words ("the highway", "idle cash", "idle", "dollar debt"), which the model has no field for ({@link Alerts.Kind#label()} is a list's name, "Government wealth", "Out of ... |
-| 530 | 44 | `static String shortName(Alerts.Kind kind, String title)` | What the chip calls an amber of this kind with this title (the title's state names a wealth band); the chip's own rule, and what a check reads a name by. |
-
-### the card a mark opens (lines 575-715)
+### the ambers' short names (lines 502-575)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 578 | 10 | `private void toggle(Alerts.Kind kind, Node mark)` | A press on a mark: its card opens, or, where it is the one open, goes. |
-| 590 | 3 | `void unpoint()` | The card put away: a second press, Esc, a press elsewhere, the page it opened, the alert put away or gone. |
-| 594 | 7 | `private void close(boolean redraw)` |  |
-| 603 | 5 | `private void pressed(MouseEvent e)` | A press anywhere in the window but on the row and its card: the map's, a page's. |
-| 609 | 16 | `private void showCard()` |  |
-| 627 | 47 | `private List<Node> card(Alerts.Alert a)` | The card: the figure in the alert's colour and its title (which opens the alert's own view), its line, since when, the page that answers it and Dismiss. |
-| 676 | 12 | `private static Label button(String words, Runnable go)` | A button of the card: a chip that does its one thing. |
-| 689 | 8 | `private static Label line(String text, String style)` |  |
-| 699 | 3 | `private String sinceWords(Alerts.Alert a)` | "Open since Mar 1907 · 117 years": since when, and how long it has run (the Alerts page's own words for both). |
-| 704 | 4 | `static String figureWords(Alerts.Reading r)` | "72%, past 75%; worse at 50%": the figure, the step it crossed and the next. |
-| 710 | 5 | `static String since(Alerts.Alert a)` | "Open since Mar 1907", and "back since" where it came back later than it opened. |
+| 521 | 8 | `static String shortName(Alerts.Alert a)` | What the chip calls an amber: the mockup's short words ("the highway", "idle cash", "idle", "dollar debt"), which the model has no field for ({@link Alerts.Kind#label()} is a list's name, "Government wealth", "Out of ... |
+| 531 | 44 | `static String shortName(Alerts.Kind kind, String title)` | What the chip calls an amber of this kind with this title (the title's state names a wealth band); the chip's own rule, and what a check reads a name by. |
 
-### each kind's icon (lines 716-758)
+### the card a mark opens (lines 576-716)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 719 | 39 | `static String icon(Alerts.Kind kind)` | The outline a kind is drawn by: its page's, where it has one. |
+| 579 | 10 | `private void toggle(Alerts.Kind kind, Node mark)` | A press on a mark: its card opens, or, where it is the one open, goes. |
+| 591 | 3 | `void unpoint()` | The card put away: a second press, Esc, a press elsewhere, the page it opened, the alert put away or gone. |
+| 595 | 7 | `private void close(boolean redraw)` |  |
+| 604 | 5 | `private void pressed(MouseEvent e)` | A press anywhere in the window but on the row and its card: the map's, a page's. |
+| 610 | 16 | `private void showCard()` |  |
+| 628 | 47 | `private List<Node> card(Alerts.Alert a)` | The card: the figure in the alert's colour and its title (which opens the alert's own view), its line, since when, the page that answers it and Dismiss. |
+| 677 | 12 | `private static Label button(String words, Runnable go)` | A button of the card: a chip that does its one thing. |
+| 690 | 8 | `private static Label line(String text, String style)` |  |
+| 700 | 3 | `private String sinceWords(Alerts.Alert a)` | "Open since Mar 1907 · 117 years": since when, and how long it has run (the Alerts page's own words for both). |
+| 705 | 4 | `static String figureWords(Alerts.Reading r)` | "72%, past 75%; worse at 50%": the figure, the step it crossed and the next. |
+| 711 | 5 | `static String since(Alerts.Alert a)` | "Open since Mar 1907", and "back since" where it came back later than it opened. |
+
+### each kind's icon (lines 717-759)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 720 | 39 | `static String icon(Alerts.Kind kind)` | The outline a kind is drawn by: its page's, where it has one. |
 
