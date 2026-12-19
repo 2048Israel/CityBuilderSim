@@ -317,8 +317,6 @@ Measured in the prototype [M, `out/scenarios.txt`], a 1 GW city allowed 1900's k
 
 **Not in this run:** a tie line to the nation's grid; storage (a 4-hour battery moves energy from the base block to the peak at 85% round trip, $1,521 a kW [S1]); offshore wind on shallow owned sea; co-firing pellets in a coal plant; carbon (a price per tonne of CO2 is a Policy dial the merit order would take for free: coal emits 0.815 t a MWh at the new plant's heat rate [D: 8.49 MMBtu × 95.99 kg, EIA's coefficients, S2]); demand that answers the price.
 
-**From the players, for later** (not queued; Jerus, 2026-12-19, "Ya"): the player remullian's second itch.io comment asks for **an early coal option beside wood**. At the game's early prices a young town can afford the biomass plant ($177k) long before the coal plant ($777k), so its first power is wood. Real towns often built small coal plants first. A small coal plant, with its own size, price and staff from a period source, would give the early game that choice. This study's coal plant is refigured on today's EIA baseline, so the small plant needs figures of its own.
-
 ## 7. Sources and their licences
 Every page was read on 2026-11-02 by three research agents (their notes and the figures they computed stay in this session's scratch folder, not shipped) and checked here. A figure from a source marked *evidence* never reaches the game.
 

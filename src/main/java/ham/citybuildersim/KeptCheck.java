@@ -4759,7 +4759,7 @@ public class KeptCheck {
             check("...ITS EQUIPMENT is on their page with the piece (" + tractor.piece().getName() + ")",
                     farmsShown.contains("\"ITS EQUIPMENT\"") && farmsShown.contains("\"" + tractor.piece().getName() + "\""));
             check("...where it came from, the month and the years ahead as the discovery says them", farmsShown.contains(String.format(java.util.Locale.ROOT,
-                    "\"Local discovery %s · %.1f years ahead of global adoption\"", CityCalendar.format(d.month()), d.yearsAhead())));
+                    "\"Local discovery %s · %.1f years ahead of global adoption\"", CityCalendar.format(d.month()), d.yearsGained())));
             check("...what it does, in the entry's words", d.entry().effect().isBlank() || farmsShown.contains(d.entry().effect()));
             // The grain farm also has a tractor. Check this farm's own card as well as the whole page.
             EquipmentFit.Verdict priced = tractor.verdict();

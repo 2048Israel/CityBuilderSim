@@ -5087,7 +5087,10 @@ public class Game {
         householdBalance.setStudentLoanRate(tax.getStudentLoanRate());
         tellTheSchoolsTheirPrices(tax);
         households.setCarePaid(householdBalance.carePaidShares());
-        households.setCareBills(healthcare.getTreatmentFees(), healthcare.fullTreatmentFees());
+        // The statement bills the treatment already given. A change today applies to the next visit.
+        var onEi = householdBalance.unemployed(UnemployedHousehold.Status.ON_EI);
+        households.setCareBills(healthcare.getTreatmentFees(), healthcare.fullTreatmentFees(),
+                healthcare.waiverApplied() ? outsideHouseholds(onEi) * onEi.carePaid() : -1);
         /*
          * What the city took at the barrier, read from the figure it is shown
          * COLLECTING rather than recomputed here - the same one-source rule the
@@ -5266,6 +5269,7 @@ public class Game {
          */
         householdBalance.setSatiationPrice(getSectors().retail().getSatiationPrice());
         householdBalance.setFoodAssistance(tax.getFoodAssistance());
+        householdBalance.setCareWaiver(tax.isCareFeeWaiver(), households);
         if (accrue) {
             // At the month's rate, for a household that sells its paper
             // abroad to eat - see Household.settle().
@@ -5470,10 +5474,17 @@ public class Game {
             double unpaid = hb.getUnpaidRowFees(r);
             if (!(unpaid > 0)) continue;
             if (!(fees[r] > 0)) { retailFees += unpaid; continue; }
-            // The row's fees are split among its cells by head, so every cell's is the row's mix: the city's part of it, the rest Retail's.
+            // Only the treatment part of a waived row has a different split. Its unpaid part is all the city's.
             double citys = households.getRowHealthcare(r) + households.getRowTuition(r) + households.getRowFares(r)
                     + households.getRowFuel(r) * dutyShare;
             double part = Math.max(0, Math.min(unpaid, unpaid * citys / fees[r]));
+            if (r == HouseholdAccounts.UNEMPLOYED && households.treatmentOnEi() > 0) {
+                double treatment = households.treatmentOnEi();
+                double missed = hb.unpaidTreatmentOnEi();
+                double other = fees[r] - treatment;
+                part = missed + (other > 0 ? (unpaid - missed) * (citys - treatment) / other : 0);
+                part = Math.max(0, Math.min(unpaid, part));
+            }
             toCity += part;
             retailFees += unpaid - part;
         }
@@ -18356,9 +18367,10 @@ public class Game {
          * is the city it was.
          */
         double[] affordable = new double[CareType.values().length];
+        double[] eligible = new double[affordable.length];
         java.util.Arrays.fill(affordable, 1);
         for (CareType care : CareType.values()) {
-            if (care.servesTheLiving()) affordable[care.ordinal()] = careAffordability(care);
+            if (care.servesTheLiving()) affordable[care.ordinal()] = careAffordability(care, eligible);
         }
         childcareCoverage *= affordable[CareType.CHILDCARE.ordinal()];
         seniorCoverage    *= affordable[CareType.SENIOR.ordinal()];
@@ -18761,7 +18773,7 @@ public class Game {
                 buildingManager.getCategoryPayroll(BuildingType.HEALTHCARE,
                         populationManager.getWagesPerType(), fill),
                 buildingManager.getUpkeepByCategory(BuildingType.HEALTHCARE),
-                served, affordable,
+                served, affordable, eligible, economyManager.getTaxPolicy().isCareFeeWaiver(),
                 cohorts.getLastDeaths(),
                 burialShare(),
                 buildingManager.getCareCapacity(CareType.BURIAL),
@@ -18998,14 +19010,21 @@ public class Game {
      * prisoners pay no fee and are counted as paying.
      */
     public double careAffordability(CareType care) {
+        return careAffordability(care, null);
+    }
+
+    /** Read eligibility at the same census as access, before deaths and migration change the weights. */
+    private double careAffordability(CareType care, double[] eligible) {
         if (care == null || !care.servesTheLiving()) return 1;
-        double heads = 0, paying = 0;
+        double heads = 0, paying = 0, covered = 0;
         for (Household c : householdBalance.cells()) {
             double n = careHeads(c, care) * c.households();
             if (n <= 0) continue;
             heads += n;
             paying += n * c.carePaid();
+            if (UnemployedHousehold.eligibleForCareWaiver(c)) covered += n;
         }
+        if (eligible != null && heads > 0) eligible[care.ordinal()] = covered / heads;
         return heads > 0 ? paying / heads : 1;
     }
 

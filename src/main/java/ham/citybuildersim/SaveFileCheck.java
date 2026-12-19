@@ -3798,8 +3798,11 @@ public class SaveFileCheck {
             assertTrue("the health premium changes the live market's tax base on staffed wages",
                     Double.compare(liveTax, priorTax) != 0 && Double.compare(debt.getMonthlyTaxRevenue(), liveTax) == 0);
         });
-        sweep.taxDialCrossesASave(PolicyDial.HEALTH_FEE, live, TaxPolicy::getHealthFeeScale,
+        Game feeBack = sweep.taxDialCrossesASave(PolicyDial.HEALTH_FEE, live, TaxPolicy::getHealthFeeScale,
                 p -> p.setHealthFeeScale(TaxPolicy.DEFAULT_HEALTH_FEE_SCALE * 2));
+        // Use the reloaded fee city. Advancing live again changes every subsequent dial's starting month.
+        if (feeBack != null) sweep.taxDialCrossesASave(PolicyDial.CARE_FEE_WAIVER, feeBack, TaxPolicy::isCareFeeWaiver,
+                p -> p.setCareFeeWaiver(true));
         sweep.taxDialCrossesASave(PolicyDial.FOOD_ASSISTANCE, live, TaxPolicy::getFoodAssistance,
                 p -> p.setFoodAssistance(TaxPolicy.MAX_FOOD_ASSISTANCE));
         sweep.taxDialCrossesASave(PolicyDial.FUEL_DUTY, live, TaxPolicy::getFuelDuty, p -> p.setFuelDuty(p.maxFuelDuty()));
@@ -4140,7 +4143,7 @@ public class SaveFileCheck {
     enum PolicyDial {
         FARE, RESEARCH_GRANT, RESEARCH_PRIZE, WAGE_TAX, WAGE_TAX_ZERO, COMBINED_TAX, PROFIT_TAX, SALES_TAX, PROPERTY_TAX,
         WAGE_OFFSET, PROFIT_OFFSET, SALES_OFFSET, PROPERTY_OFFSET, FARMLAND_RELIEF, CPP, PENSION, EI_PREMIUM,
-        EI_BENEFIT, HEALTH_PREMIUM, HEALTH_FEE, FOOD_ASSISTANCE, FUEL_DUTY, PORT_DUES,
+        EI_BENEFIT, HEALTH_PREMIUM, HEALTH_FEE, CARE_FEE_WAIVER, FOOD_ASSISTANCE, FUEL_DUTY, PORT_DUES,
         CAPITAL_GAINS_INCLUSION, STUDENT_GRANT_BASIS, STUDENT_GRANT_AMOUNT, STUDENT_LOAN_RATE,
         COLLEGE_TUITION, ALL_TUITION, TUITION_SUBSIDY, SECTOR_SUPPORT, MINIMUM_WAGE, WAGE_FLOOR_INDEX,
         WAGE_FLOOR_ADJUSTMENT, FUND_PAY_IN, FUND_DRAW, FUND_DRAW_RULE, POLICY_RATE, CENTRAL_BANK_HOLDINGS,

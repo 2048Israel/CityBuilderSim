@@ -2,7 +2,7 @@
 
 Generated 2026-12-19 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**330 harness files, 43,317 labelled assertions.** AllChecks runs 330 of them.
+**330 harness files, 43,439 labelled assertions.** AllChecks runs 330 of them.
 
 ## Which harnesses read which class
 
@@ -78,7 +78,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [CapChips](map/CapChips.md) | **none** |
 | [CapSetting](map/CapSetting.md) | AuctionCheck |
 | [CapitalFlows](map/CapitalFlows.md) | AlertsCheck, AuctionCheck, BondCheck, BondPremiumCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CarryTradeCheck, CurrencyCheck, CurrencyRegimeCheck, FloatLinkCheck, HoldersCheck, InterestAbroadCheck, KeptCheck, LongPlaytest, MoneyPagesCheck, ReadPathCheck, ReloadCheck, SankeyCheck, SaveCompatibilityCheck, SaveFileCheck |
-| [CareType](map/CareType.md) | AlertsCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, CausesOfDeathCheck, ChildcareCheck, DrawnEdgeCheck, EssentialWorksCheck, ExpectationsCheck, HealthCheck, LongPlaytest, MedicineCheck, ModernRowsCheck, NeedsBarCheck, OwnerCheck, PanelPagesCheck, PowerPlanCheck, PowerWiresCheck, ReadPathCheck, SaveFileCheck, SicknessCheck, TownGridCheck, WorksFinanceCheck |
+| [CareType](map/CareType.md) | AlertsCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, CausesOfDeathCheck, ChildcareCheck, DrawnEdgeCheck, EssentialWorksCheck, ExpectationsCheck, HealthCheck, LongPlaytest, MedicineCheck, ModernRowsCheck, NeedsBarCheck, OwnerCheck, PanelPagesCheck, PowerPlanCheck, PowerWiresCheck, ReadPathCheck, SaveFileCheck, ScaleCheck, SicknessCheck, TownGridCheck, WorksFinanceCheck |
 | [CausesOfDeath](map/CausesOfDeath.md) | AlertsCheck, CausesOfDeathCheck, DialysisCheck, LongPlaytest, MedicineCheck, PanelPagesCheck, ReadPathCheck, SaveFileCheck, SicknessCheck |
 | [CellSpread](map/CellSpread.md) | CardCheck, DebtStatisticsCheck, HealthCheck, HomeMarketCheck, OutsideCheck |
 | [CementConcrete](map/CementConcrete.md) | BuildingDataCheck, CementConcreteCheck, Forms1900Check, IndustryViewCheck, MarketClearCheck, QuarryingCheck |
@@ -228,7 +228,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [HeadlineRow](map/HeadlineRow.md) | **none** |
 | [HeadlineTile](map/HeadlineTile.md) | **none** |
 | [Health](map/Health.md) | BuildAdviceCheck, BuildCardCheck, CausesOfDeathCheck, ChartCheck, ChildcareCheck, DeathCareFirstCheck, EssentialWorksCheck, HealthCheck, LongPlaytest, NeedsBarCheck, OutsideCheck, ReadPathCheck, ReloadCheck, SaveFileCheck, ScaleCheck, SicknessCheck, YearBookCheck |
-| [Healthcare](map/Healthcare.md) | AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, CausesOfDeathCheck, ChildcareCheck, DeathCareFirstCheck, EssentialWorksCheck, ExpectationsCheck, FoundingSchoolsCheck, HealthCheck, LongPlaytest, NeedsBarCheck, OutsideCheck, PanelPagesCheck, PopulationCheck, PromisesFlowCheck, SaveFileCheck, SchoolAttendanceCheck, SicknessCheck |
+| [Healthcare](map/Healthcare.md) | AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, CausesOfDeathCheck, ChildcareCheck, DeathCareFirstCheck, EssentialWorksCheck, ExpectationsCheck, FoundingSchoolsCheck, HealthCheck, LongPlaytest, NeedsBarCheck, OutsideCheck, PanelPagesCheck, PopulationCheck, PromisesFlowCheck, SaveFileCheck, ScaleCheck, SchoolAttendanceCheck, SicknessCheck |
 | [HeavyIndustry](map/HeavyIndustry.md) | AgricultureCheck, BuildCardCheck, BuildingDataCheck, CementConcreteCheck, CopperRefiningCheck, DenominationCheck, ElectrolyserCheck, EssentialWorksCheck, FreightViewCheck, GdpCheck, HaulageCheck, HydrogenSteelCheck, IndustryViewCheck, LabourCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, MiningCheck, PolicyPreviewCheck, PortCheck, PowerDrawCheck, PowerPlanCheck, PriceLevelCheck, RailCheck, ReadPathCheck, SaveFileCheck, SectorFlowCheck, TradeCostCheck, VanCheck, WoodProductsCheck |
 | [HistoryGrapher](map/HistoryGrapher.md) | **none** |
 | [HistoryInstallFailure](map/HistoryInstallFailure.md) | SaveCompatibilityCheck, SaveSlotCheck |
@@ -339,7 +339,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [MiniMapFrame](map/MiniMapFrame.md) | MapCheck |
 | [Mining](map/Mining.md) | BuildCardCheck, BuildingDataCheck, CopperMiningCheck, DenominationCheck, ForestryCheck, GatewayCheck, GroundInputCheck, HaulageCheck, HomeRailCheck, IndustryViewCheck, InvestCheck, LandCheck, LandClassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MaterialsCheck, MiningCheck, OilCheck, PlanCheck, PowerDrawCheck, PriceLevelCheck, RailDepotCheck, RailDrawCheck, ReadPathCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, TradeCostCheck, TruckRouteCheck, WellCheck |
 | [Money](map/Money.md) | AlertsCheck, BuildMenuCheck, ConstructionPageCheck, DrawnEdgeCheck, FinancesPanelCheck, KeptCheck, LandCheck, LandClassCheck, MapWaitCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, NeedsBarCheck, NewUnitCheck, OpeningPoliciesCheck, PanelPagesCheck, PolicyPagesCheck, PolicyPreviewCheck, PriceLevelCheck, RankingsCheck, RunWorksCheck, TradeBandCheck, WorldDataCheck |
-| [MoneyAudit](map/MoneyAudit.md) | AshbourneCheck, AskProceedsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BondPremiumCheck, BorrowCheck, BuildersFirstCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DiscoveryCheck, ER1Check, EducationCheck, ExchangeCheck, ExchangeRateCheck, FarmlandReserveCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FundCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GroceryCheck, HistoricalLicenceCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HouseholdStageCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, InterestAbroadCheck, InvestCheck, IssueCapCheck, LandCheck, LargeExposureCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, MaterialsCheck, MoneyDatesCheck, MoneyReformCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, OilCheck, OutsideCheck, PackageCheck, ParkingCheck, PlantFreightCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RateRuleCheck, RefineryCheck, ReplayCheck, RoadCheck, SaveCompatibilityCheck, SaveFileCheck, ScaleCheck, SectorsViewCheck, ShortSellingCheck, SkipReportCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TreasuryCheck, VaultMoneysCheck, WaterFirstCheck, WaterPowerCheck, WholesaleFundingCheck, WoodProductsCheck |
+| [MoneyAudit](map/MoneyAudit.md) | AshbourneCheck, AskProceedsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BondPremiumCheck, BorrowCheck, BuildersFirstCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DiscoveryCheck, ER1Check, EducationCheck, ExchangeCheck, ExchangeRateCheck, FarmlandReserveCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FundCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GroceryCheck, HealthCheck, HistoricalLicenceCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HouseholdStageCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, InterestAbroadCheck, InvestCheck, IssueCapCheck, LandCheck, LargeExposureCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, MaterialsCheck, MoneyDatesCheck, MoneyReformCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, OilCheck, OutsideCheck, PackageCheck, ParkingCheck, PlantFreightCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RateRuleCheck, RefineryCheck, ReplayCheck, RoadCheck, SaveCompatibilityCheck, SaveFileCheck, ScaleCheck, SectorsViewCheck, ShortSellingCheck, SkipReportCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TreasuryCheck, VaultMoneysCheck, WaterFirstCheck, WaterPowerCheck, WholesaleFundingCheck, WoodProductsCheck |
 | [MoneyBench](map/MoneyBench.md) | MoneyPagesCheck, MoneyReformCheck, PolicyPagesCheck |
 | [MoneyDraft](map/MoneyDraft.md) | MoneyReformCheck |
 | [MoneyReform](map/MoneyReform.md) | LongPlaytest, MoneyReformCheck, NewGameCheck |
@@ -389,7 +389,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Pieces](map/Pieces.md) | BondPremiumCheck, FundingPageCheck, GatewayCheck, HouseholdFlowCheck, HungerCheck, IslandNetCheck, IslandRailCheck, KeptCheck, PanelPagesCheck, PolicyPagesCheck, ResearchViewCheck |
 | [PolicyBench](map/PolicyBench.md) | KeptCheck, PolicyPagesCheck, PolicyPreviewCheck |
 | [PolicyDates](map/PolicyDates.md) | DialysisCheck, DiscoveryCheck, ElectrolyserCheck, EquipmentCheck, ExchangeRateCheck, FB13Check, GoldStandardCheck, GovernmentPlayerCheck, HistoricalRecipeCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, MoneyDatesCheck, NewUnitCheck, PolicyOpenCheck, PostwarRecipeCheck, PowerPlantsCheck, RecipeCheck, ResearchCheck, ResearchPreviewCheck, ResearchViewCheck, SaveFileCheck, WorldMarketCheck |
-| [PolicyPreview](map/PolicyPreview.md) | BankStanceCheck, CentralBankCheck, DiscoveryCheck, FundCheck, GovernmentViewCheck, GroceryCheck, HomeMarketCheck, KeptCheck, OpeningPoliciesCheck, PolicyPagesCheck, PolicyPreviewCheck, PromisesFlowCheck, ReadPathCheck, ZoningViewCheck |
+| [PolicyPreview](map/PolicyPreview.md) | BankStanceCheck, CentralBankCheck, DiscoveryCheck, FundCheck, GovernmentViewCheck, GroceryCheck, HealthCheck, HomeMarketCheck, KeptCheck, OpeningPoliciesCheck, PolicyPagesCheck, PolicyPreviewCheck, PromisesFlowCheck, ReadPathCheck, ZoningViewCheck |
 | [PolicyRates](map/PolicyRates.md) | AshbourneCheck, DebtMoneysCheck, GlobeCheck, InterestAbroadCheck, PartnersCheck, ReadPathCheck, SaveFileCheck |
 | [PolicySaveInventory](map/PolicySaveInventory.md) | SaveFileCheck |
 | [PolicyScreen](map/PolicyScreen.md) | **none** |
@@ -437,11 +437,11 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [ReplayGraphs](map/ReplayGraphs.md) | ReplayCheck, SaveCompatibilityCheck |
 | [ReplayMode](map/ReplayMode.md) | **none** |
 | [ReplayMoveProbe](map/ReplayMoveProbe.md) | ReplayCheck |
-| [Research](map/Research.md) | BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, DiscoveryCheck, FoundingSchoolsCheck, KeptCheck, LandCheck, LicenceFeesCheck, LongPlaytest, MapHooksCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PrizeCheck, ResearchPreviewCheck, ResearchViewCheck, SaveFileCheck |
+| [Research](map/Research.md) | BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, DiscoveryCheck, FoundingSchoolsCheck, KeptCheck, LandCheck, LicenceFeesCheck, LongPlaytest, MapHooksCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PrizeCheck, ResearchCheck, ResearchPreviewCheck, ResearchViewCheck, SaveFileCheck |
 | [ResearchCatalog](map/ResearchCatalog.md) | BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, CausesOfDeathCheck, DialysisCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FB13Check, FieldOperatorsCheck, FitoutCheck, FittingCheck, FleetOrderSweepCheck, ForeignChoiceCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HydrogenSteelCheck, InvestCheck, KeptCheck, LicenceFeesCheck, LongPlaytest, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, OpeningOrderCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PostwarRecipeCheck, PowerPlanCheck, PowerPlantsCheck, PrizeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchPreviewCheck, ResearchViewCheck, SaveFileCheck, StandingThroughputCheck, SubstationCheck, SulphideLeachCheck, WaterPowerCheck |
 | [ResearchPreview](map/ResearchPreview.md) | KeptCheck, ResearchPreviewCheck, ResearchViewCheck |
 | [ResearchScreen](map/ResearchScreen.md) | **none** |
-| [ResearchView](map/ResearchView.md) | BuildCardCheck, FB13Check, FoundingSchoolsCheck, HistoricalRecipeCheck, KeptCheck, MapHooksCheck, PolicyPagesCheck, RecipeCheck, ResearchCheck, ResearchPreviewCheck, ResearchViewCheck |
+| [ResearchView](map/ResearchView.md) | BuildCardCheck, FB13Check, FoundingSchoolsCheck, HistoricalRecipeCheck, KeptCheck, MapHooksCheck, PolicyPagesCheck, PrizeCheck, RecipeCheck, ResearchCheck, ResearchPreviewCheck, ResearchViewCheck |
 | [Resource](map/Resource.md) | AutoBuildCheck, BridgeMapCheck, BuildCardCheck, BuildingDataCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, CurrencyCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, ForestryCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeRailCheck, IndustryViewCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MapWaitCheck, MaterialsCheck, MiningCheck, OilCheck, OilViewCheck, PlanCheck, PowerDrawCheck, PowerPriceCheck, QuarryingCheck, RailDrawCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, SaveFileCheck, ScaleCheck, SectorPictureCheck, SlopeCheck, SulphideLeachCheck, WellCheck, WorldCheck, ZoningCheck, ZoningViewCheck |
 | [Restaurants](map/Restaurants.md) | InvestCheck, LongPlaytest, RestaurantsCheck |
 | [Retail](map/Retail.md) | AshbourneMendsCheck, BankCheck, BasketYearCheck, BondCheck, BooksPanelCheck, BuildCardCheck, BuildingDataCheck, CarCheck, ExpectationsCheck, ForeignCheck, Forms1900Check, GdpCheck, GroceryCheck, HealthCheck, HungerCheck, InfrastructureCheck, InvestCheck, LongPlaytest, MapHooksCheck, MonetaryCheck, MoneyDatesCheck, NewGameCheck, OilCheck, PassThroughCheck, PolicyPagesCheck, PowerDrawCheck, ReadPathCheck, RefineryViewCheck, RestaurantsCheck, SaveFileCheck, SupplierCreditCheck, WaterCheck |
@@ -544,7 +544,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [TruckShapes](map/TruckShapes.md) | **none** |
 | [UiProbe](map/UiProbe.md) | **none** |
 | [UnemployedHousehold](map/UnemployedHousehold.md) | DeathRecordCheck, HealthCheck, HomeMarketCheck, HouseholdCheck, HouseholdFlowCheck, HousingChoiceCheck, HousingMarketCheck, LongPlaytest, OutsideCheck, SaveFileCheck |
-| [Unemployment](map/Unemployment.md) | DeathRecordCheck, GovernmentViewCheck, HomeMarketCheck, LongPlaytest, OpeningPoliciesCheck, OutsideCheck, PolicyPagesCheck, PolicyPreviewCheck, SaveFileCheck, ScaleCheck |
+| [Unemployment](map/Unemployment.md) | DeathRecordCheck, GovernmentViewCheck, HealthCheck, HomeMarketCheck, LongPlaytest, OpeningPoliciesCheck, OutsideCheck, PolicyPagesCheck, PolicyPreviewCheck, SaveFileCheck, ScaleCheck |
 | [UserInterface](map/UserInterface.md) | BondPremiumCheck, BuildMenuCheck, ClockCheck, LandCheck, MapCheck, MapHooksCheck, NewGameCheck, ZoningViewCheck |
 | [UtilitiesHandler](map/UtilitiesHandler.md) | AlertsCheck, AshbourneCheck, AskProceedsCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, ElectrolyserCheck, EssentialWorksCheck, FleetOrderSweepCheck, ForestryCheck, Forms1900Check, HaulageCheck, HeldQuotesCheck, HistoricalLicenceCheck, HomePowerCheck, HydroCheck, HydrogenSteelCheck, LongPlaytest, MaterialsCheck, ModernRowsCheck, MoneyWordsCheck, NewUnitCheck, OrderDoorCheck, PanelPagesCheck, PlantFreightCheck, PowerDispatchCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PublicLicenceCheck, QuarryingCheck, ReadPathCheck, ResearchCheck, SaveFileCheck, SectorFlowCheck, SubstationCheck, TownGridCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WoodProductsCheck, WorksFinanceCheck |
 | [VaultFloor](map/VaultFloor.md) | MoneyPagesCheck, SaveFileCheck, VaultMoneysCheck |
@@ -11822,7 +11822,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L837 fixture: the 1940 find's ramp is above nought in 1955, and history's nought
   - L838 ...and the adults lose only the part the find's ramp does not yet serve
 
-## DiscoveryCheck.java - 221 labelled assertions
+## DiscoveryCheck.java - 237 labelled assertions
 
 > The city finds discoveries of its own, and a discovery found here is known here from the month it was found (R3, slice A: Research, and the
 > seam in Recipe, Equipment, BuildingsTemplate, Recipes and EquipmentFit; docs/studies/research-design.md 1.8, 5.1, 5.2, 6.3).
@@ -11838,247 +11838,264 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   1. THE POST'S COST. Each field's post at today's wages is the study's D$ 18.2k, 23.8k, 12.2k and 16.0k, and at the game's wages it moves with
 > ...
 
-- **L184 1. a post costs the study's figure at today's wages, and moves with the wages**
-  - L187 a
-  - L190 ...the engineering post is the study's sum written out: half a senior professional, half a professional and 0.43 of a college wage, over 0.62
-  - L193 the
-  - L198 doubling the science band's wage raises the engineering and medical posts and moves neither the business nor the law post
-  - L205 ...and the policy band's wage, the other half of a business and a law post, moves those two and neither lab post
-  - L214 no cost for a wage array that is missing, too short, all nothing, below nothing, or has the researcher's wage not a number
-  - L218 ...and a wage that is not a number in a band the field does not use leaves it a cost
-- **L224 2. the schools' staff split over the fields; faculty and room follow the dials**
-  - L230 fixture: the five schools and four that are not (elementary, middle, high school, community college) are in buildings.json, each teaching what its name says
-  - L236 the dials are the study's: faculty research 40% of the staff's time
-  - L237 ...and 2.7 posts of room for each university-band staff member
-  - L240 the University's 44 science and 12 policy staff split 22 to engineering, 22 to medicine, 6 to business and 6 to law
-  - L247 the
-  - L249 ...whose faculty is the faculty share of that staff
-  - L250 ...and whose room is the study's
-  - L252 the University's room is the study's 59 posts for a science field
-  - L253 ...and 16 each for business and law
-  - L259 the University alone gives about 22 researcher-FTE across its fields, for nothing
-  - L260 ...and the split loses none of its staff
-  - L262 ...nor the
-  - L267 a high school, a college, an elementary and a middle school host no research, whatever staff they have
-  - L268 ...nor does a building that is no school (EducationType.NONE), nor a missing one
-  - L270 a missing staff array is no staff, and a University with none gives its four fields nothing
-  - L277 every university-band job type serves a field, and no other job type does
-- **L283 3. posts never pass the room or the money; a post is the jobs the study says; a post nobody fills costs nothing**
-  - L287 a grant far above the room buys the whole posts of the room
-  - L288 a grant of seven posts and a third buys seven, which cost no more than the grant, and eight would cost more
-  - L297 over 400 grants and rooms: posts never pass the room, and are the money's whole posts unless the room is the limit
-  - L298 a zero grant, a grant below nothing or not a number buys none
-  - L300 no room (none, below nothing, not a number) buys none, however big the grant
-  - L302 a cost that is not a number, nothing, below nothing or infinite buys none
-  - L311 seven
-  - L314 ...none are none, and posts below nothing are none
-  - L316 a hundred posts give the study's support:
-  - L322 a hundred filled
-  - L324 ...a post nobody fills costs nothing and has no researcher
-  - L328 ...half of them filled cost half and give half the researchers
-  - L329 ...the researchers a hundred filled posts give are a hundred, the support not among them
-  - L330 ...the bill is the payroll over the labour share
-  - L331 ...and no fill array is full (as the game's payroll reads a missing one)
-  - L336 a grant is none to begin with, and a city's research is empty
-  - L337 a grant of a positive amount is set, and zero is an amount
-  - L339 a negative grant, one not a number and an infinite one are refused: the grant stays as it was
-  - L341 ...and a grant on no field is refused
-  - L348 striking the posts buys each field the whole posts of its room, and a field with no room none
-  - L355 the month's jobs are the sum of every field's posts' jobs
-  - L356 ...and the science band is asked for by engineering and medicine together, the policy band by business and law
-  - L360 striking against no room at all, and against wages that are not there, buys none
-  - L362 ...the same when the wages are missing
-  - L366 a grant of two and a half posts' cost buys two
-- **L378 4. researchers spread evenly over the open problems, none past its cap**
-  - L380 thirty researchers over three problems that can each take a hundred: ten each, none idle
-  - L382 ...a problem that can take four is filled, and the rest spilt evenly over the others: 4, 13, 13
-  - L384 ...two small caps both filled at once, the spare going to the third: 2, 4, 24
-  - L386 a cap over the first even share (10) and under the second (10.5) fills in a second round: 9, 10.8 and 10.2
-  - L388 every cap full leaves the remainder idle: 50 over three problems of 5 leaves 35
-  - L390 researchers equal to the caps together fill them all and leave none idle
-  - L392 no open problem leaves them all idle
-  - L393 no researchers, or a number that is not one, place none and leave none idle
-  - L397 a cap that is nothing, below nothing or not a number takes none, and the others take its share
-  - L399 the shares come back in the order the caps were given
-  - L422 over 300 random fills: every share within its cap, the shares and the idle add to the people, a problem has less than another only when full, and idle only w...
-- **L428 5. a problem is open from its science to its date, once its needs are known**
-  - L429 the lags are the study's: engineering 7 years, medicine 9, business 4, law 4
-  - L432 ...a lag in months is twelve times it: engineering 84, medicine 108, law 48
-  - L438 fixture: the tractor's PE14 needs nothing and its science opens after the first month
-  - L440 PE14 is not open the month before its science exists, is open in that month, and is open the month before history has it
-  - L442 ...and not open once history has it
-  - L445 ...nor once the city has found it, from the month it found it; it was open the month before
-  - L447 the open problems of a field are its entries in the catalogue's order, and PE14 is in engineering's at its window and in no other field's
-  - L462 fixture: an entry exists whose need history dates after the entry's science opens (a need that blocks)
-  - L465 the entry (
-  - L467 ...and open the month its need arrives from abroad (when it needs only that)
-  - L470 ...and open from the month the city found the need itself, a month before that arrives abroad
-  - L483 over every entry and month: open exactly when history has not dated it, its science exists (the study's lag) and history has dated each need
-  - L485 the minimum years are the study's: 3 for a building, 3 for equipment, 2 for a recipe
-  - L493 fixture: a drug dated before 1962 and one dated after it are in the catalogue
-  - L495 a drug dated before 1962 (
-  - L497 the team cap is the work over the minimum years:
-  - L499 ...and a building's: E4
-- **L510 6. the hidden size is the model's draw from the seed and the code: mean 1, the dial's spread, reproducible**
-  - L512 the same seed and code give the same size, every time
-  - L513 PE14 at seed 20261010 is research_model.py's 1.7407918672011038 times its work
-  - L514 E1 at seed 20261010 is the model's 0.5452431449769025
-  - L515 M3 at seed 1 is the model's 1.222707267469131
-  - L516 L4 at seed -7 (a seed below nothing) is the model's 1.3640662285097322
-  - L527 over
-  - L528 ...the standard deviation of its logarithm is the dial's spread
-  - L529 ...and the mean of its logarithm is minus half the spread squared, which is what makes the mean 1
-  - L533 different codes on one seed draw different sizes: all
-  - L534 ...and the same code on different seeds does
-- **L540 7. with no researchers every discovery arrives abroad, in history's month, once**
-  - L555 nothing is found here, and no work is ever piled, in
-  - L560 every one of the
-  - L561 ...and nothing arrives the month after the last
-  - L562 problems were open to the (absent) researchers in some months, and none of them was idle: nobody was there
-  - L569 so a city that found nothing knows every code from history's month and not before it
-  - L573 a missing researchers map is none too: the same, whatever the seed
-- **L629 8. with a great many researchers a field finds discoveries here, before history, by the rules**
-  - L643 5,000
-  - L663 a million medical researchers do not find
-- **L667 9. a discovery found here is known here from that month; history's reading is not**
-  - L681 fixture: a seed exists on which the city finds the tractor's PE14, the cracking units' PE11 and the oxygen converter's E1 before history does (seed
-  - L685 fixture: the shipped file carries PE14 as a piece and a recipe, E1 as a recipe, and PE11 as a building
-  - L690 fixture: the Grain Farm has the tractor, its recipe and the horses' recipe
-  - L692 the tractor, found here in month
-  - L694 ...its recipe the same
-  - L695 ...and the horses' recipe, dated by a year, is untouched by the find
-  - L725 over every recipe, piece and building of buildings.json (
-  - L728 a template dated by PE11 (the Small Cracking Unit and the Cracking Unit, ids 79 and 80) is known here from the month PE11 was found, and history's reading is...
-  - L732 ...and an undated row stays known from the first month
-  - L734 the pure cores agree: the tractor recipe may be run by the fitted part in month
-  - L737 ...and still not by the unfitted part (it needs the tractor), found or not
-  - L743 fixture: the Oxygen Steel Shop's oxygen recipe (E1) is its default, the Bessemer recipe (1900) is older and needs no piece, and at pig iron twice the price t...
-  - L748 the part without the open hearth runs the oxygen recipe from the month E1 was found here, and the Bessemer one before and without it, nor does an empty resea...
-  - L751 ...so the found oxygen process supersedes both parts with no fitting gain, while history alone keeps the hearth-over-Bessemer gain
-  - L755 ...and the fitted part can run oxygen from its own find, with both parts blocked before the find or without it
-  - L770 in a city that found nothing, the best recipe and the gain of every template with a choice are history's, as before R3
-  - L774 the tractor with figures that pay is NOT_KNOWN in month
-- **L785 10. the same months, researchers and seed find the same things; a saved run continues as the whole one**
-  - L787 fixture: the run finds something here
-  - L788 two runs on the same seed find the same codes in the same months, in the same order
-  - L792 six seeds do not all find the same things in the same months:
-  - L806 fixture: at month
-  - L810 what is saved is put back whole: the grant, the posts, the piles and the finds in their order
-  - L819 a run saved at month
-  - L825 a malformed save is skipped entry by entry: a field that is not one, an amount below nothing, a code the catalogue lacks, a month before the first, a pile no...
-  - L829 ...and restoring nothing empties it
-  - L830 the saves are keyed by field name and by code, never by an ordinal
-- **L838 11. a new game starts with no research**
-  - L842 a city founded the default way has an empty research
-  - L846 fixture: the city's templates have the Small Cracking Unit dated by PE11 and the Grain Farm with its tractor
-  - L849 fixture: it is before PE11's and PE14's months
-  - L850 history's reading holds in a city that found nothing: the Small Cracking Unit is not known and the tractor's verdict is NOT_KNOWN
-  - L856 fixture: the city's research has grants, posts, work piled and two finds
-  - L858 the game asks the city's research: the Small Cracking Unit is known this month, and the tractor's verdict is no longer NOT_KNOWN
-  - L860 ...and the template's own reading, history's, is unchanged
-  - L864 after a new game the game's research is the new city's own (NGR1) and has no grant, no post, no work piled and nothing found
-  - L868 ...and the city is back to history's reading: the Small Cracking Unit is unknown and the tractor NOT_KNOWN again
-- **L962 12. a grant buys posts at the top of the month, and they are among the city's jobs**
-  - L965 fixture: a city founded the 1900 way with a University standing and no grant
-  - L968 with every grant at 0 a month adds no post: the labour market's jobs are the buildings' jobs, and the city's getJobs() too
-  - L974 fixture: the city's wages give an engineering post a cost, and the University gives room for more than five posts
-  - L976 a grant is refused if it is not an amount, and taken if it is
-  - L979 one month on, the engineering grant has bought the posts Research.posts() says at the strike's wages: five whole posts (
-  - L981 ...and no other field has any: no grant there
-  - L983 the labour market's jobs this month are the buildings' jobs plus the posts' (Research.jobs()):
-  - L986 ...the larger half of the researchers in the licence-holding band, the smaller in science, and the support in the college's engineers
-  - L991 the buildings' own figure is not written into: asking the city for its jobs leaves what the buildings count as it was
-  - L999 a grant far past the room buys the room and no more:
-  - L1005 the grant put back to 0 buys no post the next month, and the jobs are the buildings' again
-- **L1012 13. the posts' bill is the pay of the filled posts and the labs' other costs, a promise the treasury pays and the audit counts**
-  - L1017 fixture: no grant, no post, no bill
-  - L1023 fixture: the grants bought posts in two fields
-  - L1025 fixture: some of the posts are filled, so the bill is above nothing
-  - L1026 the month's research payroll is the sum of Research.payroll() over the fields at the month's wages and fill
-  - L1027 ...its other costs the sum of Research.bill() less that pay
-  - L1028 ...and the bill is the two
-  - L1031 the bill is at most the bill of every post filled: a post nobody fills costs nothing
-  - L1033 the treasury's line is a promise, not a purchase, and named for the grants
-  - L1036 ...and the last of the lines but the prizes' (R4), so that no saved name moved: every other line is before it
-  - L1040 the month's money audit lists both research lines and closes: the treasury paid what the audit counted as leaving
-  - L1049 getExpenses() includes the bill: without it the city pays out exactly that much less
-  - L1051 the national accounts carry the bill as the government's spending (the month's books were struck from the bill)
-  - L1056 ...and in the government's total expenses: without the line the total is that much less
-  - L1060 a bill that is not a number or below nothing is none
-  - L1066 the next month's audit closes too, with the bill struck again at that month's wages
-- **L1073 14. a city founded the default way: no grant, no change; a grant buys posts that are paid and whose researchers have nothing to work on**
-  - L1077 fixture: a city founded the default way with a University and a Law School standing
-  - L1079 with no grant a month adds no job, no bill and no research notice, and the research stays empty
-  - L1082 ...and its faculty are recorded as researchers who are all idle, with no problem open and nothing found or arrived
-  - L1089 ...for every field the idle researchers are all the researchers, and no problem is open
-  - L1100 with a grant the posts are hired in a city founded the default way, as the model says:
-  - L1105 ...and they are paid: the bill is the model's, above nothing, and the audit closes
-  - L1114 every researcher is idle and no problem is open; the researchers are the faculty's 40% of the staffed staff and the filled posts', and nothing is found
-  - L1117 through to month
-- **L1124 15. the inbox tells what the city found and what reached it from abroad, once**
-  - L1129 fixture: engineering has problems open in the first month a press makes, which the University's faculty work on
-  - L1135 fixture: a discovery of the world's is dated within the next dozen months, and is not the one found
-  - L1136 fixture: neither is in the inbox yet
-  - L1139 fixture: the University's faculty were researchers in engineering that month, and the discovery was found in it
-  - L1141 a find raises one notice in its month, keyed by the code:
-  - L1146 ...titled for the discovery, and naming the school that researched it, how far ahead of the world to a tenth of a year, and what it touches
-  - L1149 ...and the lines of its body are no wider than the inbox's measure
-  - L1150 nothing from abroad yet: the world's date has not come
-  - L1153 the month after, the notice is settled and not raised again
-  - L1160 on history's date
-  - L1164 ...titled \"From abroad\" with the world's own words and what it touches
-  - L1167 ...settled the month after, and neither kind is raised twice: still one of each
-  - L1170 the month a city is founded raises none: no research notice dated month 1
-- **L1176 16. a law find opens no lever: every lever's key is a law row that says so**
-  - L1187 every lever's entry key is a law row of the catalogue, on Canada's month, that says its find opens nothing
-  - L1188 ...and the policy rate and the Bank of Canada carry no key, so no find is theirs
-- **L1195 17. the save: a city with research writes it, a load restores it whole and plays on as the city saved; a city with none writes no key**
-  - L1202 a city founded the default way, with a University just built, no founding faculty and no grant, writes no research key
-  - L1206 ...a save with no key restores an empty research, even in a Game that held another city's
-  - L1212 ...and a Game that held a city's research and loads that save keeps none of it: no grant, no post, no pile, no find and no bill
-  - L1226 fixture: the city has grants, posts, work piled and a find, and a bill
-  - L1230 the city is saved
-  - L1232 ...with a research key, keyed by field name and by code
-  - L1236 loaded without a failure
-  - L1237 the grants, the posts, the piles and the finds (in their order) come back equal
-  - L1240 ...the loaded city's jobs include its posts, and equal the saved city's
-  - L1242 ...and the month's bill comes back: payroll and costs
-  - L1243 ...the costs too
-  - L1244 ...and the national accounts' spending on it
-  - L1245 a find known before the save is known after it: the discovery's code is among the finds and is known from its month
-  - L1248 one month played on the saved city and on the loaded one gives the same piles and the same finds
-  - L1252 ...to the piles' last digits, and the same posts
-  - L1253 ...and the same research bill
-  - L1254 ...and the same jobs
-- **L1260 18. a reform of the money scales the grants and the bill, and nothing else of the research**
-  - L1274 fixture: grants in two fields, posts, work piled, a find and a bill
-  - L1278 fixture: the reform went through and moved the money: the research bill is
-  - L1279 the grants are scaled as the bill is: the engineering grant
-  - L1280 ...and the medical grant
-  - L1281 ...the pay of the posts too
-  - L1282 ...and the national accounts' spending on them
-  - L1283 the posts, the piles and the finds are not money and are as they were
-  - L1284 a grant of 0 stays 0 and the other fields stay without one
-- **L1290 19. a school ordered demolished gives no posts the next month but the founding faculty's (EDU2): the strike follows the demolitions that ...**
-  - L1302 fixture: both villages, founded the 1900 way with one University, struck the engineering posts the grant buys (
-  - L1306 the University is ordered demolished, between the presses: the city's own to pull down, and the quote paid
-  - L1307 it still stands until the month starts, and so does its room and the grant's posts
-  - L1312 the month it closes the University is gone: no school stands, and its room with it: the founding faculty's is left, for
-  - L1315 ...so the grant buys those that month and no more, from a room that is not there: the strike followed the demolition (before it, a school ordered pulled down...
-  - L1317 ...and the city's jobs are the buildings' and those posts', the rest gone with the school
-  - L1319 the twin, with no order, struck its five posts again: the order moved nothing but the school's
-- **L1325 20. the city's own payroll at a new floor counts the research posts, and the landlords' credit check counts every post the city offers**
-  - L1335 fixture: a grant has bought posts that are filled and paid (
-  - L1346 fixture: the 1900 village's floor binds from the founding (OP1)
-  - L1348 ...and in a market with no floor, a floor raised past every job's target moves the city's own payroll by nothing, the posts' pay in it
-  - L1368 fixture: the floor raised is past the target of every job the research posts hold, so the posts' pay moves (by
-  - L1369 the city's own payroll at that floor is what it is today plus the move of its teachers', its doctors' and nurses' and its research posts' pay, job by job
-  - L1371 ...so it is that much above what it was when it left the posts out: the posts' share is their jobs times what the floor lifts each to
-  - L1373 at the floor in force it is the payroll the city pays today, the posts' pay in it
-  - L1374 ...and PolicyPreview.cityPayroll() is that figure, the one a screen sets the effect against
-  - L1382 fixture: the posts are
-  - L1393 the credit check counts each research job's 2.25 heads of demand plus TARGET_HEADROOM,
-  - L1395 ...and with the posts held again it is what it was
+- **L190 1. a post costs the study's figure at today's wages, and moves with the wages**
+  - L193 a
+  - L196 ...the engineering post is the study's sum written out: half a senior professional, half a professional and 0.43 of a college wage, over 0.62
+  - L199 the
+  - L204 doubling the science band's wage raises the engineering and medical posts and moves neither the business nor the law post
+  - L211 ...and the policy band's wage, the other half of a business and a law post, moves those two and neither lab post
+  - L220 no cost for a wage array that is missing, too short, all nothing, below nothing, or has the researcher's wage not a number
+  - L224 ...and a wage that is not a number in a band the field does not use leaves it a cost
+- **L230 2. the schools' staff split over the fields; faculty and room follow the dials**
+  - L236 fixture: the five schools and four that are not (elementary, middle, high school, community college) are in buildings.json, each teaching what its name says
+  - L242 the dials are the study's: faculty research 40% of the staff's time
+  - L243 ...and 2.7 posts of room for each university-band staff member
+  - L246 the University's 44 science and 12 policy staff split 22 to engineering, 22 to medicine, 6 to business and 6 to law
+  - L253 the
+  - L255 ...whose faculty is the faculty share of that staff
+  - L256 ...and whose room is the study's
+  - L258 the University's room is the study's 59 posts for a science field
+  - L259 ...and 16 each for business and law
+  - L265 the University alone gives about 22 researcher-FTE across its fields, for nothing
+  - L266 ...and the split loses none of its staff
+  - L268 ...nor the
+  - L273 a high school, a college, an elementary and a middle school host no research, whatever staff they have
+  - L274 ...nor does a building that is no school (EducationType.NONE), nor a missing one
+  - L276 a missing staff array is no staff, and a University with none gives its four fields nothing
+  - L283 every university-band job type serves a field, and no other job type does
+- **L289 3. posts never pass the room or the money; a post is the jobs the study says; a post nobody fills costs nothing**
+  - L293 a grant far above the room buys the whole posts of the room
+  - L294 a grant of seven posts and a third buys seven, which cost no more than the grant, and eight would cost more
+  - L303 over 400 grants and rooms: posts never pass the room, and are the money's whole posts unless the room is the limit
+  - L304 a zero grant, a grant below nothing or not a number buys none
+  - L306 no room (none, below nothing, not a number) buys none, however big the grant
+  - L308 a cost that is not a number, nothing, below nothing or infinite buys none
+  - L317 seven
+  - L320 ...none are none, and posts below nothing are none
+  - L322 a hundred posts give the study's support:
+  - L328 a hundred filled
+  - L330 ...a post nobody fills costs nothing and has no researcher
+  - L334 ...half of them filled cost half and give half the researchers
+  - L335 ...the researchers a hundred filled posts give are a hundred, the support not among them
+  - L336 ...the bill is the payroll over the labour share
+  - L337 ...and no fill array is full (as the game's payroll reads a missing one)
+  - L342 a grant is none to begin with, and a city's research is empty
+  - L343 a grant of a positive amount is set, and zero is an amount
+  - L345 a negative grant, one not a number and an infinite one are refused: the grant stays as it was
+  - L347 ...and a grant on no field is refused
+  - L354 striking the posts buys each field the whole posts of its room, and a field with no room none
+  - L361 the month's jobs are the sum of every field's posts' jobs
+  - L362 ...and the science band is asked for by engineering and medicine together, the policy band by business and law
+  - L366 striking against no room at all, and against wages that are not there, buys none
+  - L368 ...the same when the wages are missing
+  - L372 a grant of two and a half posts' cost buys two
+- **L384 4. researchers spread evenly over the open problems, none past its cap**
+  - L386 thirty researchers over three problems that can each take a hundred: ten each, none idle
+  - L388 ...a problem that can take four is filled, and the rest spilt evenly over the others: 4, 13, 13
+  - L390 ...two small caps both filled at once, the spare going to the third: 2, 4, 24
+  - L392 a cap over the first even share (10) and under the second (10.5) fills in a second round: 9, 10.8 and 10.2
+  - L394 every cap full leaves the remainder idle: 50 over three problems of 5 leaves 35
+  - L396 researchers equal to the caps together fill them all and leave none idle
+  - L398 no open problem leaves them all idle
+  - L399 no researchers, or a number that is not one, place none and leave none idle
+  - L403 a cap that is nothing, below nothing or not a number takes none, and the others take its share
+  - L405 the shares come back in the order the caps were given
+  - L428 over 300 random fills: every share within its cap, the shares and the idle add to the people, a problem has less than another only when full, and idle only w...
+- **L434 5. a problem is open from its science to its date, once its needs are known**
+  - L435 the lags are the study's: engineering 7 years, medicine 9, business 4, law 4
+  - L438 ...a lag in months is twelve times it: engineering 84, medicine 108, law 48
+  - L444 fixture: the tractor's PE14 needs nothing and its science opens after the first month
+  - L446 PE14 is not open the month before its science exists, is open in that month, and is open the month before history has it
+  - L448 ...and not open once history has it
+  - L451 ...nor once the city has found it, from the month it found it; it was open the month before
+  - L453 the open problems of a field are its entries in the catalogue's order, and PE14 is in engineering's at its window and in no other field's
+  - L468 fixture: an entry exists whose need history dates after the entry's science opens (a need that blocks)
+  - L471 the entry (
+  - L473 ...and open the month its need arrives from abroad (when it needs only that)
+  - L476 ...and open from the month the city found the need itself, a month before that arrives abroad
+  - L489 over every entry and month: open exactly when history has not dated it, its science exists (the study's lag) and history has dated each need
+  - L491 the minimum years are the study's: 3 for a building, 3 for equipment, 2 for a recipe
+  - L499 fixture: a drug dated before 1962 and one dated after it are in the catalogue
+  - L501 a drug dated before 1962 (
+  - L503 the team cap is the work over the minimum years:
+  - L505 ...and a building's: E4
+- **L516 6. the hidden size is the model's draw from the seed and the code: mean 1, the dial's spread, reproducible**
+  - L518 the same seed and code give the same size, every time
+  - L519 PE14 at seed 20261010 is research_model.py's 1.7407918672011038 times its work
+  - L520 E1 at seed 20261010 is the model's 0.5452431449769025
+  - L521 M3 at seed 1 is the model's 1.222707267469131
+  - L522 L4 at seed -7 (a seed below nothing) is the model's 1.3640662285097322
+  - L533 over
+  - L534 ...the standard deviation of its logarithm is the dial's spread
+  - L535 ...and the mean of its logarithm is minus half the spread squared, which is what makes the mean 1
+  - L539 different codes on one seed draw different sizes: all
+  - L540 ...and the same code on different seeds does
+- **L546 7. with no researchers every discovery arrives abroad, in history's month, once**
+  - L561 nothing is found here, and no work is ever piled, in
+  - L566 every one of the
+  - L567 ...and nothing arrives the month after the last
+  - L568 problems were open to the (absent) researchers in some months, and none of them was idle: nobody was there
+  - L575 so a city that found nothing knows every code from history's month and not before it
+  - L579 a missing researchers map is none too: the same, whatever the seed
+- **L635 8. with a great many researchers a field finds discoveries here, before history, by the rules**
+  - L649 5,000
+  - L669 a million medical researchers do not find
+- **L673 9. a discovery found here is known here from that month; history's reading is not**
+  - L687 fixture: a seed exists on which the city finds the tractor's PE14, the cracking units' PE11 and the oxygen converter's E1 before history does (seed
+  - L691 fixture: the shipped file carries PE14 as a piece and a recipe, E1 as a recipe, and PE11 as a building
+  - L696 fixture: the Grain Farm has the tractor, its recipe and the horses' recipe
+  - L698 the tractor, found here in month
+  - L700 ...its recipe the same
+  - L701 ...and the horses' recipe, dated by a year, is untouched by the find
+  - L731 over every recipe, piece and building of buildings.json (
+  - L734 a template dated by PE11 (the Small Cracking Unit and the Cracking Unit, ids 79 and 80) is known here from the month PE11 was found, and history's reading is...
+  - L738 ...and an undated row stays known from the first month
+  - L740 the pure cores agree: the tractor recipe may be run by the fitted part in month
+  - L743 ...and still not by the unfitted part (it needs the tractor), found or not
+  - L749 fixture: the Oxygen Steel Shop's oxygen recipe (E1) is its default, the Bessemer recipe (1900) is older and needs no piece, and at pig iron twice the price t...
+  - L754 the part without the open hearth runs the oxygen recipe from the month E1 was found here, and the Bessemer one before and without it, nor does an empty resea...
+  - L757 ...so the found oxygen process supersedes both parts with no fitting gain, while history alone keeps the hearth-over-Bessemer gain
+  - L761 ...and the fitted part can run oxygen from its own find, with both parts blocked before the find or without it
+  - L776 in a city that found nothing, the best recipe and the gain of every template with a choice are history's, as before R3
+  - L780 the tractor with figures that pay is NOT_KNOWN in month
+- **L791 10. the same months, researchers and seed find the same things; a saved run continues as the whole one**
+  - L793 fixture: the run finds something here
+  - L794 two runs on the same seed find the same codes in the same months, in the same order
+  - L798 six seeds do not all find the same things in the same months:
+  - L812 fixture: at month
+  - L816 what is saved is put back whole: the grant, the posts, the piles and the finds in their order
+  - L825 a run saved at month
+  - L831 a malformed save is skipped entry by entry: a field that is not one, an amount below nothing, a code the catalogue lacks, a month before the first, a pile no...
+  - L835 ...and restoring nothing empties it
+  - L836 the saves are keyed by field name and by code, never by an ordinal
+- **L844 11. a new game starts with no research**
+  - L848 a city founded the default way has an empty research
+  - L852 fixture: the city's templates have the Small Cracking Unit dated by PE11 and the Grain Farm with its tractor
+  - L855 fixture: it is before PE11's and PE14's months
+  - L856 history's reading holds in a city that found nothing: the Small Cracking Unit is not known and the tractor's verdict is NOT_KNOWN
+  - L862 fixture: the city's research has grants, posts, work piled and two finds
+  - L864 the game asks the city's research: the Small Cracking Unit is known this month, and the tractor's verdict is no longer NOT_KNOWN
+  - L866 ...and the template's own reading, history's, is unchanged
+  - L870 after a new game the game's research is the new city's own (NGR1) and has no grant, no post, no work piled and nothing found
+  - L874 ...and the city is back to history's reading: the Small Cracking Unit is unknown and the tractor NOT_KNOWN again
+- **L968 12. a grant buys posts at the top of the month, and they are among the city's jobs**
+  - L971 fixture: a city founded the 1900 way with a University standing and no grant
+  - L974 with every grant at 0 a month adds no post: the labour market's jobs are the buildings' jobs, and the city's getJobs() too
+  - L980 fixture: the city's wages give an engineering post a cost, and the University gives room for more than five posts
+  - L982 a grant is refused if it is not an amount, and taken if it is
+  - L985 one month on, the engineering grant has bought the posts Research.posts() says at the strike's wages: five whole posts (
+  - L987 ...and no other field has any: no grant there
+  - L989 the labour market's jobs this month are the buildings' jobs plus the posts' (Research.jobs()):
+  - L992 ...the larger half of the researchers in the licence-holding band, the smaller in science, and the support in the college's engineers
+  - L997 the buildings' own figure is not written into: asking the city for its jobs leaves what the buildings count as it was
+  - L1005 a grant far past the room buys the room and no more:
+  - L1011 the grant put back to 0 buys no post the next month, and the jobs are the buildings' again
+- **L1018 13. the posts' bill is the pay of the filled posts and the labs' other costs, a promise the treasury pays and the audit counts**
+  - L1023 fixture: no grant, no post, no bill
+  - L1029 fixture: the grants bought posts in two fields
+  - L1031 fixture: some of the posts are filled, so the bill is above nothing
+  - L1032 the month's research payroll is the sum of Research.payroll() over the fields at the month's wages and fill
+  - L1033 ...its other costs the sum of Research.bill() less that pay
+  - L1034 ...and the bill is the two
+  - L1037 the bill is at most the bill of every post filled: a post nobody fills costs nothing
+  - L1039 the treasury's line is a promise, not a purchase, and named for the grants
+  - L1042 ...and the last of the lines but the prizes' (R4), so that no saved name moved: every other line is before it
+  - L1046 the month's money audit lists both research lines and closes: the treasury paid what the audit counted as leaving
+  - L1055 getExpenses() includes the bill: without it the city pays out exactly that much less
+  - L1057 the national accounts carry the bill as the government's spending (the month's books were struck from the bill)
+  - L1062 ...and in the government's total expenses: without the line the total is that much less
+  - L1066 a bill that is not a number or below nothing is none
+  - L1072 the next month's audit closes too, with the bill struck again at that month's wages
+- **L1079 14. a city founded the default way: no grant, no change; a grant buys posts that are paid and whose researchers have nothing to work on**
+  - L1083 fixture: a city founded the default way with a University and a Law School standing
+  - L1085 with no grant a month adds no job, no bill and no research notice, and the research stays empty
+  - L1088 ...and its faculty are recorded as researchers who are all idle, with no problem open and nothing found or arrived
+  - L1095 ...for every field the idle researchers are all the researchers, and no problem is open
+  - L1106 with a grant the posts are hired in a city founded the default way, as the model says:
+  - L1111 ...and they are paid: the bill is the model's, above nothing, and the audit closes
+  - L1120 every researcher is idle and no problem is open; the researchers are the faculty's 40% of the staffed staff and the filled posts', and nothing is found
+  - L1123 through to month
+- **L1130 15. the inbox tells what the city found and what reached it from abroad, once**
+  - L1135 fixture: engineering has problems open in the first month a press makes, which the University's faculty work on
+  - L1141 fixture: a discovery of the world's is dated within the next dozen months, and is not the one found
+  - L1142 fixture: neither is in the inbox yet
+  - L1145 fixture: the University's faculty were researchers in engineering that month, and the discovery was found in it
+  - L1147 a find raises one notice in its month, keyed by the code:
+  - L1152 ...titled for the discovery, and naming the school that researched it, how far ahead of the world to a tenth of a year, and what it touches
+  - L1155 ...and the lines of its body are no wider than the inbox's measure
+  - L1156 nothing from abroad yet: the world's date has not come
+  - L1159 the month after, the notice is settled and not raised again
+  - L1166 on history's date
+  - L1170 ...titled \"From abroad\" with the world's own words and what it touches
+  - L1173 ...settled the month after, and neither kind is raised twice: still one of each
+  - L1176 the month a city is founded raises none: no research notice dated month 1
+- **L1182 16. a law find opens no lever: every lever's key is a law row that says so**
+  - L1193 every lever's entry key is a law row of the catalogue, on Canada's month, that says its find opens nothing
+  - L1194 ...and the policy rate and the Bank of Canada carry no key, so no find is theirs
+- **L1201 17. the save: a city with research writes it, a load restores it whole and plays on as the city saved; a city with none writes no key**
+  - L1208 a city founded the default way, with a University just built, no founding faculty and no grant, writes no research key
+  - L1212 ...a save with no key restores an empty research, even in a Game that held another city's
+  - L1218 ...and a Game that held a city's research and loads that save keeps none of it: no grant, no post, no pile, no find and no bill
+  - L1232 fixture: the city has grants, posts, work piled and a find, and a bill
+  - L1236 the city is saved
+  - L1238 ...with a research key, keyed by field name and by code
+  - L1242 loaded without a failure
+  - L1243 the grants, the posts, the piles and the finds (in their order) come back equal
+  - L1246 ...the loaded city's jobs include its posts, and equal the saved city's
+  - L1248 ...and the month's bill comes back: payroll and costs
+  - L1249 ...the costs too
+  - L1250 ...and the national accounts' spending on it
+  - L1251 a find known before the save is known after it: the discovery's code is among the finds and is known from its month
+  - L1254 one month played on the saved city and on the loaded one gives the same piles and the same finds
+  - L1258 ...to the piles' last digits, and the same posts
+  - L1259 ...and the same research bill
+  - L1260 ...and the same jobs
+- **L1266 18. a reform of the money scales the grants and the bill, and nothing else of the research**
+  - L1280 fixture: grants in two fields, posts, work piled, a find and a bill
+  - L1284 fixture: the reform went through and moved the money: the research bill is
+  - L1285 the grants are scaled as the bill is: the engineering grant
+  - L1286 ...and the medical grant
+  - L1287 ...the pay of the posts too
+  - L1288 ...and the national accounts' spending on them
+  - L1289 the posts, the piles and the finds are not money and are as they were
+  - L1290 a grant of 0 stays 0 and the other fields stay without one
+- **L1296 19. a school ordered demolished gives no posts the next month but the founding faculty's (EDU2): the strike follows the demolitions that ...**
+  - L1308 fixture: both villages, founded the 1900 way with one University, struck the engineering posts the grant buys (
+  - L1312 the University is ordered demolished, between the presses: the city's own to pull down, and the quote paid
+  - L1313 it still stands until the month starts, and so does its room and the grant's posts
+  - L1318 the month it closes the University is gone: no school stands, and its room with it: the founding faculty's is left, for
+  - L1321 ...so the grant buys those that month and no more, from a room that is not there: the strike followed the demolition (before it, a school ordered pulled down...
+  - L1323 ...and the city's jobs are the buildings' and those posts', the rest gone with the school
+  - L1325 the twin, with no order, struck its five posts again: the order moved nothing but the school's
+- **L1331 20. the city's own payroll at a new floor counts the research posts, and the landlords' credit check counts every post the city offers**
+  - L1341 fixture: a grant has bought posts that are filled and paid (
+  - L1352 fixture: the 1900 village's floor binds from the founding (OP1)
+  - L1354 ...and in a market with no floor, a floor raised past every job's target moves the city's own payroll by nothing, the posts' pay in it
+  - L1374 fixture: the floor raised is past the target of every job the research posts hold, so the posts' pay moves (by
+  - L1375 the city's own payroll at that floor is what it is today plus the move of its teachers', its doctors' and nurses' and its research posts' pay, job by job
+  - L1377 ...so it is that much above what it was when it left the posts out: the posts' share is their jobs times what the floor lifts each to
+  - L1379 at the floor in force it is the payroll the city pays today, the posts' pay in it
+  - L1380 ...and PolicyPreview.cityPayroll() is that figure, the one a screen sets the effect against
+  - L1388 fixture: the posts are
+  - L1399 the credit check counts each research job's 2.25 heads of demand plus TARGET_HEADROOM,
+  - L1401 ...and with the posts held again it is what it was
+- **L1407 21. the three dates: RW1's rule at its edges, today's as the control**
+  - L1423 fixture: PE14's needs (
+  - L1424 under RW1, PE14 is closed at month
+  - L1426 control (HISTORY): PE14 is closed at month
+  - L1449 under RW1, PE14's city and lab piles stay intact at world month - 1 (
+  - L1451 at arrival month
+  - L1462 control (HISTORY): PE14's city and lab piles stay intact at
+  - L1476 under RW1, stepping only at arrival month
+  - L1486 under RW1, the same setup stepped at
+  - L1499 control (HISTORY): a tie at world month
+  - L1510 fixture: under RW1, PE17's openFrom (
+  - L1512 under RW1 with PE14 found at
+  - L1516 under RW1 with nothing found, PE17 is closed at PE14's arrival - 1 (
+  - L1521 control (HISTORY): with nothing found, PE17 is closed at
+  - L1574 control (HISTORY): 0 finds occur at or after worldMonth (
+  - L1576 RW1: finds at or after worldMonth are above 0 (
+  - L1609 under RW1, saving and restoring at cut month
 
 ## DistressBleedCheck.java - 44 labelled assertions
 
@@ -20378,7 +20395,7 @@ _(no printed sections or labelled assertions found)_
   - L1859 ...the power plants' fuel first and whole, then the smallest standing demands first and whole: the plants and every sector but the largest keep a literal 1 a...
   - L1862 ...and the largest is cut by the whole shortfall: its share is what it was carried less the shortfall, over what it asks
 
-## HealthCheck.java - 243 labelled assertions
+## HealthCheck.java - 277 labelled assertions
 
 > Sickness: what it moves, and - much more importantly - what it does not.
 > 
@@ -20394,277 +20411,312 @@ _(no printed sections or labelled assertions found)_
 > That rule has been earned five separate times in this codebase: an assertion
 > ...
 
-- **L63 1. the buildings know what they treat**
-  - L76 a hospital is general care
-  - L77 a childcare centre is childcare
-  - L78 a nursing home is senior care
-  - L79 a house treats nobody
-  - L86 \"Small Childcare Centre\" and \"Community Health Centre\" are not the same care
-  - L95 something in the catalogue does
-- **L100 care capacity**
-  - L109 a new city has the doctor it was founded with
-  - L112 ...and a churchyard
-  - L115 ...but nobody founds a city with a crematorium
-  - L132 the childcare endowment is the pyramid's own share of the founding city, at CareType's weights
-  - L150 ...and senior care's, weighted across both retired bands
-  - L153 an elder needs a whole place and a senior a fraction of one
-  - L157 ...both less than general care, which serves everybody
-  - L175 two hospitals, on top of it
-  - L178 ...and the childcare centres are not counted with them
-  - L184 a hospital under construction treats nobody
-- **L187 2. coverage sets the baseline**
-  - L192 no beds at all
-  - L196 beds for everybody
-  - L200 half covered is halfway between
-  - L206 surplus beds do not go below the floor
-  - L212 a city with nobody in it is fully covered
-  - L213 ...and is not mid-plague
-- **L215 3. outbreaks actually happen**
-- **L221 outbreaks, over three hundred years**
-  - L238 outbreaks happen at all
-  - L242 ...about as often as the chance says (
-  - L244 ...and each one lasts more than a month
-  - L246 ...but none of them is permanent
-  - L247 no month ever loses more than the cap
-- **L251 an outbreak ends**
-  - L259 found an outbreak to follow
-  - L276 it ended
-  - L277 ...after more than one month
-  - L278 and the city is back to its baseline
-- **L282 what coverage buys**
-  - L294 coverage takes the edge off an outbreak
-  - L295 ...but does not prevent one
-  - L296 ...by exactly the mitigation it claims
-- **L299 4. the same month rolls the same way**
-- **L306 not save-scummable**
-  - L315 two cities living the same months get the same illness
-  - L322 saving mid-outbreak
-  - L325 the save was accepted
-  - L326 the outbreak came back
-  - L328 ...and so did the rate the month was throttled by
-  - L334 a malformed array is refused
-  - L335 ...and nothing was half-read
-  - L336 a save from before sickness is refused too, not read at an offset
-- **L339 5. THE POINT: output falls, nobody does**
-  - L374 a city with no clinics is already ill
-  - L412 fixture: the shops sold something at full health
-  - L422 the workforce is unchanged
-  - L423 the population is unchanged
-  - L424 the wage bill is unchanged
-  - L425 the employer still pays the full payroll
-  - L451 fixture: the shelf held more than the shops could hand over at full health
-  - L453 ...and the shops can hand over fewer baskets by exactly the sick rate
-  - L457 ...and hand over what was wanted at the price or what they could, whichever is less
-  - L461 the mills run slower by the same share
-  - L477 the sites were not moved by the economy's ratio
-  - L489 beds for everybody speeds the sites up
-  - L493 ...by exactly the difference in the sick rate
-- **L497 a city, played and reloaded**
-  - L521 clinics gave the city some coverage
-  - L522 ...so it is healthier than an untreated one
-  - L524 ...but not perfectly healthy
-  - L531 the sick rate came back
-  - L533 ...and the outbreak with it
-  - L535 ...and the coverage the month was priced at
-  - L544 and the sectors were told about it on the load path
-  - L551 ...including the statement it struck under it
-- **L555 6. an unstaffed hospital treats nobody**
-  - L570 fully staffed, a hospital treats its whole capacity
-  - L577 with nobody at all, only the founding doctor is left
-  - L588 ...and losing only its doctors costs it exactly their share of the posts
-- **L595 7. what care does to mortality**
-  - L605 half-covered is exactly today's rate:
-  - L609 no childcare at all
-  - L611 childcare for everybody
-  - L620 no general care at all leaves the adults' rate alone
-  - L622 ...and so does general care for everybody
-  - L624 ...and the teenagers' the same
-  - L626 no senior care at all
-  - L633 children are the drastic ones
-  - L635 ...and seniors are the gentlest
-  - L639 general care does not also treat babies
-  - L641 ...nor seniors
-  - L647 
-  - L652 no childcare, no bonus
-  - L653 childcare for everybody doubles it
-  - L674 ...and the pyramid gets that many more babies
-  - L695 a city with childcare loses far fewer infants
-  - L697 ...and has far more of them
-  - L705 a cared-for city keeps more of its babies
-  - L707 ...and more of its seniors
-- **L710 8. death care**
-  - L718 with savings and plots, everybody is buried
-  - L719 ...and nobody is cremated
-  - L720 ...and the plots are gone for good
-  - L721 ...and the city collected the burial fee
-  - L727 with no savings, everybody is cremated
-  - L728 ...and the ground is untouched
-  - L729 ...which is the cheaper funeral
-  - L735 a full cemetery sends the rest to the oven
-  - L736 ...which takes them
-  - L737 ...and nobody is left waiting
-  - L741 a busy crematorium sends the rest to the ground
-  - L743 ...even though nobody could afford a plot
-  - L744 ...and nobody is left waiting
-  - L749 with neither, they all wait
-  - L750 ...and nothing was collected
-  - L754 a new cemetery clears the backlog and the month together
-  - L756 ...leaving nobody
-  - L761 a city that never builds one stops counting after two years
-- **L765 and it makes people ill**
-  - L772 leaving them where they fell costs output
-  - L773 ...by the weight it claims
-  - L778 however many there are, it is capped
-- **L781 9. senior care draws people in**
-  - L784 no senior care, no bonus
-  - L785 full coverage, the full draw
-  - L805 fixture: both cities have the rent and crime pulls at 1, so only senior care differs between them
-  - L809 senior care raises the target by the homes' draw x the pull: the homes' weight x their capacity x SENIOR_CARE_PULL
-  - L812 ...and what is left of the caring target, the jobs' half, is the plain city's jobs' draw: senior care adds nothing to it
-- **L816 10. and somebody pays for all of it**
-  - L880 the service costs something
-  - L881 ...most of which is wages
-  - L897 ...and it is a NET DEFICIT business, per the spec
-  - L899 ...with fees nowhere near funding it
-  - L902 the treasury is billed for it
-  - L904 ...and it is on the city's expenditure list
-  - L906 ...and the fees are on its revenue list
-  - L914 and the households paid exactly what the city collected a month ago
-  - L916 ...which is not the same as this month's, so the test means something
-  - L923 ...and the seven tiers add back up to it
-  - L927 healthcare is counted as government output
-  - L938 a bigger bill is a smaller surplus, penny for penny
-  - L950 the graves came back
-  - L952 ...and the backlog
-  - L954 ...and the bill the city was paying
-  - L957 a save from before healthcare had books is refused whole
-- **L960 11. a skip cannot hide an epidemic**
-- **L968 a skip reports what it lived through**
-  - L984 the skip noticed the epidemics
-  - L985 ...and counted every month of them
-  - L987 ...and kept the worst month, which the endpoints cannot show
-  - L989 an untreated city is below full every single month
-  - L994 a healthy month reports no outbreak
-  - L995 ...and nothing left unburied
-- **L997 12. the fee has a dial, and the funerals do not**
-- **L1006 the price at the door: the fee scale**
-  - L1010 the scale multiplies general care's fee
-  - L1012 ...and childcare's
-  - L1014 ...and senior care's
-  - L1016 ...and NOT the burial fee
-  - L1017 ...nor the cremation fee
-  - L1018 the founding fee is still the founding fee, unscaled
-  - L1021 the dial stops at its ceiling
-  - L1023 ...and at nothing
-  - L1025 a new city charges the founding fee
-  - L1027 ...and no premium
-  - L1029 the policy clamps the scale to the same ceiling
-  - L1032 ...and the premium to its own
-  - L1046 at 0 nobody pays for treatment
-  - L1047 ...and everybody is still treated
-  - L1048 ...and the funerals still charge
-  - L1049 ...so the fees are the funerals alone
-  - L1050 ...and nobody was priced out by a fee of nothing
-  - L1062 the break-even scale is the gross cost over the fees at 1x
-  - L1063 ...and this ward's is inside the dial
-  - L1066 at the break-even scale the fees meet the gross cost
-  - L1068 ...and the net cost is nothing
-  - L1071 below it the service loses money
-  - L1072 ...half the fees, at half the scale
-  - L1075 above it, it is a business
-  - L1076 ...and the recovery rate says so
-  - L1085 fixture: the city's break-even is inside the dial
-  - L1095 the policy's scale reached the service
-  - L1096 at the city's break-even the fees at full service are within a month's drift of the cost they were struck on
-  - L1101 ...at half of it the service loses money
-  - L1102 ...by about half the cost
-- **L1112 13. who can afford the clinic**
-- **L1125 who can afford the clinic**
-  - L1137 a household with room pays its whole care bill
-  - L1139 ...and skips nothing
-  - L1143 ...and so does one whose room is exactly the bill
-  - L1151 a household short of a basket pays only what fits after eating
-  - L1153 ...which is the share of its people the clinic will see
-  - L1154 ...and the rest of the bill is what it eats instead
-  - L1156 ...so the bill it does pay leaves the basket whole
-  - L1162 a household with nothing pays nothing
-  - L1163 ...and none of its people are served
-  - L1164 ...whatever the fee
-  - L1166 ...and with a fee of nothing it is served in full
-  - L1175 a household that skipped last month's bill is judged on the full one
-  - L1180 ...and settles where it pays what it can, month after month
-  - L1183 ...rather than swinging between served and starving
-  - L1459 WN3: the bank stays shut through every native month, including the next plan
-  - L1461 fixture: the bisection leaves the original wallet's cash target under its retained-buffer formula
-  - L1467 fixture: every twin held a place at a clinic for every one of its people in every month
-  - L1469 fixture: at the dial's top the fee turns away a material share of the care the founding fee serves
-  - L1471 at a high fee a poor city serves a smaller share of its people than at the founding fee
-  - L1497 fixture: so the beds are not what differs: at the dial's top they take no larger a share by more than the fee turns away
-  - L1499 ...and the coverage the month reads, what the fee leaves of the beds, is lower at the dial's top
-  - L1501 ...and its baseline sick rate, which coverage sets, is higher for it
-  - L1524 ...and it buries more of its people over the run
-  - L1525 ...its old first, whom a fee on senior care turns away
-  - L1526 with the fee at nothing the same city is served in full, every month
-  - L1528 ...every kind of care
-  - L1534 ...and the households who skipped a bill ate with it: over the last year the dear city is no hungrier than the free one by more than the price of care
-  - L1540 
-  - L1542 ...and the served are the offered times the share who could pay
-  - L1550 the treatment fees are charged on the people treated
-  - L1567 ...which is less than the same beds would raise at full service, in every month the fee turned somebody away
-  - L1580 the buildings' upkeep is the same at a dear fee as at the founding fee, in founding money
-  - L1583 ...and the service still costs money to run
-- **L1586 14. the unchanged case, at zero tolerance**
-- **L1612 the unchanged case, at zero tolerance**
-  - L1638 in a city that can pay, every household but the out of work with no income paid its whole care bill
-  - L1639 ...and those of them who paid less could not pay: they pay what fits after eating, their money under their basket and their bill:
-  - L1655 ...and the served are the offered, exactly
-  - L1656 ...and nobody was priced out of it
-  - L1665 ...and the served are the offered at the share the clinics were handed, exactly
-  - L1671 ...and the fees charged are the fees at full service less the turned away's
-  - L1673 ...and the households were billed exactly what the city collected a month ago, as before
-  - L1675 ...and nobody was priced out but from the care the out of work with no income need
-  - L1677 ...and no bill was skipped but theirs, exactly
-- **L1679 15. the premium**
-- **L1687 the premium**
-  - L1695 the premium raises exactly the rate times the wage bill
-  - L1697 fixture: which is money
-  - L1698 ...on the same base as the EI premium
-  - L1700 ...and it is on the government's revenue list
-  - L1703 ...inside the revenue total
-  - L1707 ...and reaches the treasury's cash, penny for penny
-  - L1715 the households' statement shows the premium the city collected a month ago
-  - L1721 ...and the rows add back up to it
-  - L1722 ...off the wages, so the retired pay none
-  - L1724 ...and it comes off take-home, like the EI premium
-  - L1730 the money audit saw it as a household-to-treasury flow
-  - L1768 
-  - L1773 ...and the insured city priced nobody out
-  - L1784 in the fee-funded city every cell of half a household or more pays its whole care bill, but the out of work with no income (section 14, MED2)
-  - L1786 ...and each cell that does not has its money under its basket and its bill:
-  - L1798 the insured city charged no treatment fee
-  - L1799 ...and the fee-funded one did
-  - L1800 the insured city's wage earners paid a premium
-  - L1802 ...and the fee-funded city's paid none
-  - L1803 the gross cost is the same either way: a ward is paid for whether or not its patients are
-- **L1806 16. both dials survive a save, and a reform**
-  - L1816 the fee scale came back
-  - L1817 ...and the premium
-  - L1818 ...and the service charges at the reloaded scale
-  - L1819 ...and the full-service bill the next strike reads came back
-  - L1827 a save from before the dials is still read
-  - L1828 ...at the founding fee
-  - L1829 ...with no premium
-  - L1832 ...and so is the service's state from before the full-service bill
-  - L1834 ...which reads the bill it charged as the bill at full service
-  - L1836 ...and a coverage of 1 until a month strikes it
-  - L1841 ...and the state from before the coverages were kept
-  - L1842 ...which reads the full bill at 1x it carried
-  - L1843 the reloaded service kept the coverage the month read
-  - L1845 ...which is the figure the sick rate read, not the beds
-  - L1852 a currency reform leaves the fee scale alone
-  - L1853 ...and the premium
-  - L1857 ...and the service's scale
-  - L1858 ...while its fees move with the money
+- **L64 1. the buildings know what they treat**
+  - L77 a hospital is general care
+  - L78 a childcare centre is childcare
+  - L79 a nursing home is senior care
+  - L80 a house treats nobody
+  - L87 \"Small Childcare Centre\" and \"Community Health Centre\" are not the same care
+  - L96 something in the catalogue does
+- **L101 care capacity**
+  - L110 a new city has the doctor it was founded with
+  - L113 ...and a churchyard
+  - L116 ...but nobody founds a city with a crematorium
+  - L133 the childcare endowment is the pyramid's own share of the founding city, at CareType's weights
+  - L151 ...and senior care's, weighted across both retired bands
+  - L154 an elder needs a whole place and a senior a fraction of one
+  - L158 ...both less than general care, which serves everybody
+  - L176 two hospitals, on top of it
+  - L179 ...and the childcare centres are not counted with them
+  - L185 a hospital under construction treats nobody
+- **L188 2. coverage sets the baseline**
+  - L193 no beds at all
+  - L197 beds for everybody
+  - L201 half covered is halfway between
+  - L207 surplus beds do not go below the floor
+  - L213 a city with nobody in it is fully covered
+  - L214 ...and is not mid-plague
+- **L216 3. outbreaks actually happen**
+- **L222 outbreaks, over three hundred years**
+  - L239 outbreaks happen at all
+  - L243 ...about as often as the chance says (
+  - L245 ...and each one lasts more than a month
+  - L247 ...but none of them is permanent
+  - L248 no month ever loses more than the cap
+- **L252 an outbreak ends**
+  - L260 found an outbreak to follow
+  - L277 it ended
+  - L278 ...after more than one month
+  - L279 and the city is back to its baseline
+- **L283 what coverage buys**
+  - L295 coverage takes the edge off an outbreak
+  - L296 ...but does not prevent one
+  - L297 ...by exactly the mitigation it claims
+- **L300 4. the same month rolls the same way**
+- **L307 not save-scummable**
+  - L316 two cities living the same months get the same illness
+  - L323 saving mid-outbreak
+  - L326 the save was accepted
+  - L327 the outbreak came back
+  - L329 ...and so did the rate the month was throttled by
+  - L335 a malformed array is refused
+  - L336 ...and nothing was half-read
+  - L337 a save from before sickness is refused too, not read at an offset
+- **L340 5. THE POINT: output falls, nobody does**
+  - L375 a city with no clinics is already ill
+  - L413 fixture: the shops sold something at full health
+  - L423 the workforce is unchanged
+  - L424 the population is unchanged
+  - L425 the wage bill is unchanged
+  - L426 the employer still pays the full payroll
+  - L452 fixture: the shelf held more than the shops could hand over at full health
+  - L454 ...and the shops can hand over fewer baskets by exactly the sick rate
+  - L458 ...and hand over what was wanted at the price or what they could, whichever is less
+  - L462 the mills run slower by the same share
+  - L478 the sites were not moved by the economy's ratio
+  - L490 beds for everybody speeds the sites up
+  - L494 ...by exactly the difference in the sick rate
+- **L498 a city, played and reloaded**
+  - L522 clinics gave the city some coverage
+  - L523 ...so it is healthier than an untreated one
+  - L525 ...but not perfectly healthy
+  - L532 the sick rate came back
+  - L534 ...and the outbreak with it
+  - L536 ...and the coverage the month was priced at
+  - L545 and the sectors were told about it on the load path
+  - L552 ...including the statement it struck under it
+- **L556 6. an unstaffed hospital treats nobody**
+  - L571 fully staffed, a hospital treats its whole capacity
+  - L578 with nobody at all, only the founding doctor is left
+  - L589 ...and losing only its doctors costs it exactly their share of the posts
+- **L596 7. what care does to mortality**
+  - L606 half-covered is exactly today's rate:
+  - L610 no childcare at all
+  - L612 childcare for everybody
+  - L621 no general care at all leaves the adults' rate alone
+  - L623 ...and so does general care for everybody
+  - L625 ...and the teenagers' the same
+  - L627 no senior care at all
+  - L634 children are the drastic ones
+  - L636 ...and seniors are the gentlest
+  - L640 general care does not also treat babies
+  - L642 ...nor seniors
+  - L648 
+  - L653 no childcare, no bonus
+  - L654 childcare for everybody doubles it
+  - L675 ...and the pyramid gets that many more babies
+  - L696 a city with childcare loses far fewer infants
+  - L698 ...and has far more of them
+  - L706 a cared-for city keeps more of its babies
+  - L708 ...and more of its seniors
+- **L711 8. death care**
+  - L719 with savings and plots, everybody is buried
+  - L720 ...and nobody is cremated
+  - L721 ...and the plots are gone for good
+  - L722 ...and the city collected the burial fee
+  - L728 with no savings, everybody is cremated
+  - L729 ...and the ground is untouched
+  - L730 ...which is the cheaper funeral
+  - L736 a full cemetery sends the rest to the oven
+  - L737 ...which takes them
+  - L738 ...and nobody is left waiting
+  - L742 a busy crematorium sends the rest to the ground
+  - L744 ...even though nobody could afford a plot
+  - L745 ...and nobody is left waiting
+  - L750 with neither, they all wait
+  - L751 ...and nothing was collected
+  - L755 a new cemetery clears the backlog and the month together
+  - L757 ...leaving nobody
+  - L762 a city that never builds one stops counting after two years
+- **L766 and it makes people ill**
+  - L773 leaving them where they fell costs output
+  - L774 ...by the weight it claims
+  - L779 however many there are, it is capped
+- **L782 9. senior care draws people in**
+  - L785 no senior care, no bonus
+  - L786 full coverage, the full draw
+  - L806 fixture: both cities have the rent and crime pulls at 1, so only senior care differs between them
+  - L810 senior care raises the target by the homes' draw x the pull: the homes' weight x their capacity x SENIOR_CARE_PULL
+  - L813 ...and what is left of the caring target, the jobs' half, is the plain city's jobs' draw: senior care adds nothing to it
+- **L817 10. and somebody pays for all of it**
+  - L881 the service costs something
+  - L882 ...most of which is wages
+  - L898 ...and it is a NET DEFICIT business, per the spec
+  - L900 ...with fees nowhere near funding it
+  - L903 the treasury is billed for it
+  - L905 ...and it is on the city's expenditure list
+  - L907 ...and the fees are on its revenue list
+  - L915 and the households paid exactly what the city collected a month ago
+  - L917 ...which is not the same as this month's, so the test means something
+  - L924 ...and the seven tiers add back up to it
+  - L928 healthcare is counted as government output
+  - L939 a bigger bill is a smaller surplus, penny for penny
+  - L951 the graves came back
+  - L953 ...and the backlog
+  - L955 ...and the bill the city was paying
+  - L958 a save from before healthcare had books is refused whole
+- **L961 11. a skip cannot hide an epidemic**
+- **L969 a skip reports what it lived through**
+  - L985 the skip noticed the epidemics
+  - L986 ...and counted every month of them
+  - L988 ...and kept the worst month, which the endpoints cannot show
+  - L990 an untreated city is below full every single month
+  - L995 a healthy month reports no outbreak
+  - L996 ...and nothing left unburied
+- **L998 12. the fee has a dial, and the funerals do not**
+- **L1007 the price at the door: the fee scale**
+  - L1011 the scale multiplies general care's fee
+  - L1013 ...and childcare's
+  - L1015 ...and senior care's
+  - L1017 ...and NOT the burial fee
+  - L1018 ...nor the cremation fee
+  - L1019 the founding fee is still the founding fee, unscaled
+  - L1022 the dial stops at its ceiling
+  - L1024 ...and at nothing
+  - L1026 a new city charges the founding fee
+  - L1028 ...and no premium
+  - L1030 the policy clamps the scale to the same ceiling
+  - L1033 ...and the premium to its own
+  - L1047 at 0 nobody pays for treatment
+  - L1048 ...and everybody is still treated
+  - L1049 ...and the funerals still charge
+  - L1050 ...so the fees are the funerals alone
+  - L1051 ...and nobody was priced out by a fee of nothing
+  - L1063 the break-even scale is the gross cost over the fees at 1x
+  - L1064 ...and this ward's is inside the dial
+  - L1067 at the break-even scale the fees meet the gross cost
+  - L1069 ...and the net cost is nothing
+  - L1072 below it the service loses money
+  - L1073 ...half the fees, at half the scale
+  - L1076 above it, it is a business
+  - L1077 ...and the recovery rate says so
+  - L1086 fixture: the city's break-even is inside the dial
+  - L1096 the policy's scale reached the service
+  - L1097 at the city's break-even the fees at full service are within a month's drift of the cost they were struck on
+  - L1102 ...at half of it the service loses money
+  - L1103 ...by about half the cost
+- **L1113 13. who can afford the clinic**
+- **L1126 who can afford the clinic**
+  - L1138 a household with room pays its whole care bill
+  - L1140 ...and skips nothing
+  - L1144 ...and so does one whose room is exactly the bill
+  - L1152 a household short of a basket pays only what fits after eating
+  - L1154 ...which is the share of its people the clinic will see
+  - L1155 ...and the rest of the bill is what it eats instead
+  - L1157 ...so the bill it does pay leaves the basket whole
+  - L1163 a household with nothing pays nothing
+  - L1164 ...and none of its people are served
+  - L1165 ...whatever the fee
+  - L1167 ...and with a fee of nothing it is served in full
+  - L1176 a household that skipped last month's bill is judged on the full one
+  - L1181 ...and settles where it pays what it can, month after month
+  - L1184 ...rather than swinging between served and starving
+  - L1460 WN3: the bank stays shut through every native month, including the next plan
+  - L1462 fixture: the bisection leaves the original wallet's cash target under its retained-buffer formula
+  - L1468 fixture: every twin held a place at a clinic for every one of its people in every month
+  - L1470 fixture: at the dial's top the fee turns away a material share of the care the founding fee serves
+  - L1472 at a high fee a poor city serves a smaller share of its people than at the founding fee
+  - L1498 fixture: so the beds are not what differs: at the dial's top they take no larger a share by more than the fee turns away
+  - L1500 ...and the coverage the month reads, what the fee leaves of the beds, is lower at the dial's top
+  - L1502 ...and its baseline sick rate, which coverage sets, is higher for it
+  - L1525 ...and it buries more of its people over the run
+  - L1526 ...its old first, whom a fee on senior care turns away
+  - L1527 with the fee at nothing the same city is served in full, every month
+  - L1529 ...every kind of care
+  - L1535 ...and the households who skipped a bill ate with it: over the last year the dear city is no hungrier than the free one by more than the price of care
+  - L1541 
+  - L1543 ...and the served are the offered times the share who could pay
+  - L1551 the treatment fees are charged on the people treated
+  - L1568 ...which is less than the same beds would raise at full service, in every month the fee turned somebody away
+  - L1581 the buildings' upkeep is the same at a dear fee as at the founding fee, in founding money
+  - L1584 ...and the service still costs money to run
+- **L1587 14. the unchanged case, at zero tolerance**
+- **L1613 the unchanged case, at zero tolerance**
+  - L1639 in a city that can pay, every household but the out of work with no income paid its whole care bill
+  - L1640 ...and those of them who paid less could not pay: they pay what fits after eating, their money under their basket and their bill:
+  - L1656 ...and the served are the offered, exactly
+  - L1657 ...and nobody was priced out of it
+  - L1666 ...and the served are the offered at the share the clinics were handed, exactly
+  - L1672 ...and the fees charged are the fees at full service less the turned away's
+  - L1674 ...and the households were billed exactly what the city collected a month ago, as before
+  - L1676 ...and nobody was priced out but from the care the out of work with no income need
+  - L1678 ...and no bill was skipped but theirs, exactly
+- **L1680 15. the premium**
+- **L1688 the premium**
+  - L1696 the premium raises exactly the rate times the wage bill
+  - L1698 fixture: which is money
+  - L1699 ...on the same base as the EI premium
+  - L1701 ...and it is on the government's revenue list
+  - L1704 ...inside the revenue total
+  - L1708 ...and reaches the treasury's cash, penny for penny
+  - L1716 the households' statement shows the premium the city collected a month ago
+  - L1722 ...and the rows add back up to it
+  - L1723 ...off the wages, so the retired pay none
+  - L1725 ...and it comes off take-home, like the EI premium
+  - L1731 the money audit saw it as a household-to-treasury flow
+  - L1769 
+  - L1774 ...and the insured city priced nobody out
+  - L1785 in the fee-funded city every cell of half a household or more pays its whole care bill, but the out of work with no income (section 14, MED2)
+  - L1787 ...and each cell that does not has its money under its basket and its bill:
+  - L1799 the insured city charged no treatment fee
+  - L1800 ...and the fee-funded one did
+  - L1801 the insured city's wage earners paid a premium
+  - L1803 ...and the fee-funded city's paid none
+  - L1804 the gross cost is the same either way: a ward is paid for whether or not its patients are
+- **L1810 care fee waiver, with and without EI**
+  - L1833 those on EI receive a benefit
+  - L1843 patient receipts by kind add up
+  - L1844 the city covers exactly the waived part of treatment
+  - L1847 the money audit balances to the cent
+  - L1850 off, the city waives nothing
+  - L1851 on, patients previously turned away receive care
+  - L1856 the cost quoted in advance on the same patients is the bill the city covers
+  - L1858 the staged budget includes the waiver once
+  - L1862 waiver cost doubles at twice the default fee scale
+  - L1867 staged budget includes doubled waiver with fee rise
+  - L1871 restored waiver state loads with positive bill
+  - L1875 currency reform scales waived fees
+  - L1878 free care has no waiver cost
+  - L1879 other patients pay the same
+- **L1880 16. both dials survive a save, and a reform**
+  - L1894 the fee scale came back
+  - L1895 ...and the premium
+  - L1896 ...and the care fee waiver
+  - L1897 the city share of the fees came back
+  - L1898 the saved city covered a positive bill
+  - L1901 a pre-waiver save returns to the founding policy
+  - L1905 the old service bill still loads, entirely patient-paid
+  - L1908 ...and the service charges at the reloaded scale
+  - L1914 a new fee leaves the saved patient receipts intact by kind
+  - L1916 ...and the full-service bill the next strike reads came back
+  - L1924 a save from before the dials is still read
+  - L1925 ...at the founding fee
+  - L1926 ...with no premium
+  - L1929 ...and so is the service's state from before the full-service bill
+  - L1931 ...which reads the bill it charged as the bill at full service
+  - L1933 ...and a coverage of 1 until a month strikes it
+  - L1938 ...and the state from before the coverages were kept
+  - L1939 ...which reads the full bill at 1x it carried
+  - L1940 the reloaded service kept the coverage the month read
+  - L1942 ...which is the figure the sick rate read, not the beds
+  - L1973 the household statement charges only last month's patient receipts
+  - L1977 the rows together owe exactly the clinics' treatment receipts
+  - L1979 the insured and working rows both have paying heads
+  - L1980 the insured and working rows owe the same treatment fee per paying head
+  - L1986 the mixed row includes a treatment bill for those on EI
+  - L1997 the mixed row pays its exact total
+  - L1999 the next settlement balances to the cent
+  - L2000 the new month's treatment is no longer waived
+  - L2006 a currency reform leaves the fee scale alone
+  - L2007 ...and the premium
+  - L2011 ...and the service's scale
+  - L2012 ...while its fees move with the money
+  - L2064 the insured have no new credit to draw
+  - L2067 those on EI miss part of their treatment bill
+  - L2068 the unpaid treatment follows the insured
+  - L2069 the same statement bills lamp fuel
+  - L2081 pooling the treatment would send the wrong amount to Retail
+  - L2082 the city alone loses the unpaid treatment fees
 
 ## HeldQuotesCheck.java - 79 labelled assertions
 
@@ -39845,7 +39897,7 @@ _(no printed sections or labelled assertions found)_
   - L433 ...nor in the month after
   - L434 the find is told as a find, once, and no lever's opening is told
 
-## PolicyPagesCheck.java - 105 labelled assertions
+## PolicyPagesCheck.java - 109 labelled assertions
 
 > The Policy tab holds in the window: every door lands where the thing is, every page fits, and the hub says what the model holds and
 > no other (ui/PolicyScreen, ui/PolicyBench).
@@ -39861,111 +39913,115 @@ _(no printed sections or labelled assertions found)_
 >   1. EVERY DOOR. Each of the five areas opens by its hub tile (pressed as a hand presses it) and by open(area, null), on its first
 > ...
 
-  - L231 Prism reports no renderer faults
-  - L288 closed policy-page fixture windows release after their callers return
-  - L307 fixture: food shortages have yet to be measured at founding
-  - L312 a missing reading says nothing about purchases
-  - L313 neither food shortage shows a measured zero at founding
-  - L378 the areas are
-  - L381 the hub is on show
-  - L382 the hub has one tile for each of the five areas, in order, and none for Money or Zoning
-  - L385 ...and each is drawn: its title is on the page
-  - L405 the hub's \"Moved:\" link to the dials opens The dials at the policy rate's row (the Bank tab, not a Policy page)
-  - L411 ...and its link to zoning opens the Land office's Zoning on its ground (UX21), no Policy page: the office on show, its tab Zoning
-  - L413 ...and the Land office's Zoning draws (its page has words)
-  - L414 ...and the office's strip puts it back on Buy land
-  - L464 fixture: every name of today's doors was tried (
-  - L501 fixture:
-  - L504 what the fit is worth: the hub's words held to a letter's width are seen as cut
-  - L694 fixture: food help is
-  - L698 hungry with no food help: a food row, a crisis in red, on the hub
-  - L699 ...its dial says the food help in force and opens Transfers > Food
-  - L703 fixture: a bad row and an amber need are both on the hub, so the order has something to order
-  - L708 ...pressing the dial's button lands on Transfers > Food
-  - L720 fixture: the shelf's price is back, food help is
-  - L722 fed: the food row is gone from the hub
-  - L739 fixture: no sector is shut out of borrowing, and the hub has no row for it
-  - L758 none shut out again: the row is gone and the Credit tile's badge with it
-  - L764 the scoped borrowing fixture restores the town's entire native credit record
-  - L801 fixture: the floor moved (
-  - L804 ...and the Wages tile's figure is not the figure it had
-  - L822 Taxes, YOUR TAXES'
-  - L824 ...the tray's Apply made one decision of the tax's kind (
-  - L833 fixture: the log's newest decision is not Policy's, and the newest three of Policy's kinds are the three the tray made
-  - L843 the hub's three decisions are those, newest first (
-  - L844 ...and the one that is not Policy's is not among them
-  - L852 fixture: History's chart shows months
-  - L857 pressing \"
-  - L1282 a line 560 px wide whose last zone is
-  - L1289 at the highest wage mark the first zone still shows its whole name on a 480 px line
-  - L1338 the old-door pages (drawn wide, Frame.policyPanel asks PolicyScreen.oldDoorPage) are Money > The currency alone (Zoning left for the Land office with UX21: n...
-  - L1344 the old Promises landing page opens Transfers
-  - L1346 an old Promises link keeps its destination
-  - L1348 open(Wages, The ladder) lands on the floor, whose line sends the ladder to Education's After school (UX20)
-  - L1351 open(Money, Bank rules) lands on Credit's page
-  - L1352 the names set on The dials are Money's policy rate, its reform and Money with no page; its currency page and Bank rules are Policy's
-  - L1359 open(Money,
-  - L1364 open(Money, The currency) lands on Policy's Money > The currency
-  - L1373 open(Zoning,
-  - L1375 ...and the office's strip puts it back on Buy land
-  - L1489 fixture: the young city's five, laid two at a time at 590 px, each pair needs two rows: every name meets every other
-  - L1505 at
-  - L1507 ...a young city's five within a few dollars in every order:
-  - L1509 ...five far apart in every order: all in one row
-  - L1523 ...with the knob on the tick whose name is in its tooltip, in every order: the mouse over the tick reaches that name, the knob taking no mouse
-  - L1537 Credit's track: the bank and its target at one value, in either order, each drawn in a row of its own
-  - L1718 fixture: the city of millions has a bank with a book (a rule binds only against one)
-  - L1727 the leverage floor at its lowest and the capital minimum at its highest: capital binds (
-  - L1734 the other way, the leverage floor at its highest and the capital minimum at its lowest: leverage binds (
-  - L2168 positive band dragged to zero before release
-  - L2172 the band still has taxable pay after the redraw
-  - L2174 the same thumb still moves with no proposal
-  - L2177 release stages the zero rate
-  - L2181 Apply sets the band's rate
-  - L2185 drag back out of the zero group with the estimate closed
-  - L2187 release to restore the band
-  - L2189 original offset restored
-  - L2193 every band is visible in the open list
-  - L2195 closing the zero group keeps the restored band visible
-  - L2556 fixture: a positive EI promise stages without changing the current rate or the books
-  - L2559 fixture: the native Apply sets the model's default EI replacement and records the promise
-  - L2565 fixture: native insured job loss has a positive cheque at the town's wage
-  - L2572 fixture: closing insured posts causes eligible claimants through the native EI month
-  - L2574 fixture: today's native claim differs from the unchanged last-month books
-  - L2581 fixture: the young town has claimants (
-  - L2584 the EI dial says what its figure is: \"now\", the claimants as they stand at today's cheque (
-  - L2587 ...and the cover says last month's books, the EI paid (
-  - L2590 ...and the row says last month's books with the same figure
-  - L2604 the EI words fixture restores the native ring, dial and entire proposal without changing the books
-  - L2612 only native Apply decisions remain: the temporary promise and its restoration, with their native kind, month and labels
-  - L2703 fixture: food help is
-  - L2712 hungry with no food help: the hungry row's level is the alarm's (
-  - L2716 ...and its figure is the hunger the hub's row names (
-  - L2731 fixture: the shelf's price is back, food help is
-  - L2733 fed: the hungry row's level falls to the alarm's (0), from
-  - L2734 ...the order moved with it (
-  - L2756 fixture: the premiums were at $0 and named a zero (
-  - L2758 the premiums are a node of the drawn flow now, and no zero names them
-  - L2760 the head's raised() is
-  - L2808 fixture:
-  - L2917 Research is ONE page, Policy > Research: the three tabs are gone from the area's pages
-  - L2919 fixture: the young town is founded the default way: every discovery known, none in reach
-  - L2928 fixture: the 1900 town is founded the 1900 way, so problems are in reach (
-  - L3086 fixture: the 1900 town has nobody at research (
-  - L3087 the alarm is up on the 1900 town, and the hub's row with it
-  - L3093 CAUSED: a business grant is set where no school hosts the field (room
-  - L3102 CAUSED: a Business School stands (room for
-  - L3113 fixture: somebody is at work on a problem now (
-  - L3116 fixture: no find in medicine yet, so no lane for it
-  - L3118 fixture: the find stands (
-  - L3121 the medicine lane is drawn now
-  - L3124 ...and gone with it
-  - L3126 Research, the 1900 town
-  - L3146 fixture: the town has a zone (
-  - L3148 Taxes
-  - L3149 Taxes
-  - L3150 Transfers > Schools
-  - L3151 Zoning, a zone's page
+  - L232 Prism reports no renderer faults
+  - L289 closed policy-page fixture windows release after their callers return
+  - L308 fixture: food shortages have yet to be measured at founding
+  - L313 a missing reading says nothing about purchases
+  - L314 neither food shortage shows a measured zero at founding
+  - L379 the areas are
+  - L382 the hub is on show
+  - L383 the hub has one tile for each of the five areas, in order, and none for Money or Zoning
+  - L386 ...and each is drawn: its title is on the page
+  - L406 the hub's \"Moved:\" link to the dials opens The dials at the policy rate's row (the Bank tab, not a Policy page)
+  - L412 ...and its link to zoning opens the Land office's Zoning on its ground (UX21), no Policy page: the office on show, its tab Zoning
+  - L414 ...and the Land office's Zoning draws (its page has words)
+  - L415 ...and the office's strip puts it back on Buy land
+  - L465 fixture: every name of today's doors was tried (
+  - L502 fixture:
+  - L505 what the fit is worth: the hub's words held to a letter's width are seen as cut
+  - L695 fixture: food help is
+  - L699 hungry with no food help: a food row, a crisis in red, on the hub
+  - L700 ...its dial says the food help in force and opens Transfers > Food
+  - L704 fixture: a bad row and an amber need are both on the hub, so the order has something to order
+  - L709 ...pressing the dial's button lands on Transfers > Food
+  - L721 fixture: the shelf's price is back, food help is
+  - L723 fed: the food row is gone from the hub
+  - L740 fixture: no sector is shut out of borrowing, and the hub has no row for it
+  - L759 none shut out again: the row is gone and the Credit tile's badge with it
+  - L765 the scoped borrowing fixture restores the town's entire native credit record
+  - L802 fixture: the floor moved (
+  - L805 ...and the Wages tile's figure is not the figure it had
+  - L823 Taxes, YOUR TAXES'
+  - L825 ...the tray's Apply made one decision of the tax's kind (
+  - L834 fixture: the log's newest decision is not Policy's, and the newest three of Policy's kinds are the three the tray made
+  - L844 the hub's three decisions are those, newest first (
+  - L845 ...and the one that is not Policy's is not among them
+  - L853 fixture: History's chart shows months
+  - L858 pressing \"
+  - L1283 a line 560 px wide whose last zone is
+  - L1290 at the highest wage mark the first zone still shows its whole name on a 480 px line
+  - L1339 the old-door pages (drawn wide, Frame.policyPanel asks PolicyScreen.oldDoorPage) are Money > The currency alone (Zoning left for the Land office with UX21: n...
+  - L1345 the old Promises landing page opens Transfers
+  - L1347 an old Promises link keeps its destination
+  - L1349 open(Wages, The ladder) lands on the floor, whose line sends the ladder to Education's After school (UX20)
+  - L1352 open(Money, Bank rules) lands on Credit's page
+  - L1353 the names set on The dials are Money's policy rate, its reform and Money with no page; its currency page and Bank rules are Policy's
+  - L1360 open(Money,
+  - L1365 open(Money, The currency) lands on Policy's Money > The currency
+  - L1374 open(Zoning,
+  - L1376 ...and the office's strip puts it back on Buy land
+  - L1490 fixture: the young city's five, laid two at a time at 590 px, each pair needs two rows: every name meets every other
+  - L1506 at
+  - L1508 ...a young city's five within a few dollars in every order:
+  - L1510 ...five far apart in every order: all in one row
+  - L1524 ...with the knob on the tick whose name is in its tooltip, in every order: the mouse over the tick reaches that name, the knob taking no mouse
+  - L1538 Credit's track: the bank and its target at one value, in either order, each drawn in a row of its own
+  - L1719 fixture: the city of millions has a bank with a book (a rule binds only against one)
+  - L1728 the leverage floor at its lowest and the capital minimum at its highest: capital binds (
+  - L1735 the other way, the leverage floor at its highest and the capital minimum at its lowest: leverage binds (
+  - L2169 positive band dragged to zero before release
+  - L2173 the band still has taxable pay after the redraw
+  - L2175 the same thumb still moves with no proposal
+  - L2178 release stages the zero rate
+  - L2182 Apply sets the band's rate
+  - L2186 drag back out of the zero group with the estimate closed
+  - L2188 release to restore the band
+  - L2190 original offset restored
+  - L2194 every band is visible in the open list
+  - L2196 closing the zero group keeps the restored band visible
+  - L2545 selecting the waiver previews it without committing
+  - L2548 Apply waives the fees
+  - L2551 staging waiver off keeps it on and shows the current monthly cost
+  - L2554 Apply restores the standard fees
+  - L2573 fixture: a positive EI promise stages without changing the current rate or the books
+  - L2576 fixture: the native Apply sets the model's default EI replacement and records the promise
+  - L2582 fixture: native insured job loss has a positive cheque at the town's wage
+  - L2589 fixture: closing insured posts causes eligible claimants through the native EI month
+  - L2591 fixture: today's native claim differs from the unchanged last-month books
+  - L2598 fixture: the young town has claimants (
+  - L2601 the EI dial says what its figure is: \"now\", the claimants as they stand at today's cheque (
+  - L2604 ...and the cover says last month's books, the EI paid (
+  - L2607 ...and the row says last month's books with the same figure
+  - L2621 the EI words fixture restores the native ring, dial and entire proposal without changing the books
+  - L2629 only native Apply decisions remain: the temporary promise and its restoration, with their native kind, month and labels
+  - L2720 fixture: food help is
+  - L2729 hungry with no food help: the hungry row's level is the alarm's (
+  - L2733 ...and its figure is the hunger the hub's row names (
+  - L2748 fixture: the shelf's price is back, food help is
+  - L2750 fed: the hungry row's level falls to the alarm's (0), from
+  - L2751 ...the order moved with it (
+  - L2773 fixture: the premiums were at $0 and named a zero (
+  - L2775 the premiums are a node of the drawn flow now, and no zero names them
+  - L2777 the head's raised() is
+  - L2825 fixture:
+  - L2934 Research is ONE page, Policy > Research: the three tabs are gone from the area's pages
+  - L2936 fixture: the young town is founded the default way: every discovery known, none in reach
+  - L2945 fixture: the 1900 town is founded the 1900 way, so problems are in reach (
+  - L3111 fixture: the 1900 town has nobody at research (
+  - L3112 the alarm is up on the 1900 town, and the hub's row with it
+  - L3118 CAUSED: a business grant is set where no school hosts the field (room
+  - L3127 CAUSED: a Business School stands (room for
+  - L3138 fixture: somebody is at work on a problem now (
+  - L3141 fixture: no find in medicine yet, so no lane for it
+  - L3143 fixture: the find stands (
+  - L3146 the medicine lane is drawn now
+  - L3149 ...and gone with it
+  - L3151 Research, the 1900 town
+  - L3171 fixture: the town has a zone (
+  - L3173 Taxes
+  - L3174 Taxes
+  - L3175 Transfers > Schools
+  - L3176 Zoning, a zone's page
 
 ## PolicyPreviewCheck.java - 263 labelled assertions
 
@@ -41761,7 +41817,7 @@ _(no printed sections or labelled assertions found)_
   - L1739 lanes.given
   - L1740 lanes.feed
 
-## PrizeCheck.java - 224 labelled assertions
+## PrizeCheck.java - 237 labelled assertions
 
 > A prize pays only for a result, a Research Lab goes for the cheapest problem the purse pays for, and the schools' share of a purse buys posts
 > (R4, slice A: Research; docs/studies/research-design.md 5.3, 1.5, 5.4).
@@ -41777,250 +41833,264 @@ _(no printed sections or labelled assertions found)_
 > What this has to prove:
 > ...
 
-- **L294 1. a prize is an amount, never below nothing, none by default; a lab is a hundred posts; a reform of the money scales prizes and pots**
-  - L295 the dials are the design's: a lab has 100 posts, investors build while half a lab's researchers would have work, and a pile past its work keeps the model's 1e-6
-  - L297 a lab is shed after as many idle months as a building takes to retire (BusinessInvestment.RETIREMENT_LOSS_MONTHS)
-  - L306 a lab's jobs are the jobs of LAB_POSTS posts of its field, LAB_POSTS researchers and the support they carry (the lab templates are written to equal them)
-  - L311 no field has a prize, a pot, posts bought by the grant or a lab too many to begin with, and the research is empty
-  - L312 a prize is set for its field alone, and 0 is an amount
-  - L315 a negative prize, one not a number, an infinite one and a missing field are refused: the prize stays as it was
-  - L319 a prize is not a grant: neither moves the other
-  - L328 fixture: after 150 months of the standard city there are prizes, a pot, work piled by labs, shares, finds and an idle count to scale or leave alone
-  - L331 a reform of the money (times 4) scales the grant, the prizes and the pots, which are money
-  - L334 ...and nothing that is not money: the posts, the posts the grant bought, the piles, the labs' part of them, the city's shares, the finds and the idle counts
-- **L347 2. the purse pays for a problem when the prize is the remaining work times twelve researcher-years' cost, and a team could finish before ...**
-  - L350 fixture: the catalogue has a
-  - L360 ...a pile of half the work halves the price: the prize that paid for the untouched problem pays for it, and the half price pays for the half-done one and not...
-  - L363 ...a pile of the whole work or more leaves REMAINING_DUST, so a prize of nearly nothing pays for it and nothing at all does not
-  - L366 ...a prize that is not above nothing (0, below nothing, not a number) pays for nothing, however cheap the problem
-  - L368 ...and a cost that is not a finite number above nothing (0, below nothing, not a number, infinite) pays for nothing, however big the prize
-  - L371 ...half that with half the work piled, and next to nothing with all of it
-  - L372 ...but never none, since a pile past its work still has REMAINING_DUST left to do
-  - L377 ...history's month
-  - L392 over every discovery of the catalogue a bigger pile never costs more to cover, and its own price covers it
-- **L415 3. the chase: the open problems the purse pays for and a team could finish before the world, cheapest first**
-  - L456 fixture:
-  - L457 every chase is exactly the open problems that pass purseCovers() and beforeTheWorld() with today's piles, least remaining work first, ties in the catalogue's...
-  - L461 fixture: two problems of one field with the same remaining work are on the chase together
-  - L463 a tie keeps the catalogue's order:
-  - L468 ...and one researcher-year of work piled on
-  - L476 a prize of exactly the cheapest problem's price (
-  - L482 a problem that is known (found here) is never on the chase, whatever the prize
-  - L485 a prize of 0, the default, gives an empty chase though problems are open and wages are there
-  - L489 ...as does a prize with no wages (none, too few, all nothing, the researcher's not a number): a post then costs no number
-  - L493 ...and a prize set back to 0, and a missing field
-  - L494 ...and the chase does not touch the research: no pile, no find, still empty
-  - L502 fixture: an engineering discovery with no need whose science exists after the first month
-  - L516 fixture: a discovery whose need history has not dated when its science exists
-- **L560 4. labs fill the cheapest problem on the chase up to its team cap less the city's share, then the next; the city's own spread is unchanged**
-  - L562 fixture: a month where three problems or more are on the chase and another is open and is not
-  - L573 with 5,000 lab researchers or none, the city's own researchers spread exactly the same: every share, the idle, the open problems
-  - L574 fixture: the city's researchers are at work on the chase's first problem and none of them is idle
-  - L579 fixture: each of the first three problems on the chase has room for lab researchers over the city's share (
-  - L582 a few lab researchers (half the first problem's room) all go to the cheapest problem:
-  - L583 ...and none to the next, and none idle
-  - L585 more fill the cheapest to its team cap less the city's share, and the rest go to the next:
-  - L591 lab researchers beyond the room of the whole chase fill every problem on it and the rest are idle (forty over)
-  - L594 a problem that is open and not on the chase gets no lab researcher, however many there are (
-  - L596 no lab researchers pile no lab work
-  - L609 each pile gains the city's share and the lab's together over twelve, and the labs' part of it alone is kept apart: lab share over twelve
-  - L621 fixture: over
-  - L622 every month of
-- **L629 5. a find pays its purse, split by who did the work: the labs' share is owed to their owners, the schools' joins the pot**
-  - L664 fixture:
-  - L665 every find with both kinds of work pays the labs the prize times the lab's work piled over all the work piled, this month's included, and the schools the rest
-  - L667 a find nobody in a lab worked on pays all of the prize to the schools and nothing to the labs
-  - L668 the purses are listed in the month of the find only, one for each find of a field with a prize, and none for a field without
-  - L669 toLabs(f) is the sum of the labs' parts of the field's purses this month, and each field's pot gains the schools' parts
-  - L717 two finds of one field in one month (4,000 city researchers, two labs): toLabs(f) is both parts and the pot gains both
-  - L727 with a prize of 0 (labs there, 400 city researchers, finds made) nothing is a purse: none listed, nothing owed, no pot, and the labs piled no work
-  - L740 a find takes the pile and the labs' part of it with it (
-  - L745 fixture: two discoveries of one field, history dating the second later than the first
-  - L752 the month before history dates a discovery its pile and the labs' part of it stand
-  - L754 in history's month it reaches the city from abroad: both its pile and the labs' part are dropped, the other discovery's stand
-- **L761 6. the schools' pot buys posts beyond the grant, and pays for them at the bill, never more than it has**
-  - L767 fixture: 400 city researchers and a prize that covers a problem of 20 researcher-years made a find, and the schools' pot has the whole prize (
-  - L771 the strike buys posts for the grant and the pot together (
-  - L773 ...and the other fields, which have neither grant nor pot, buy none
-  - L774 the month's jobs are the posts' jobs, the pot's posts among them
-  - L779 at the bill the pot pays for its posts: the bill of all the posts less the bill of the grant's, at the month's wages and fill
-  - L780 ...which is about the pot's posts' cost (
-  - L781 ...the pot is lowered by what it paid, and drawPots() says the total
-  - L782 ...which is less than the pot it had, the posts having cost no more than the money
-  - L789 posts bought at the wages struck but billed at wages three times as high would cost more than the pot: the draw is the whole pot and no more, the pot is none
-  - L799 posts only half filled with staff cost half: the draw is half
-  - L804 a post nobody fills draws nothing: the pot is as it was
-  - L808 ...and no fill array reads as full (as the payroll does)
-  - L815 with the room at three posts and a grant of five, the pot buys none (the room is the limit) and pays nothing
-  - L820 with no pot the strike is the grant's alone, and drawPots() draws nothing from nothing
-  - L822 no wages buy no post, the pot's or the grant's
-  - L829 the next strike, the pot lowered by its draw, buys fewer posts
-- **L835 7. investors build a lab while the n-th would keep half its researchers at work; the target is the chase's cheapest**
-  - L843 labsFor() steps up to n at (n - 1 + LAB_ROOM_SHARE) lab-fuls of room, from both sides, for n = 1 to 6
-  - L844 no room (0, below nothing, not a number, minus infinity) wants no lab, nor does room short of half a lab
-  - L854 as room grows labs wanted never fall and rise one at a time (0 to 2,000, by halves)
-  - L858 fixture: a month with three problems on the chase and room for three labs
-  - L876 labs wanted are labsFor() of the room: the sum over the chase list of what each problem's team cap leaves of the city's share in the last month (41 city sizes)
-  - L878 fixture: the city's own researchers change the number of labs wanted, through
-  - L886 with no researchers the room is the chase's team caps whole (
-  - L894 it is the LAST month's shares it reads: after a month without researchers the shares are gone and the room (
-  - L902 the target is the first of the chase, the cheapest
-  - L904 the stake is a lab's posts at the post's cost for the months to finish: LAB_POSTS x cost x 12 x the fewest years of
-  - L906 ...Research.stake() of it
-  - L910 with half its work piled the target is still the cheapest and the stake is half
-  - L922 in every field and every third month with a chase, the target is its first and the stake is a number (
-  - L933 with a prize of 0 no lab is wanted, there is no target and no stake (NaN)
-  - L934 ...with no wages
-  - L935 ...with a prize a hair under the cheapest problem's price (nothing then is on the chase)
-  - L936 ...and after history's last month, when nothing is open
-- **L949 8. a field whose labs have half a lab's researchers idle has a lab too many; six such months in a row and one is shed**
-  - L951 fixture: a month with three problems on the chase
-  - L973 two labs whose idle researchers are a hair over half of one lab's: the count rises each month, and labTooMany() is false until the
-  - L976 a month with fewer idle than that zeroes the count at once, whatever it had reached
-  - L978 ...and it starts again from one
-  - L990 fixture: a lab idle for
-  - L991 labShed() zeroes the field's count and it is no longer too many; the other field's count,
-  - L995 ...and the count starts again from one
-  - L1002 labs with nothing to chase (a prize of 0) are all idle: no share, no pile, and the field has a lab too many
-  - L1006 a field with no open problem at all has its lab researchers all idle too
-  - L1010 a lab nobody works in counts as a lab too many: no researcher is half a lab's idle at least
-  - L1016 a field with no lab counts none, whatever lab researchers it is given (a lab count of 0, or none given)
-  - L1022 idleMonth() with labs: every lab researcher idle, the count rising as month()'s does (three months: 3)
-  - L1025 ...the old idleMonth(researchers) has no lab: no lab researcher, no count
-  - L1028 ...and an idleMonth() lab nobody works in counts too, as in month()
-- **L1063 9. a run saved midway and carried on finds what the unbroken run finds; a bad entry is skipped; a new game clears it**
-  - L1077 fixture: a month to cut at where a pot, posts bought by it, work piled by labs, shares, an idle count, a find and a purse owed to labs are all there to save ...
-  - L1086 what is saved is put back whole at month
-  - L1091 ...the grant's posts are the restored posts, so a draw before the next strike takes nothing
-  - L1099 carried on from month
-  - L1100 ...and the same finds in the same months in the end (
-  - L1113 a malformed prize state is skipped entry by entry: a field that is not one, an amount below nothing, not a number or infinite, a code the catalogue lacks, a ...
-  - L1116 ...a lab's pile is kept only where there is a pile and never above it (PE14's 5 is cut to its pile of 2; PE11 has no pile), the city's shares only above nothing
-  - L1118 ...the posts restored are the grant's posts
-  - L1120 restoring no prize state empties it and leaves the grants, posts, piles and finds as restore() put them
-  - L1124 restore() alone leaves the prize state as reset() does: no prize, pot, lab pile, share or idle count
-  - L1126 the saves are keyed by field name and by code, never by an ordinal
-  - L1132 fixture: the research at the cut has every kind of state to clear: prize, pot, the grant's posts, lab piles, shares, idle counts, the month's labs, purses an...
-  - L1139 reset() (a new game) clears every new field: prize, pot, the grant's posts, lab piles, shares, idle counts, the month's labs and purses
-  - L1150 isEmpty() is false with only a prize set, only a pot, or only an idle count; the city's shares alone are not the city's (they are what a month saw)
-  - L1153 ...and a prize set back to 0 is empty again
-- **L1241 10. no prize, no change: without labs the city's work is the study's own, whatever the prize; with a prize of 0 labs sit idle**
-  - L1251 ...the new one with no labs, wages given and a prize of 0 is the same
-  - L1255 ...with three labs of 300 researchers in every field and a prize of 0 it is the same: the labs find nothing, pile nothing and sit idle (
-  - L1262 ...and a prize with no lab changes none of the work either: the schools take every purse (
-  - L1273 with a prize of 0 nobody wants a lab, in any field, in any month of history: no wanted, no target, no stake, no chase
-- **L1456 11. the labs are buildings: four templates, one a field, with a lab's jobs; no planner of Business Services offers one**
-  - L1460 fixture: both the built-in definitions and buildings.json are there
-  - L1508 a \"researches\" that is no field is reported by name and read as none, and one that is a field is read: the key is a Field's name
-  - L1529 Business Services' plan is never a lab nor held for the staff of one, over 36 months of a 1900 village, a default one and a 1900 village with no hands (
-  - L1542 fixture: the sector's only templates are the four labs and the city cannot staff one (
-  - L1543 ...and the plan still offers none and holds for nobody's staff: no template, no hold, no build
-- **L1549 12. investors build a lab while the purse pays for it: owners first, never a loan, one a field a month, only in a city founded the 1900 way**
-  - L1555 fixture: three villages at month
-  - L1567 ...and it wants one at that prize and none a hair under it
-  - L1577 fixture: the default-way village's model would want a lab at the larger of the two villages' least prizes (
-  - L1582 fixture: the lab has a target, a cost and a stake above nothing
-  - L1589 fixture: eligible owners receive the lab's liquidity buffer
-  - L1595 fixture: the handed village can staff its Engineering lab
-  - L1600 within a month of play a lab is ordered: one is on site, none standing yet, and the month's word under
-  - L1605 fixture: the order's quote is the model's own, reckoned in the month played (
-  - L1608 ...the owners put up money for it: Business Services raised more than its twin that built no lab, and no more than the lab's cost and its stake (
-  - L1610 ...and no loan: Business Services borrowed this month what its twin did
-  - L1612 with the prize a hair under, none is ordered: nothing on site, and nothing said
-  - L1613 a village founded the default way, at a prize its model wants a lab at, orders none and says nothing
-  - L1614 ...and the lab is in no other field, and no other village ordered one
-  - L1627 fixture: a prize that covers every problem the world leaves a team time for makes the model want
-  - L1631 fixture: the village, handed its heads, can staff a medical lab
-  - L1638 fixture: eligible owners receive the liquidity buffer of the
-  - L1642 ...yet the investors order one that month, never two: at most one lab a field a month
-  - L1646 ...and the next month one more only if the model still wants more than the one it has (wanted
-- **L1652 13. a lab at work: its researchers are the posts' filled ones, and go for the problem the purse pays for**
-  - L1663 fixture: two labs stand, and the buildings' jobs grew by two labs' (Research.labJobs() twice), which the city's jobs count
-  - L1665 fixture: a prize covers a problem the world leaves time for
-  - L1670 fixture: the labs have a target on the chase list
-  - L1674 the month's lab researchers are the filled researchers of the labs' posts at the month's fill, two labs' hundred posts each (
-  - L1675 ...and there are some: the posts are filled
-  - L1678 their work lands on the target: the lab share on it is above nothing
-  - L1679 ...and every lab researcher is on a problem or idle: the shares and the idle make the researchers (
-  - L1680 ...the labs' part of the target's pile is above nothing and within the pile
-  - L1681 a field with no lab has no lab researchers
-- **L1719 14. the purse is paid: the labs' share to Business Services' till through the treasury's prizes line, the schools' to the pot, told in th...**
-  - L1723 fixture: the lab has a target on the chase list after its first month at work
-  - L1726 fixture: the lab's month found
-  - L1728 the purse is the prize, split by the work piled
-  - L1729 the treasury's prizes line paid exactly the labs' share (
-  - L1730 ...none of it refused past the ceiling: no arrears
-  - L1732 Business Services' cash flow statement received the same figure from the city (its cash rose by what the treasury paid)
-  - L1733 ...and the statement explains the sector's till to the cent: nothing unexplained
-  - L1735 the month's money audit closes with the transfer in it
-  - L1736 the national accounts carry it where the business subsidies are (a transfer to a firm, not government consumption): the month's subsidies paid
-  - L1737 the schools' share is in the field's pot
-  - L1740 the inbox's \"found\" notice carries the sentence:
-  - L1741 the sentence names the prize and both parts, and a part of nothing would be left out
-  - L1744 the treasury's prizes line is discretionary like the subsidies: not a promise, not a purchase, owed as arrears when refused, labelled for the prizes, and the...
-  - L1748 a month with no find pays no prize: the month's prize paid is zero again
-  - L1753 fixture: the lab has a target on the chase list after its first month at work, at the largest prize
-  - L1757 a purse past the treasury's room is paid what the treasury may spend and the rest is owed, as arrears on the prizes' line (
-  - L1760 ...and the sector's books still close on what it was paid, and the audit with them
-- **L1767 15. a lab with nothing to chase idles for LAB_IDLE_MONTHS months and is then sold back, as any building is**
-  - L1773 fixture: a lab stands in a village with no prize, nothing to chase and no count yet
-  - L1779 not one month before: through the first
-  - L1782 the next month it is sold back: no lab stands, the count starts again, the sale is in the demolition log under Business Services
-  - L1786 ...and no other lab is ordered or sold in the months after: with no prize nobody wants one
-  - L1794 a lab of a sector a harness holds is not sold, though its idle months pass the threshold (
-- **L1801 16. the save: prizes, pots, the labs' piles, the shares, the idle counts and the month's prize paid come back, and a loaded city plays on...**
-  - L1812 fixture: a city with a prize, two labs, a find and its purse paid, work piled by the labs, last month's shares and a lab too many
-  - L1816 the city is saved
-  - L1818 ...with the new keys under its research
-  - L1822 loaded without a failure
-  - L1823 the prizes, the pots, the labs' piles, the city's shares and the idle counts come back equal
-  - L1827 ...and the month's prize paid
-  - L1828 ...the labs stand as they did and the jobs are the same
-  - L1847 two years on, month by month, the saved city and the loaded one have the same finds (in order,
-  - L1853 ...and at the end the same pots, piles and labs' piles
-  - L1859 fixture: a city founded the default way that has played two months holds no research at all
-  - L1861 a prize alone makes it hold some
-  - L1864 ...so the save has the research key, with the prize under its field
-  - L1867 ...and a load puts it back: the prize is 12.5 in law and nothing in the other fields
-- **L1874 17. a city founded the default way orders nothing, pays nothing and has no lab, whatever the prizes; a reform of the money scales prizes,...**
-  - L1880 fixture: a village founded the default way at month
-  - L1887 six months on nothing is ordered, said, paid or owed, and nothing is found, piled or potted: no lab, no prize paid, no purse
-  - L1894 fixture: the lab has a target on the chase list after its first month at work
-  - L1898 fixture: a prize, a pot, a prize paid this month and a find
-  - L1902 fixture: the reform went through and moved the money: the treasury's cash is
-  - L1903 the prize is scaled as the cash is
-  - L1904 ...the pot too
-  - L1905 ...and the month's prize paid
-  - L1906 the work piled, the finds and the other fields' prizes are not money and are as they were
-- **L1922 18. the month's researchers, idle researchers, open problems, lab researchers and idle lab researchers are saved: a load reads them as th...**
-  - L1932 fixture: a city with a grant, a prize and two labs, three months on: every field has researchers, engineering has problems open, lab researchers and some of ...
-  - L1934 ...and medicine has a problem open and nobody idle: the counts differ field by field
-  - L1938 the city is saved
-  - L1941 ...with the five counts under its research
-  - L1944 loaded without a failure
-  - L1945 the loaded city reads the same five counts in every field as the one saved did, before it plays a month:
-  - L1956 a save without the five reads them empty, with the rest of the research as it was
-- **L1963 19. a month whose books do not come to a finite figure moves no cash, and the labs' share of a find in it is owed to Business Services an...**
-  - L1966 fixture: the lab has a target on the chase list after its first month at work
-  - L1970 fixture: the month of the find, with the treasury's cash not a number, found
-  - L1972 the month's cash update was blocked: nothing was paid to the labs, the prize paid is 0 and Business Services' statement received nothing from the city
-  - L1975 ...but the labs' share is owed: arrears on the prizes' line, to Business Services, of exactly the purse's labs' part (
-  - L1976 ...Business Services is owed it, whatever else the blocked month refused it
-  - L1977 ...and it is among the month's refusals, as any refused line is
-  - L1978 the schools' share is in the pot all the same: the find was made
-  - L1983 with cash back the next month pays it down: nothing is owed on the prizes' line, and Business Services' till received the labs' share from the city as arrear...
-  - L1987 ...and the prize paid that month stays 0: it came as arrears, not as a prize
-- **L1993 20. the stake the investors put up for a lab: in a village whose prize draws a lab the Exchange's buyback spends none of it before the find**
-  - L2002 fixture: eligible owners receive the model-quoted lab liquidity buffer
-  - L2026 fixture: two qualified buyback bids rest before the native lab commitment
-  - L2108 the Exchange's buyback spent nothing of it in any of the
-  - L2109 ...because it never qualified to bid: a record that is bad (
-  - L2111 ...and a qualified Business Services never lets the buyback take its till below the cushion plus the labs' reserve in any month
-  - L2114 the Exchange counts only money above the cushion and reserve as spare
-  - L2115 a qualified company with free cash still buys back shares while leaving the stake
-  - L2116 fixture: a native lab commitment and spending precede sales into the unchanged resting bids
-  - L2118 a delayed sale into a resting buyback bid spends none of the newly committed lab stake
-  - L2120 a delayed sale buys only the cash still free and leaves the cushion plus the new reserve
+- **L302 1. a prize is an amount, never below nothing, none by default; a lab is a hundred posts; a reform of the money scales prizes and pots**
+  - L303 the dials are the design's: a lab has 100 posts, investors build while half a lab's researchers would have work, and a pile past its work keeps the model's 1e-6
+  - L305 a lab is shed after as many idle months as a building takes to retire (BusinessInvestment.RETIREMENT_LOSS_MONTHS)
+  - L314 a lab's jobs are the jobs of LAB_POSTS posts of its field, LAB_POSTS researchers and the support they carry (the lab templates are written to equal them)
+  - L319 no field has a prize, a pot, posts bought by the grant or a lab too many to begin with, and the research is empty
+  - L320 a prize is set for its field alone, and 0 is an amount
+  - L323 a negative prize, one not a number, an infinite one and a missing field are refused: the prize stays as it was
+  - L327 a prize is not a grant: neither moves the other
+  - L336 fixture: after 150 months of the standard city there are prizes, a pot, work piled by labs, shares, finds and an idle count to scale or leave alone
+  - L339 a reform of the money (times 4) scales the grant, the prizes and the pots, which are money
+  - L342 ...and nothing that is not money: the posts, the posts the grant bought, the piles, the labs' part of them, the city's shares, the finds and the idle counts
+- **L355 2. the purse pays for a problem when the prize is the remaining work times twelve researcher-years' cost, and a team could finish before ...**
+  - L358 fixture: the catalogue has a
+  - L368 ...a pile of half the work halves the price: the prize that paid for the untouched problem pays for it, and the half price pays for the half-done one and not...
+  - L371 ...a pile of the whole work or more leaves REMAINING_DUST, so a prize of nearly nothing pays for it and nothing at all does not
+  - L374 ...a prize that is not above nothing (0, below nothing, not a number) pays for nothing, however cheap the problem
+  - L376 ...and a cost that is not a finite number above nothing (0, below nothing, not a number, infinite) pays for nothing, however big the prize
+  - L379 ...half that with half the work piled, and next to nothing with all of it
+  - L380 ...but never none, since a pile past its work still has REMAINING_DUST left to do
+  - L385 ...history's month
+  - L400 over every discovery of the catalogue a bigger pile never costs more to cover, and its own price covers it
+- **L423 3. the chase: the open problems the purse pays for and a team could finish before the world, cheapest first**
+  - L464 fixture:
+  - L465 every chase is exactly the open problems that pass purseCovers() and beforeTheWorld() with today's piles, least remaining work first, ties in the catalogue's...
+  - L469 fixture: two problems of one field with the same remaining work are on the chase together
+  - L471 a tie keeps the catalogue's order:
+  - L476 ...and one researcher-year of work piled on
+  - L484 a prize of exactly the cheapest problem's price (
+  - L490 a problem that is known (found here) is never on the chase, whatever the prize
+  - L493 a prize of 0, the default, gives an empty chase though problems are open and wages are there
+  - L497 ...as does a prize with no wages (none, too few, all nothing, the researcher's not a number): a post then costs no number
+  - L501 ...and a prize set back to 0, and a missing field
+  - L502 ...and the chase does not touch the research: no pile, no find, still empty
+  - L510 fixture: an engineering discovery with no need whose science exists after the first month
+  - L524 fixture: a discovery whose need history has not dated when its science exists
+- **L568 4. labs fill the cheapest problem on the chase up to its team cap less the city's share, then the next; the city's own spread is unchanged**
+  - L570 fixture: a month where three problems or more are on the chase and another is open and is not
+  - L581 with 5,000 lab researchers or none, the city's own researchers spread exactly the same: every share, the idle, the open problems
+  - L582 fixture: the city's researchers are at work on the chase's first problem and none of them is idle
+  - L587 fixture: each of the first three problems on the chase has room for lab researchers over the city's share (
+  - L590 a few lab researchers (half the first problem's room) all go to the cheapest problem:
+  - L591 ...and none to the next, and none idle
+  - L593 more fill the cheapest to its team cap less the city's share, and the rest go to the next:
+  - L599 lab researchers beyond the room of the whole chase fill every problem on it and the rest are idle (forty over)
+  - L602 a problem that is open and not on the chase gets no lab researcher, however many there are (
+  - L604 no lab researchers pile no lab work
+  - L617 each pile gains the city's share and the lab's together over twelve, and the labs' part of it alone is kept apart: lab share over twelve
+  - L629 fixture: over
+  - L630 every month of
+- **L637 5. a find pays its purse, split by who did the work: the labs' share is owed to their owners, the schools' joins the pot**
+  - L672 fixture:
+  - L673 every find with both kinds of work pays the labs the prize times the lab's work piled over all the work piled, this month's included, and the schools the rest
+  - L675 a find nobody in a lab worked on pays all of the prize to the schools and nothing to the labs
+  - L676 the purses are listed in the month of the find only, one for each find of a field with a prize, and none for a field without
+  - L677 toLabs(f) is the sum of the labs' parts of the field's purses this month, and each field's pot gains the schools' parts
+  - L725 two finds of one field in one month (4,000 city researchers, two labs): toLabs(f) is both parts and the pot gains both
+  - L735 with a prize of 0 (labs there, 400 city researchers, finds made) nothing is a purse: none listed, nothing owed, no pot, and the labs piled no work
+  - L748 a find takes the pile and the labs' part of it with it (
+  - L753 fixture: two discoveries of one field, history dating the second later than the first
+  - L760 the month before history dates a discovery its pile and the labs' part of it stand
+  - L762 in history's month it reaches the city from abroad: both its pile and the labs' part are dropped, the other discovery's stand
+- **L769 6. the schools' pot buys posts beyond the grant, and pays for them at the bill, never more than it has**
+  - L775 fixture: 400 city researchers and a prize that covers a problem of 20 researcher-years made a find, and the schools' pot has the whole prize (
+  - L779 the strike buys posts for the grant and the pot together (
+  - L781 ...and the other fields, which have neither grant nor pot, buy none
+  - L782 the month's jobs are the posts' jobs, the pot's posts among them
+  - L787 at the bill the pot pays for its posts: the bill of all the posts less the bill of the grant's, at the month's wages and fill
+  - L788 ...which is about the pot's posts' cost (
+  - L789 ...the pot is lowered by what it paid, and drawPots() says the total
+  - L790 ...which is less than the pot it had, the posts having cost no more than the money
+  - L797 posts bought at the wages struck but billed at wages three times as high would cost more than the pot: the draw is the whole pot and no more, the pot is none
+  - L807 posts only half filled with staff cost half: the draw is half
+  - L812 a post nobody fills draws nothing: the pot is as it was
+  - L816 ...and no fill array reads as full (as the payroll does)
+  - L823 with the room at three posts and a grant of five, the pot buys none (the room is the limit) and pays nothing
+  - L828 with no pot the strike is the grant's alone, and drawPots() draws nothing from nothing
+  - L830 no wages buy no post, the pot's or the grant's
+  - L837 the next strike, the pot lowered by its draw, buys fewer posts
+- **L843 7. investors build a lab while the n-th would keep half its researchers at work; the target is the chase's cheapest**
+  - L851 labsFor() steps up to n at (n - 1 + LAB_ROOM_SHARE) lab-fuls of room, from both sides, for n = 1 to 6
+  - L852 no room (0, below nothing, not a number, minus infinity) wants no lab, nor does room short of half a lab
+  - L862 as room grows labs wanted never fall and rise one at a time (0 to 2,000, by halves)
+  - L866 fixture: a month with three problems on the chase and room for three labs
+  - L884 labs wanted are labsFor() of the room: the sum over the chase list of what each problem's team cap leaves of the city's share in the last month (41 city sizes)
+  - L886 fixture: the city's own researchers change the number of labs wanted, through
+  - L894 with no researchers the room is the chase's team caps whole (
+  - L902 it is the LAST month's shares it reads: after a month without researchers the shares are gone and the room (
+  - L910 the target is the first of the chase, the cheapest
+  - L912 the stake is a lab's posts at the post's cost for the months to finish: LAB_POSTS x cost x 12 x the fewest years of
+  - L914 ...Research.stake() of it
+  - L918 with half its work piled the target is still the cheapest and the stake is half
+  - L930 in every field and every third month with a chase, the target is its first and the stake is a number (
+  - L941 with a prize of 0 no lab is wanted, there is no target and no stake (NaN)
+  - L942 ...with no wages
+  - L943 ...with a prize a hair under the cheapest problem's price (nothing then is on the chase)
+  - L944 ...and after history's last month, when nothing is open
+- **L957 8. a field whose labs have half a lab's researchers idle has a lab too many; six such months in a row and one is shed**
+  - L959 fixture: a month with three problems on the chase
+  - L981 two labs whose idle researchers are a hair over half of one lab's: the count rises each month, and labTooMany() is false until the
+  - L984 a month with fewer idle than that zeroes the count at once, whatever it had reached
+  - L986 ...and it starts again from one
+  - L998 fixture: a lab idle for
+  - L999 labShed() zeroes the field's count and it is no longer too many; the other field's count,
+  - L1003 ...and the count starts again from one
+  - L1010 labs with nothing to chase (a prize of 0) are all idle: no share, no pile, and the field has a lab too many
+  - L1014 a field with no open problem at all has its lab researchers all idle too
+  - L1018 a lab nobody works in counts as a lab too many: no researcher is half a lab's idle at least
+  - L1024 a field with no lab counts none, whatever lab researchers it is given (a lab count of 0, or none given)
+  - L1030 idleMonth() with labs: every lab researcher idle, the count rising as month()'s does (three months: 3)
+  - L1033 ...the old idleMonth(researchers) has no lab: no lab researcher, no count
+  - L1036 ...and an idleMonth() lab nobody works in counts too, as in month()
+- **L1071 9. a run saved midway and carried on finds what the unbroken run finds; a bad entry is skipped; a new game clears it**
+  - L1085 fixture: a month to cut at where a pot, posts bought by it, work piled by labs, shares, an idle count, a find and a purse owed to labs are all there to save ...
+  - L1094 what is saved is put back whole at month
+  - L1099 ...the grant's posts are the restored posts, so a draw before the next strike takes nothing
+  - L1107 carried on from month
+  - L1108 ...and the same finds in the same months in the end (
+  - L1121 a malformed prize state is skipped entry by entry: a field that is not one, an amount below nothing, not a number or infinite, a code the catalogue lacks, a ...
+  - L1124 ...a lab's pile is kept only where there is a pile and never above it (PE14's 5 is cut to its pile of 2; PE11 has no pile), the city's shares only above nothing
+  - L1126 ...the posts restored are the grant's posts
+  - L1128 restoring no prize state empties it and leaves the grants, posts, piles and finds as restore() put them
+  - L1132 restore() alone leaves the prize state as reset() does: no prize, pot, lab pile, share or idle count
+  - L1134 the saves are keyed by field name and by code, never by an ordinal
+  - L1140 fixture: the research at the cut has every kind of state to clear: prize, pot, the grant's posts, lab piles, shares, idle counts, the month's labs, purses an...
+  - L1147 reset() (a new game) clears every new field: prize, pot, the grant's posts, lab piles, shares, idle counts, the month's labs and purses
+  - L1158 isEmpty() is false with only a prize set, only a pot, or only an idle count; the city's shares alone are not the city's (they are what a month saw)
+  - L1161 ...and a prize set back to 0 is empty again
+- **L1249 10. no prize, no change: without labs the city's work is the study's own, whatever the prize; with a prize of 0 labs sit idle**
+  - L1259 ...the new one with no labs, wages given and a prize of 0 is the same
+  - L1263 ...with three labs of 300 researchers in every field and a prize of 0 it is the same: the labs find nothing, pile nothing and sit idle (
+  - L1270 ...and a prize with no lab changes none of the work either: the schools take every purse (
+  - L1281 with a prize of 0 nobody wants a lab, in any field, in any month of history: no wanted, no target, no stake, no chase
+- **L1464 11. the labs are buildings: four templates, one a field, with a lab's jobs; no planner of Business Services offers one**
+  - L1468 fixture: both the built-in definitions and buildings.json are there
+  - L1516 a \"researches\" that is no field is reported by name and read as none, and one that is a field is read: the key is a Field's name
+  - L1537 Business Services' plan is never a lab nor held for the staff of one, over 36 months of a 1900 village, a default one and a 1900 village with no hands (
+  - L1550 fixture: the sector's only templates are the four labs and the city cannot staff one (
+  - L1551 ...and the plan still offers none and holds for nobody's staff: no template, no hold, no build
+- **L1557 12. investors build a lab while the purse pays for it: owners first, never a loan, one a field a month, only in a city founded the 1900 way**
+  - L1563 fixture: three villages at month
+  - L1575 ...and it wants one at that prize and none a hair under it
+  - L1585 fixture: the default-way village's model would want a lab at the larger of the two villages' least prizes (
+  - L1590 fixture: the lab has a target, a cost and a stake above nothing
+  - L1597 fixture: eligible owners receive the lab's liquidity buffer
+  - L1603 fixture: the handed village can staff its Engineering lab
+  - L1608 within a month of play a lab is ordered: one is on site, none standing yet, and the month's word under
+  - L1613 fixture: the order's quote is the model's own, reckoned in the month played (
+  - L1616 ...the owners put up money for it: Business Services raised more than its twin that built no lab, and no more than the lab's cost and its stake (
+  - L1618 ...and no loan: Business Services borrowed this month what its twin did
+  - L1620 with the prize a hair under, none is ordered: nothing on site, and nothing said
+  - L1621 a village founded the default way, at a prize its model wants a lab at, orders none and says nothing
+  - L1622 ...and the lab is in no other field, and no other village ordered one
+  - L1635 fixture: a prize that covers every problem the world leaves a team time for makes the model want
+  - L1639 fixture: the village, handed its heads, can staff a medical lab
+  - L1646 fixture: eligible owners receive the liquidity buffer of the
+  - L1650 ...yet the investors order one that month, never two: at most one lab a field a month
+  - L1654 ...and the next month one more only if the model still wants more than the one it has (wanted
+- **L1660 13. a lab at work: its researchers are the posts' filled ones, and go for the problem the purse pays for**
+  - L1671 fixture: two labs stand, and the buildings' jobs grew by two labs' (Research.labJobs() twice), which the city's jobs count
+  - L1673 fixture: a prize covers a problem the world leaves time for
+  - L1678 fixture: the labs have a target on the chase list
+  - L1682 the month's lab researchers are the filled researchers of the labs' posts at the month's fill, two labs' hundred posts each (
+  - L1683 ...and there are some: the posts are filled
+  - L1686 their work lands on the target: the lab share on it is above nothing
+  - L1687 ...and every lab researcher is on a problem or idle: the shares and the idle make the researchers (
+  - L1688 ...the labs' part of the target's pile is above nothing and within the pile
+  - L1689 a field with no lab has no lab researchers
+- **L1727 14. the purse is paid: the labs' share to Business Services' till through the treasury's prizes line, the schools' to the pot, told in th...**
+  - L1731 fixture: the lab has a target on the chase list after its first month at work
+  - L1734 fixture: the lab's month found
+  - L1736 the purse is the prize, split by the work piled
+  - L1737 the treasury's prizes line paid exactly the labs' share (
+  - L1738 ...none of it refused past the ceiling: no arrears
+  - L1740 Business Services' cash flow statement received the same figure from the city (its cash rose by what the treasury paid)
+  - L1741 ...and the statement explains the sector's till to the cent: nothing unexplained
+  - L1743 the month's money audit closes with the transfer in it
+  - L1744 the national accounts carry it where the business subsidies are (a transfer to a firm, not government consumption): the month's subsidies paid
+  - L1745 the schools' share is in the field's pot
+  - L1748 the inbox's \"found\" notice carries the sentence:
+  - L1749 the sentence names the prize and both parts, and a part of nothing would be left out
+  - L1752 the treasury's prizes line is discretionary like the subsidies: not a promise, not a purchase, owed as arrears when refused, labelled for the prizes, and the...
+  - L1756 a month with no find pays no prize: the month's prize paid is zero again
+  - L1761 fixture: the lab has a target on the chase list after its first month at work, at the largest prize
+  - L1765 a purse past the treasury's room is paid what the treasury may spend and the rest is owed, as arrears on the prizes' line (
+  - L1768 ...and the sector's books still close on what it was paid, and the audit with them
+- **L1775 15. a lab with nothing to chase idles for LAB_IDLE_MONTHS months and is then sold back, as any building is**
+  - L1781 fixture: a lab stands in a village with no prize, nothing to chase and no count yet
+  - L1787 not one month before: through the first
+  - L1790 the next month it is sold back: no lab stands, the count starts again, the sale is in the demolition log under Business Services
+  - L1794 ...and no other lab is ordered or sold in the months after: with no prize nobody wants one
+  - L1802 a lab of a sector a harness holds is not sold, though its idle months pass the threshold (
+- **L1809 16. the save: prizes, pots, the labs' piles, the shares, the idle counts and the month's prize paid come back, and a loaded city plays on...**
+  - L1820 fixture: a city with a prize, two labs, a find and its purse paid, work piled by the labs, last month's shares and a lab too many
+  - L1824 the city is saved
+  - L1826 ...with the new keys under its research
+  - L1830 loaded without a failure
+  - L1831 the prizes, the pots, the labs' piles, the city's shares and the idle counts come back equal
+  - L1835 ...and the month's prize paid
+  - L1836 ...the labs stand as they did and the jobs are the same
+  - L1855 two years on, month by month, the saved city and the loaded one have the same finds (in order,
+  - L1861 ...and at the end the same pots, piles and labs' piles
+  - L1867 fixture: a city founded the default way that has played two months holds no research at all
+  - L1869 a prize alone makes it hold some
+  - L1872 ...so the save has the research key, with the prize under its field
+  - L1875 ...and a load puts it back: the prize is 12.5 in law and nothing in the other fields
+- **L1882 17. a city founded the default way orders nothing, pays nothing and has no lab, whatever the prizes; a reform of the money scales prizes,...**
+  - L1888 fixture: a village founded the default way at month
+  - L1895 six months on nothing is ordered, said, paid or owed, and nothing is found, piled or potted: no lab, no prize paid, no purse
+  - L1902 fixture: the lab has a target on the chase list after its first month at work
+  - L1906 fixture: a prize, a pot, a prize paid this month and a find
+  - L1910 fixture: the reform went through and moved the money: the treasury's cash is
+  - L1911 the prize is scaled as the cash is
+  - L1912 ...the pot too
+  - L1913 ...and the month's prize paid
+  - L1914 the work piled, the finds and the other fields' prizes are not money and are as they were
+- **L1930 18. the month's researchers, idle researchers, open problems, lab researchers and idle lab researchers are saved: a load reads them as th...**
+  - L1940 fixture: a city with a grant, a prize and two labs, three months on: every field has researchers, engineering has problems open, lab researchers and some of ...
+  - L1942 ...and medicine has a problem open and nobody idle: the counts differ field by field
+  - L1946 the city is saved
+  - L1949 ...with the five counts under its research
+  - L1952 loaded without a failure
+  - L1953 the loaded city reads the same five counts in every field as the one saved did, before it plays a month:
+  - L1964 a save without the five reads them empty, with the rest of the research as it was
+- **L1971 19. a month whose books do not come to a finite figure moves no cash, and the labs' share of a find in it is owed to Business Services an...**
+  - L1974 fixture: the lab has a target on the chase list after its first month at work
+  - L1978 fixture: the month of the find, with the treasury's cash not a number, found
+  - L1980 the month's cash update was blocked: nothing was paid to the labs, the prize paid is 0 and Business Services' statement received nothing from the city
+  - L1983 ...but the labs' share is owed: arrears on the prizes' line, to Business Services, of exactly the purse's labs' part (
+  - L1984 ...Business Services is owed it, whatever else the blocked month refused it
+  - L1985 ...and it is among the month's refusals, as any refused line is
+  - L1986 the schools' share is in the pot all the same: the find was made
+  - L1991 with cash back the next month pays it down: nothing is owed on the prizes' line, and Business Services' till received the labs' share from the city as arrear...
+  - L1995 ...and the prize paid that month stays 0: it came as arrears, not as a prize
+- **L2001 20. the stake the investors put up for a lab: in a village whose prize draws a lab the Exchange's buyback spends none of it before the find**
+  - L2010 fixture: eligible owners receive the model-quoted lab liquidity buffer
+  - L2034 fixture: two qualified buyback bids rest before the native lab commitment
+  - L2116 the Exchange's buyback spent nothing of it in any of the
+  - L2117 ...because it never qualified to bid: a record that is bad (
+  - L2119 ...and a qualified Business Services never lets the buyback take its till below the cushion plus the labs' reserve in any month
+  - L2122 the Exchange counts only money above the cushion and reserve as spare
+  - L2123 a qualified company with free cash still buys back shares while leaving the stake
+  - L2124 fixture: a native lab commitment and spending precede sales into the unchanged resting bids
+  - L2126 a delayed sale into a resting buyback bid spends none of the newly committed lab stake
+  - L2128 a delayed sale buys only the cash still free and leaves the cushion plus the new reserve
+- **L2135 21. the purse's deadline is the arrival: RW1's rule, today's as the control**
+  - L2142 fixture: PE14 is an engineering discovery whose RW1 arrival month (
+  - L2153 fixture: at month
+  - L2165 with a prize covering PE14 at month
+  - L2187 from month
+  - L2221 fixture: labs poured onto PE14 under RW1 at month
+  - L2235 stepping RW1 with no researchers or labs from month
+  - L2243 at RW1 arrival month
+  - L2259 control on HISTORY: labs poured onto PE14 at month
+  - L2291 on RW1, crossing hiddenSize at month
+  - L2293 ...and stepping on from month
+  - L2311 a tie at RW1 arrival month
+  - L2319 on the item-1 fixture at month
+  - L2328 ...and with a full prize, RW1 wants
 
 ## PromisesFlowCheck.java - 7 labelled assertions
 
@@ -44331,7 +44401,7 @@ _(no printed sections or labelled assertions found)_
   - L2623 in the window:
   - L2625 in the window:
 
-## ResearchCheck.java - 157 labelled assertions
+## ResearchCheck.java - 177 labelled assertions
 
 > The research catalogue is read whole from research.json, every discovery is on history's date with what it needs first, and the reader refuses
 > what is not a discovery (R2, slice A: ResearchCatalog and research.json; docs/studies/research-design.md 4, research-1900.md 8).
@@ -44347,178 +44417,199 @@ _(no printed sections or labelled assertions found)_
 >      unique and in the studies' order, the near future's FE1, FE2 and FE4 and the speculative tier's FE8 and FE10 after them; the counts by prefix and by field are the studies'; the
 > ...
 
-- **L255 1. the file reads**
-  - L260 the file has
-  - L262 a fresh reading of the file's text reads all 113 and writes nothing to the log
-  - L263 nothing was skipped: the fresh reading has the same codes, in the same order, as the file
-  - L266 the 113 codes are unique
-  - L267 the order is the studies': E1-E18, M1-M10, B1-B8, L1-L4, PE1-PE27, PM1-PM6, PB1-PB3, PL1-PL12, then L5, E19-E22, M11, M12, M13-M18, M21, M22 (MED3's but M12)...
-  - L280 ENGINEERING has 55 (the studies' 50 and FE1, FE2, FE4, FE8, FE10), MEDICINE 26 (the 17 and MED3's nine), BUSINESS 12 and LAW 20 (the 19 and MED3's L6) (
-  - L294 the field follows the code: E and PE engineering, M and PM medicine, B and PB business, L and PL law, and in an F code the second letter (FE, FM, FB, FL)
-  - L299 every entry has a name, a world, a touches, an effect and the study it comes from
-  - L300 the fields are read by the school that researches them
-  - L303 names are the tables': Cash machine (not the prototype's \"(ATM)\"), the tractor, the long pulverised-coal name, the by-law
-  - L306 a table's kind is read: E1 equipment, E4 building, E3 recipe, M1 and M3 and PM2 a drug
-  - L309 two kinds where the table says two: PE4 building + equipment, PE13 building + recipe, M9 equipment + recipe
-  - L312 is() asks the kinds: PE4 is a building and a piece of equipment and no recipe
-  - L314 PM1 (a by-law) is a recipe; the law rows are recipes with their notes: L1 a Policy dial, L2 a market rule, L3 a sentencing option, every PL and L5 a Policy l...
-- **L319 2. needs**
-  - L335 every need is a code in the catalogue
-  - L336 no entry needs itself
-  - L337 history dates every need no later than the entry that needs it
-  - L338 the tables give 31 needs to 27 entries (E22 needs E6, M12 needs M9, M14 needs M7, B10 needs B1 and B2), the near future's 3 to 2 more (FE2 needs E12, FE4 nee...
-  - L343 M1 needs PM6, streptomycin (research-1900 8.6)
-  - L344 E18 needs E13 and E9, and E13 needs E9
-  - L346 PE17 needs PE14 (the combine and the tractor); PE16 needs PE6; PB3 needs PB2; B6 needs B1 and B2; B8 needs B1 and B5
-  - L349 what is not a discovery is in words: E1 needs hot iron from a blast furnace, E5 a coast, E4 a magnetite field, E10 fertiliser
-- **L353 3. history's dates**
-  - L367 every entry's world month is PolicyDates.monthOf(year, month), the game's one formula
-  - L368 no discovery is known at the founding (every world month is after month 1)
-  - L369 every original non-F row is 1900 to 1995 but
-  - L370 every row dated from NEAR_FUTURE on is coded F, and every F row is dated from it
-  - L379 the tables name a month for
-  - L380 E1 is November 1952:
-  - L395 PolicyDates has law levers, each held to the catalogue, and Money has no discovery key (
-  - L397 PL1 (1915) and PL11 (1942) have no lever: each is in its year's January, the year alone
-  - L400 every law entry is a recipe of the Law school: PL1-PL12 and L5 are Policy levers
-- **L402 4. the work**
-  - L411 every entry's work is within 1 of the rule, rounded (workByRule of its size, field and year)
-  - L417 B4, B6 and PB1 are buildings with a recipe's work
-  - L419 M1, M3, M10 and PM2 to PM6 are a drug's work
-  - L421 M9, PE4 and L4 are equipment's work; PE13 a building's; PM1 and M5 a recipe's
-  - L424 the rule's 1950 figures are the study's: a building 400, equipment 400, a recipe 200, a drug 500
-  - L436 in the rule's year the work is the kind's own figure, and a discovery costs more every year
-  - L440 work grows 5.3% a year, and 3.5% in medicine (ten years: x
-- **L445 5. known from**
-  - L447 a year is known from its January: \"1900\" is month 1, \"1907\" is PolicyDates.monthOf(1907, 1)
-  - L450 a code is known from its entry's month: E1 is November 1952
-  - L452 PE14 (the tractor) is known from its entry's month, June 1917
-  - L454 a code the catalogue lacks, a blank and null are never known
-  - L457 worldMonth(code) is never for a code the catalogue lacks, and entry() is null for it, for a blank and for null
-  - L466 buildings.json's since \"
-  - L469 every code buildings.json carries in a \"since\" is a discovery in the catalogue (
-  - L476 entries() is unmodifiable
-  - L487 get() is one catalogue, the same for every thread
-- **L489 6. the reader's refusals, and the fees**
-  - L492 a clean file is read whole and reports nothing
-  - L495 a fixture entry is read as written: engineering, a building's size, 1960 month 6, worldMonth = PolicyDates'
-  - L500 a duplicate code keeps the first entry and reports it
-  - L505 an unknown field is skipped and reported, and the next entry is still read
-  - L509 an unknown size is skipped and reported
-  - L513 an unknown kind is skipped and reported
-  - L517 an entry with no kind is skipped and reported
-  - L520 a month 13 and a month 0 are skipped and reported
-  - L524 a year before the epoch (
-  - L528 a negative work is skipped and reported; a work of 0 is read
-  - L532 a blank code is skipped and reported
-  - L536 a need that is not in the catalogue is reported, and the entry stays
-  - L541 a need dated after its entry is reported, and the entry stays
-  - L545 a need in the entry's own month is no fault and reports nothing
-  - L548 an entry that needs itself is reported and stays
-  - L551 a text that is not JSON gives an empty catalogue and a report
-  - L553 a text with no entries array gives an empty catalogue and a report
-  - L555 an entry that is not an object is skipped and reported, the rest read
-  - L557 an empty catalogue answers like the real one: no entry, never known
-- **L560 the fees the tables carry**
-  - L563 no law entry carries a licence fee (law is not patented, research-design 2.4) but L4's DNA lab, which is equipment, as its table says
-  - L565 E1 carries one and E10 does not; M3 does not (not patented, unverified); B1 does and B5 does not
-  - L568 PM4 carries one \"partly\"; M9's equipment does; E5 does not (est.); PE3 does (est.); PM2 does, University of Toronto, for $1; PE14 does not
-  - L572 the business methods are free: B7 lean production, B8 the online shop, PB2 the self-service grocery, PB3 the supermarket
-  - L575 E21 is an independent historical engineering recipe with no invented prerequisite or measured seed royalty
-- **L614 every code buildings.json carries is the right kind of discovery, and the dated rows are the studies'**
-  - L616 fixture: buildings.json loads
-  - L643 every template whose since is not a year has a code that is a discovery in the catalogue unlocking a building, and the template's year is the entry's (
-  - L645 ...every piece of equipment whose since is a code has one that unlocks equipment (
-  - L646 ...and every recipe whose since is a code has one that is not a building alone (
-  - L647 the templates dated by a code are exactly research-1900.md 1.2's list, 31 of them, and the near future's two (153 by FE2, 154 by FE4), 33 in all, each by the...
-  - L651 the Oxygen Steel Shop is dated 1900 (its Bessemer and open-hearth recipes are its 1900 ways; E1 dates its recipe, not the building)
-  - L653 the Panel Mill is E19 at sourced 1981 and the Wood Pellet Mill E20 at retained 1970 (Q13, R2e)
-  - L658 the power plants PW2 dates by a year after 1900 are dated exactly so (spec-electricity 2.3, Q2): the diesel station 1910, the turbine 1949, the biomass plant...
-  - L674 all fourteen residential rows retain their catalogue form years
-  - L676 every other template is undated or 1900
-  - L685 every discovery that unlocks a building (
-  - L703 fixture: a file of four buildings, a code, a year, none and a ghost code, reads all four
-  - L707 a code is kept as written, its year is the entry's, and it is known from the entry's month (PE4, June 1902) and not the month before
-  - L709 a year is its digits, and is known from its January (the file's \"since\": 1902 and the code's year are the same year, not the same month)
-  - L711 no since is undated: empty text, year 0, known from the first month
-  - L712 a code the catalogue lacks is reported by name, kept as written, year 0, and never known
-  - L716 setSince(int) is setSince(String) of the digits, and 0 or less is undated; setSince(String) takes a code, trims, and blank or null is undated
-- **L725 a piece, a recipe and a building are known from history's month, and asking by the year agrees**
-  - L730 fixture: the Grain Farm, the Oxygen Steel Shop, the Container Terminal, the House, the Pulp Mill, the Electric Arc Furnace, the Scrap Yard and the Bakery are...
-  - L736 fixture: the tractor piece and recipe, the oxygen converter's recipe, kraft, the horses' recipe and the drive are read
-  - L741 the Grain Farm's tractor piece is known from PE14's month, June 1917, and not the month before; its tractor recipe the same
-  - L744 the Oxygen Steel Shop's recipe dated \"E1\" is known from E1's month, November 1952, and not the month before
-  - L746 the Container Terminal (96) is known from E5's month, April 1956, and not before; its year is 1956 and its text \"E5\"
-  - L748 the Electric Arc Furnace (11) is known from PE1's month, December 1900, and not the month before: a building a first-year discovery opens
-  - L750 the Pulp Mill's kraft recipe (\"1907\") is known from January 1907 and not the month before
-  - L759 an undated template (a House, and each of the
-  - L760 a template dated 1900 (the Scrap Yard) is known from the first month too
-  - L775 knownIn(y) is knownAt(PolicyDates.monthOf(y, 1)) for each of these, 1900 to 1960
-  - L776 ...and none of them, dated 1900 or later, is known in 1899, the year before the start (PolicyDates.monthOf clamps 1899 to month 1; Equipment.januaryOf does not)
-  - L777 a year since reads the same way at the boundary: the 1907 recipe is known in 1907 and not in 1906; the tractor in 1918 and not in 1917 (its June is after tha...
-- **L780 the verdict and the choice are made on history's month**
-  - L789 fixture: a gain a thousandth over both lines (the annuity's and the hurdle) earns back the cost and passes the gate
-  - L791 the tractor with figures that pay is NOT_KNOWN the month before PE14's, pricing nothing
-  - L792 ...and PAYS at PE14's month, with one building unfitted
-  - L793 ...while figures a thousandth short of paying are NOT_YET at that month: the rule runs once the piece is known
-  - L794 ...and with no building unfitted it is FITTED before it is known, as it always was
-  - L798 fixture: the Oxygen Steel Shop's recipe piece is the open hearth, which the basic-oxygen recipe does not need, and the open-hearth recipe does
-  - L800 the basic-oxygen recipe cannot be run by the part without the open hearth the month before E1's, and can at it
-  - L802 ...and the later oxygen process can supersede the old furnace from E1, while open hearth is available from the first month
-  - L805 the Grain Farm's tractor recipe is the fitted part's, from PE14's month and not before, and the horses' recipe is the unfitted part's throughout
-- **L833 10. buildings are candidates and orders only once known in a 1900 city**
-  - L851 fixture: the actual catalogue contains unknown buildings in January 1900
-  - L852 every sector's candidate list leaves out every unknown building
-  - L853 every category's candidate list leaves out every unknown building
-  - L854 every dated building joins its sector's candidates on its date, never the month before
-  - L859 the city's Build categories also contain only known candidates
-  - L881 fixture: with feed, staff, ground and money the spread planner really chooses the unknown cracker
-  - L884 the same paying cracker cannot be chosen from the 1900 city's candidates
-  - L888 on its date the spread planner chooses that paying cracker
-  - L891 a 1900 refinery's appraisals and their packages contain no future conversion unit
-  - L894 a local discovery does not make the cracker a candidate before the discovery's month
-  - L896 a local discovery makes the cracker a candidate before history's date
-  - L900 fixture: enough container trade pays back the actual Container Terminal
-  - L903 the berth planner never chooses that unknown terminal in 1900
-  - L906 on its date the berth planner chooses that paying terminal
-  - L916 a directly placed unknown order is refused before a site, cash or ground changes
-  - L918 the instant-build route refuses it too
-  - L919 a funded private order also refuses it before charging its payer
-  - L921 the run's preflight refuses an unknown order too
-  - L924 on its date the direct order succeeds and puts the building on site
-  - L926 on its date the private order also succeeds and charges its payer
-  - L939 fixture: the city has a power load and no generation to cover it
-  - L944 fixture: the city's power shortage actually selects a Wind Farm when known
-  - L947 the city's works never choose the same unknown Wind Farm in 1900
-  - L961 a city founded the default way keeps every sector candidate, including future buildings, but the near future's (
-  - L963 a default city's direct order for the December 1900 arc furnace succeeds in January
-- **L970 11. a row is projected exactly when its date is after HISTORY_ENDS, and its date words say so**
-  - L987 every entry is projected exactly when its world month is after HISTORY_ENDS (
-  - L988 every projected entry has a window of the form YYYY-YYYY whose years contain the entry's year
-  - L989 no history entry has a window
-  - L990 FE4 is projected with the window 2027-2030, FE8 with 2030-2036 and FE10 with 2031-2037; FE1 and FE2 are history (May 2025 and November 2025, before
-  - L994 a history entry's dateWords() is its world column and its mark is empty
-  - L995 a projected entry's mark is \"projected, \" and its window, and its dateWords() is its world column then the mark, naming projected and the window
-  - L996 FE4's date words as the screens print them:
-  - L1001 mark() is \"projected\" for a projected row with a blank window, \"projected, 2029-2031\" with one, and \"\" for a history row
-  - L1004 ResearchView.marked() puts the mark in brackets after a projected row's words and leaves a history row's and no entry's alone
-  - L1022 nearFuture(code) and isNearFuture() are true exactly for the entries with worldMonth() >= NEAR_FUTURE (
-  - L1024 every near-future code starts with F and every F code is near-future
-  - L1025 nearFuture() is false for a blank, null, a year, and a code the catalogue lacks
-  - L1028 ...and for a history row's code: E1, PE1, PL12 and L5
-  - L1030 FE1 and FE2 are near-future history (dated after NEAR_FUTURE, not after HISTORY_ENDS) and FE4, FE8 and FE10 near-future and projected
-  - L1033 the Research screens' count of what a city founded the default way never knows is the near future's rows (
-- **L1040 13. a city founded the default way never knows a near-future building; one founded the 1900 way knows it from its date**
-  - L1048 fixture: the three templates are there, the sulphide plant dated by FE2 and the steel works by FE4, the oxide plant by neither
-  - L1053 a default city set past FE4's month does not know the Sulphide Leach & SX-EW Plant or the Hydrogen Steel Works
-  - L1055 ...and knows the oxide Leach & SX-EW Plant, which it always did
-  - L1056 ...neither near-future building is a candidate of its sector there, and the oxide plant is
-  - L1058 ...and a direct order for the Hydrogen Steel Works is refused as not known
-  - L1068 a 1900 city knows the Sulphide Leach & SX-EW Plant from FE2's month (
-  - L1073 ...and the Hydrogen Steel Works from FE4's month (
-  - L1074 ...where its sector's candidates agree: the steel works is one at FE4's month and not the month before
+- **L259 1. the file reads**
+  - L264 the file has
+  - L266 a fresh reading of the file's text reads all 113 and writes nothing to the log
+  - L267 nothing was skipped: the fresh reading has the same codes, in the same order, as the file
+  - L270 the 113 codes are unique
+  - L271 the order is the studies': E1-E18, M1-M10, B1-B8, L1-L4, PE1-PE27, PM1-PM6, PB1-PB3, PL1-PL12, then L5, E19-E22, M11, M12, M13-M18, M21, M22 (MED3's but M12)...
+  - L284 ENGINEERING has 55 (the studies' 50 and FE1, FE2, FE4, FE8, FE10), MEDICINE 26 (the 17 and MED3's nine), BUSINESS 12 and LAW 20 (the 19 and MED3's L6) (
+  - L298 the field follows the code: E and PE engineering, M and PM medicine, B and PB business, L and PL law, and in an F code the second letter (FE, FM, FB, FL)
+  - L303 every entry has a name, a world, a touches, an effect and the study it comes from
+  - L304 the fields are read by the school that researches them
+  - L307 names are the tables': Cash machine (not the prototype's \"(ATM)\"), the tractor, the long pulverised-coal name, the by-law
+  - L310 a table's kind is read: E1 equipment, E4 building, E3 recipe, M1 and M3 and PM2 a drug
+  - L313 two kinds where the table says two: PE4 building + equipment, PE13 building + recipe, M9 equipment + recipe
+  - L316 is() asks the kinds: PE4 is a building and a piece of equipment and no recipe
+  - L318 PM1 (a by-law) is a recipe; the law rows are recipes with their notes: L1 a Policy dial, L2 a market rule, L3 a sentencing option, every PL and L5 a Policy l...
+- **L323 2. needs**
+  - L339 every need is a code in the catalogue
+  - L340 no entry needs itself
+  - L341 history dates every need no later than the entry that needs it
+  - L342 the tables give 31 needs to 27 entries (E22 needs E6, M12 needs M9, M14 needs M7, B10 needs B1 and B2), the near future's 3 to 2 more (FE2 needs E12, FE4 nee...
+  - L347 M1 needs PM6, streptomycin (research-1900 8.6)
+  - L348 E18 needs E13 and E9, and E13 needs E9
+  - L350 PE17 needs PE14 (the combine and the tractor); PE16 needs PE6; PB3 needs PB2; B6 needs B1 and B2; B8 needs B1 and B5
+  - L353 what is not a discovery is in words: E1 needs hot iron from a blast furnace, E5 a coast, E4 a magnetite field, E10 fertiliser
+- **L357 3. history's dates**
+  - L371 every entry's world month is PolicyDates.monthOf(year, month), the game's one formula
+  - L372 no discovery is known at the founding (every world month is after month 1)
+  - L373 every original non-F row is 1900 to 1995 but
+  - L374 every row dated from NEAR_FUTURE on is coded F, and every F row is dated from it
+  - L383 the tables name a month for
+  - L384 E1 is November 1952:
+  - L399 PolicyDates has law levers, each held to the catalogue, and Money has no discovery key (
+  - L401 PL1 (1915) and PL11 (1942) have no lever: each is in its year's January, the year alone
+  - L404 every law entry is a recipe of the Law school: PL1-PL12 and L5 are Policy levers
+- **L406 4. the work**
+  - L415 every entry's work is within 1 of the rule, rounded (workByRule of its size, field and year)
+  - L421 B4, B6 and PB1 are buildings with a recipe's work
+  - L423 M1, M3, M10 and PM2 to PM6 are a drug's work
+  - L425 M9, PE4 and L4 are equipment's work; PE13 a building's; PM1 and M5 a recipe's
+  - L428 the rule's 1950 figures are the study's: a building 400, equipment 400, a recipe 200, a drug 500
+  - L440 in the rule's year the work is the kind's own figure, and a discovery costs more every year
+  - L444 work grows 5.3% a year, and 3.5% in medicine (ten years: x
+- **L449 5. known from**
+  - L451 a year is known from its January: \"1900\" is month 1, \"1907\" is PolicyDates.monthOf(1907, 1)
+  - L454 a code is known from its entry's month: E1 is November 1952
+  - L456 PE14 (the tractor) is known from its entry's month, June 1917
+  - L458 a code the catalogue lacks, a blank and null are never known
+  - L461 worldMonth(code) is never for a code the catalogue lacks, and entry() is null for it, for a blank and for null
+  - L470 buildings.json's since \"
+  - L473 every code buildings.json carries in a \"since\" is a discovery in the catalogue (
+  - L480 entries() is unmodifiable
+  - L491 get() is one catalogue, the same for every thread
+- **L493 6. the reader's refusals, and the fees**
+  - L496 a clean file is read whole and reports nothing
+  - L499 a fixture entry is read as written: engineering, a building's size, 1960 month 6, worldMonth = PolicyDates'
+  - L504 a duplicate code keeps the first entry and reports it
+  - L509 an unknown field is skipped and reported, and the next entry is still read
+  - L513 an unknown size is skipped and reported
+  - L517 an unknown kind is skipped and reported
+  - L521 an entry with no kind is skipped and reported
+  - L524 a month 13 and a month 0 are skipped and reported
+  - L528 a year before the epoch (
+  - L532 a negative work is skipped and reported; a work of 0 is read
+  - L536 a blank code is skipped and reported
+  - L540 a need that is not in the catalogue is reported, and the entry stays
+  - L545 a need dated after its entry is reported, and the entry stays
+  - L549 a need in the entry's own month is no fault and reports nothing
+  - L552 an entry that needs itself is reported and stays
+  - L555 a text that is not JSON gives an empty catalogue and a report
+  - L557 a text with no entries array gives an empty catalogue and a report
+  - L559 an entry that is not an object is skipped and reported, the rest read
+  - L561 an empty catalogue answers like the real one: no entry, never known
+- **L564 the fees the tables carry**
+  - L567 no law entry carries a licence fee (law is not patented, research-design 2.4) but L4's DNA lab, which is equipment, as its table says
+  - L569 E1 carries one and E10 does not; M3 does not (not patented, unverified); B1 does and B5 does not
+  - L572 PM4 carries one \"partly\"; M9's equipment does; E5 does not (est.); PE3 does (est.); PM2 does, University of Toronto, for $1; PE14 does not
+  - L576 the business methods are free: B7 lean production, B8 the online shop, PB2 the self-service grocery, PB3 the supermarket
+  - L579 E21 is an independent historical engineering recipe with no invented prerequisite or measured seed royalty
+- **L619 every code buildings.json carries is the right kind of discovery, and the dated rows are the studies'**
+  - L621 fixture: buildings.json loads
+  - L648 every template whose since is not a year has a code that is a discovery in the catalogue unlocking a building, and the template's year is the entry's (
+  - L650 ...every piece of equipment whose since is a code has one that unlocks equipment (
+  - L651 ...and every recipe whose since is a code has one that is not a building alone (
+  - L652 the templates dated by a code are exactly research-1900.md 1.2's list, 31 of them, and the near future's two (153 by FE2, 154 by FE4), 33 in all, each by the...
+  - L656 the Oxygen Steel Shop is dated 1900 (its Bessemer and open-hearth recipes are its 1900 ways; E1 dates its recipe, not the building)
+  - L658 the Panel Mill is E19 at sourced 1981 and the Wood Pellet Mill E20 at retained 1970 (Q13, R2e)
+  - L663 the power plants PW2 dates by a year after 1900 are dated exactly so (spec-electricity 2.3, Q2): the diesel station 1910, the turbine 1949, the biomass plant...
+  - L679 all fourteen residential rows retain their catalogue form years
+  - L681 every other template is undated or 1900
+  - L690 every discovery that unlocks a building (
+  - L708 fixture: a file of four buildings, a code, a year, none and a ghost code, reads all four
+  - L712 a code is kept as written, its year is the entry's, and it is known from the entry's month (PE4, June 1902) and not the month before
+  - L714 a year is its digits, and is known from its January (the file's \"since\": 1902 and the code's year are the same year, not the same month)
+  - L716 no since is undated: empty text, year 0, known from the first month
+  - L717 a code the catalogue lacks is reported by name, kept as written, year 0, and never known
+  - L721 setSince(int) is setSince(String) of the digits, and 0 or less is undated; setSince(String) takes a code, trims, and blank or null is undated
+- **L730 a piece, a recipe and a building are known from history's month, and asking by the year agrees**
+  - L735 fixture: the Grain Farm, the Oxygen Steel Shop, the Container Terminal, the House, the Pulp Mill, the Electric Arc Furnace, the Scrap Yard and the Bakery are...
+  - L741 fixture: the tractor piece and recipe, the oxygen converter's recipe, kraft, the horses' recipe and the drive are read
+  - L746 the Grain Farm's tractor piece is known from PE14's month, June 1917, and not the month before; its tractor recipe the same
+  - L749 the Oxygen Steel Shop's recipe dated \"E1\" is known from E1's month, November 1952, and not the month before
+  - L751 the Container Terminal (96) is known from E5's month, April 1956, and not before; its year is 1956 and its text \"E5\"
+  - L753 the Electric Arc Furnace (11) is known from PE1's month, December 1900, and not the month before: a building a first-year discovery opens
+  - L755 the Pulp Mill's kraft recipe (\"1907\") is known from January 1907 and not the month before
+  - L764 an undated template (a House, and each of the
+  - L765 a template dated 1900 (the Scrap Yard) is known from the first month too
+  - L780 knownIn(y) is knownAt(PolicyDates.monthOf(y, 1)) for each of these, 1900 to 1960
+  - L781 ...and none of them, dated 1900 or later, is known in 1899, the year before the start (PolicyDates.monthOf clamps 1899 to month 1; Equipment.januaryOf does not)
+  - L782 a year since reads the same way at the boundary: the 1907 recipe is known in 1907 and not in 1906; the tractor in 1918 and not in 1917 (its June is after tha...
+- **L785 the verdict and the choice are made on history's month**
+  - L794 fixture: a gain a thousandth over both lines (the annuity's and the hurdle) earns back the cost and passes the gate
+  - L796 the tractor with figures that pay is NOT_KNOWN the month before PE14's, pricing nothing
+  - L797 ...and PAYS at PE14's month, with one building unfitted
+  - L798 ...while figures a thousandth short of paying are NOT_YET at that month: the rule runs once the piece is known
+  - L799 ...and with no building unfitted it is FITTED before it is known, as it always was
+  - L803 fixture: the Oxygen Steel Shop's recipe piece is the open hearth, which the basic-oxygen recipe does not need, and the open-hearth recipe does
+  - L805 the basic-oxygen recipe cannot be run by the part without the open hearth the month before E1's, and can at it
+  - L807 ...and the later oxygen process can supersede the old furnace from E1, while open hearth is available from the first month
+  - L810 the Grain Farm's tractor recipe is the fitted part's, from PE14's month and not before, and the horses' recipe is the unfitted part's throughout
+- **L838 10. buildings are candidates and orders only once known in a 1900 city**
+  - L856 fixture: the actual catalogue contains unknown buildings in January 1900
+  - L857 every sector's candidate list leaves out every unknown building
+  - L858 every category's candidate list leaves out every unknown building
+  - L859 every dated building joins its sector's candidates on its date, never the month before
+  - L864 the city's Build categories also contain only known candidates
+  - L886 fixture: with feed, staff, ground and money the spread planner really chooses the unknown cracker
+  - L889 the same paying cracker cannot be chosen from the 1900 city's candidates
+  - L893 on its date the spread planner chooses that paying cracker
+  - L896 a 1900 refinery's appraisals and their packages contain no future conversion unit
+  - L899 a local discovery does not make the cracker a candidate before the discovery's month
+  - L901 a local discovery makes the cracker a candidate before history's date
+  - L905 fixture: enough container trade pays back the actual Container Terminal
+  - L908 the berth planner never chooses that unknown terminal in 1900
+  - L911 on its date the berth planner chooses that paying terminal
+  - L921 a directly placed unknown order is refused before a site, cash or ground changes
+  - L923 the instant-build route refuses it too
+  - L924 a funded private order also refuses it before charging its payer
+  - L926 the run's preflight refuses an unknown order too
+  - L929 on its date the direct order succeeds and puts the building on site
+  - L931 on its date the private order also succeeds and charges its payer
+  - L944 fixture: the city has a power load and no generation to cover it
+  - L949 fixture: the city's power shortage actually selects a Wind Farm when known
+  - L952 the city's works never choose the same unknown Wind Farm in 1900
+  - L966 a city founded the default way keeps every sector candidate, including future buildings, but the near future's (
+  - L968 a default city's direct order for the December 1900 arc furnace succeeds in January
+- **L975 11. a row is projected exactly when its date is after HISTORY_ENDS, and its date words say so**
+  - L992 every entry is projected exactly when its world month is after HISTORY_ENDS (
+  - L993 every projected entry has a window of the form YYYY-YYYY whose years contain the entry's year
+  - L994 no history entry has a window
+  - L995 FE4 is projected with the window 2027-2030, FE8 with 2030-2036 and FE10 with 2031-2037; FE1 and FE2 are history (May 2025 and November 2025, before
+  - L999 a history entry's dateWords() is its world column and its mark is empty
+  - L1000 a projected entry's mark is \"projected, \" and its window, and its dateWords() is its world column then the mark, naming projected and the window
+  - L1001 FE4's date words as the screens print them:
+  - L1006 mark() is \"projected\" for a projected row with a blank window, \"projected, 2029-2031\" with one, and \"\" for a history row
+  - L1009 ResearchView.marked() puts the mark in brackets after a projected row's words and leaves a history row's and no entry's alone
+  - L1027 nearFuture(code) and isNearFuture() are true exactly for the entries with worldMonth() >= NEAR_FUTURE (
+  - L1029 every near-future code starts with F and every F code is near-future
+  - L1030 nearFuture() is false for a blank, null, a year, and a code the catalogue lacks
+  - L1033 ...and for a history row's code: E1, PE1, PL12 and L5
+  - L1035 FE1 and FE2 are near-future history (dated after NEAR_FUTURE, not after HISTORY_ENDS) and FE4, FE8 and FE10 near-future and projected
+  - L1038 the Research screens' count of what a city founded the default way never knows is the near future's rows (
+- **L1045 13. a city founded the default way never knows a near-future building; one founded the 1900 way knows it from its date**
+  - L1053 fixture: the three templates are there, the sulphide plant dated by FE2 and the steel works by FE4, the oxide plant by neither
+  - L1058 a default city set past FE4's month does not know the Sulphide Leach & SX-EW Plant or the Hydrogen Steel Works
+  - L1060 ...and knows the oxide Leach & SX-EW Plant, which it always did
+  - L1061 ...neither near-future building is a candidate of its sector there, and the oxide plant is
+  - L1063 ...and a direct order for the Hydrogen Steel Works is refused as not known
+  - L1073 a 1900 city knows the Sulphide Leach & SX-EW Plant from FE2's month (
+  - L1078 ...and the Hydrogen Steel Works from FE4's month (
+  - L1079 ...where its sector's candidates agree: the steel works is one at FE4's month and not the month before
+- **L1085 14. the three dates: today's rule gives history's months, RW1's moves them, parents first**
+  - L1100 control (HISTORY): every packaged entry opens each field's lag before its worldMonth and arrives on its worldMonth, unshifted
+  - L1116 RW1: every packaged entry opens RW1_EARLY_MONTHS (
+  - L1124 no packaged entry is dated at or before FOUNDING_MONTH (
+  - L1130 packaged entries dated at or before FOUNDING_MONTH (
+  - L1151 parents first on the packaged catalogue:
+  - L1160 a misdated row where B needs A and is dated before A is reported as \"which history dates later\" and both entries stay
+  - L1164 arrivalsOf(HISTORY) on the misdated catalogue moves B to A's month (
+  - L1168 arrivalsOf(RW1) on the misdated catalogue gives both A and B A's month plus RW1_WAIT_MONTHS (
+  - L1181 four codes arriving in one month (file order B, X, A, Y; B needs A) are announced A, B, X, Y under HISTORY and RW1: the parent before
+  - L1184 ...and one the city found is not announced (A found: B, X, Y)
+  - L1195 file order B (1961, needs A), X (1960), A (1960): B arrives a year after A, and the 1960 tie is announced X, A under HISTORY and RW1,
+  - L1204 ...and a found code still orders the month: D needs F needs G, all of one month in that order, F found: G, then D
+  - L1215 a loop of needs (LA needs LB, LB needs LA, same month) is reported as \"is in a loop of needs\" exactly once
+  - L1217 arrivalsOf under HISTORY and RW1 returns for both entries in a loop and gives each its own ownArrival
+  - L1228 a loop on two dates (MA 1960 needs MB 1950, MB needs MA) arrives together at the later date, under HISTORY (
+  - L1238 a chain listed child first (CC 1940 needs CB 1950 needs CA 1960) arrives whole at its root's month,
+  - L1255 DateRule refuses earlyMonths below FIELD_LAGS (
+  - L1261 HISTORY.earlyMonths(f) matches lagMonths(f) and RW1.earlyMonths(f) is RW1_EARLY_MONTHS (
+  - L1280 on a fresh Research(RW1) every post-founding code's arrivalFrom and knownFrom is worldMonth + RW1_WAIT_MONTHS, and on HISTORY both equal ResearchCatalog.know...
+  - L1283 a year (\"1950\") is never moved by RW1 or HISTORY, and a blank or unknown code (\"ZZ999\") stays Integer.MAX_VALUE
 
-## ResearchPreviewCheck.java - 82 labelled assertions
+## ResearchPreviewCheck.java - 94 labelled assertions
 
 > The preview each dial card on Policy > Research shows: what a set of dials would find here over ten years (R3b, slice A: ResearchPreview, and the
 > words and the cache in ResearchView; docs/studies/research-design.md 5.4, 6.2, 9).
@@ -44534,100 +44625,113 @@ _(no printed sections or labelled assertions found)_
 > What this has to prove:
 > ...
 
-- **L243 1. the wages of the study's cities make a post cost what the study's does**
-  - L245 an engineering post costs D$ 18,169.4 a month
-  - L246 a medical post costs D$ 23,775
-  - L247 a business post costs D$ 12,250
-  - L248 a law post costs D$ 16,000
-- **L254 2. the young city, June 1955: 5.4's previews against the study's run of them**
-  - L262 fixture: engineering has six open problems (E5 to E10), medicine two (M4, M5), business and law none (5.4)
-  - L268 as is
-  - L269 as is
-  - L273 engineering grant
-  - L277 medical grant
-  - L278 medical grant
-  - L289 the chase is E10 and E7 (the cheapest the purse pays for and a team could finish before the world), cheapest first
-  - L290 ...its room is the study's 395.13 researchers
-  - L291 ...so the investors want 4 labs in the first month, in the model's own question and in the preview's
-  - L293 ...and no other field wants one (no prize there)
-  - L294 engineering prize
-  - L295 engineering prize
-  - L296 engineering prize expected purse (D$ M)
-  - L297 ...and the purse is the prize times the finds
-- **L308 3. the big city, June 1979: 5.4's table against the study's run of it**
-  - L315 fixture: engineering has one open problem (E17, rail), medicine two (M9, M10), business one (B6) and law one (L3) (5.4)
-  - L318 fixture: the four study finds and founding knowledge of E19/E20 are restored, and nothing else of the piles is
-  - L324 as is
-  - L325 as is
-  - L326 as is
-  - L327 as is
-  - L328 as is
-  - L332 medicine +63, business to room
-  - L333 medicine +63, business to room
-  - L334 medicine +63, business to room
-  - L338 law grant
-  - L342 engineering cut
-  - L343 engineering cut
-  - L354 the chase is M9 alone (keyhole surgery)
-  - L355 ...its room is the study's 362.7 researchers
-  - L356 ...so the investors want 4 labs in the first month, in the model's own question and in the preview's
-  - L358 medical prize
-  - L359 medical prize expected purse (D$ M)
-- **L449 3b. the preview and the study's model written again (research_model.py forward(), no prize), many draws of each**
-- **L530 4. the step: the preview's path and Research.month(), over the same sizes**
-  - L532 young city, researchers in every field, no prize
-  - L533 young city, the same with an engineering prize and a medical one
-  - L534 young city as is with the engineering prize (the labs do the finding)
-  - L535 big city, researchers four times as is, no prize
-  - L536 big city, as is, with a medical prize and an engineering one
-  - L537 big city, a prize in every field and half the researchers
-- **L544 5. a size is drawn above the pile on it, from the same distribution as plain redrawing**
-  - L556 every size drawn is above its pile, from a pile of nothing to twelve times the work
-  - L567 with no pile the mean size is the typical work (the draw has mean 1)
-- **L594 6. the same inputs give the same answer, another seed another, and ResearchView does not run it twice**
-  - L602 the same inputs and seed give exactly the same finds, errors, chances and purses
-  - L604 another seed gives other draws (the medical finds differ)
-  - L610 the first read runs the preview once
-  - L612 the same month and inputs again return the very same Result without running
-  - L614 ...a copy of the research in the same state is the same inputs
-  - L616 a new month runs again
-  - L618 a researcher more runs again
-  - L620 a prize runs again
-  - L624 a change of wage runs again
-  - L630 a pile that moved runs again
-  - L632 another seed runs again
-  - L633 ...and the first inputs are still kept: no run
-  - L638 a small cache: after forty others the first is run again
-  - L639 ...and the last of them is still kept
-- **L645 7. the answer: purse = prize x finds, a chance is a share, the fields add up, nothing to find gives nothing**
-  - L658 a chance is between 0 and 1 and never above the expected finds (a find is a whole one)
-  - L659 the purse of a field is its prize times its finds, and of the city the sum
-  - L660 the fields' finds add to the city's
-  - L661 the draws are the draws asked for
-  - L665 a city that has every discovery to its name (month 5000) has nothing to find and nothing to ask of the investors
-  - L668 no researchers and no prize find nothing in ten years
-  - L670 researchers that are not a number, below nothing or not finite count as none (as Research.month() reads them)
-  - L672 no wages, no cost of a post, no chase: the prize brings no lab (as Research.month() with none)
-  - L674 labs nobody works in still are wanted, and do no work
-  - L680 the labs wanted in the first month are what Research.labsWanted() answers for the month, field by field
-- **L686 8. the words: a chance below one expected find, a count above**
-  - L687 a chance when both expected counts are under 1
-  - L688 the larger of the two decides: one at 1 makes it a count, whichever side it is on
-  - L690 ...and just under 1 on both sides is still a chance
-  - L691 a chance of exactly nothing is \"none\", NaN too
-  - L692 a chance above nothing that rounds to 0% is \"under 1%\", up to 0.4999%
-  - L695 ...and one that rounds to 1% is \"1%\", from 0.5%
-  - L696 a chance is a whole percent: 25.4% is \"25%\", 25.5% \"26%\"
-  - L697 a certain chance is \"100%\"
-  - L698 a count of exactly nothing is \"none\", NaN too
-  - L699 a count above nothing that shows as 0.00 is \"under 0.01\", up to 0.00499
-  - L701 ...and one that rounds to 0.01 is \"0.01\", from 0.005
-  - L702 a count is to two places: 1.102 is \"1.10\", 1.053 \"1.05\", 2.739 \"2.74\", 1 \"1.00\"
-  - L705 the count is used whatever the chance when the card says so (a count of 0.6 is \"0.60\", not a percent)
-- **L711 9. what 400 draws take**
-  - L729 the preview of 400 draws is made, as is and with a prize, in well under a second (timing is printed, not judged)
+- **L248 1. the wages of the study's cities make a post cost what the study's does**
+  - L250 an engineering post costs D$ 18,169.4 a month
+  - L251 a medical post costs D$ 23,775
+  - L252 a business post costs D$ 12,250
+  - L253 a law post costs D$ 16,000
+- **L259 2. the young city, June 1955: 5.4's previews against the study's run of them**
+  - L267 fixture: engineering has six open problems (E5 to E10), medicine two (M4, M5), business and law none (5.4)
+  - L273 as is
+  - L274 as is
+  - L278 engineering grant
+  - L282 medical grant
+  - L283 medical grant
+  - L294 the chase is E10 and E7 (the cheapest the purse pays for and a team could finish before the world), cheapest first
+  - L295 ...its room is the study's 395.13 researchers
+  - L296 ...so the investors want 4 labs in the first month, in the model's own question and in the preview's
+  - L298 ...and no other field wants one (no prize there)
+  - L299 engineering prize
+  - L300 engineering prize
+  - L301 engineering prize expected purse (D$ M)
+  - L302 ...and the purse is the prize times the finds
+- **L313 3. the big city, June 1979: 5.4's table against the study's run of it**
+  - L320 fixture: engineering has one open problem (E17, rail), medicine two (M9, M10), business one (B6) and law one (L3) (5.4)
+  - L323 fixture: the four study finds and founding knowledge of E19/E20 are restored, and nothing else of the piles is
+  - L329 as is
+  - L330 as is
+  - L331 as is
+  - L332 as is
+  - L333 as is
+  - L337 medicine +63, business to room
+  - L338 medicine +63, business to room
+  - L339 medicine +63, business to room
+  - L343 law grant
+  - L347 engineering cut
+  - L348 engineering cut
+  - L359 the chase is M9 alone (keyhole surgery)
+  - L360 ...its room is the study's 362.7 researchers
+  - L361 ...so the investors want 4 labs in the first month, in the model's own question and in the preview's
+  - L363 medical prize
+  - L364 medical prize expected purse (D$ M)
+- **L454 3b. the preview and the study's model written again (research_model.py forward(), no prize), many draws of each**
+- **L535 4. the step: the preview's path and Research.month(), over the same sizes**
+  - L537 young city, researchers in every field, no prize
+  - L538 young city, the same with an engineering prize and a medical one
+  - L539 young city as is with the engineering prize (the labs do the finding)
+  - L540 big city, researchers four times as is, no prize
+  - L541 big city, as is, with a medical prize and an engineering one
+  - L542 big city, a prize in every field and half the researchers
+- **L549 5. a size is drawn above the pile on it, from the same distribution as plain redrawing**
+  - L561 every size drawn is above its pile, from a pile of nothing to twelve times the work
+  - L572 with no pile the mean size is the typical work (the draw has mean 1)
+- **L599 6. the same inputs give the same answer, another seed another, and ResearchView does not run it twice**
+  - L607 the same inputs and seed give exactly the same finds, errors, chances and purses
+  - L609 another seed gives other draws (the medical finds differ)
+  - L615 the first read runs the preview once
+  - L617 the same month and inputs again return the very same Result without running
+  - L619 ...a copy of the research in the same state is the same inputs
+  - L621 a new month runs again
+  - L623 a researcher more runs again
+  - L625 a prize runs again
+  - L629 a change of wage runs again
+  - L635 a pile that moved runs again
+  - L637 another seed runs again
+  - L638 ...and the first inputs are still kept: no run
+  - L643 a small cache: after forty others the first is run again
+  - L644 ...and the last of them is still kept
+- **L650 7. the answer: purse = prize x finds, a chance is a share, the fields add up, nothing to find gives nothing**
+  - L663 a chance is between 0 and 1 and never above the expected finds (a find is a whole one)
+  - L664 the purse of a field is its prize times its finds, and of the city the sum
+  - L665 the fields' finds add to the city's
+  - L666 the draws are the draws asked for
+  - L670 a city that has every discovery to its name (month 5000) has nothing to find and nothing to ask of the investors
+  - L673 no researchers and no prize find nothing in ten years
+  - L675 researchers that are not a number, below nothing or not finite count as none (as Research.month() reads them)
+  - L677 no wages, no cost of a post, no chase: the prize brings no lab (as Research.month() with none)
+  - L679 labs nobody works in still are wanted, and do no work
+  - L685 the labs wanted in the first month are what Research.labsWanted() answers for the month, field by field
+- **L691 8. the words: a chance below one expected find, a count above**
+  - L692 a chance when both expected counts are under 1
+  - L693 the larger of the two decides: one at 1 makes it a count, whichever side it is on
+  - L695 ...and just under 1 on both sides is still a chance
+  - L696 a chance of exactly nothing is \"none\", NaN too
+  - L697 a chance above nothing that rounds to 0% is \"under 1%\", up to 0.4999%
+  - L700 ...and one that rounds to 1% is \"1%\", from 0.5%
+  - L701 a chance is a whole percent: 25.4% is \"25%\", 25.5% \"26%\"
+  - L702 a certain chance is \"100%\"
+  - L703 a count of exactly nothing is \"none\", NaN too
+  - L704 a count above nothing that shows as 0.00 is \"under 0.01\", up to 0.00499
+  - L706 ...and one that rounds to 0.01 is \"0.01\", from 0.005
+  - L707 a count is to two places: 1.102 is \"1.10\", 1.053 \"1.05\", 2.739 \"2.74\", 1 \"1.00\"
+  - L710 the count is used whatever the chance when the card says so (a count of 0.6 is \"0.60\", not a percent)
+- **L716 9. what 400 draws take**
+  - L734 the preview of 400 draws is made, as is and with a prize, in well under a second (timing is printed, not judged)
+- **L835 10. the preview plays the city's dates: RW1's rule, today's as the control**
+  - L842 fixture: PE14 has world month
+  - L858 fixture: at month
+  - L861 RW1 inside [W, A) with engineering and medical prizes and labs
+  - L862 RW1 at founding month before any post-founding world date, with prizes and labs
+  - L863 RW1 at month founding + RW1_EARLY_MONTHS (before PE14's world month), with prizes and labs
+  - L864 control: HISTORY at the same mid-window month with prizes and labs
+  - L891 under RW1, plan.entries() matches the unknown codes with openFrom(e) <= month + YEARS*12 across five months and excludes a code found here
+  - L893 control on HISTORY: plan.entries() matches HISTORY's unknown codes with openFrom(e) <= month + YEARS*12 across the same five months, and differs from RW1 at ...
+  - L904 with PE14 unfound at month
+  - L906 ...and at RW1 arrival month
+  - L930 the view's preview cache at month
+  - L932 ...and RW1 read first: the same
 
-## ResearchViewCheck.java - 219 labelled assertions
+## ResearchViewCheck.java - 240 labelled assertions
 
 > What the research screens read (R5, slice A: ResearchView, three series in HistorySave, ChartModel.flags(log, more), Recipes.chosen()).
 > 
@@ -44643,245 +44747,267 @@ _(no printed sections or labelled assertions found)_
 >   1. A CITY FOUNDED THE DEFAULT WAY. The timeline, the equipment, the recipes in use, the new templates and the flags are all empty, every origin is null
 > ...
 
-- **L235 1. a city founded the default way: nothing new on any read, and the history has none of the series**
-  - L238 fixture: founded the default way, and the village stands: a Bakery carrying a piece, a Mixed Farm with a choice of recipes
-  - L241 the timeline is empty
-  - L242 ...the equipment (whole city and a sector) and the recipes in use are empty though the stacks stand
-  - L244 ...no flag, no new template, and the share of the equipment fitted is not a number
-  - L251 ...every template's origin is null and none is new
-  - L253 ...and it knew every discovery but the near future's at its founding (R6b's call 1): knownAtFounding() is the entries dated before NEAR_FUTURE,
-  - L256 ...and the Research screen gives that count, its cutoff date and the unavailable discoveries:
-  - L265 with a find in its research (PE1 in month
-  - L267 ...and read as the city it is, still nothing: no discovery, no origin, not new, no flag
-  - L282 its history has none of the
-- **L303 2. a city founded the 1900 way, at its founding: no discovery yet, and FIRST_MONTH is where the line is**
-  - L307 fixture: founded the 1900 way, in the founding month
-  - L308 the timeline is empty
-  - L309 knownAtFounding() counts exactly the entries history dates at FIRST_MONTH or before (
-  - L314 fixture: the harness's catalogue has three entries in months 1, 2 and 3
-  - L318 an entry history dates AT FIRST_MONTH was known at the founding: counted by knownAtFounding(), never on the timeline
-  - L321 ...the entry of the month AFTER it is a discovery, from abroad, when the clock gets there and not before
-  - L328 a find AT FIRST_MONTH is known at the founding too: PE3 found in month
-  - L333 ...found the month after, it is one: HERE in month
-  - L340 its equipment stands:
-- **L358 3. the timeline: found here at the month found, from abroad on history's date, none after now, in order**
-  - L365 fixture: the finds are before history's date, but PE2's is after it (found in month 20, history's month
-  - L368 a find here is HERE at the month it was found, and years ahead by (worldMonth - found) / 12
-  - L371 ...a find the month after FIRST_MONTH counts (PL5 in month
-  - L373 ...a find after history's date is the world's: PE2 is ABROAD at history's month
-  - L394 every other entry history dates after FIRST_MONTH and by month
-  - L396 ...the one found at the founding month (PE3) is counted as known at the founding instead:
-  - L406 none is after the city's month, and they are ordered by month and, inside a month, by the catalogue's order
-  - L409 fixture: some two share a month, so the tie-break was caused
-  - L413 at an earlier month the timeline is the shorter run of the same: month 100 has
-  - L428 byField() partitions the timeline: every discovery in its field's list (
-  - L431 ...and an empty timeline still has all four fields, each with an empty list
-- **L437 4. cumulative(): monotone, ending at the counts, the first entry the first month and all before it, the length rule**
-  - L443 over months 1 to
-  - L444 ...the last entries are the counts:
-  - L450 starting at the first discovery's month (
-  - L452 ...starting one month before it, entry 0 does not and entry 1 does
-  - L459 starting after some, entry 0 holds every discovery of that month and before it (
-  - L463 a window that ends early leaves the later ones out: months 1 to 100 total
-  - L465 one month is one entry
-  - L467 a window that ends before it starts is empty, two empty arrays
-  - L469 an empty timeline counts nothing in any month
-- **L475 5. the flags: one a discovery in the words of its source, never in the decision log, and one flag a month with the decisions**
-  - L487 one entry for each of the
-  - L490 the finds here say \"Found here: ... 0.8 years before the world\" (nine months is 0.75: one decimal, and always \"years\"); the world's say \"From abroad: ...\"
-  - L495 none of them is in the decision log: a discovery is not a decision
-  - L509 the decisions and the discoveries make one flag a month, oldest month first: months 2, 3, 4, 6 and 9
-  - L511 ...a decision and a discovery of month 3 are ONE flag of four, the month's decisions first in the log's order, then the discoveries in theirs
-  - L513 ...other months are kept apart: 2 and 4 only a discovery, 6 only a decision, 9 the decision first and then the discovery
-  - L520 no discoveries (null, or empty) reads as the log's own flags
-  - L522 no log (null) reads as the discoveries alone, one flag a month, and nothing at all as no flag
-  - L530 a flag's entries are read-only, as the log's flags' are
-- **L542 6. the equipment and private fitting verdicts before and after a piece becomes known**
-  - L545 the town's equipment has rows
-  - L560 every row is a stack that stands, with fitted + unfitted = buildings, unfitted the stack's count (at most its buildings) and on site what the fittings hold
-  - L562 ...its private fitting verdict is EquipmentFit.verdict() on that stack and piece, and every piece is known at the city's month
-  - L563 ...in the templates' order
-  - L569 the share fitted is the rows' fitted buildings over their buildings (
-  - L574 a piece not known at the month is not shown: the farms' tractor (
-  - L578 ...the Bakery's electric drive (known from a year) is, with no discovery behind it
-  - L593 ...found here (PE14 in month
-  - L596 ...a sector with no stack, or no sector at all, has none
-  - L616 fixture: a second research town builds a known Fabrication Shop, a
-  - L628 the sector filter keeps only its sector's templates (
-  - L637 a fitting on site is counted on its row: one Bakery drive being fitted
-- **L644 7. the recipes in use: non-default, known, and running as Recipes.chosen() and the parts' sizes say**
-  - L657 the town has recipes in use:
-  - L658 ...each listed recipe is not its template's default and is known at the city's month
-  - L659 ...running is the buildings of the parts that chose it (Recipes.chosen()): the fitted part is the stack less its unfitted count of the recipe piece, the unfi...
-  - L665 fixture: the Mixed Farm's choice is kept - the tractor (its default, not known yet) for the fitted part, the horses for the unfitted - and its recipe piece i...
-  - L667 the horses run on every farm of the stack: each lacks its tractor, so the unfitted part is the whole stack (
-  - L674 with one farm of
-  - L687 a template with no recipe piece is all one part: the Pulp Mill (
-  - L690 ...a way known and not chosen is listed with nothing running
-  - L696 a template with a choice of recipes and no stack lists nothing: the Iron Mine has
-  - L703 a listed recipe carries the discovery of its code where that is on the timeline, and none where it is a year (no shipped non-default recipe is dated by a cod...
-- **L709 8. origin and the NEW mark: found here or from abroad, a year is its January, new for NEW_MONTHS - 1 months and not at NEW_MONTHS**
-  - L714 fixture: the furnace is opened by PE1, found here in month
-  - L717 a template opened by a code found here is HERE at the month found, with the entry and the years ahead of the world
-  - L719 ...and NEW,
-  - L724 one month older, at NEW_MONTHS, it is not new - and it still has its origin: HERE in month
-  - L729 found by no one, the world's month is the origin: ABROAD at history's month
-  - L737 newTemplates() is every template that isNew(), in the templates' order (
-  - L741 a template known at the founding has no origin: an undated Gravel Road, and a Quarry dated 1900, the founding's January
-  - L744 ...nor one not known yet: the Large Cement Plant (PE4, history's month
-  - L751 a code history has not reached is not an origin yet, and is on the month it does: T2 in month
-  - L755 ...a code history dates AT FIRST_MONTH (T1) was known at the founding: no origin in any month
-  - L757 a code the catalogue lacks is never known, so never an origin
-  - L759 an undated row has none either
-  - L766 a numeric since1980 specimen is ABROAD at its January: none in month
-  - L769 ...and new for NEW_MONTHS - 1 months after it and not at NEW_MONTHS
-  - L772 a year of the founding's January (1900) is known at the founding: none
-  - L777 the four labs are labs, and a school (the University), a house and nothing at all are not
-- **L810 9. the series: the researchers, the spend and the share fitted, every month as the model says, through a save, the year book and a reform**
-  - L854 fixture:
-  - L865 each field's researchers are recorded every month, the same length as the axis (
-  - L868 ...the lab's are in them: in the month the lab first worked, engineering's
-  - L873 researchSpend is every month's own figure, the month's research bill and prize paid, in each of the
-  - L874 ...in the find's month it is the bill and the prize together,
-  - L879 equipmentFitted is the share of the equipment fitted, between 0 and 1, in each month, as the stacks say (the last
-  - L886 a load restores the history whole: the three kinds of series, the same length and the same figures
-  - L889 ...and a month recorded on it follows: every series is still the axis' length
-  - L895 the year book rules each: the researchers are levels, the spend a flow, the share fitted a rate, each with a note, and nothing in the history is left without...
-  - L907 a reform of the money halves the spend and leaves the researchers and the share fitted alone
-  - L945 fixture: no equipment stands, so the share fitted is not a number
-  - L950 two months with nothing to count: the share fitted has not begun (no series), while the researchers and the spend have, month for month
-  - L961 a bakery built, it begins at the first month with equipment: NaN (not counting) in the
-  - L967 a cut at a month before the series began leaves no such series (not an empty one), the others kept; a cut at the end keeps it whole
-  - L975 through a save it comes back as it began: the same months blank, the same figures
-  - L983 every bakery pulled down, the month after records 0 on the series that has begun (a gap cannot be kept: the series lines up with the axis' end)
-- **L991 10. researchTown(): each of its guarantees**
-  - L993 founded the 1900 way, in month
-  - L997 (a) a discovery found HERE and at least two from ABROAD are on the timeline:
-  - L999 ...the find is PE1 at month 3, the world's are PE2 (month 6) and PE3 (month 13), in that order of months
-  - L1011 (b) a stack stands with a known piece some of its buildings lack, and its sector's equipment lists it with a verdict that is not FITTED:
-  - L1022 (c) a template is NEW, its origin within NEW_MONTHS of the month:
-  - L1031 (d) a recipe is in use on a template with a recipe piece (the farms' horses) and on one with none (the Pulp Mill's):
-- **L1082 11. the Overview: each field's row is the model's own reads, and the words say them**
-  - L1085 fixture: a 1900 city with schools and grants that bought posts in engineering, medicine and business, none in law, and the posts struck at a fill
-  - L1090 a row for each field, in the enum's order
-  - L1116 each field's researchers, lab researchers, idle (the city's and the labs'), problems in reach, what they touch, and finds here and from abroad are the model'...
-  - L1118 fixture: some field has problems in reach and some has none, so \"nothing in reach\" and \"N in reach\" are both on the page
-  - L1119 the page's totals: found here and from abroad are the timeline's, and the rows add up
-  - L1129 the researchers of all the fields are the model's (the city's and the labs')
-  - L1130 ...and the idle among them
-  - L1131 ...the researchers at work are above nothing (the faculty and the filled posts)
-  - L1132 the money a month: the research bill is the economy's
-  - L1133 ...and is above nothing, the grants having bought posts the labour market filled
-  - L1134 ...the prizes paid the labs are Game.getPrizePaid() (none: no prize is set)
-  - L1136 researchers to each 1,000 at work: the researchers over the jobs filled, times 1,000 (
-  - L1138 ...and none where nobody works, whatever the researchers
-  - L1142 engineering is hosted by an Institute of Technology, two Universities and the founding faculty (EDU2): \"
-  - L1146 medicine by a Medical School, the Universities and the founding faculty, business and law, which a 1900 founding has no faculty in, by the Universities alone
-  - L1154 ...the engineering count is every standing school the model's staffByField() gives it a share of:
-  - L1158 \"nothing in reach\" for none, \"1 in reach: rail\" for one, \"2 in reach: a; b\" for two, the count alone where the texts are blank
-  - L1162 the schools' words: none is \"no school\", one is singular, many plural (\"Universities\", \"Institutes of Technology\", \"Law Schools\")
-- **L1173 12. the Funding card: grant, prize, posts, room, researchers, bill, unspent grant, labs and the least prize that brings one, at the grant...**
-  - L1199 each field's card is the model's: grant, prize, posts struck and the grant's own (no pot here), room, post cost, the grant that fills the room, researchers
-  - L1201 the cards' bills add to the economy's research bill: the whole month's bill is the posts'
-  - L1202 some of a grant is unspent: a grant of half a post over its whole posts leaves most of that half unspent, never more than the grant
-  - L1205 law has no grant and the card says so: no posts, nothing unspent, and the room its Universities give it
-  - L1215 a field whose pot bought posts beyond the grant says so: the posts are the grant's and the pot's, the potPosts the difference, and the unspent grant is the g...
-  - L1243 the least prize that brings a lab to a field: at it the field's chase has a problem, a unit under it none, and none where no open problem could be finished b...
-  - L1245 fixture: some field has such a prize and some has none (
-  - L1246 no wages, no cost of a post, no threshold
-  - L1269 a staged grant buys the posts Research.posts() says within the room (none for none, the room's whole posts for a grant past it), gives the faculty and the fi...
-  - L1274 fixture: the catalogue has a Research Lab for medicine
-  - L1278 a lab built is a lab standing in its field's card, and only there:
-- **L1300 13. the preview through the game: the model's researchers, ResearchPreview's draws, cached, and a staged dial equal to the one in force i...**
-  - L1305 the first read of the preview runs it once
-  - L1306 the as-is preview is ResearchPreview's over the researchers the model has now and the prizes set, from ResearchPreview.DRAWS draws of ResearchPreview.SEED
-  - L1308 ...and finds something to say: the small problems of a young century are found in a good share of its draws (
-  - L1310 read again with nothing staged, or a null stage: the very same Result, no run
-  - L1320 a staged grant runs the preview once, with that field's researchers the faculty and the filled posts it buys (
-  - L1322 ...and the as-is is still kept: no run
-  - L1323 ...and the same stage read again is kept too
-  - L1327 a staged grant of nothing leaves the faculty alone to research (
-  - L1330 more researchers in a field find no less in it, fewer no more, from the same draws, and the three differ
-  - L1336 a staged grant equal to the grant in force is the as-is answer itself, kept, with no run
-  - L1343 a staged prize is the field's prize in the model's question, and runs once more
-  - L1345 ...and a prize pays: the field's purse is the prize times its finds
-  - L1351 a new month runs the preview again
-- **L1357 14. R5's gate review: the found-here and abroad counts laid on History's months, what is still to come, the bars' shares**
-  - L1362 fixture: the history has an axis of at least two months and the timeline has finds both ways
-  - L1374 the counts laid on History's months are, at each month of its axis, the discoveries at or before it, here and from abroad (
-  - L1375 ...and the last of them is the timeline's counts
-  - L1377 an axis with gaps is read at each of its own months: 3, 5, 6 and 40 (PE1 found in 3, PE2 abroad in 6, PE3 abroad in 13)
-  - L1381 an empty axis is empty, one month is one entry, and an axis that runs backwards is not a number throughout
-  - L1387 what is still to come is the catalogue's entries the city does not yet know (
-  - L1389 ...and the pure core subtracts and never goes below none
-  - L1405 the equipment bars' share is the fitted buildings over the buildings, 0 to 1, for each of the
-  - L1407 ...and a stack of no buildings has the share 0 on either bar, and a whole one 1
-- **L1416 15. a city founded the default way: nothing in reach, nothing to find, no lab to come, though the catalogue's dates say otherwise of the ...**
-  - L1426 fixture: founded the default way, with a University and a grant that bought posts; the catalogue, read by the date, would have problems open in engineering
-  - L1434 the Overview has nothing in reach, nothing found and nothing from abroad, and every researcher idle (the posts are jobs and the faculty is there, with nothin...
-  - L1436 ...and the Funding cards have no lab threshold
-  - L1438 ...the posts a grant buys are still the model's (the grant is paid and the posts are jobs)
-  - L1440 the preview has nothing to find, as is and staged
-  - L1442 what is still to come is none, the city having known all but the near future's at its founding and never coming to know those (R6b)
-- **L1452 16. the figures across the top and the dials' ranges: the sums, the words, the posts the room holds, and a range that reaches past what i...**
-  - L1460 the researchers at work are everyone less the idle, field by field
-  - L1461 ...and no more than all of them, and above nothing in the town
-  - L1462 the problems in reach are the fields' added (
-  - L1470 in reach by field: \"engineering 6 · medicine 2 · business and law none\" for two with some
-  - L1479 ...\"law none\" for one with none, no \"none\" for all with some, \"nothing in reach in any field\" for none
-  - L1483 ...and the town's own: it names the fields with something in reach with their counts
-  - L1492 the room in whole posts is the room floored, field by field
-  - L1497 ...58.7 is 58 whole posts (Research.posts() floors, so a grant that fills the room buys 58), none is none, and what is not a number is none
-  - L1512 the grant dial runs from nothing in round steps (1, 2 or 5 times a power of ten, not above a post's cost and over two fifths of it), a whole number of them, ...
-  - L1516 ...a grant in force beyond what the room asks for is still on the dial (2,500 posts), 20% past the room otherwise (100 posts: 120), and a post with no cost i...
-  - L1520 niceFloor: the greatest of 1, 2 and 5 times a power of ten not above the figure; a step stays put while the cost walks (0.5158 and 0.53 are both 0.5; 0.99 is...
-  - L1525 ...so a month's wages moving a post's cost by a little leave the grant dial's step where it was (
-  - L1529 niceCeil: the least of 1, 2 and 5 times a power of ten not below the figure
-  - L1542 the prize dial runs from nothing to a round number that reaches
-  - L1546 ...a prize in force past it, and a threshold past it, are on the dial
-  - L1548 the researchers in labs are the posts of a lab for each, none for none or fewer
-- **L1555 17. the card: nothing staged is the same figure on both sides; a staged grant and prize are the model's posts, bill, labs and preview**
-  - L1570 nothing staged: every row has the same figure on both sides, the grant and the prize are the ones in force
-  - L1571 ...and the preview's words are one on both sides
-  - L1577 the card's \"now\" is the Funding read and the Overview's: researchers = the faculty and the posts' (
-  - L1580 ...and the preview's figures for the field are the Result's: finds
-  - L1590 a staged grant: the card is moved, the grant shown is the staged one, the prize is not
-  - L1591 ...its posts, researchers and bill are atGrant()'s (
-  - L1594 ...the unspent is what the grant leaves of the posts' pay (the grant less the grant's posts' bill, never below none)
-  - L1596 ...and the preview is the staged Result's, the \"now\" the one in force
-  - L1598 ...and the grant in force staged is no change (nothing is moved by staging what is set)
-  - L1605 a grant past the room buys the room's posts (
-  - L1607 ...and what it leaves unspent is above nothing (the grant over the posts' pay), the card says so
-  - L1608 ...and a card with a hundredth of a dollar unspent says nothing of it
-  - L1613 fixture: engineering has a least prize that brings a lab in this town (
-  - L1618 a staged prize: the card is moved by the prize alone, the labs are the staged preview's first month (
-  - L1621 ...whatever labs it brings are a lab's posts each (
-  - L1624 ...and the card without a prize move keeps the labs the town has (
-  - L1628 a chance under one is a percent and a count from one up: asChance() of the pair, and previewWords() says \"none\", \"under 1%\", \"25%\", \"1.10\"
-- **L1636 18. the schools' research posts: a kind's share of each field's posts by its share of the room, and THE BUDGET with the staged grants' posts**
-  - L1658 the kinds of school together stand up the game's own staff in each field (Game.researchStaff()), and give it their rooms' sum as the field's room
-  - L1659 ...the posts struck, over the kinds that carry them, are the research's own (
-  - L1662 the University hosts all four fields (
-  - L1665 ...the Medical School, with the Universities, carries medicine's posts between them: its share is its room over the field's
-  - L1667 a kind of school that hosts none (a high school, a college), and one of which none stands (a Law school), carries nothing
-  - L1670 the kinds that host research are the University, the Institute of technology and the Medical, Business and Law schools, and no other
-  - L1675 the Overview's schools are the hosting kinds that stand, with how many: the University (2), the Medical School (1) and the Institute of technology (1) - in t...
-  - L1684 THE BUDGET with nothing staged is the books' balance on both sides (
-  - L1689 a staged grant adds its posts' bill to the research bill and takes it off the balance:
-  - L1691 ...a prize moves nothing (it is paid on a find), and two grants together move it by the two bills
-- **L1710 20. a city founded the default way with a University and no grant now: its researchers are the faculty's own, and they survive a save**
-  - L1719 fixture: founded the default way with a University, its grant taken away a month ago, its faculty at research (
-  - L1721 the Overview counts no post where no grant bought one (
-  - L1722 the research has nothing of its own (empty) and still has the month's counts to show
-  - L1725 the city is saved
-  - L1727 ...with its research written for the faculty's counts alone
-  - L1730 loaded without a failure
-  - L1731 the loaded city reads the same counts in every field before it plays a month:
-  - L1734 ...so its Overview (and the hub's card) show the same researchers and idle (
-- **L1741 19. a lab standing: the card counts it and its researchers, and the same lab is on both sides of a card that moves a grant**
-  - L1750 fixture: an Engineering Research Lab stands and its researchers are counted (
-  - L1752 the card counts the lab and its researchers with the field's: researchers
-  - L1758 a grant staged lower moves the field's researchers and not the lab's: the lab is on both sides (
+- **L239 1. a city founded the default way: nothing new on any read, and the history has none of the series**
+  - L242 fixture: founded the default way, and the village stands: a Bakery carrying a piece, a Mixed Farm with a choice of recipes
+  - L245 the timeline is empty
+  - L246 ...the equipment (whole city and a sector) and the recipes in use are empty though the stacks stand
+  - L248 ...no flag, no new template, and the share of the equipment fitted is not a number
+  - L255 ...every template's origin is null and none is new
+  - L257 ...and it knew every discovery but the near future's at its founding (R6b's call 1): knownAtFounding() is the entries dated before NEAR_FUTURE,
+  - L260 ...and the Research screen gives that count, its cutoff date and the unavailable discoveries:
+  - L269 with a find in its research (PE1 in month
+  - L271 ...and read as the city it is, still nothing: no discovery, no origin, not new, no flag
+  - L286 its history has none of the
+- **L307 2. a city founded the 1900 way, at its founding: no discovery yet, and FIRST_MONTH is where the line is**
+  - L311 fixture: founded the 1900 way, in the founding month
+  - L312 the timeline is empty
+  - L313 knownAtFounding() counts exactly the entries history dates at FIRST_MONTH or before (
+  - L318 fixture: the harness's catalogue has three entries in months 1, 2 and 3
+  - L322 an entry history dates AT FIRST_MONTH was known at the founding: counted by knownAtFounding(), never on the timeline
+  - L325 ...the entry of the month AFTER it is a discovery, from abroad, when the clock gets there and not before
+  - L332 a find AT FIRST_MONTH is known at the founding too: PE3 found in month
+  - L337 ...found the month after, it is one: HERE in month
+  - L344 its equipment stands:
+- **L362 3. the timeline: found here at the month found, from abroad on history's date, none after now, in order**
+  - L369 fixture: the finds are before history's date, but PE2's is after it (found in month 20, history's month
+  - L372 a find here is HERE at the month it was found, and years ahead by (worldMonth - found) / 12
+  - L375 ...a find the month after FIRST_MONTH counts (PL5 in month
+  - L377 ...a find after history's date is the world's: PE2 is ABROAD at history's month
+  - L398 every other entry history dates after FIRST_MONTH and by month
+  - L400 ...the one found at the founding month (PE3) is counted as known at the founding instead:
+  - L410 none is after the city's month, and they are ordered by month and, inside a month, by the catalogue's order
+  - L413 fixture: some two share a month, so the tie-break was caused
+  - L417 at an earlier month the timeline is the shorter run of the same: month 100 has
+  - L432 byField() partitions the timeline: every discovery in its field's list (
+  - L435 ...and an empty timeline still has all four fields, each with an empty list
+- **L441 4. cumulative(): monotone, ending at the counts, the first entry the first month and all before it, the length rule**
+  - L447 over months 1 to
+  - L448 ...the last entries are the counts:
+  - L454 starting at the first discovery's month (
+  - L456 ...starting one month before it, entry 0 does not and entry 1 does
+  - L463 starting after some, entry 0 holds every discovery of that month and before it (
+  - L467 a window that ends early leaves the later ones out: months 1 to 100 total
+  - L469 one month is one entry
+  - L471 a window that ends before it starts is empty, two empty arrays
+  - L473 an empty timeline counts nothing in any month
+- **L479 5. the flags: one a discovery in the words of its source, never in the decision log, and one flag a month with the decisions**
+  - L491 one entry for each of the
+  - L494 the finds here say \"Found here: ... 0.8 years before the world\" (nine months is 0.75: one decimal, and always \"years\"); the world's say \"From abroad: ...\"
+  - L499 none of them is in the decision log: a discovery is not a decision
+  - L513 the decisions and the discoveries make one flag a month, oldest month first: months 2, 3, 4, 6 and 9
+  - L515 ...a decision and a discovery of month 3 are ONE flag of four, the month's decisions first in the log's order, then the discoveries in theirs
+  - L517 ...other months are kept apart: 2 and 4 only a discovery, 6 only a decision, 9 the decision first and then the discovery
+  - L524 no discoveries (null, or empty) reads as the log's own flags
+  - L526 no log (null) reads as the discoveries alone, one flag a month, and nothing at all as no flag
+  - L534 a flag's entries are read-only, as the log's flags' are
+- **L546 6. the equipment and private fitting verdicts before and after a piece becomes known**
+  - L549 the town's equipment has rows
+  - L564 every row is a stack that stands, with fitted + unfitted = buildings, unfitted the stack's count (at most its buildings) and on site what the fittings hold
+  - L566 ...its private fitting verdict is EquipmentFit.verdict() on that stack and piece, and every piece is known at the city's month
+  - L567 ...in the templates' order
+  - L573 the share fitted is the rows' fitted buildings over their buildings (
+  - L578 a piece not known at the month is not shown: the farms' tractor (
+  - L582 ...the Bakery's electric drive (known from a year) is, with no discovery behind it
+  - L597 ...found here (PE14 in month
+  - L600 ...a sector with no stack, or no sector at all, has none
+  - L620 fixture: a second research town builds a known Fabrication Shop, a
+  - L632 the sector filter keeps only its sector's templates (
+  - L641 a fitting on site is counted on its row: one Bakery drive being fitted
+- **L648 7. the recipes in use: non-default, known, and running as Recipes.chosen() and the parts' sizes say**
+  - L661 the town has recipes in use:
+  - L662 ...each listed recipe is not its template's default and is known at the city's month
+  - L663 ...running is the buildings of the parts that chose it (Recipes.chosen()): the fitted part is the stack less its unfitted count of the recipe piece, the unfi...
+  - L669 fixture: the Mixed Farm's choice is kept - the tractor (its default, not known yet) for the fitted part, the horses for the unfitted - and its recipe piece i...
+  - L671 the horses run on every farm of the stack: each lacks its tractor, so the unfitted part is the whole stack (
+  - L678 with one farm of
+  - L691 a template with no recipe piece is all one part: the Pulp Mill (
+  - L694 ...a way known and not chosen is listed with nothing running
+  - L700 a template with a choice of recipes and no stack lists nothing: the Iron Mine has
+  - L707 a listed recipe carries the discovery of its code where that is on the timeline, and none where it is a year (no shipped non-default recipe is dated by a cod...
+- **L713 8. origin and the NEW mark: found here or from abroad, a year is its January, new for NEW_MONTHS - 1 months and not at NEW_MONTHS**
+  - L718 fixture: the furnace is opened by PE1, found here in month
+  - L721 a template opened by a code found here is HERE at the month found, with the entry and the years ahead of the world
+  - L723 ...and NEW,
+  - L728 one month older, at NEW_MONTHS, it is not new - and it still has its origin: HERE in month
+  - L733 found by no one, the world's month is the origin: ABROAD at history's month
+  - L741 newTemplates() is every template that isNew(), in the templates' order (
+  - L745 a template known at the founding has no origin: an undated Gravel Road, and a Quarry dated 1900, the founding's January
+  - L748 ...nor one not known yet: the Large Cement Plant (PE4, history's month
+  - L755 a code history has not reached is not an origin yet, and is on the month it does: T2 in month
+  - L759 ...a code history dates AT FIRST_MONTH (T1) was known at the founding: no origin in any month
+  - L761 a code the catalogue lacks is never known, so never an origin
+  - L763 an undated row has none either
+  - L770 a numeric since1980 specimen is ABROAD at its January: none in month
+  - L773 ...and new for NEW_MONTHS - 1 months after it and not at NEW_MONTHS
+  - L776 a year of the founding's January (1900) is known at the founding: none
+  - L781 the four labs are labs, and a school (the University), a house and nothing at all are not
+- **L814 9. the series: the researchers, the spend and the share fitted, every month as the model says, through a save, the year book and a reform**
+  - L858 fixture:
+  - L869 each field's researchers are recorded every month, the same length as the axis (
+  - L872 ...the lab's are in them: in the month the lab first worked, engineering's
+  - L877 researchSpend is every month's own figure, the month's research bill and prize paid, in each of the
+  - L878 ...in the find's month it is the bill and the prize together,
+  - L883 equipmentFitted is the share of the equipment fitted, between 0 and 1, in each month, as the stacks say (the last
+  - L890 a load restores the history whole: the three kinds of series, the same length and the same figures
+  - L893 ...and a month recorded on it follows: every series is still the axis' length
+  - L899 the year book rules each: the researchers are levels, the spend a flow, the share fitted a rate, each with a note, and nothing in the history is left without...
+  - L911 a reform of the money halves the spend and leaves the researchers and the share fitted alone
+  - L949 fixture: no equipment stands, so the share fitted is not a number
+  - L954 two months with nothing to count: the share fitted has not begun (no series), while the researchers and the spend have, month for month
+  - L965 a bakery built, it begins at the first month with equipment: NaN (not counting) in the
+  - L971 a cut at a month before the series began leaves no such series (not an empty one), the others kept; a cut at the end keeps it whole
+  - L979 through a save it comes back as it began: the same months blank, the same figures
+  - L987 every bakery pulled down, the month after records 0 on the series that has begun (a gap cannot be kept: the series lines up with the axis' end)
+- **L995 10. researchTown(): each of its guarantees**
+  - L997 founded the 1900 way, in month
+  - L1001 (a) a discovery found HERE and at least two from ABROAD are on the timeline:
+  - L1003 ...the find is PE1 at month 3, the world's are PE2 (month 6) and PE3 (month 13), in that order of months
+  - L1015 (b) a stack stands with a known piece some of its buildings lack, and its sector's equipment lists it with a verdict that is not FITTED:
+  - L1026 (c) a template is NEW, its origin within NEW_MONTHS of the month:
+  - L1035 (d) a recipe is in use on a template with a recipe piece (the farms' horses) and on one with none (the Pulp Mill's):
+- **L1086 11. the Overview: each field's row is the model's own reads, and the words say them**
+  - L1089 fixture: a 1900 city with schools and grants that bought posts in engineering, medicine and business, none in law, and the posts struck at a fill
+  - L1094 a row for each field, in the enum's order
+  - L1120 each field's researchers, lab researchers, idle (the city's and the labs'), problems in reach, what they touch, and finds here and from abroad are the model'...
+  - L1122 fixture: some field has problems in reach and some has none, so \"nothing in reach\" and \"N in reach\" are both on the page
+  - L1123 the page's totals: found here and from abroad are the timeline's, and the rows add up
+  - L1133 the researchers of all the fields are the model's (the city's and the labs')
+  - L1134 ...and the idle among them
+  - L1135 ...the researchers at work are above nothing (the faculty and the filled posts)
+  - L1136 the money a month: the research bill is the economy's
+  - L1137 ...and is above nothing, the grants having bought posts the labour market filled
+  - L1138 ...the prizes paid the labs are Game.getPrizePaid() (none: no prize is set)
+  - L1140 researchers to each 1,000 at work: the researchers over the jobs filled, times 1,000 (
+  - L1142 ...and none where nobody works, whatever the researchers
+  - L1146 engineering is hosted by an Institute of Technology, two Universities and the founding faculty (EDU2): \"
+  - L1150 medicine by a Medical School, the Universities and the founding faculty, business and law, which a 1900 founding has no faculty in, by the Universities alone
+  - L1158 ...the engineering count is every standing school the model's staffByField() gives it a share of:
+  - L1162 \"nothing in reach\" for none, \"1 in reach: rail\" for one, \"2 in reach: a; b\" for two, the count alone where the texts are blank
+  - L1166 the schools' words: none is \"no school\", one is singular, many plural (\"Universities\", \"Institutes of Technology\", \"Law Schools\")
+- **L1177 12. the Funding card: grant, prize, posts, room, researchers, bill, unspent grant, labs and the least prize that brings one, at the grant...**
+  - L1203 each field's card is the model's: grant, prize, posts struck and the grant's own (no pot here), room, post cost, the grant that fills the room, researchers
+  - L1205 the cards' bills add to the economy's research bill: the whole month's bill is the posts'
+  - L1206 some of a grant is unspent: a grant of half a post over its whole posts leaves most of that half unspent, never more than the grant
+  - L1209 law has no grant and the card says so: no posts, nothing unspent, and the room its Universities give it
+  - L1219 a field whose pot bought posts beyond the grant says so: the posts are the grant's and the pot's, the potPosts the difference, and the unspent grant is the g...
+  - L1247 the least prize that brings a lab to a field: at it the field's chase has a problem, a unit under it none, and none where no open problem could be finished b...
+  - L1249 fixture: some field has such a prize and some has none (
+  - L1250 no wages, no cost of a post, no threshold
+  - L1273 a staged grant buys the posts Research.posts() says within the room (none for none, the room's whole posts for a grant past it), gives the faculty and the fi...
+  - L1278 fixture: the catalogue has a Research Lab for medicine
+  - L1282 a lab built is a lab standing in its field's card, and only there:
+- **L1304 13. the preview through the game: the model's researchers, ResearchPreview's draws, cached, and a staged dial equal to the one in force i...**
+  - L1309 the first read of the preview runs it once
+  - L1310 the as-is preview is ResearchPreview's over the researchers the model has now and the prizes set, from ResearchPreview.DRAWS draws of ResearchPreview.SEED
+  - L1312 ...and finds something to say: the small problems of a young century are found in a good share of its draws (
+  - L1314 read again with nothing staged, or a null stage: the very same Result, no run
+  - L1324 a staged grant runs the preview once, with that field's researchers the faculty and the filled posts it buys (
+  - L1326 ...and the as-is is still kept: no run
+  - L1327 ...and the same stage read again is kept too
+  - L1331 a staged grant of nothing leaves the faculty alone to research (
+  - L1334 more researchers in a field find no less in it, fewer no more, from the same draws, and the three differ
+  - L1340 a staged grant equal to the grant in force is the as-is answer itself, kept, with no run
+  - L1347 a staged prize is the field's prize in the model's question, and runs once more
+  - L1349 ...and a prize pays: the field's purse is the prize times its finds
+  - L1355 a new month runs the preview again
+- **L1361 14. R5's gate review: the found-here and abroad counts laid on History's months, what is still to come, the bars' shares**
+  - L1366 fixture: the history has an axis of at least two months and the timeline has finds both ways
+  - L1378 the counts laid on History's months are, at each month of its axis, the discoveries at or before it, here and from abroad (
+  - L1379 ...and the last of them is the timeline's counts
+  - L1381 an axis with gaps is read at each of its own months: 3, 5, 6 and 40 (PE1 found in 3, PE2 abroad in 6, PE3 abroad in 13)
+  - L1385 an empty axis is empty, one month is one entry, and an axis that runs backwards is not a number throughout
+  - L1391 what is still to come is the catalogue's entries the city does not yet know (
+  - L1393 ...and the pure core subtracts and never goes below none
+  - L1409 the equipment bars' share is the fitted buildings over the buildings, 0 to 1, for each of the
+  - L1411 ...and a stack of no buildings has the share 0 on either bar, and a whole one 1
+- **L1420 15. a city founded the default way: nothing in reach, nothing to find, no lab to come, though the catalogue's dates say otherwise of the ...**
+  - L1430 fixture: founded the default way, with a University and a grant that bought posts; the catalogue, read by the date, would have problems open in engineering
+  - L1438 the Overview has nothing in reach, nothing found and nothing from abroad, and every researcher idle (the posts are jobs and the faculty is there, with nothin...
+  - L1440 ...and the Funding cards have no lab threshold
+  - L1442 ...the posts a grant buys are still the model's (the grant is paid and the posts are jobs)
+  - L1444 the preview has nothing to find, as is and staged
+  - L1446 what is still to come is none, the city having known all but the near future's at its founding and never coming to know those (R6b)
+- **L1456 16. the figures across the top and the dials' ranges: the sums, the words, the posts the room holds, and a range that reaches past what i...**
+  - L1464 the researchers at work are everyone less the idle, field by field
+  - L1465 ...and no more than all of them, and above nothing in the town
+  - L1466 the problems in reach are the fields' added (
+  - L1474 in reach by field: \"engineering 6 · medicine 2 · business and law none\" for two with some
+  - L1483 ...\"law none\" for one with none, no \"none\" for all with some, \"nothing in reach in any field\" for none
+  - L1487 ...and the town's own: it names the fields with something in reach with their counts
+  - L1496 the room in whole posts is the room floored, field by field
+  - L1501 ...58.7 is 58 whole posts (Research.posts() floors, so a grant that fills the room buys 58), none is none, and what is not a number is none
+  - L1516 the grant dial runs from nothing in round steps (1, 2 or 5 times a power of ten, not above a post's cost and over two fifths of it), a whole number of them, ...
+  - L1520 ...a grant in force beyond what the room asks for is still on the dial (2,500 posts), 20% past the room otherwise (100 posts: 120), and a post with no cost i...
+  - L1524 niceFloor: the greatest of 1, 2 and 5 times a power of ten not above the figure; a step stays put while the cost walks (0.5158 and 0.53 are both 0.5; 0.99 is...
+  - L1529 ...so a month's wages moving a post's cost by a little leave the grant dial's step where it was (
+  - L1533 niceCeil: the least of 1, 2 and 5 times a power of ten not below the figure
+  - L1546 the prize dial runs from nothing to a round number that reaches
+  - L1550 ...a prize in force past it, and a threshold past it, are on the dial
+  - L1552 the researchers in labs are the posts of a lab for each, none for none or fewer
+- **L1559 17. the card: nothing staged is the same figure on both sides; a staged grant and prize are the model's posts, bill, labs and preview**
+  - L1574 nothing staged: every row has the same figure on both sides, the grant and the prize are the ones in force
+  - L1575 ...and the preview's words are one on both sides
+  - L1581 the card's \"now\" is the Funding read and the Overview's: researchers = the faculty and the posts' (
+  - L1584 ...and the preview's figures for the field are the Result's: finds
+  - L1594 a staged grant: the card is moved, the grant shown is the staged one, the prize is not
+  - L1595 ...its posts, researchers and bill are atGrant()'s (
+  - L1598 ...the unspent is what the grant leaves of the posts' pay (the grant less the grant's posts' bill, never below none)
+  - L1600 ...and the preview is the staged Result's, the \"now\" the one in force
+  - L1602 ...and the grant in force staged is no change (nothing is moved by staging what is set)
+  - L1609 a grant past the room buys the room's posts (
+  - L1611 ...and what it leaves unspent is above nothing (the grant over the posts' pay), the card says so
+  - L1612 ...and a card with a hundredth of a dollar unspent says nothing of it
+  - L1617 fixture: engineering has a least prize that brings a lab in this town (
+  - L1622 a staged prize: the card is moved by the prize alone, the labs are the staged preview's first month (
+  - L1625 ...whatever labs it brings are a lab's posts each (
+  - L1628 ...and the card without a prize move keeps the labs the town has (
+  - L1632 a chance under one is a percent and a count from one up: asChance() of the pair, and previewWords() says \"none\", \"under 1%\", \"25%\", \"1.10\"
+- **L1640 18. the schools' research posts: a kind's share of each field's posts by its share of the room, and THE BUDGET with the staged grants' posts**
+  - L1662 the kinds of school together stand up the game's own staff in each field (Game.researchStaff()), and give it their rooms' sum as the field's room
+  - L1663 ...the posts struck, over the kinds that carry them, are the research's own (
+  - L1666 the University hosts all four fields (
+  - L1669 ...the Medical School, with the Universities, carries medicine's posts between them: its share is its room over the field's
+  - L1671 a kind of school that hosts none (a high school, a college), and one of which none stands (a Law school), carries nothing
+  - L1674 the kinds that host research are the University, the Institute of technology and the Medical, Business and Law schools, and no other
+  - L1679 the Overview's schools are the hosting kinds that stand, with how many: the University (2), the Medical School (1) and the Institute of technology (1) - in t...
+  - L1688 THE BUDGET with nothing staged is the books' balance on both sides (
+  - L1693 a staged grant adds its posts' bill to the research bill and takes it off the balance:
+  - L1695 ...a prize moves nothing (it is paid on a find), and two grants together move it by the two bills
+- **L1714 20. a city founded the default way with a University and no grant now: its researchers are the faculty's own, and they survive a save**
+  - L1723 fixture: founded the default way with a University, its grant taken away a month ago, its faculty at research (
+  - L1725 the Overview counts no post where no grant bought one (
+  - L1726 the research has nothing of its own (empty) and still has the month's counts to show
+  - L1729 the city is saved
+  - L1731 ...with its research written for the faculty's counts alone
+  - L1734 loaded without a failure
+  - L1735 the loaded city reads the same counts in every field before it plays a month:
+  - L1738 ...so its Overview (and the hub's card) show the same researchers and idle (
+- **L1745 19. a lab standing: the card counts it and its researchers, and the same lab is on both sides of a card that moves a grant**
+  - L1754 fixture: an Engineering Research Lab stands and its researchers are counted (
+  - L1756 the card counts the lab and its researchers with the field's: researchers
+  - L1762 a grant staged lower moves the field's researchers and not the lab's: the lab is on both sides (
+- **L1775 21. the three dates in the view: RW1's rule apart, today's as the control**
+  - L1785 fixture: PE14 (
+  - L1794 timeline with nothing found: under RW1 PE14 is absent at month
+  - L1805 timeline with PE14 found at
+  - L1817 timeline with PE14 found early at
+  - L1828 origin of a PE14 template with nothing found: under RW1 null at
+  - L1835 origin of a PE14 template with find at
+  - L1847 origin of a packaged year-dated template (
+  - L1878 dates() under HISTORY (control) for all
+  - L1881 dates() under RW1 for all
+  - L1887 dates() on PE14 with find at
+  - L1895 dates() on PE14 with early find at
+  - L1904 PE17 (
+  - L1936 under RW1 a find at
+  - L1938 ...and a find at
+  - L1946 an adoption under RW1 (found at
+  - L1951 a find before the world reads \"
+  - L1966 inventionWords(): PE14 (no month in history) \"
+  - L1978 datesInfo() for PE14 under HISTORY (control) has the three lines with \"on the invention date\"
+  - L1987 datesInfo() for PE14 under RW1 ends the third line with \",
+  - L1990 yearsWords(): RW1_WAIT_MONTHS -> \"
+  - L1999 arrivalWords() matches marked(e, CityCalendar.formatShort(arrival)) for PE14 and a projected entry (
 
 ## RestaurantsCheck.java - 36 labelled assertions
 
@@ -46750,461 +46876,461 @@ _(no printed sections or labelled assertions found)_
   - L3749 free transit still carried riders
   - L3775 wage offset fixture has a staffed wage band
   - L3798 the health premium changes the live market's tax base on staffed wages
-  - L3813 school policy fixture has paying students and student debt
-  - L3823 college tuition fixture has an adult college body
-  - L3828 college tuition
-  - L3836 all tuition
-  - L3914 school tuition keys
-  - L3923 indexed zoning fixture owns dry ground
-  - L4031 fixture still holds a peg for the parity change
-  - L4034 fixture still holds a peg for the spread change
-  - L4045 fixture entered gold for the mint price change
-  - L4093 oil reserve fixture has room and cash for crude
-  - L4096 oil reserve fill reached the tank
-  - L4105 reform fixture has a total payroll and staffed wages
-  - L4111 the chosen reform was issued
-  - L4112 reform installed the chosen unit
-  - L4119 reform wrote the exact scaled total and staffed payroll bases
-  - L4247 every saved policy replayed; missing
-  - L4248 a par save carries unit and reform count
-  - L4254 a non-par save also carries its opening quote
-  - L4272 fare save wrote the paid receipts and applied fare exactly
-  - L4286 the pre-MKT1 save still carries the priced market and a debt book
-  - L4297 fixture: exactly one below the floor still reads as an older, unloadable header
-  - L4306 the exact one-below-floor boundary is refused without applying it or rewriting either file
-  - L4310 the format-68 refusal log names the slot, saved build and readable formats
-  - L4323 zero wage tax fixture has a paid levy and no band offsets
-  - L4329 zero wage tax uninterrupted
-  - L4331 zero wage tax reloaded
-  - L4333 zero wage tax save kept the exact struck pay-tier levy
-  - L4337 zero wage tax fixture restored the positive rate
-  - L4424 reform restored both payroll bases exactly before settlement
-  - L4427 reform load prices the market from the current payroll dials
-- **L4495 payroll deductions survive a save between a rate change and settlement**
-  - L4503 two months of payroll before changing the dials
-  - L4507 the new health premium was collected on the next payroll
-  - L4510 the new CPP rate raised contributions on the next payroll
-  - L4513 the new EI rate raised premiums on the next payroll
-- **L4561 BKH1. a Game save in the middle of a capital plan resumes every bit, cold and warm; an old one starts from its own books**
-  - L4565 fixture: a native close starts the plan and its pending offer
-  - L4568 the save under the minimum succeeds
-  - L4574 fixture: the save is in the middle of a held plan, above target, with its offer still pending
-  - L4577 the mid-hold Game save succeeds
-  - L4582 the saved capital record carries the plan's three after what it was
-  - L4588 fixture: the warm destination has a different month's decision before loading
-  - L4594 cold/warm full Game load preserves every capital-record bit and the pending offer
-  - L4609 the native resumed plan releases and cancels its pending offer on exactly close
-  - L4623 fixture: the old save is loaded over a city whose bank is
-  - L4629 an old save loads, no format bumped, its plan its own equity's (
-  - L4634 ...the plan's three written at the saved month
-  - L4638 ...and the record before them to the bit
-  - L4640 ...its first close over the target
-- **L4934 acute influenza shares beside the saved sickness ring (R0h)**
-  - L4942 fixture: each age band has an acute influenza share to save
-  - L4944 the acute fixture saved
-  - L4947 the acute shares are written separately from the ring
-  - L4951 every acute share and every ring slot cross the actual load to the bit
-  - L4955 ...the visible sick share of
-  - L4957 ...the youngest sick bar
-  - L4959 ...the chronic Health rate
-  - L4963 an old save without acute shares loads none, even over a city that had them
-- **L4977 allocated land survives an ordinary load (AW2)**
-  - L4993 fixture: the injected footprint exceeds owned land but the live ledger has room for a house
-  - L4996 saved the discrepant live city in scratch
-  - L5000 the ordinary load succeeded
-  - L5001 the live allocation came back
-  - L5002 the live free ground came back
-  - L5003 the live building footprint came back
-  - L5005 the live ground price came back
-  - L5006 the next building quote is unchanged
-  - L5010 the live city orders its next house
-  - L5011 the ordinary load orders the same house
-  - L5012 both orders consume the same ground
-  - L5013 both orders leave the same free ground
-  - L5014 both orders leave the same treasury
-  - L5015 both orders leave the same number on site
-  - L5025 a save without the allocation key still reads its building footprint
-  - L5027 fixture: that reconstruction refuses the very same house for land
-  - L5030 saved an explicit zero allocation in scratch
-  - L5033 an explicit zero allocation comes back as zero
-- **L5038 a saved land ledger follows changed catalogue plots (AW2)**
-  - L5050 fixture: an old-catalogue house is placed with its ground allocated
-  - L5056 saved the old catalogue plot and its allocation
-  - L5061 fixture: the plot changed between save and ordinary load
-  - L5062 changed plots adjust the counter by their footprint delta
-  - L5064 changed plots retain the source city's unallocated gap
-- **L5087 a save right after a hand build, or the founding, plays on as the live city (HBS1)**
-  - L5176 fixture (
-  - L5208 a plot bought before the press is in the save
-  - L5209 ...and the dollars it cost
-  - L5214 a save without the key loads
-  - L5215 ...and reads as none bought
-  - L5216 ...nor any dollar of it
-  - L5217 ...the plot its own
-  - L5274 fixture (
-  - L5286 saved (
-  - L5296 loaded (
-  - L5302 the cash, to the bit
-  - L5303 the people
-  - L5307 every pool of money, to the bit
-  - L5310 the households, the goods and every other saved figure
-  - L5323 every job's wage, to the bit
-  - L5325 the month's fuel: the bill, the imports, the litres
-  - L5328 the complete household journal, every entry to the bit
-  - L5332 every field of the two games but the named
-  - L5336 every figure of the two cities' own saves
-  - L5337 ...and the serialized figures agree apart from write and timeline metadata
-  - L5338 the written continuation proves its latest identity or stale cutoff, accepted head, exact pair and every reopened figure
-- **L5709 private and automatic construction continue after a load (AW2)**
-  - L5748 fixture: the short retailer can staff a new shop
-  - L5757 fixture: no free ground, services need works and an unallocated site remains
-  - L5760 saved the town before construction resumes
-  - L5781 every template has the same standing and ordered count
-  - L5782 private planner decisions match after the month
-  - L5783 owned ground matches after the month
-  - L5784 allocated ground matches after the month
-  - L5785 free ground matches after the month
-  - L5786 automatic orders match after the month
-  - L5787 automatic land purchases match after the month
-  - L5788 the automatic order details match after the month
-  - L5792 the continuation actually placed private orders outside the automatic builder's remit (Retail:
-  - L5794 the continuation actually placed automatic orders
-  - L5795 the continuation actually bought ground for those orders
-- **L5815 every id crosses a save, the highest past a gap in the ids too**
-  - L5838 fixture: the highest id,
-  - L5840 fixture: two of it stand
-  - L5843 fixture: the city saved
-  - L5848 the highest id's buildings came back
-  - L5853 ...and every id's count is the one saved
-- **L5927 and a city on the real Earth, saved and read back; a format-37 save on its generated world**
-  - L5945 fixture: generated map has a valid noncanonical dated run journal
-  - L5947 fixture: a generated city saved
-  - L5951 a generated city writes none of the four Earth fields
-  - L5964 a save at the floor with no worldKind loads, on its seed's generated world (format 37 until FR2)
-  - L5969 ...its land and map the city's that wrote it
-  - L5972 fixture: dropping the generated city's pending map draws different bytes without changing the source
-  - L5974 saved again
-  - L5978 ...and writes every city figure back with this build's stamp and its separately proved native continuation
-  - L5981 the generated city's actual native continuation reopens with proved identity or cutoff and intact owned origins
-  - L5982 a format-37 save is refused since 0.8.5: FR2's floor (40) is past the format an Earth city was first written in
-  - L5989 fixture: EarthCheck's fixture is beside the classes
-  - L6005 fixture: a city founded on the real Earth, played four months
-  - L6008 fixture: Earth map has a valid noncanonical dated run journal
-  - L6010 saved
-  - L6012 the save carries its kind, its spot and its data, and its seed (0.7.121)
-  - L6017 ...read back as the same key
-  - L6023 an Earth city reloaded stands on the same Earth world, its land the same, its map read back
-  - L6027 fixture: dropping the Earth city's pending map draws different bytes without changing the source
-  - L6029 saved again
-  - L6033 ...and writes every city figure unchanged on its separately proved native continuation
-  - L6035 the Earth city's actual native continuation reopens with proved identity or cutoff and intact owned origins
-  - L6037 two months on: the treasury
-  - L6038 ...the households' savings
-  - L6041 ...and every sector's till
-  - L6042 a map sidecar names its world's whole key: an Earth map is not this seed's generated world's
-  - L6048 the save carries the ground by relief in keys of its own, a row for each holding and each offer standing (ET1)
-  - L6053 ...and no row of the land's own is wider for it: GD4's centre 26, a holding 33, an offer 31
-  - L6057 ...read back, the relief is the city's: its centre's, each holding's and each offer's, to the bit
-  - L6064 the Earth city's save carries who sells each offer, a row for each, where the world file names the sellers - and no key where it does not (WN5)
-  - L6074 ...and reloaded the Earth city stands the same offers, sellers and all, and the same nations sell its ground
-  - L6084 fixture: Perth's window
-  - L6094 fixture: Perth's city holds a purchase with foothill in it and one with shallow sea
-  - L6100 fixture: the land with its relief wrote itself
-  - L6105 a holding with foothill and shallow sea round-trips: the land rebuilt from the file is the land written, every relief figure of it
-  - L6113 ...each holding's own row, the foothill in this one and the shallow sea in that
-  - L6120 an offer whose relief row is set by hand reads it back through its record, and the record is still 29 wide
-  - L6126 a save without the three keys has none of them
-  - L6136 ...reads all flat: the dry ground flat in the centre, in the total and in every holding, nothing steep, nothing shallow (never refused)
-  - L6143 a relief row of the wrong width reads that holding flat and leaves the rest as saved
-  - L6152 a land office restoring an offer reads its relief row, and with none reads it all flat
-  - L6162 a city on one landmass writes no \"landmasses\" key (its save is the old bytes)
-  - L6167 fixture: a square of Goeree-Overflakkee with dry ground and shore, found by search with the model's own reader
-  - L6180 fixture: a terminal stands on the island, which owns shore the city bought and no port at home links
-  - L6182 saved
-  - L6185 the save carries the key \"landmasses\", a row for the terminal's template with the island's id for its one standing unit, and nothing leaving
-  - L6193 read back, the terminal stands on the island again and the land is the same
-  - L6196 saved again
-  - L6200 ...and writes every city figure unchanged on its separately proved native continuation
-  - L6202 the island city's actual native continuation reopens with proved identity or cutoff and intact owned origins
-  - L6209 a save without the key loads - it is not refused - and reads every terminal at home: none on the island, none placed
-  - L6224 a row of a template that is no terminal is passed over (not refused): the terminal's row stands alone
-  - L6236 an Earth save of the format before the landmasses (
-  - L6238 an Earth save of the format before the landmasses (
-  - L6247 a city with no bridge writes no \"bridges\" key (its save is the old bytes), and the island city of the landmasses' block writes none either
-  - L6267 fixture: a Road Bridge stands (built at once) and a Rail Bridge is on site, over a crossing the survey found; the island is linked by the one that stands
-  - L6270 saved
-  - L6272 the save carries the key \"bridges\", a row for each bridge, and the format of every Earth save of this build (no bump)
-  - L6277 read back, the bridges run where they ran, the one that stands links the island, and the land is the same
-  - L6281 saved again
-  - L6285 ...and writes every city figure unchanged on its separately proved native continuation
-  - L6287 the bridged city's actual native continuation reopens with proved identity or cutoff and intact owned origins
-  - L6293 a save without the key loads - it is not refused - and reads no bridge: none recorded, the island unlinked
-  - L6308 a row of a template that is no bridge, and one of a kind the game does not know, are passed over (not refused): the two real bridges stand alone
-  - L6333 a save with
-  - L6335 ...nothing of it applied, and every file as it was
-- **L6353 and a refused save loaded into a running city leaves that city as it was**
-  - L6364 fixture: the city is loaded and running, past month 1
-  - L6365 fixture: slot 2 is below the floor and slot 5 from a newer build
-  - L6373 the save below the floor is refused, naming the build that still opens it
-  - L6375 ...and the city in play is the same city: its managers the same objects, its month and cash
-  - L6380 the newer build's save is refused, naming the build that opens it
-  - L6382 ...words that name that build and this one
-  - L6385 ...and the city in play is still the same city
-  - L6394 ...and what it saves after both refusals is what it saved before them, key for key
-- **L6431 MKR2: the people the hunger was measured on cross a save, and a save from before them reads as it did**
-  - L6441 fixture: a young city where some went hungry and some came since the sale
-  - L6443 saved
-  - L6449 the slot for the people holds everybody here, as a save of this format always did
-  - L6452 ...and the measured have their own value beside it
-  - L6457 a save and a reload: the measured, the rest, the share and its money half are equal to the bit
-  - L6467 a save from before the value, of a city that has made a sale, loads
-  - L6469 ...measured on everybody it counted, so its share is the one it read itself, to the bit
-  - L6472 ...and nobody of them is missing from it
-  - L6474 ...until its next month, which strikes what the live city's does, to the bit
-  - L6483 a founding city saved
-  - L6488 its save from before the value has no reading
-  - L6491 fixture: the town of people no shop has asked yet, saved
-  - L6495 ...nor has theirs, whatever the count of them says
-- **L6521 ASH4: each cell's outgoings cross a save, and the settlement pending at it pays as the live city's**
-  - L6529 fixture: paper sold between the presses, the households' part allotted and not yet settled
-  - L6531 fixture: owner families whose outgoings are above their take-home
-  - L6533 the city with its sale pending saved
-  - L6536 ...and loaded
-  - L6551 every cell's month's outgoings cross the save to the bit (
-  - L6552 ...and so every cell's cushion
-  - L6554 the households' allotment pending at the save crosses it, cash and face, to the bit
-  - L6557 ...and the households' spare for paper is the live city's, to the bit
-  - L6574 fixture: the settlement took something from the owners
-  - L6575 the pending settlement takes what the live city's takes, to the bit
-  - L6576 ...from every cell what the live city's takes, to the bit
-  - L6577 a load blind to the slot would take more of it from the owners: the check can fail
-- **L6579 ASH4: a save of this format from before the slot loads at its own width, with the cushion it was written under**
-  - L6583 fixture: the save is this build's format at today's width, the outgoings its cells' last slot
-  - L6594 the save at the old width loads
-  - L6602 every other position of every cell is where the full-width load puts it, to the bit
-  - L6610 its cells read no outgoings until the month plans
-  - L6611 ...so every cell's cushion is the one the save was written under, three months of take-home, to the bit
-  - L6612 fixture: which for the owners is less than today's
-  - L6614 ...and the month after the load plans them again: the owners' outgoings are struck, and the money audit closes
-  - L6675 1900 households bought lamp oil or coal and paid into pensions
-  - L6679 the charge is in the tier statements
-  - L6681 a new dial leaves the contribution rate on these payslips alone
-  - L6693 m49 after EI, a savings draw, dividend, foreign interest and repayment
-- **L6778 RES4: the month's parking bill and the statement's parking line cross a save (REV-RES4)**
-  - L6780 fixture: 3 C08 and 4 C07 stand at once
-  - L6786 fixture: the housing market is active, bays are let (
-  - L6799 fixture: the statement has a nonzero parking line (tier
-  - L6800 the city with its bays billed saves
-  - L6804 ...and loads
-  - L6805 (a) the month's parking bill reloads to the bit (
-  - L6815 (b) every statement of the loaded city is the live city's before any press, to the bit (
-  - L6821 fixture: a working family paid for a bay
-  - L6824 (b) the loaded family's own parking charge
-  - L6836 (b) nor can it rewrite the whole tier's settled fees
-  - L6837 (b) ...the loaded row carries the parking line, the row's bills over its households
-  - L6839 (b) ...as does a projection for a household at that tier
-  - L6840 (b) ...a line that is not nothing (
-  - L6841 (b) changing the quote cannot rewrite that family's settled bill
-  - L6847 the save carries the figure by name, to the bit
-  - L6850 the save carries the cell allocations
-  - L6852 (c) a save without the key loads, and its month's parking bill is none
-  - L6856 without the allocation, the books use the saved totals
-  - L6857 ...fixed costs still come from the ledger
-  - L6858 ...the balance is unchanged
-- **L6870 the homes' power crosses a save (PW8)**
-  - L6879 fixture: the households were billed power (
-  - L6882 the city with its power billed saves
-  - L6886 ...and loads
-  - L6893 fixture: the loaded city's House draws what the live city's does (
-  - L6900 fixture: the month after plays on both and bills power (
-- **L6960 FRW1: the native rent aggregates cross a save to the bit**
-  - L6963 FRW1 fixture: before the first press the native market is inactive and rent is zero
-  - L6965 FRW1: the native founding saves
-  - L6968 FRW1: the inactive native founding loads as before
-  - L6973 FRW1 fixture: family apartments and studios stand together
-  - L6992 FRW1 fixture: the native typed match really carries subtraction dust
-  - L6996 FRW1: the native city saves
-  - L6998 FRW1: the file carries the actual total
-  - L6999 FRW1: the file carries the actual studio half
-  - L7004 FRW1: existing extras carry the exact family half
-  - L7009 FRW1 fixture: Real Estate's saved family key exists
-  - L7014 FRW1: the native typed save loads
-  - L7019 FRW1: the direct reader loads
-  - L7030 FRW1 month on
-- **L7056 HO1: the homes the households own, the home market and its sellers cross a save**
-  - L7072 (b) ...some households owe on homes they lost (
-  - L7077 (b) fixture: the households own homes (
-  - L7084 (b) ...a seller cohort stands, aged by its months, with its claims
-  - L7087 (b) RES5: ...and an exit of Real Estate's stands, asking its own price
-  - L7088 (b) the captures of the households' homes are consumed in the month (the estate's, the leavers'): a save cannot fall between
-  - L7090 (b) the owner city saves
-  - L7095 (b) ...and loads at its month
-  - L7097 (b) the titles: every holder's homes, occupied and listed, exactly
-  - L7098 (b) the loans' contracts: every kind's, its month, rate, term, payments left and what a dollar lent on it owes and pays, exactly (
-  - L7100 (b) ...and what is owed on them, insured and not
-  - L7102 (b) the positions: every cell's and kind's homes, basis, loans on each contract, behind, owed, overdue and lost, exactly
-  - L7105 (b) the quotes, last trades, staleness, listings and the struck charges of every class, exactly
-  - L7107 (b) the seller cohorts, exactly
-  - L7108 (b) the common accounts, exactly
-  - L7109 (b) RES5: Real Estate's exits, their intent, homes, asks and months, and the tick, exactly (each keyed again by its ask)
-  - L7114 (b) RES5: ...and every seller cohort's own ask
-  - L7115 (b) the month's flows, exactly
-  - L7118 (b) the facilities the owners share: what one costs its owners, its manager's service and the calls, exactly
-  - L7121 (b) what Real Estate paid on as the owners' agent, in its open ledger and its statement, exactly (
-  - L7124 (b) the bank's home book
-  - L7125 (b) a load trades nothing: no closing in the loaded month's flows beyond the saved ones
-  - L7134 (c) the next month's owner bills are the same to the bit, cell by cell (billed
-  - L7137 (c) ...the market's quotes, listings and charges after it
-  - L7138 (c) ...its seller cohorts
-  - L7139 (c) ...its common accounts
-  - L7140 (c) ...its month's flows
-  - L7141 (c) ...the positions
-  - L7142 (c) ...the titles
-  - L7143 (c) ...the first post-load allocation of the bays
-  - L7144 (c) ...the housing market's leases
-  - L7145 (c) ...the bank's home flows
-  - L7149 (c) ...and the month after, the next owner bill included
-  - L7150 (c) ...and the market after it
-  - L7151 (c) ...and the positions after it
-  - L7152 (c) ...and the contracts
-  - L7157 (a) a village nobody has bought a home in saves
-  - L7159 (a) the save names the home market and the positions
-  - L7168 (a) a save without the keys loads (no failure, the month it was saved in)
-  - L7169 (a) ...as a city nobody owns a home in: no position, no title but Real Estate's, an empty market
-  - L7173 (a) ...and plays its next month, striking the market anew, the books exact (residual
-- **L7229 LP1: the bank's sold packages**
-  - L7244 (a) fixture: the bank has sold packages of all three kinds (insured
-  - L7247 (a) fixture: ...with the months of new loans and sales in their rings, the yearly default rates seen, a laxity on the uninsured contracts and the card book, ...
-  - L7250 (e) fixture: the player's order for packages stands (
-  - L7251 (e) fixture: ...and an order of each kind (LP4:
-  - L7255 (a) the city that sold them saves
-  - L7260 (a) ...and loads at its month
-  - L7263 (a) every live package, every field (
-  - L7264 (a) the next package's number, and the rings of the month's new loans and of its sales with where they stand
-  - L7266 (a) the yearly default rates seen, how many, and where the ring stands
-  - L7267 (a) the home market's pool as the last step left it (
-  - L7268 (a) the laxity of each uninsured contract (
-  - L7270 (a) the month's tallies: what was lent, offered, brought in and gained, sold to each buyer at what price, and what the buyers were paid and bore
-  - L7273 (a) the book whole
-  - L7274 (a) what a home destroyed settled for the pool, waiting for the next month's step (uninsured, insured), as the save file carried it
-  - L7275 (a) fixture: it was something (
-  - L7283 (a) a pool of loans for sale and a package's claim on it cross the JSON of a save, exactly
-  - L7292 (a) a ring shorter or longer than today's is read as far as it fits, and the rest is zero
-  - L7301 (a) a figure below zero, one that is not a number, a package with no kind, an id used twice and a ring's position off its ring are each refused whole, nothin...
-  - L7307 (a) ...but a month's loss on a sale (its gain below zero) is kept
-  - L7313 (a) a save with no record of what a home destroyed settled for the pool reads none (two kinds of three zeros), and a figure of it that is not a number is ref...
-  - L7318 (b) the bank's book, weighted book and equity read the same after the load as before it (
-  - L7324 (b) ...and what is sold of each kind, and what each buyer holds
-  - L7329 (e) the fund's package sums (bought
-  - L7336 (e) what is held abroad (
-  - L7337 (e) LP4: the player's order of each kind survives the load (
-  - L7343 (e) LP4: a fund saved by 0.9.309 (28 sums, the last its order of any kind) reads that order (
-  - L7353 (e) a fund saved before the packages, and a foreign account, read none: the sums, the order and the month's, and what is held abroad are 0 (the account's arr...
-  - L7360 (d) the save names the book (loanPackages)
-  - L7365 (d) a save without the key loads (no failure, the month it was saved in)
-  - L7368 (d) ...with no packages and an empty book, as a bank that has sold nothing
-  - L7369 (d) ...none live, nothing sold of any kind (the saved city's bank had
-  - L7370 (d) no bump: the save is at GameVersion.SAVE_FORMAT (
-  - L7388 (c) the next month's sale is the same to the cent, kind by kind and buyer by buyer (brought in
-  - L7389 (c) ...and its pass-through: the interest, the bank's servicing, the principal, the losses and the purchases of each buyer (interest
-  - L7390 (c) ...the bank's own lines for them: the gains on the sales, the interest passed, the servicing kept and the losses passed
-  - L7393 (c) ...the fund's sums and abroad's stock after it, and the order spent
-  - L7397 (c) ...the packages themselves, the rings, the pool, the laxities and the tallies after it
-  - L7398 (c) ...and the bank's book, weighted book and equity after it
-  - L7401 (d) ...and the city with no packages plays its next month
-- **L7448 HL2: the fees nobody paid cross a save, and a save from before them reads none**
-  - L7456 fixture: the government block is 59 long, the fees nobody paid its last (
-  - L7458 the fees nobody paid are saved and read back (
-  - L7459 ...and a save from before HL2, its block 58 long, reads none (
-- **L7470 LE1: the city book's weight crosses a save to the bit, and a save from before it reads the re-derived one**
-  - L7493 LE1 fixture: the bank holds three maturities of the city's paper, and the desk bought onto that book in the month saved, so its weight is the proportional on...
-  - L7496 LE1: the city saves
-  - L7502 LE1: the loaded bank's city book weighs what the running city's does, to the bit, and so its weighted book, its capital ratio and the growth its rule allows
-  - L7519 LE1: a save from before LE1 (its held books without the weight) loads with the book weighed paper by paper, the figure every load struck before, and the rest...
-  - L7531 LE1: at month +
-  - L7535 LE1: at month +
-  - L7609 HO4 a save one lending rule short, loaded into a city with every rule moved, reads that rule's default and the rest as saved
-  - L7621 HO4 a save from before the lending rules, loaded into a city with every rule moved, reads every rule's default
-  - L7630 HO4 a new city founded after every lending rule was moved starts with every rule at its default
-- **L7712 the world market and the trade by partner cross a save; a format-47 save is refused (WN3)**
-  - L7714 fixture: the twelve-nation world file is beside the classes
-  - L7771 the month's record of trade by good is the month's fills and draws, every month of the fixture and every good, to the unit
-  - L7772 ...and it holds what GoodsMarket's own tally does not: draws made before the clearing, which the clearing wipes from the tally (
-  - L7775 fixture: with the file named, the city built a market and solved the year it is in (
-  - L7779 fixture: it tallied its trade by partner, and one year turned into the history (
-  - L7782 fixture: the city traded with the world's nations this month or this year (so the round trip has something to carry):
-  - L7785 fixture: the month's cells by good and nation are on file, so the round trip carries them (
-  - L7790 fixture: the house order past the yard was placed (
-  - L7794 saved
-  - L7796 the save writes the market's year, its prices and scales, and the trade by partner
-  - L7801 fixture: the city built the world's moneys with the market, in the city's month
-  - L7806 the save writes the moneys' state (worldMoneys), as many numbers as WorldMoneys.toSaveArray() gives (
-  - L7810 fixture: the city built the policy rates with the moneys, in the city's month
-  - L7814 the save writes the policy rates' state (policyRates), as many numbers as PolicyRates.toSaveArray() gives (
-  - L7816 fixture: the city's price of money is the US's policy rate (
-  - L7818 ...and the foreign accounts' array runs to slot 104, the world's (95-104)
-  - L7821 ...and to slot 148, the vault's (105-141), what it earned (142-146, XR4), the hold's support (147, XR5), the peg's anchor (148, WN4b), gold's balance, price ...
-  - L7822 fixture: the vault holds gold, bought by name, at a price, with a share of the chosen mix, and slots 149-151 are its balance, its price and that share (
-  - L7827 ...a city off gold saves slots 152-155 as the getters say: no mint price, no mint rate, not following, no event
-  - L7838 a bare currency on Gold, following the dollar with a date open: slots 152-155 are the getters (
-  - L7851 ...and its next six reprices (the rate and the mint price, gold moving, following the dollar) are the live currency's to the bit
-  - L7856 a GD2-length array (152 slots) restores GD3's defaults: no mint price, no mint rate, not following, no event; no Canada episode and no gold's last break (156...
-  - L7859 ...and its gold as GD2 saved it: the balance and the price (slots 149-150)
-  - L7862 ...and saved again it is a full array (
-  - L7871 a currency whose gold broke (
-  - L7875 ...an array from before FB14 (158 slots) reads the last break a peg's, as every break was worded before
-  - L7876 ...and the city's own, which never broke off gold, saves 0
-  - L7884 the central bank's array, as FB14 left it, ends with the gold's two figures (CBK1's statements follow): due back at the next top (
-  - L7889 ...a restore returns both to the bit, and what it saves is what it read
-  - L7893 ...and an array from before FB14, two slots shorter, reads nothing due and nothing retired for gold
-  - L7895 fixture: the vault holds euros and pounds beside its dollars on a chosen mix, the eight have moved against each other under it, and the dollars are slot 22
-  - L7899 fixture: the vault earned this month and since founding, each money's rate on its own balance (slots 142-146: the month's US$
-  - L7904 ...and the history writes each finished year's table by partner and good (1)
-  - L7912 ...and the history writes the eight policy rates (policyUSD ... policyCHF) a month each, as many points as the euro's series
-  - L7918 a load builds the market and restores its year
-  - L7921 ...its mill prices and supply scales bit for bit
-  - L7928 ...restored and not solved again: no sweeps in the loaded market (
-  - L7931 a load restores the world's moneys in the month they were saved in, the very same state to the bit
-  - L7933 ...and the D$ with its world as it was: every slot of the foreign accounts, 95-104 among them, to the bit
-  - L7936 a load restores the policy rates in the month they were saved in, to the bit, and hands the city the US's rate as it was
-  - L7939 ...and the history's policy series as they were
-  - L7956 ...and the vault in eight as it was: the eight balances and their rates, gold's balance and price, the mix, the chosen and the trade shares, the month's cros...
-  - L7957 ...the trade by partner, the month and the year to date, as it was
-  - L7958 ...the finished years in the history
-  - L7960 ...so the map's feed is last month's trade at once: its month, its lanes, its month's cells and its year to date
-  - L7974 ...and every good's market stands at the band it was struck at (
-  - L7977 a loaded city whose saved year is this year solves nothing: the live city's month and the loaded one's print no solve
-  - L7979 the month after runs the same in both: the moneys, the D$'s rate and its world's line to the bit
-  - L7984 ...and the policy rates and the city's price of money to the bit (the US's rate
-  - L7988 the month after runs the same in both: the cash to the cent and the trade by partner
-  - L8001 a save of format 47 is no longer readable: the floor is past it (WN3: it has no solved world and no trade by partner)
-  - L8014 a save with no world moneys loads, and they are caught up from the first January to the saved month (
-  - L8016 ...with the very cycle and risk-off the saved city had: they are a function of the seed and the month
-  - L8025 a save with no policy rates loads, and they are rebuilt from the first January to the saved month: the very state the saved city had, to the bit (a function ...
-  - L8040 fixture: with no world file the city has no market and no partner record
-  - L8042 ...no moneys either, and its D$ has no world (WN4)
-  - L8044 saved
-  - L8046 ...and its save writes none of the new keys, in the markets or beside them
-  - L8050 ...no policy rates, and its price of money is the constant (XR4)
-  - L8054 ...every market on the goods' literals
-- **L8079 current-format land repair and refusal**
-  - L8095 a current-format save's changed land figure loads and redraws its actual ground
-  - L8119 ...and the refused save is untouched
-- **L8244 4. A CITY IS THE SAME CITY AFTER YOU LOAD IT**
-  - L8276 
-  - L8282 ...and matches the city that was saved
-  - L8308 
-  - L8311 ...and it is back at month one
-- **L8313 5. WHAT A RELOAD MUST NOT FORGET**
-  - L8352 the mine has a payroll at all after a load
-  - L8353 ...and it is the payroll it was working
-  - L8357 utility income survives a load
-  - L8359 the residents' statement is not blank after a load
-  - L8361 ...and the government's revenue block is not either
-  - L8369 ...and rebuilding it does not book the month twice
-  - L8377 the population trend survives, so forecasts are not flat
-  - L8385 every sector's losing streak survives a load
-  - L8392 every sector's operating-loss streak (AQ1, the one the bleed reads) survives a load
+  - L3816 school policy fixture has paying students and student debt
+  - L3826 college tuition fixture has an adult college body
+  - L3831 college tuition
+  - L3839 all tuition
+  - L3917 school tuition keys
+  - L3926 indexed zoning fixture owns dry ground
+  - L4034 fixture still holds a peg for the parity change
+  - L4037 fixture still holds a peg for the spread change
+  - L4048 fixture entered gold for the mint price change
+  - L4096 oil reserve fixture has room and cash for crude
+  - L4099 oil reserve fill reached the tank
+  - L4108 reform fixture has a total payroll and staffed wages
+  - L4114 the chosen reform was issued
+  - L4115 reform installed the chosen unit
+  - L4122 reform wrote the exact scaled total and staffed payroll bases
+  - L4250 every saved policy replayed; missing
+  - L4251 a par save carries unit and reform count
+  - L4257 a non-par save also carries its opening quote
+  - L4275 fare save wrote the paid receipts and applied fare exactly
+  - L4289 the pre-MKT1 save still carries the priced market and a debt book
+  - L4300 fixture: exactly one below the floor still reads as an older, unloadable header
+  - L4309 the exact one-below-floor boundary is refused without applying it or rewriting either file
+  - L4313 the format-68 refusal log names the slot, saved build and readable formats
+  - L4326 zero wage tax fixture has a paid levy and no band offsets
+  - L4332 zero wage tax uninterrupted
+  - L4334 zero wage tax reloaded
+  - L4336 zero wage tax save kept the exact struck pay-tier levy
+  - L4340 zero wage tax fixture restored the positive rate
+  - L4427 reform restored both payroll bases exactly before settlement
+  - L4430 reform load prices the market from the current payroll dials
+- **L4498 payroll deductions survive a save between a rate change and settlement**
+  - L4506 two months of payroll before changing the dials
+  - L4510 the new health premium was collected on the next payroll
+  - L4513 the new CPP rate raised contributions on the next payroll
+  - L4516 the new EI rate raised premiums on the next payroll
+- **L4564 BKH1. a Game save in the middle of a capital plan resumes every bit, cold and warm; an old one starts from its own books**
+  - L4568 fixture: a native close starts the plan and its pending offer
+  - L4571 the save under the minimum succeeds
+  - L4577 fixture: the save is in the middle of a held plan, above target, with its offer still pending
+  - L4580 the mid-hold Game save succeeds
+  - L4585 the saved capital record carries the plan's three after what it was
+  - L4591 fixture: the warm destination has a different month's decision before loading
+  - L4597 cold/warm full Game load preserves every capital-record bit and the pending offer
+  - L4612 the native resumed plan releases and cancels its pending offer on exactly close
+  - L4626 fixture: the old save is loaded over a city whose bank is
+  - L4632 an old save loads, no format bumped, its plan its own equity's (
+  - L4637 ...the plan's three written at the saved month
+  - L4641 ...and the record before them to the bit
+  - L4643 ...its first close over the target
+- **L4937 acute influenza shares beside the saved sickness ring (R0h)**
+  - L4945 fixture: each age band has an acute influenza share to save
+  - L4947 the acute fixture saved
+  - L4950 the acute shares are written separately from the ring
+  - L4954 every acute share and every ring slot cross the actual load to the bit
+  - L4958 ...the visible sick share of
+  - L4960 ...the youngest sick bar
+  - L4962 ...the chronic Health rate
+  - L4966 an old save without acute shares loads none, even over a city that had them
+- **L4980 allocated land survives an ordinary load (AW2)**
+  - L4996 fixture: the injected footprint exceeds owned land but the live ledger has room for a house
+  - L4999 saved the discrepant live city in scratch
+  - L5003 the ordinary load succeeded
+  - L5004 the live allocation came back
+  - L5005 the live free ground came back
+  - L5006 the live building footprint came back
+  - L5008 the live ground price came back
+  - L5009 the next building quote is unchanged
+  - L5013 the live city orders its next house
+  - L5014 the ordinary load orders the same house
+  - L5015 both orders consume the same ground
+  - L5016 both orders leave the same free ground
+  - L5017 both orders leave the same treasury
+  - L5018 both orders leave the same number on site
+  - L5028 a save without the allocation key still reads its building footprint
+  - L5030 fixture: that reconstruction refuses the very same house for land
+  - L5033 saved an explicit zero allocation in scratch
+  - L5036 an explicit zero allocation comes back as zero
+- **L5041 a saved land ledger follows changed catalogue plots (AW2)**
+  - L5053 fixture: an old-catalogue house is placed with its ground allocated
+  - L5059 saved the old catalogue plot and its allocation
+  - L5064 fixture: the plot changed between save and ordinary load
+  - L5065 changed plots adjust the counter by their footprint delta
+  - L5067 changed plots retain the source city's unallocated gap
+- **L5090 a save right after a hand build, or the founding, plays on as the live city (HBS1)**
+  - L5179 fixture (
+  - L5211 a plot bought before the press is in the save
+  - L5212 ...and the dollars it cost
+  - L5217 a save without the key loads
+  - L5218 ...and reads as none bought
+  - L5219 ...nor any dollar of it
+  - L5220 ...the plot its own
+  - L5277 fixture (
+  - L5289 saved (
+  - L5299 loaded (
+  - L5305 the cash, to the bit
+  - L5306 the people
+  - L5310 every pool of money, to the bit
+  - L5313 the households, the goods and every other saved figure
+  - L5326 every job's wage, to the bit
+  - L5328 the month's fuel: the bill, the imports, the litres
+  - L5331 the complete household journal, every entry to the bit
+  - L5335 every field of the two games but the named
+  - L5339 every figure of the two cities' own saves
+  - L5340 ...and the serialized figures agree apart from write and timeline metadata
+  - L5341 the written continuation proves its latest identity or stale cutoff, accepted head, exact pair and every reopened figure
+- **L5712 private and automatic construction continue after a load (AW2)**
+  - L5751 fixture: the short retailer can staff a new shop
+  - L5760 fixture: no free ground, services need works and an unallocated site remains
+  - L5763 saved the town before construction resumes
+  - L5784 every template has the same standing and ordered count
+  - L5785 private planner decisions match after the month
+  - L5786 owned ground matches after the month
+  - L5787 allocated ground matches after the month
+  - L5788 free ground matches after the month
+  - L5789 automatic orders match after the month
+  - L5790 automatic land purchases match after the month
+  - L5791 the automatic order details match after the month
+  - L5795 the continuation actually placed private orders outside the automatic builder's remit (Retail:
+  - L5797 the continuation actually placed automatic orders
+  - L5798 the continuation actually bought ground for those orders
+- **L5818 every id crosses a save, the highest past a gap in the ids too**
+  - L5841 fixture: the highest id,
+  - L5843 fixture: two of it stand
+  - L5846 fixture: the city saved
+  - L5851 the highest id's buildings came back
+  - L5856 ...and every id's count is the one saved
+- **L5930 and a city on the real Earth, saved and read back; a format-37 save on its generated world**
+  - L5948 fixture: generated map has a valid noncanonical dated run journal
+  - L5950 fixture: a generated city saved
+  - L5954 a generated city writes none of the four Earth fields
+  - L5967 a save at the floor with no worldKind loads, on its seed's generated world (format 37 until FR2)
+  - L5972 ...its land and map the city's that wrote it
+  - L5975 fixture: dropping the generated city's pending map draws different bytes without changing the source
+  - L5977 saved again
+  - L5981 ...and writes every city figure back with this build's stamp and its separately proved native continuation
+  - L5984 the generated city's actual native continuation reopens with proved identity or cutoff and intact owned origins
+  - L5985 a format-37 save is refused since 0.8.5: FR2's floor (40) is past the format an Earth city was first written in
+  - L5992 fixture: EarthCheck's fixture is beside the classes
+  - L6008 fixture: a city founded on the real Earth, played four months
+  - L6011 fixture: Earth map has a valid noncanonical dated run journal
+  - L6013 saved
+  - L6015 the save carries its kind, its spot and its data, and its seed (0.7.121)
+  - L6020 ...read back as the same key
+  - L6026 an Earth city reloaded stands on the same Earth world, its land the same, its map read back
+  - L6030 fixture: dropping the Earth city's pending map draws different bytes without changing the source
+  - L6032 saved again
+  - L6036 ...and writes every city figure unchanged on its separately proved native continuation
+  - L6038 the Earth city's actual native continuation reopens with proved identity or cutoff and intact owned origins
+  - L6040 two months on: the treasury
+  - L6041 ...the households' savings
+  - L6044 ...and every sector's till
+  - L6045 a map sidecar names its world's whole key: an Earth map is not this seed's generated world's
+  - L6051 the save carries the ground by relief in keys of its own, a row for each holding and each offer standing (ET1)
+  - L6056 ...and no row of the land's own is wider for it: GD4's centre 26, a holding 33, an offer 31
+  - L6060 ...read back, the relief is the city's: its centre's, each holding's and each offer's, to the bit
+  - L6067 the Earth city's save carries who sells each offer, a row for each, where the world file names the sellers - and no key where it does not (WN5)
+  - L6077 ...and reloaded the Earth city stands the same offers, sellers and all, and the same nations sell its ground
+  - L6087 fixture: Perth's window
+  - L6097 fixture: Perth's city holds a purchase with foothill in it and one with shallow sea
+  - L6103 fixture: the land with its relief wrote itself
+  - L6108 a holding with foothill and shallow sea round-trips: the land rebuilt from the file is the land written, every relief figure of it
+  - L6116 ...each holding's own row, the foothill in this one and the shallow sea in that
+  - L6123 an offer whose relief row is set by hand reads it back through its record, and the record is still 29 wide
+  - L6129 a save without the three keys has none of them
+  - L6139 ...reads all flat: the dry ground flat in the centre, in the total and in every holding, nothing steep, nothing shallow (never refused)
+  - L6146 a relief row of the wrong width reads that holding flat and leaves the rest as saved
+  - L6155 a land office restoring an offer reads its relief row, and with none reads it all flat
+  - L6165 a city on one landmass writes no \"landmasses\" key (its save is the old bytes)
+  - L6170 fixture: a square of Goeree-Overflakkee with dry ground and shore, found by search with the model's own reader
+  - L6183 fixture: a terminal stands on the island, which owns shore the city bought and no port at home links
+  - L6185 saved
+  - L6188 the save carries the key \"landmasses\", a row for the terminal's template with the island's id for its one standing unit, and nothing leaving
+  - L6196 read back, the terminal stands on the island again and the land is the same
+  - L6199 saved again
+  - L6203 ...and writes every city figure unchanged on its separately proved native continuation
+  - L6205 the island city's actual native continuation reopens with proved identity or cutoff and intact owned origins
+  - L6212 a save without the key loads - it is not refused - and reads every terminal at home: none on the island, none placed
+  - L6227 a row of a template that is no terminal is passed over (not refused): the terminal's row stands alone
+  - L6239 an Earth save of the format before the landmasses (
+  - L6241 an Earth save of the format before the landmasses (
+  - L6250 a city with no bridge writes no \"bridges\" key (its save is the old bytes), and the island city of the landmasses' block writes none either
+  - L6270 fixture: a Road Bridge stands (built at once) and a Rail Bridge is on site, over a crossing the survey found; the island is linked by the one that stands
+  - L6273 saved
+  - L6275 the save carries the key \"bridges\", a row for each bridge, and the format of every Earth save of this build (no bump)
+  - L6280 read back, the bridges run where they ran, the one that stands links the island, and the land is the same
+  - L6284 saved again
+  - L6288 ...and writes every city figure unchanged on its separately proved native continuation
+  - L6290 the bridged city's actual native continuation reopens with proved identity or cutoff and intact owned origins
+  - L6296 a save without the key loads - it is not refused - and reads no bridge: none recorded, the island unlinked
+  - L6311 a row of a template that is no bridge, and one of a kind the game does not know, are passed over (not refused): the two real bridges stand alone
+  - L6336 a save with
+  - L6338 ...nothing of it applied, and every file as it was
+- **L6356 and a refused save loaded into a running city leaves that city as it was**
+  - L6367 fixture: the city is loaded and running, past month 1
+  - L6368 fixture: slot 2 is below the floor and slot 5 from a newer build
+  - L6376 the save below the floor is refused, naming the build that still opens it
+  - L6378 ...and the city in play is the same city: its managers the same objects, its month and cash
+  - L6383 the newer build's save is refused, naming the build that opens it
+  - L6385 ...words that name that build and this one
+  - L6388 ...and the city in play is still the same city
+  - L6397 ...and what it saves after both refusals is what it saved before them, key for key
+- **L6434 MKR2: the people the hunger was measured on cross a save, and a save from before them reads as it did**
+  - L6444 fixture: a young city where some went hungry and some came since the sale
+  - L6446 saved
+  - L6452 the slot for the people holds everybody here, as a save of this format always did
+  - L6455 ...and the measured have their own value beside it
+  - L6460 a save and a reload: the measured, the rest, the share and its money half are equal to the bit
+  - L6470 a save from before the value, of a city that has made a sale, loads
+  - L6472 ...measured on everybody it counted, so its share is the one it read itself, to the bit
+  - L6475 ...and nobody of them is missing from it
+  - L6477 ...until its next month, which strikes what the live city's does, to the bit
+  - L6486 a founding city saved
+  - L6491 its save from before the value has no reading
+  - L6494 fixture: the town of people no shop has asked yet, saved
+  - L6498 ...nor has theirs, whatever the count of them says
+- **L6524 ASH4: each cell's outgoings cross a save, and the settlement pending at it pays as the live city's**
+  - L6532 fixture: paper sold between the presses, the households' part allotted and not yet settled
+  - L6534 fixture: owner families whose outgoings are above their take-home
+  - L6536 the city with its sale pending saved
+  - L6539 ...and loaded
+  - L6554 every cell's month's outgoings cross the save to the bit (
+  - L6555 ...and so every cell's cushion
+  - L6557 the households' allotment pending at the save crosses it, cash and face, to the bit
+  - L6560 ...and the households' spare for paper is the live city's, to the bit
+  - L6577 fixture: the settlement took something from the owners
+  - L6578 the pending settlement takes what the live city's takes, to the bit
+  - L6579 ...from every cell what the live city's takes, to the bit
+  - L6580 a load blind to the slot would take more of it from the owners: the check can fail
+- **L6582 ASH4: a save of this format from before the slot loads at its own width, with the cushion it was written under**
+  - L6586 fixture: the save is this build's format at today's width, the outgoings its cells' last slot
+  - L6597 the save at the old width loads
+  - L6605 every other position of every cell is where the full-width load puts it, to the bit
+  - L6613 its cells read no outgoings until the month plans
+  - L6614 ...so every cell's cushion is the one the save was written under, three months of take-home, to the bit
+  - L6615 fixture: which for the owners is less than today's
+  - L6617 ...and the month after the load plans them again: the owners' outgoings are struck, and the money audit closes
+  - L6678 1900 households bought lamp oil or coal and paid into pensions
+  - L6682 the charge is in the tier statements
+  - L6684 a new dial leaves the contribution rate on these payslips alone
+  - L6696 m49 after EI, a savings draw, dividend, foreign interest and repayment
+- **L6781 RES4: the month's parking bill and the statement's parking line cross a save (REV-RES4)**
+  - L6783 fixture: 3 C08 and 4 C07 stand at once
+  - L6789 fixture: the housing market is active, bays are let (
+  - L6802 fixture: the statement has a nonzero parking line (tier
+  - L6803 the city with its bays billed saves
+  - L6807 ...and loads
+  - L6808 (a) the month's parking bill reloads to the bit (
+  - L6818 (b) every statement of the loaded city is the live city's before any press, to the bit (
+  - L6824 fixture: a working family paid for a bay
+  - L6827 (b) the loaded family's own parking charge
+  - L6839 (b) nor can it rewrite the whole tier's settled fees
+  - L6840 (b) ...the loaded row carries the parking line, the row's bills over its households
+  - L6842 (b) ...as does a projection for a household at that tier
+  - L6843 (b) ...a line that is not nothing (
+  - L6844 (b) changing the quote cannot rewrite that family's settled bill
+  - L6850 the save carries the figure by name, to the bit
+  - L6853 the save carries the cell allocations
+  - L6855 (c) a save without the key loads, and its month's parking bill is none
+  - L6859 without the allocation, the books use the saved totals
+  - L6860 ...fixed costs still come from the ledger
+  - L6861 ...the balance is unchanged
+- **L6873 the homes' power crosses a save (PW8)**
+  - L6882 fixture: the households were billed power (
+  - L6885 the city with its power billed saves
+  - L6889 ...and loads
+  - L6896 fixture: the loaded city's House draws what the live city's does (
+  - L6903 fixture: the month after plays on both and bills power (
+- **L6963 FRW1: the native rent aggregates cross a save to the bit**
+  - L6966 FRW1 fixture: before the first press the native market is inactive and rent is zero
+  - L6968 FRW1: the native founding saves
+  - L6971 FRW1: the inactive native founding loads as before
+  - L6976 FRW1 fixture: family apartments and studios stand together
+  - L6995 FRW1 fixture: the native typed match really carries subtraction dust
+  - L6999 FRW1: the native city saves
+  - L7001 FRW1: the file carries the actual total
+  - L7002 FRW1: the file carries the actual studio half
+  - L7007 FRW1: existing extras carry the exact family half
+  - L7012 FRW1 fixture: Real Estate's saved family key exists
+  - L7017 FRW1: the native typed save loads
+  - L7022 FRW1: the direct reader loads
+  - L7033 FRW1 month on
+- **L7059 HO1: the homes the households own, the home market and its sellers cross a save**
+  - L7075 (b) ...some households owe on homes they lost (
+  - L7080 (b) fixture: the households own homes (
+  - L7087 (b) ...a seller cohort stands, aged by its months, with its claims
+  - L7090 (b) RES5: ...and an exit of Real Estate's stands, asking its own price
+  - L7091 (b) the captures of the households' homes are consumed in the month (the estate's, the leavers'): a save cannot fall between
+  - L7093 (b) the owner city saves
+  - L7098 (b) ...and loads at its month
+  - L7100 (b) the titles: every holder's homes, occupied and listed, exactly
+  - L7101 (b) the loans' contracts: every kind's, its month, rate, term, payments left and what a dollar lent on it owes and pays, exactly (
+  - L7103 (b) ...and what is owed on them, insured and not
+  - L7105 (b) the positions: every cell's and kind's homes, basis, loans on each contract, behind, owed, overdue and lost, exactly
+  - L7108 (b) the quotes, last trades, staleness, listings and the struck charges of every class, exactly
+  - L7110 (b) the seller cohorts, exactly
+  - L7111 (b) the common accounts, exactly
+  - L7112 (b) RES5: Real Estate's exits, their intent, homes, asks and months, and the tick, exactly (each keyed again by its ask)
+  - L7117 (b) RES5: ...and every seller cohort's own ask
+  - L7118 (b) the month's flows, exactly
+  - L7121 (b) the facilities the owners share: what one costs its owners, its manager's service and the calls, exactly
+  - L7124 (b) what Real Estate paid on as the owners' agent, in its open ledger and its statement, exactly (
+  - L7127 (b) the bank's home book
+  - L7128 (b) a load trades nothing: no closing in the loaded month's flows beyond the saved ones
+  - L7137 (c) the next month's owner bills are the same to the bit, cell by cell (billed
+  - L7140 (c) ...the market's quotes, listings and charges after it
+  - L7141 (c) ...its seller cohorts
+  - L7142 (c) ...its common accounts
+  - L7143 (c) ...its month's flows
+  - L7144 (c) ...the positions
+  - L7145 (c) ...the titles
+  - L7146 (c) ...the first post-load allocation of the bays
+  - L7147 (c) ...the housing market's leases
+  - L7148 (c) ...the bank's home flows
+  - L7152 (c) ...and the month after, the next owner bill included
+  - L7153 (c) ...and the market after it
+  - L7154 (c) ...and the positions after it
+  - L7155 (c) ...and the contracts
+  - L7160 (a) a village nobody has bought a home in saves
+  - L7162 (a) the save names the home market and the positions
+  - L7171 (a) a save without the keys loads (no failure, the month it was saved in)
+  - L7172 (a) ...as a city nobody owns a home in: no position, no title but Real Estate's, an empty market
+  - L7176 (a) ...and plays its next month, striking the market anew, the books exact (residual
+- **L7232 LP1: the bank's sold packages**
+  - L7247 (a) fixture: the bank has sold packages of all three kinds (insured
+  - L7250 (a) fixture: ...with the months of new loans and sales in their rings, the yearly default rates seen, a laxity on the uninsured contracts and the card book, ...
+  - L7253 (e) fixture: the player's order for packages stands (
+  - L7254 (e) fixture: ...and an order of each kind (LP4:
+  - L7258 (a) the city that sold them saves
+  - L7263 (a) ...and loads at its month
+  - L7266 (a) every live package, every field (
+  - L7267 (a) the next package's number, and the rings of the month's new loans and of its sales with where they stand
+  - L7269 (a) the yearly default rates seen, how many, and where the ring stands
+  - L7270 (a) the home market's pool as the last step left it (
+  - L7271 (a) the laxity of each uninsured contract (
+  - L7273 (a) the month's tallies: what was lent, offered, brought in and gained, sold to each buyer at what price, and what the buyers were paid and bore
+  - L7276 (a) the book whole
+  - L7277 (a) what a home destroyed settled for the pool, waiting for the next month's step (uninsured, insured), as the save file carried it
+  - L7278 (a) fixture: it was something (
+  - L7286 (a) a pool of loans for sale and a package's claim on it cross the JSON of a save, exactly
+  - L7295 (a) a ring shorter or longer than today's is read as far as it fits, and the rest is zero
+  - L7304 (a) a figure below zero, one that is not a number, a package with no kind, an id used twice and a ring's position off its ring are each refused whole, nothin...
+  - L7310 (a) ...but a month's loss on a sale (its gain below zero) is kept
+  - L7316 (a) a save with no record of what a home destroyed settled for the pool reads none (two kinds of three zeros), and a figure of it that is not a number is ref...
+  - L7321 (b) the bank's book, weighted book and equity read the same after the load as before it (
+  - L7327 (b) ...and what is sold of each kind, and what each buyer holds
+  - L7332 (e) the fund's package sums (bought
+  - L7339 (e) what is held abroad (
+  - L7340 (e) LP4: the player's order of each kind survives the load (
+  - L7346 (e) LP4: a fund saved by 0.9.309 (28 sums, the last its order of any kind) reads that order (
+  - L7356 (e) a fund saved before the packages, and a foreign account, read none: the sums, the order and the month's, and what is held abroad are 0 (the account's arr...
+  - L7363 (d) the save names the book (loanPackages)
+  - L7368 (d) a save without the key loads (no failure, the month it was saved in)
+  - L7371 (d) ...with no packages and an empty book, as a bank that has sold nothing
+  - L7372 (d) ...none live, nothing sold of any kind (the saved city's bank had
+  - L7373 (d) no bump: the save is at GameVersion.SAVE_FORMAT (
+  - L7391 (c) the next month's sale is the same to the cent, kind by kind and buyer by buyer (brought in
+  - L7392 (c) ...and its pass-through: the interest, the bank's servicing, the principal, the losses and the purchases of each buyer (interest
+  - L7393 (c) ...the bank's own lines for them: the gains on the sales, the interest passed, the servicing kept and the losses passed
+  - L7396 (c) ...the fund's sums and abroad's stock after it, and the order spent
+  - L7400 (c) ...the packages themselves, the rings, the pool, the laxities and the tallies after it
+  - L7401 (c) ...and the bank's book, weighted book and equity after it
+  - L7404 (d) ...and the city with no packages plays its next month
+- **L7451 HL2: the fees nobody paid cross a save, and a save from before them reads none**
+  - L7459 fixture: the government block is 59 long, the fees nobody paid its last (
+  - L7461 the fees nobody paid are saved and read back (
+  - L7462 ...and a save from before HL2, its block 58 long, reads none (
+- **L7473 LE1: the city book's weight crosses a save to the bit, and a save from before it reads the re-derived one**
+  - L7496 LE1 fixture: the bank holds three maturities of the city's paper, and the desk bought onto that book in the month saved, so its weight is the proportional on...
+  - L7499 LE1: the city saves
+  - L7505 LE1: the loaded bank's city book weighs what the running city's does, to the bit, and so its weighted book, its capital ratio and the growth its rule allows
+  - L7522 LE1: a save from before LE1 (its held books without the weight) loads with the book weighed paper by paper, the figure every load struck before, and the rest...
+  - L7534 LE1: at month +
+  - L7538 LE1: at month +
+  - L7612 HO4 a save one lending rule short, loaded into a city with every rule moved, reads that rule's default and the rest as saved
+  - L7624 HO4 a save from before the lending rules, loaded into a city with every rule moved, reads every rule's default
+  - L7633 HO4 a new city founded after every lending rule was moved starts with every rule at its default
+- **L7715 the world market and the trade by partner cross a save; a format-47 save is refused (WN3)**
+  - L7717 fixture: the twelve-nation world file is beside the classes
+  - L7774 the month's record of trade by good is the month's fills and draws, every month of the fixture and every good, to the unit
+  - L7775 ...and it holds what GoodsMarket's own tally does not: draws made before the clearing, which the clearing wipes from the tally (
+  - L7778 fixture: with the file named, the city built a market and solved the year it is in (
+  - L7782 fixture: it tallied its trade by partner, and one year turned into the history (
+  - L7785 fixture: the city traded with the world's nations this month or this year (so the round trip has something to carry):
+  - L7788 fixture: the month's cells by good and nation are on file, so the round trip carries them (
+  - L7793 fixture: the house order past the yard was placed (
+  - L7797 saved
+  - L7799 the save writes the market's year, its prices and scales, and the trade by partner
+  - L7804 fixture: the city built the world's moneys with the market, in the city's month
+  - L7809 the save writes the moneys' state (worldMoneys), as many numbers as WorldMoneys.toSaveArray() gives (
+  - L7813 fixture: the city built the policy rates with the moneys, in the city's month
+  - L7817 the save writes the policy rates' state (policyRates), as many numbers as PolicyRates.toSaveArray() gives (
+  - L7819 fixture: the city's price of money is the US's policy rate (
+  - L7821 ...and the foreign accounts' array runs to slot 104, the world's (95-104)
+  - L7824 ...and to slot 148, the vault's (105-141), what it earned (142-146, XR4), the hold's support (147, XR5), the peg's anchor (148, WN4b), gold's balance, price ...
+  - L7825 fixture: the vault holds gold, bought by name, at a price, with a share of the chosen mix, and slots 149-151 are its balance, its price and that share (
+  - L7830 ...a city off gold saves slots 152-155 as the getters say: no mint price, no mint rate, not following, no event
+  - L7841 a bare currency on Gold, following the dollar with a date open: slots 152-155 are the getters (
+  - L7854 ...and its next six reprices (the rate and the mint price, gold moving, following the dollar) are the live currency's to the bit
+  - L7859 a GD2-length array (152 slots) restores GD3's defaults: no mint price, no mint rate, not following, no event; no Canada episode and no gold's last break (156...
+  - L7862 ...and its gold as GD2 saved it: the balance and the price (slots 149-150)
+  - L7865 ...and saved again it is a full array (
+  - L7874 a currency whose gold broke (
+  - L7878 ...an array from before FB14 (158 slots) reads the last break a peg's, as every break was worded before
+  - L7879 ...and the city's own, which never broke off gold, saves 0
+  - L7887 the central bank's array, as FB14 left it, ends with the gold's two figures (CBK1's statements follow): due back at the next top (
+  - L7892 ...a restore returns both to the bit, and what it saves is what it read
+  - L7896 ...and an array from before FB14, two slots shorter, reads nothing due and nothing retired for gold
+  - L7898 fixture: the vault holds euros and pounds beside its dollars on a chosen mix, the eight have moved against each other under it, and the dollars are slot 22
+  - L7902 fixture: the vault earned this month and since founding, each money's rate on its own balance (slots 142-146: the month's US$
+  - L7907 ...and the history writes each finished year's table by partner and good (1)
+  - L7915 ...and the history writes the eight policy rates (policyUSD ... policyCHF) a month each, as many points as the euro's series
+  - L7921 a load builds the market and restores its year
+  - L7924 ...its mill prices and supply scales bit for bit
+  - L7931 ...restored and not solved again: no sweeps in the loaded market (
+  - L7934 a load restores the world's moneys in the month they were saved in, the very same state to the bit
+  - L7936 ...and the D$ with its world as it was: every slot of the foreign accounts, 95-104 among them, to the bit
+  - L7939 a load restores the policy rates in the month they were saved in, to the bit, and hands the city the US's rate as it was
+  - L7942 ...and the history's policy series as they were
+  - L7959 ...and the vault in eight as it was: the eight balances and their rates, gold's balance and price, the mix, the chosen and the trade shares, the month's cros...
+  - L7960 ...the trade by partner, the month and the year to date, as it was
+  - L7961 ...the finished years in the history
+  - L7963 ...so the map's feed is last month's trade at once: its month, its lanes, its month's cells and its year to date
+  - L7977 ...and every good's market stands at the band it was struck at (
+  - L7980 a loaded city whose saved year is this year solves nothing: the live city's month and the loaded one's print no solve
+  - L7982 the month after runs the same in both: the moneys, the D$'s rate and its world's line to the bit
+  - L7987 ...and the policy rates and the city's price of money to the bit (the US's rate
+  - L7991 the month after runs the same in both: the cash to the cent and the trade by partner
+  - L8004 a save of format 47 is no longer readable: the floor is past it (WN3: it has no solved world and no trade by partner)
+  - L8017 a save with no world moneys loads, and they are caught up from the first January to the saved month (
+  - L8019 ...with the very cycle and risk-off the saved city had: they are a function of the seed and the month
+  - L8028 a save with no policy rates loads, and they are rebuilt from the first January to the saved month: the very state the saved city had, to the bit (a function ...
+  - L8043 fixture: with no world file the city has no market and no partner record
+  - L8045 ...no moneys either, and its D$ has no world (WN4)
+  - L8047 saved
+  - L8049 ...and its save writes none of the new keys, in the markets or beside them
+  - L8053 ...no policy rates, and its price of money is the constant (XR4)
+  - L8057 ...every market on the goods' literals
+- **L8082 current-format land repair and refusal**
+  - L8098 a current-format save's changed land figure loads and redraws its actual ground
+  - L8122 ...and the refused save is untouched
+- **L8247 4. A CITY IS THE SAME CITY AFTER YOU LOAD IT**
+  - L8279 
+  - L8285 ...and matches the city that was saved
+  - L8311 
+  - L8314 ...and it is back at month one
+- **L8316 5. WHAT A RELOAD MUST NOT FORGET**
+  - L8355 the mine has a payroll at all after a load
+  - L8356 ...and it is the payroll it was working
+  - L8360 utility income survives a load
+  - L8362 the residents' statement is not blank after a load
+  - L8364 ...and the government's revenue block is not either
+  - L8372 ...and rebuilding it does not book the month twice
+  - L8380 the population trend survives, so forecasts are not flat
+  - L8388 every sector's losing streak survives a load
+  - L8395 every sector's operating-loss streak (AQ1, the one the bleed reads) survives a load
 
 ## SaveSafetyCheck.java - 175 labelled assertions
 
@@ -47751,7 +47877,7 @@ _(no printed sections or labelled assertions found)_
   - L2515 ...two months on, its history ends at the city's
   - L2516 ...with no month missing (
 
-## ScaleCheck.java - 121 labelled assertions
+## ScaleCheck.java - 123 labelled assertions
 
 > A city past 2^31 people (0.7.53): its counts read back whole, its posts,
 > doors and household places add up to the last one, and a save gives them
@@ -47775,131 +47901,133 @@ _(no printed sections or labelled assertions found)_
   - L466 the fault: proportional sales preserve a real register mismatch instead of resetting it to the holders
   - L473 fixture: the used-car scale input contains an actual financed trade
   - L484 the native copier scales all four trade flows and preserves the per-car mark
-- **L492 1. the fixture, and its copy K times over**
-  - L531 fixture: the founded city has people, posts and homes
-  - L533 fixture: K times its people passes 2^31
-- **L539 2. the counts read back whole**
-  - L543 the slot header of a save past 2^31 people reads (an int could not parse it)
-  - L544 ...and its population is K times the founded city's
-  - L550 the copy loads
-  - L552 used-car trades, offers, spending and credit scale; the asset mark stays per car
-  - L555 its population is K times the founded city's, past 2^31
-  - L556 ...its workforce too, not stuck at 2,147,483,647
-  - L557 ...both past the int ceiling
-  - L570 its ground is K times the founded city's
-  - L571 ...and its land's books K times the founded city's (scaled with it, 0.7.67): its dry ground that figure
-  - L582 ...its iron as the founded city's: sites and tonnes
-- **L586 3. posts, doors and household places**
-  - L588 every post is K times the founded city's
-  - L589 every home is K times the founded city's
-  - L590 the household places are K times the founded city's, its own hundred included (K endowments, FW9)
-  - L592 ...because the copy holds K founding endowments where the founded city holds one
-- **L596 4. three months at that size**
-  - L605 the months ran
-  - L606 the population is still past 2^31
-  - L607 ...and is the pyramid's, rounded once
-  - L608 the workforce is still past 2^31
-  - L611 the history's last population is the city's
-  - L612 ...its workforce
-  - L613 ...its posts
-  - L614 ...the people out of work
-  - L615 ...and its homes
-- **L617 5. the save round-trips them**
-  - L619 the city past 2^31 saves
-  - L621 its header reads
-  - L622 ...with the population it was saved with
-  - L628 it loads at the month it was saved
-  - L629 the population came back
-  - L630 ...the workforce
-  - L631 ...the posts
-  - L632 ...the posts filled
-  - L633 ...the people out of work
-  - L634 ...the homes
-  - L635 ...the household places
-  - L636 ...the founding endowments it holds (FW9)
-  - L639 ...and the history, month for month
-  - L646 the loaded city plays its next month to the same population
-  - L648 ...the same workforce
-  - L649 ...and the same people out of work
-- **L651 6. the sectors free, at 5 and 10 billion**
-  - L709 fixture: the town has, within
-- **L714 7. money at that size reads**
-- **L717 8. the audit's floor at size**
-- **L720 9. a copy tracks its city month by month**
-- **L727 10. the 1900 city: unfitted plant scales; whole horse posts are bounded**
-  - L756 fixture: the 1900 town holds its founding schools (EDU2)
-  - L757 fixture: the city keeps its 1900 founding and 1901 ladder
-  - L759 fixture: horse hands put posts past the buildings
-  - L774 fixture: the 1900 save carries unfitted pieces
-  - L775 every unfitted piece count is K times the city's, as its buildings are
-  - L785 horse hands differ from the model's factor by at most half a post per tier
-  - L794 fixture: the historical city's live haulage demand needs carters in the horse form
-  - L795 carters round by at most half a post at the model's team capacity
-  - L802 fixture: a historical Bakery's drive has positive work
-  - L806 a partial fitting delivers no fraction of a building
-  - L808 the remaining work delivers exactly one whole fitting
-  - L810 fixture: no indivisible fitting is on site when the tracking save is taken
-  - L835 the historical copy at K =
-  - L858 1900 month
-  - L867 1900 month
-  - L871 1900 month
-  - L872 1900 month
-  - L874 1900 month
-  - L878 1900 month
-  - L880 1900 month
-  - L885 1900 month
-  - L918 1900 month
-  - L922 fixture: whole horse posts actually break exact K scaling in the played twins
-- **L933 the audit's floor is never under the figures' own step (0.7.63)**
-  - L943 a floor of its own is never under ULP_STEPS of a double's steps at the size, at any size
-  - L944 ...and is the floor exactly below 2^27 units, past every size the other harnesses read it at
-  - L948 ...so the cash-flow statement K's copy missed on rounding alone is within it
-  - L954 a cent never moves: a cent or a part in a trillion, at every size, as before
-  - L955 ...and a size that is not a number keeps the floor alone
-- **L961 money at that size reads in trillions, three figures, no unit past it**
-  - L963 a 10 billion city's treasury, 2.6e13 units (the study's), reads in trillions
-  - L964 ...a million trillion and more is grouped, to three figures
-  - L965 ...a negative one keeps its sign
-  - L966 ...and a trillion still reads as one
-  - L968 cash() prints every whole dollar a double holds, as before
-  - L970 ...and past Formats.WHOLE_DOLLARS_MOST it is amount()'s
-  - L971 ...so a sum past a long's reach is not the saturated $9,223,372,036,854,775,807
-  - L1067 the copy loads
-  - L1110 every month the population is past 2^31, whole, and the pyramid's rounded once
-  - L1111 ...and the posts, the doors and the household places add up exactly, every month
-  - L1121 the copy's ground is the city's in its first month: as crowded, the same premium and dollars
-  - L1124 ...and its businesses pay the city's price for it
-  - L1139 ...and in any month its own pull parts from the city's by more, its take-home a person is under the city's:
-  - L1253 the copy at K =
-  - L1264 fixture: neither city's bank fails in the months (EDU2)
-  - L1335 fixture: the grown city loads, to have its building sites emptied
-  - L1346 fixture: ...and nothing is under construction when the copies are taken (within
-  - L1562 the month's money audit closes, to the cent (BankCheck and four more)
-  - L1571 a sector's cash-flow statement closes (MortgageCheck, BankCheck)
-  - L1581 the bank's equity moved by its income and named causes (MortgageCheck, BankCheck)
-  - L1586 the money the audit saw made is the central bank's (LongPlaytest)
-  - L1590 M0 moved by the money made (LongPlaytest, already relative)
-  - L1598 nothing moved after the audit struck (LongPlaytest, MoneyCheck)
-  - L1603 the treasury's window opens where it closed (TreasuryCheck)
-  - L1607 the treasury's closing balance is its cash (TreasuryCheck)
-  - L1613 the treasury's bridge foots (TreasuryCheck)
-  - L1631 the history's GDP parts are the accounts' own, to the cent (HistoryCheck)
-  - L1634 the history's GDP parts add up to its GDP, to the cent (HistoryCheck)
-  - L1640 the history's net income is the sector books', to the cent (HistoryCheck)
-  - L1647 the history's bank figures are the bank's own, to the cent (HistoryCheck)
-  - L1660 ...
-  - L1745 no order judged on its interest asked the bond desk more than Game.deskCallsMost() times
-  - L1766 fixture: the free copy has ground for some building
-  - L1770 orderSize() (BA1) of a gap past the int range is the plots, never a wrapped negative:
-  - L1772 ...a gap of a million buildings is a million where the ground holds them, and the plots where it does not
-  - L1775 ...and the same gap in a building holding more is fewer: ceil(gap / capacity)
-  - L1797 every post,
-  - L1800 ...the posts on offer by job type add up to the total
-  - L1801 ...and the total is every post less those withheld plus the posts past the buildings
-  - L1806 every home is the stacks' quantity times their doors
-  - L1807 ...and the homes by size add up to it
-  - L1809 ...and the landlords' studio and family doors to it too
-  - L1811 the household places are the city's hundred for each founding endowment and the stacks' places
+  - L504 the scaled care bill loads with four times the waived fees at the original rate
+  - L508 four times the paying patients at the same fee for
+- **L517 1. the fixture, and its copy K times over**
+  - L556 fixture: the founded city has people, posts and homes
+  - L558 fixture: K times its people passes 2^31
+- **L564 2. the counts read back whole**
+  - L568 the slot header of a save past 2^31 people reads (an int could not parse it)
+  - L569 ...and its population is K times the founded city's
+  - L575 the copy loads
+  - L577 used-car trades, offers, spending and credit scale; the asset mark stays per car
+  - L580 its population is K times the founded city's, past 2^31
+  - L581 ...its workforce too, not stuck at 2,147,483,647
+  - L582 ...both past the int ceiling
+  - L595 its ground is K times the founded city's
+  - L596 ...and its land's books K times the founded city's (scaled with it, 0.7.67): its dry ground that figure
+  - L607 ...its iron as the founded city's: sites and tonnes
+- **L611 3. posts, doors and household places**
+  - L613 every post is K times the founded city's
+  - L614 every home is K times the founded city's
+  - L615 the household places are K times the founded city's, its own hundred included (K endowments, FW9)
+  - L617 ...because the copy holds K founding endowments where the founded city holds one
+- **L621 4. three months at that size**
+  - L630 the months ran
+  - L631 the population is still past 2^31
+  - L632 ...and is the pyramid's, rounded once
+  - L633 the workforce is still past 2^31
+  - L636 the history's last population is the city's
+  - L637 ...its workforce
+  - L638 ...its posts
+  - L639 ...the people out of work
+  - L640 ...and its homes
+- **L642 5. the save round-trips them**
+  - L644 the city past 2^31 saves
+  - L646 its header reads
+  - L647 ...with the population it was saved with
+  - L653 it loads at the month it was saved
+  - L654 the population came back
+  - L655 ...the workforce
+  - L656 ...the posts
+  - L657 ...the posts filled
+  - L658 ...the people out of work
+  - L659 ...the homes
+  - L660 ...the household places
+  - L661 ...the founding endowments it holds (FW9)
+  - L664 ...and the history, month for month
+  - L671 the loaded city plays its next month to the same population
+  - L673 ...the same workforce
+  - L674 ...and the same people out of work
+- **L676 6. the sectors free, at 5 and 10 billion**
+  - L734 fixture: the town has, within
+- **L739 7. money at that size reads**
+- **L742 8. the audit's floor at size**
+- **L745 9. a copy tracks its city month by month**
+- **L752 10. the 1900 city: unfitted plant scales; whole horse posts are bounded**
+  - L781 fixture: the 1900 town holds its founding schools (EDU2)
+  - L782 fixture: the city keeps its 1900 founding and 1901 ladder
+  - L784 fixture: horse hands put posts past the buildings
+  - L799 fixture: the 1900 save carries unfitted pieces
+  - L800 every unfitted piece count is K times the city's, as its buildings are
+  - L810 horse hands differ from the model's factor by at most half a post per tier
+  - L819 fixture: the historical city's live haulage demand needs carters in the horse form
+  - L820 carters round by at most half a post at the model's team capacity
+  - L827 fixture: a historical Bakery's drive has positive work
+  - L831 a partial fitting delivers no fraction of a building
+  - L833 the remaining work delivers exactly one whole fitting
+  - L835 fixture: no indivisible fitting is on site when the tracking save is taken
+  - L860 the historical copy at K =
+  - L883 1900 month
+  - L892 1900 month
+  - L896 1900 month
+  - L897 1900 month
+  - L899 1900 month
+  - L903 1900 month
+  - L905 1900 month
+  - L910 1900 month
+  - L943 1900 month
+  - L947 fixture: whole horse posts actually break exact K scaling in the played twins
+- **L958 the audit's floor is never under the figures' own step (0.7.63)**
+  - L968 a floor of its own is never under ULP_STEPS of a double's steps at the size, at any size
+  - L969 ...and is the floor exactly below 2^27 units, past every size the other harnesses read it at
+  - L973 ...so the cash-flow statement K's copy missed on rounding alone is within it
+  - L979 a cent never moves: a cent or a part in a trillion, at every size, as before
+  - L980 ...and a size that is not a number keeps the floor alone
+- **L986 money at that size reads in trillions, three figures, no unit past it**
+  - L988 a 10 billion city's treasury, 2.6e13 units (the study's), reads in trillions
+  - L989 ...a million trillion and more is grouped, to three figures
+  - L990 ...a negative one keeps its sign
+  - L991 ...and a trillion still reads as one
+  - L993 cash() prints every whole dollar a double holds, as before
+  - L995 ...and past Formats.WHOLE_DOLLARS_MOST it is amount()'s
+  - L996 ...so a sum past a long's reach is not the saturated $9,223,372,036,854,775,807
+  - L1092 the copy loads
+  - L1135 every month the population is past 2^31, whole, and the pyramid's rounded once
+  - L1136 ...and the posts, the doors and the household places add up exactly, every month
+  - L1146 the copy's ground is the city's in its first month: as crowded, the same premium and dollars
+  - L1149 ...and its businesses pay the city's price for it
+  - L1164 ...and in any month its own pull parts from the city's by more, its take-home a person is under the city's:
+  - L1278 the copy at K =
+  - L1289 fixture: neither city's bank fails in the months (EDU2)
+  - L1360 fixture: the grown city loads, to have its building sites emptied
+  - L1371 fixture: ...and nothing is under construction when the copies are taken (within
+  - L1587 the month's money audit closes, to the cent (BankCheck and four more)
+  - L1596 a sector's cash-flow statement closes (MortgageCheck, BankCheck)
+  - L1606 the bank's equity moved by its income and named causes (MortgageCheck, BankCheck)
+  - L1611 the money the audit saw made is the central bank's (LongPlaytest)
+  - L1615 M0 moved by the money made (LongPlaytest, already relative)
+  - L1623 nothing moved after the audit struck (LongPlaytest, MoneyCheck)
+  - L1628 the treasury's window opens where it closed (TreasuryCheck)
+  - L1632 the treasury's closing balance is its cash (TreasuryCheck)
+  - L1638 the treasury's bridge foots (TreasuryCheck)
+  - L1656 the history's GDP parts are the accounts' own, to the cent (HistoryCheck)
+  - L1659 the history's GDP parts add up to its GDP, to the cent (HistoryCheck)
+  - L1665 the history's net income is the sector books', to the cent (HistoryCheck)
+  - L1672 the history's bank figures are the bank's own, to the cent (HistoryCheck)
+  - L1685 ...
+  - L1770 no order judged on its interest asked the bond desk more than Game.deskCallsMost() times
+  - L1791 fixture: the free copy has ground for some building
+  - L1795 orderSize() (BA1) of a gap past the int range is the plots, never a wrapped negative:
+  - L1797 ...a gap of a million buildings is a million where the ground holds them, and the plots where it does not
+  - L1800 ...and the same gap in a building holding more is fewer: ceil(gap / capacity)
+  - L1822 every post,
+  - L1825 ...the posts on offer by job type add up to the total
+  - L1826 ...and the total is every post less those withheld plus the posts past the buildings
+  - L1831 every home is the stacks' quantity times their doors
+  - L1832 ...and the homes by size add up to it
+  - L1834 ...and the landlords' studio and family doors to it too
+  - L1836 the household places are the city's hundred for each founding endowment and the stacks' places
 
 ## SchoolAttendanceCheck.java - 31 labelled assertions
 
