@@ -12,7 +12,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * What the research screens draw (R5): every discovery on a timeline by field (found here, or from abroad on history's date), the equipment each
+ * What the research screens draw (R5): every discovery on a timeline by field (found here, or from abroad on its arrival, history's date today), the equipment each
  * sector's stacks carry with the verdict on it, the recipes in use, how a building became known to the city (the NEW mark and "where it came from"
  * on its card), and the flags a discovery puts on City History's charts. Static reads of the city and nothing more: no JavaFX, nothing kept, nothing
  * booked.
@@ -115,8 +115,8 @@ public final class ResearchView {
 
     /**
      * The city's discoveries so far, oldest first: in a city founded the 1900 way, each entry known by the city's month whose month in this city is after
-     * FIRST_MONTH - the month it was found here (Research.foundMonth()) when it was found before history's date, else history's (Entry.worldMonth()) -
-     * with HERE or ABROAD. Ordered by month, then the catalogue's order. Empty in a city founded the default way. A fresh list.
+     * FIRST_MONTH - its adoption (Research.adoptionMonth()): the month it was found here when that was before it would have arrived, else its arrival
+     * from abroad (Research.arrivalMonth(), history's date under today's rule) - with HERE or ABROAD. Ordered by month, then the catalogue's order. Empty in a city founded the default way. A fresh list.
      */
     public static List<Discovery> timeline(Game game) {
         return game.foundedUnfitted() ? timeline(ResearchCatalog.get(), game.getResearch(), game.getMonth()) : new ArrayList<>();
