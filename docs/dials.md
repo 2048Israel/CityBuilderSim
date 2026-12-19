@@ -1,6 +1,6 @@
 # The dials
 
-Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-19 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
 **9,669 constants in 891 files.**
 
@@ -9425,10 +9425,10 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 107 | `DiscoveryCheck.STUDY_POST` | `new EnumMap<>(Map.of(Field.ENGINEERING, 18.2, Field.MEDICINE, 23.8, Field.BUSINESS, 12....` | research-design 1.8: a post's cost at today's wages, D$ thousands a month, as the study prints it to a tenth (business's 12.25 is printed 12.2). |
-| 110 | `DiscoveryCheck.STUDY_ROUNDING` | `0.06` | How far from the study's figure a post may be: the study's rounding to a tenth. |
-| 113 | `DiscoveryCheck.STUDY_LAG_YEARS` | `new EnumMap<>(Map.of(Field.ENGINEERING, 7, Field.MEDICINE, 9, Field.BUSINESS, 4, Field....` | research-design 1.8: how many years before history's date the science exists. |
-| 115 | `DiscoveryCheck.CAT` | `ResearchCatalog.get()` |  |
+| 112 | `DiscoveryCheck.STUDY_POST` | `new EnumMap<>(Map.of(Field.ENGINEERING, 18.2, Field.MEDICINE, 23.8, Field.BUSINESS, 12....` | research-design 1.8: a post's cost at today's wages, D$ thousands a month, as the study prints it to a tenth (business's 12.25 is printed 12.2). |
+| 115 | `DiscoveryCheck.STUDY_ROUNDING` | `0.06` | How far from the study's figure a post may be: the study's rounding to a tenth. |
+| 118 | `DiscoveryCheck.STUDY_LAG_YEARS` | `new EnumMap<>(Map.of(Field.ENGINEERING, 7, Field.MEDICINE, 9, Field.BUSINESS, 4, Field....` | research-design 1.8: how many years before history's date the science exists. |
+| 120 | `DiscoveryCheck.CAT` | `ResearchCatalog.get()` |  |
 
 ### DistressBleedCheck.java ([map](map/DistressBleedCheck.md))
 
@@ -11972,33 +11972,33 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 150 | `PolicyPagesCheck.WINDOWS` | `{ { 1920, 1080 }, { 1536, 864 } }` | The study's window and the laptop's (1920 x 1080 at Windows' 125%), in the toolkit's pixels. |
-| 153 | `PolicyPagesCheck.SMALLEST` | `{ 1280, 720 }` | The smallest window the game is laid for: the panel is as wide (Frame's 560) and the window shorter, the wide sheet narrower (REV-TXS1-B: the tray was fitted at 1536 x 864 alone). |
-| 156 | `PolicyPagesCheck.MONTHS` | `14, MOST = 60` | How many months the played town has had at the least, and at the most while a year of prices is still to come (PriceIndex.hasRate()). |
-| 159 | `PolicyPagesCheck.SHOWN` | `4` | How many of a page's faults a failing line prints. |
-| 162 | `PolicyPagesCheck.FIVE` | `List.of("Taxes", "Wages", "Credit", "Transfers", "Research")` | The areas Policy ends with, in order: the hub's tiles and the head's chips. |
-| 169 | `PolicyPagesCheck.NOT_YET_REDRAWN` | `Set.of()` | The areas whose pages are not yet redrawn for the panel (UX23 puts every area of the five in it): a slice of the batch redraws each and takes its area out of this list (Research was the last: none ... |
-| 172 | `PolicyPagesCheck.OLD_DOORS` | `List.of("Money")` | The areas that have no tile and are reachable only by their old doors until the batches that draw them elsewhere land: Money's (Zoning left for the Land office with UX21). |
-| 175 | `PolicyPagesCheck.ZONING_AT` | `"Zoning/The ground"` | Where Zoning's two old names, the ground's and the forest law's, land since UX21, as PolicyBench.landAt() says: the Land office's Zoning tab on its ground (the forest law is on that page there). |
-| 178 | `PolicyPagesCheck.TODAYS` | `List.of(new String[] { "Taxes", "Everything", "Profit", "Sales", "Wage", "Property", "F...` | TODAY's doors: every (area, page) name Policy had before UX23 (pagesOf on main), a row an area, its name first - the old doors' list, kept as it was. |
-| 187 | `PolicyPagesCheck.MOVED_FROM` | `{ "Money", "Bank rules" }, MOVED_TO = { "Credit", "Bank rules" }` | The one name that has moved to another area: Money's Bank rules page, which is Credit's now. |
-| 190 | `PolicyPagesCheck.TAX_HOMES` | `Map.of("Everything", new String[] { "Taxes", null }, "Profit", new String[] { "Who pays...` | Taxes' old names and where each lands, as page and the tax Who pays opens on (null: none): the seven tabs are one page and its sub-pages. |
-| 200 | `PolicyPagesCheck.PRICE_UP` | `20` | What a shelf's price is multiplied by to price the town out of a basket (HungerCheck's), and the most months the town is then played to be fed again. |
-| 201 | `PolicyPagesCheck.MOST_MONTHS_FED` | `8` |  |
-| 204 | `PolicyPagesCheck.BAN_MONTHS` | `12` | How many months a sector shut out of borrowing is shut for in the fixture (a default's ban). |
-| 207 | `PolicyPagesCheck.EI_POSTS_LOST` | `100` | Insured posts closed by the native EI fixture, as in OutsideCheck's job-loss section. |
-| 809 | `PolicyPagesCheck.POLICY_KINDS` | `Set.of(DecisionLog.TAX, DecisionLog.PROMISE, DecisionLog.CENTRAL_BANK, DecisionLog.CURR...` | The decision kinds the hub's card lists: the kinds Policy's own dials make. |
-| 863 | `PolicyPagesCheck.HISTORY_AWAY` | `12` | How many months of the history's first year the chart is put to show before a decision's door is pressed. |
-| 2310 | `PolicyPagesCheck.SUB_PAGES` | `{ { "Pensions", "PENSION COVERAGE", "PENSION CONTRIBUTION" }, { "Out of work", "EI COVE...` | Transfers' six sub-pages by the names today's pages have, each with the heading of its outcome card and of the first card after it: the outcome comes first. |
-| 2319 | `PolicyPagesCheck.ROW_ICONS` | `Map.of(PromisesFlow.HUNGRY, Icons.FOOD, PromisesFlow.SENIORS, Icons.CANE, PromisesFlow....` | The icon each promise's row wears. |
-| 2324 | `PolicyPagesCheck.CODE` | `java.util.regex.Pattern.compile("\\(\\p{Upper}\\)\|\\bQ\\d+\\b")` | What a code looks like in player text: a letter in brackets, or a question number. |
-| 2896 | `PolicyPagesCheck.FIELD_ICONS` | `Map.of(ResearchCatalog.Field.ENGINEERING, Icons.GEAR, ResearchCatalog.Field.MEDICINE, I...` | The icon each field wears on its card: the icons that exist (none is new). |
-| 2900 | `PolicyPagesCheck.ANY_CODE` | `java.util.regex.Pattern.compile("\\b[A-Z]{1,2}\\d{1,3}\\b\|\\(\\p{Upper}\\)")` | What a study's code looks like anywhere in the page's words: letters and a number ("M4", "PE12", "Q16") or a letter in brackets. |
-| 2903 | `PolicyPagesCheck.CODE_NOTE` | `java.util.regex.Pattern.compile("\\s*\\([^()]*\\b[A-Z]{1,2}\\d+\\b[^()]*\\)")` | A parenthesis of research.json's notes that names a study's code: the words the page shows have it left out. |
-| 2906 | `PolicyPagesCheck.SHUT_WHY` | `"Grant unavailable.No school offers this field."` | What a shut grant says under its dial, in the brief's words. |
-| 2909 | `PolicyPagesCheck.MEDICINE_FIND` | `"PM2"` | The month's find the lane is caused by: insulin, a medicine entry that history dates in 1922 (the young town has no medicine find). |
-| 2912 | `PolicyPagesCheck.YOUNG` | `"the young town", MILLIONS = "a city of millions", T1900 = "the town founded the 1900 way"` | The town of one name for each city the page is drawn in: the young town is founded the default way, the 1900 town the way research is for. |
-| 3132 | `PolicyPagesCheck.NARROW_TRAY` | `800` | The width a wide sheet narrower than the tray's row gives it (REV-TXS1-T: an 800 px sheet left 208 px for a 245 px chip). |
+| 151 | `PolicyPagesCheck.WINDOWS` | `{ { 1920, 1080 }, { 1536, 864 } }` | The study's window and the laptop's (1920 x 1080 at Windows' 125%), in the toolkit's pixels. |
+| 154 | `PolicyPagesCheck.SMALLEST` | `{ 1280, 720 }` | The smallest window the game is laid for: the panel is as wide (Frame's 560) and the window shorter, the wide sheet narrower (REV-TXS1-B: the tray was fitted at 1536 x 864 alone). |
+| 157 | `PolicyPagesCheck.MONTHS` | `14, MOST = 60` | How many months the played town has had at the least, and at the most while a year of prices is still to come (PriceIndex.hasRate()). |
+| 160 | `PolicyPagesCheck.SHOWN` | `4` | How many of a page's faults a failing line prints. |
+| 163 | `PolicyPagesCheck.FIVE` | `List.of("Taxes", "Wages", "Credit", "Transfers", "Research")` | The areas Policy ends with, in order: the hub's tiles and the head's chips. |
+| 170 | `PolicyPagesCheck.NOT_YET_REDRAWN` | `Set.of()` | The areas whose pages are not yet redrawn for the panel (UX23 puts every area of the five in it): a slice of the batch redraws each and takes its area out of this list (Research was the last: none ... |
+| 173 | `PolicyPagesCheck.OLD_DOORS` | `List.of("Money")` | The areas that have no tile and are reachable only by their old doors until the batches that draw them elsewhere land: Money's (Zoning left for the Land office with UX21). |
+| 176 | `PolicyPagesCheck.ZONING_AT` | `"Zoning/The ground"` | Where Zoning's two old names, the ground's and the forest law's, land since UX21, as PolicyBench.landAt() says: the Land office's Zoning tab on its ground (the forest law is on that page there). |
+| 179 | `PolicyPagesCheck.TODAYS` | `List.of(new String[] { "Taxes", "Everything", "Profit", "Sales", "Wage", "Property", "F...` | TODAY's doors: every (area, page) name Policy had before UX23 (pagesOf on main), a row an area, its name first - the old doors' list, kept as it was. |
+| 188 | `PolicyPagesCheck.MOVED_FROM` | `{ "Money", "Bank rules" }, MOVED_TO = { "Credit", "Bank rules" }` | The one name that has moved to another area: Money's Bank rules page, which is Credit's now. |
+| 191 | `PolicyPagesCheck.TAX_HOMES` | `Map.of("Everything", new String[] { "Taxes", null }, "Profit", new String[] { "Who pays...` | Taxes' old names and where each lands, as page and the tax Who pays opens on (null: none): the seven tabs are one page and its sub-pages. |
+| 201 | `PolicyPagesCheck.PRICE_UP` | `20` | What a shelf's price is multiplied by to price the town out of a basket (HungerCheck's), and the most months the town is then played to be fed again. |
+| 202 | `PolicyPagesCheck.MOST_MONTHS_FED` | `8` |  |
+| 205 | `PolicyPagesCheck.BAN_MONTHS` | `12` | How many months a sector shut out of borrowing is shut for in the fixture (a default's ban). |
+| 208 | `PolicyPagesCheck.EI_POSTS_LOST` | `100` | Insured posts closed by the native EI fixture, as in OutsideCheck's job-loss section. |
+| 810 | `PolicyPagesCheck.POLICY_KINDS` | `Set.of(DecisionLog.TAX, DecisionLog.PROMISE, DecisionLog.CENTRAL_BANK, DecisionLog.CURR...` | The decision kinds the hub's card lists: the kinds Policy's own dials make. |
+| 864 | `PolicyPagesCheck.HISTORY_AWAY` | `12` | How many months of the history's first year the chart is put to show before a decision's door is pressed. |
+| 2311 | `PolicyPagesCheck.SUB_PAGES` | `{ { "Pensions", "PENSION COVERAGE", "PENSION CONTRIBUTION" }, { "Out of work", "EI COVE...` | Transfers' six sub-pages by the names today's pages have, each with the heading of its outcome card and of the first card after it: the outcome comes first. |
+| 2320 | `PolicyPagesCheck.ROW_ICONS` | `Map.of(PromisesFlow.HUNGRY, Icons.FOOD, PromisesFlow.SENIORS, Icons.CANE, PromisesFlow....` | The icon each promise's row wears. |
+| 2325 | `PolicyPagesCheck.CODE` | `java.util.regex.Pattern.compile("\\(\\p{Upper}\\)\|\\bQ\\d+\\b")` | What a code looks like in player text: a letter in brackets, or a question number. |
+| 2897 | `PolicyPagesCheck.FIELD_ICONS` | `Map.of(ResearchCatalog.Field.ENGINEERING, Icons.GEAR, ResearchCatalog.Field.MEDICINE, I...` | The icon each field wears on its card: the icons that exist (none is new). |
+| 2901 | `PolicyPagesCheck.ANY_CODE` | `java.util.regex.Pattern.compile("\\b[A-Z]{1,2}\\d{1,3}\\b\|\\(\\p{Upper}\\)")` | What a study's code looks like anywhere in the page's words: letters and a number ("M4", "PE12", "Q16") or a letter in brackets. |
+| 2904 | `PolicyPagesCheck.CODE_NOTE` | `java.util.regex.Pattern.compile("\\s*\\([^()]*\\b[A-Z]{1,2}\\d+\\b[^()]*\\)")` | A parenthesis of research.json's notes that names a study's code: the words the page shows have it left out. |
+| 2907 | `PolicyPagesCheck.SHUT_WHY` | `"Grant unavailable.No school offers this field."` | What a shut grant says under its dial, in the brief's words. |
+| 2910 | `PolicyPagesCheck.MEDICINE_FIND` | `"PM2"` | The month's find the lane is caused by: insulin, a medicine entry that history dates in 1922 (the young town has no medicine find). |
+| 2913 | `PolicyPagesCheck.YOUNG` | `"the young town", MILLIONS = "a city of millions", T1900 = "the town founded the 1900 way"` | The town of one name for each city the page is drawn in: the young town is founded the default way, the 1900 town the way research is for. |
+| 3141 | `PolicyPagesCheck.NARROW_TRAY` | `800` | The width a wide sheet narrower than the tray's row gives it (REV-TXS1-T: an 800 px sheet left 208 px for a 245 px chip). |
 
 ### PolicyPreviewCheck.java ([map](map/PolicyPreviewCheck.md))
 
@@ -12209,16 +12209,16 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 112 | `PrizeCheck.CAT` | `ResearchCatalog.get()` |  |
-| 113 | `PrizeCheck.SEED` | `20261010L` |  |
-| 116 | `PrizeCheck.BIG` | `1e12` | A prize that covers any problem there is: the chase is then ruled by the world's date alone. |
-| 125 | `PrizeCheck.W` | `wages(1)` |  |
-| 134 | `PrizeCheck.FULL` | `fill(1)` |  |
-| 1284 | `PrizeCheck.F` | `Field.ENGINEERING` | The field the city sections work in: the University hosts it, and the first lab any field wants is wanted in it. |
-| 1286 | `PrizeCheck.BS` | `Sectors.BUSINESS_SERVICES` |  |
-| 1289 | `PrizeCheck.STUDY_RATIO` | `12 / 10.9` | research-design 5.3: the lab's D$ 12M against the Engineering Services Office's D$ 10.9M for 120 staff, which the lab templates' figures are written from. |
-| 1305 | `PrizeCheck.LAB_COLLEGE_HEADS_MORE` | `200` | The least college heads handed besides hand()'s 2,000 (MaterialsCheck.handWorkers()) to the village that orders a medical lab (section 12), where the gate's year of arrivals leaves its college post... |
-| 1360 | `PrizeCheck.FUND_BUYS_SHARE_OF_CAP` | `.1` | The share of Business Services' market value the city's fund buys at its price, to give the village's shares a current quote (labCityWithAMarket()). |
+| 119 | `PrizeCheck.CAT` | `ResearchCatalog.get()` |  |
+| 120 | `PrizeCheck.SEED` | `20261010L` |  |
+| 123 | `PrizeCheck.BIG` | `1e12` | A prize that covers any problem there is: the chase is then ruled by the world's date alone. |
+| 132 | `PrizeCheck.W` | `wages(1)` |  |
+| 141 | `PrizeCheck.FULL` | `fill(1)` |  |
+| 1292 | `PrizeCheck.F` | `Field.ENGINEERING` | The field the city sections work in: the University hosts it, and the first lab any field wants is wanted in it. |
+| 1294 | `PrizeCheck.BS` | `Sectors.BUSINESS_SERVICES` |  |
+| 1297 | `PrizeCheck.STUDY_RATIO` | `12 / 10.9` | research-design 5.3: the lab's D$ 12M against the Engineering Services Office's D$ 10.9M for 120 staff, which the lab templates' figures are written from. |
+| 1313 | `PrizeCheck.LAB_COLLEGE_HEADS_MORE` | `200` | The least college heads handed besides hand()'s 2,000 (MaterialsCheck.handWorkers()) to the village that orders a medical lab (section 12), where the gate's year of arrivals leaves its college post... |
+| 1368 | `PrizeCheck.FUND_BUYS_SHARE_OF_CAP` | `.1` | The share of Business Services' market value the city's fund buys at its price, to give the village's shares a current quote (labCityWithAMarket()). |
 
 ### PromisesFlowCheck.java ([map](map/PromisesFlowCheck.md))
 
@@ -12456,38 +12456,38 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 98 | `ResearchCheck.DATES` | `List.of(new Spot("E1", 1952, 11, true), new Spot("E5", 1956, 4, true), new Spot("E12", ...` | research-design.md 4 and research-1900.md 8: the World column's month where it names one, the prototype's where it does not. |
-| 160 | `ResearchCheck.MONTH_KNOWN` | `47` | The entries whose World column names a month: the tables' 33, E25 (PW3), L9 (HO4), MED3's ten (M11, M13-M18, M21, M22 and L6, each with its month) and the near future's FE1 and FE2 (FE4 is a projec... |
-| 163 | `ResearchCheck.PREFIXES` | `{ "E", "M", "B", "L", "PE", "PM", "PB", "PL" }` | The prefixes in the studies' order, and how many entries each has; the counts add to the studies' 108 rows (HISTORY_ROWS; E25 PW3's, L9 HO4's, M11 and M13-M22 and L6 MED3's ten: M is 11 and 9 more,... |
-| 164 | `ResearchCheck.PREFIX_COUNTS` | `{ 23, 20, 9, 8, 27, 6, 3, 12 }` |  |
-| 165 | `ResearchCheck.HISTORY_ROWS` | `108` |  |
-| 168 | `ResearchCheck.STUDY_TAIL` | `List.of("L5", "E19", "E20", "E21", "E22", "M11", "M12", "M13", "M14", "M15", "M16", "M1...` | The studies' rows that come after the PL rows, in the file's order: L5, E19-E22, then M11 to M18, M21 and M22 (MED3's, M12 R6f's, M11 before it, M13 on after it), B10 (R6f), L6 (MED3's) before L8 (... |
-| 171 | `ResearchCheck.LATE_HISTORY` | `Set.of("E21", "E22", "M11", "M12", "M13", "M14", "M15", "M16", "M17", "M18", "M21", "M2...` | The studies' rows dated after 1995, and the years they may be dated in: E21 (1996), E22 (1997), M11 (2000), M12 (2000), M13 (2001), M14 (2003), L6 (2004), M15 and M16 (2006), E25 (2007, PW3), M17 (... |
-| 172 | `ResearchCheck.LATE_FROM` | `1996` |  |
-| 173 | `ResearchCheck.LATE_TO` | `2024` |  |
-| 176 | `ResearchCheck.NEAR_PREFIXES` | `{ "FE", "FM", "FB", "FL" }` | The near future's prefixes (the first letter F, the second the field, research-near-future's call 7), and how many rows each has: FE1, FE2, FE4, FE8 and FE10 (the near future's study has no FE3; FE... |
-| 177 | `ResearchCheck.NEAR_COUNTS` | `{ 5, 0, 0, 0 }` |  |
-| 180 | `ResearchCheck.NEAR_CODES` | `List.of("FE1", "FE2", "FE4", "FE8", "FE10")` | The near future's rows, in the file's order, after the studies' 108. |
-| 183 | `ResearchCheck.WORK` | `{ { "E1", 444 }, { "E5", 545 }, { "E12", 1013 }, { "E18", 2998 }, { "E21", 2151 }, { "E...` | Work typed from the tables (researcher-years at the date); PL1 and PL12 are the 8.4 text's, L5 the 8.6 rule's. |
-| 594 | `ResearchCheck.CODED` | `new TreeMap<>(Map.ofEntries(Map.entry(11, "PE1"), Map.entry(119, "PE4"), Map.entry(91, ...` | research-1900.md 1.2 and the R2 brief: the templates dated by a code, id to the entry that opens each; typed here as the specification. |
-| 606 | `ResearchCheck.POWER_YEARS` | `new TreeMap<>(Map.of(168, "1910", 169, "1949", 170, "1970", 171, "1982"))` | The power plants dated by a year after 1900 (PW2, spec-electricity 2.3: each from the year its kind first ran, Jerus's Q2), by id. |
+| 102 | `ResearchCheck.DATES` | `List.of(new Spot("E1", 1952, 11, true), new Spot("E5", 1956, 4, true), new Spot("E12", ...` | research-design.md 4 and research-1900.md 8: the World column's month where it names one, the prototype's where it does not. |
+| 164 | `ResearchCheck.MONTH_KNOWN` | `47` | The entries whose World column names a month: the tables' 33, E25 (PW3), L9 (HO4), MED3's ten (M11, M13-M18, M21, M22 and L6, each with its month) and the near future's FE1 and FE2 (FE4 is a projec... |
+| 167 | `ResearchCheck.PREFIXES` | `{ "E", "M", "B", "L", "PE", "PM", "PB", "PL" }` | The prefixes in the studies' order, and how many entries each has; the counts add to the studies' 108 rows (HISTORY_ROWS; E25 PW3's, L9 HO4's, M11 and M13-M22 and L6 MED3's ten: M is 11 and 9 more,... |
+| 168 | `ResearchCheck.PREFIX_COUNTS` | `{ 23, 20, 9, 8, 27, 6, 3, 12 }` |  |
+| 169 | `ResearchCheck.HISTORY_ROWS` | `108` |  |
+| 172 | `ResearchCheck.STUDY_TAIL` | `List.of("L5", "E19", "E20", "E21", "E22", "M11", "M12", "M13", "M14", "M15", "M16", "M1...` | The studies' rows that come after the PL rows, in the file's order: L5, E19-E22, then M11 to M18, M21 and M22 (MED3's, M12 R6f's, M11 before it, M13 on after it), B10 (R6f), L6 (MED3's) before L8 (... |
+| 175 | `ResearchCheck.LATE_HISTORY` | `Set.of("E21", "E22", "M11", "M12", "M13", "M14", "M15", "M16", "M17", "M18", "M21", "M2...` | The studies' rows dated after 1995, and the years they may be dated in: E21 (1996), E22 (1997), M11 (2000), M12 (2000), M13 (2001), M14 (2003), L6 (2004), M15 and M16 (2006), E25 (2007, PW3), M17 (... |
+| 176 | `ResearchCheck.LATE_FROM` | `1996` |  |
+| 177 | `ResearchCheck.LATE_TO` | `2024` |  |
+| 180 | `ResearchCheck.NEAR_PREFIXES` | `{ "FE", "FM", "FB", "FL" }` | The near future's prefixes (the first letter F, the second the field, research-near-future's call 7), and how many rows each has: FE1, FE2, FE4, FE8 and FE10 (the near future's study has no FE3; FE... |
+| 181 | `ResearchCheck.NEAR_COUNTS` | `{ 5, 0, 0, 0 }` |  |
+| 184 | `ResearchCheck.NEAR_CODES` | `List.of("FE1", "FE2", "FE4", "FE8", "FE10")` | The near future's rows, in the file's order, after the studies' 108. |
+| 187 | `ResearchCheck.WORK` | `{ { "E1", 444 }, { "E5", 545 }, { "E12", 1013 }, { "E18", 2998 }, { "E21", 2151 }, { "E...` | Work typed from the tables (researcher-years at the date); PL1 and PL12 are the 8.4 text's, L5 the 8.6 rule's. |
+| 599 | `ResearchCheck.CODED` | `new TreeMap<>(Map.ofEntries(Map.entry(11, "PE1"), Map.entry(119, "PE4"), Map.entry(91, ...` | research-1900.md 1.2 and the R2 brief: the templates dated by a code, id to the entry that opens each; typed here as the specification. |
+| 611 | `ResearchCheck.POWER_YEARS` | `new TreeMap<>(Map.of(168, "1910", 169, "1949", 170, "1970", 171, "1982"))` | The power plants dated by a year after 1900 (PW2, spec-electricity 2.3: each from the year its kind first ran, Jerus's Q2), by id. |
 
 ### ResearchPreviewCheck.java ([map](map/ResearchPreviewCheck.md))
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 71 | `ResearchPreviewCheck.DRAWS` | `20_000` | The draws the harness makes the game's preview from (the screen uses ResearchPreview.DRAWS): enough that the game's error is a quarter of the study's. |
-| 74 | `ResearchPreviewCheck.STUDY_DRAWS` | `1000` | The draws the study's figures were made from, for the binomial error of a chance it quotes without one. |
-| 76 | `ResearchPreviewCheck.ENG` | `Field.ENGINEERING, MED = Field.MEDICINE, BUS = Field.BUSINESS, LAW = Field.LAW` |  |
+| 75 | `ResearchPreviewCheck.DRAWS` | `20_000` | The draws the harness makes the game's preview from (the screen uses ResearchPreview.DRAWS): enough that the game's error is a quarter of the study's. |
+| 78 | `ResearchPreviewCheck.STUDY_DRAWS` | `1000` | The draws the study's figures were made from, for the binomial error of a chance it quotes without one. |
+| 80 | `ResearchPreviewCheck.ENG` | `Field.ENGINEERING, MED = Field.MEDICINE, BUS = Field.BUSINESS, LAW = Field.LAW` |  |
 
 ### ResearchViewCheck.java ([map](map/ResearchViewCheck.md))
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 124 | `ResearchViewCheck.CAT` | `ResearchCatalog.get()` |  |
-| 300 | `ResearchViewCheck.NOW_SECTION_TWO` | `50` | A month well past the first discoveries, for the cores of section 2. |
-| 347 | `ResearchViewCheck.FINDS` | `Map.of("PE1", 4, "PE14", 150, "PE2", 20, "PE3", ResearchView.FIRST_MONTH, "PL5", Resear...` | The finds of section 3's research: PE1 and PE14 before history's date, PE2 after it, PE3 at the founding month and PL5 the month after it. |
-| 355 | `ResearchViewCheck.NOW` | `400` |  |
+| 127 | `ResearchViewCheck.CAT` | `ResearchCatalog.get()` |  |
+| 304 | `ResearchViewCheck.NOW_SECTION_TWO` | `50` | A month well past the first discoveries, for the cores of section 2. |
+| 351 | `ResearchViewCheck.FINDS` | `Map.of("PE1", 4, "PE14", 150, "PE2", 20, "PE3", ResearchView.FIRST_MONTH, "PL5", Resear...` | The finds of section 3's research: PE1 and PE14 before history's date, PE2 after it, PE3 at the founding month and PL5 the month after it. |
+| 359 | `ResearchViewCheck.NOW` | `400` |  |
 
 ### RestaurantsCheck.java ([map](map/RestaurantsCheck.md))
 

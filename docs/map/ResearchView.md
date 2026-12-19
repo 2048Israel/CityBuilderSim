@@ -1,8 +1,8 @@
 # ResearchView.java - 1,270 lines · 108 methods · 12 constants · model
 
-`ham/citybuildersim/ResearchView.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ResearchView.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
-> What the research screens draw (R5): every discovery on a timeline by field (found here, or from abroad on history's date), the equipment each
+> What the research screens draw (R5): every discovery on a timeline by field (found here, or from abroad on its arrival, history's date today), the equipment each
 > sector's stacks carry with the verdict on it, the recipes in use, how a building became known to the city (the NEW mark and "where it came from"
 > on its card), and the flags a discovery puts on City History's charts. Static reads of the city and nothing more: no JavaFX, nothing kept, nothing
 > booked.
@@ -28,7 +28,7 @@
 
 **Uses:** [Research](Research.md) (43), [Game](Game.md) (25), [ResearchCatalog](ResearchCatalog.md) (16), [BuildingsTemplate](BuildingsTemplate.md) (16), [ResearchPreview](ResearchPreview.md) (12), [EducationType](EducationType.md) (11), [Pieces](Pieces.md) (11), [CityCalendar](CityCalendar.md) (9), [LicenceFees](LicenceFees.md) (8), [BuildingsStacks](BuildingsStacks.md) (6), [Recipe](Recipe.md) (5), [Equipment](Equipment.md) (4), [Dials](Dials.md) (4), [DecisionLog](DecisionLog.md) (3), [JobType](JobType.md) (3), [EquipmentFit](EquipmentFit.md) (2), [BuildingManager](BuildingManager.md) (2), [Denomination](Denomination.md) (2), [PolicyDates](PolicyDates.md) (1)
 
-**Used by (23):** [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [FB13Check](FB13Check.md), [FoundingSchoolsCheck](FoundingSchoolsCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [HistorySave](HistorySave.md), [HistoryScreen](HistoryScreen.md), [Inbox](Inbox.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [MapHooksCheck](MapHooksCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyScreen](PolicyScreen.md), [RecipeCheck](RecipeCheck.md), [ReformDials](ReformDials.md), [ResearchCheck](ResearchCheck.md), [ResearchPreviewCheck](ResearchPreviewCheck.md), [ResearchScreen](ResearchScreen.md), [ResearchViewCheck](ResearchViewCheck.md), [SectorScreen](SectorScreen.md), [SingleEdgesBench](SingleEdgesBench.md), [TimeChart](TimeChart.md)
+**Used by (24):** [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [FB13Check](FB13Check.md), [FoundingSchoolsCheck](FoundingSchoolsCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [HistorySave](HistorySave.md), [HistoryScreen](HistoryScreen.md), [Inbox](Inbox.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [MapHooksCheck](MapHooksCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyScreen](PolicyScreen.md), [PrizeCheck](PrizeCheck.md), [RecipeCheck](RecipeCheck.md), [ReformDials](ReformDials.md), [ResearchCheck](ResearchCheck.md), [ResearchPreviewCheck](ResearchPreviewCheck.md), [ResearchScreen](ResearchScreen.md), [ResearchViewCheck](ResearchViewCheck.md), [SectorScreen](SectorScreen.md), [SingleEdgesBench](SingleEdgesBench.md), [TimeChart](TimeChart.md)
 
 ## Sections
 
@@ -82,7 +82,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 39 | 1232 | **type** `public final class ResearchView` | What the research screens draw (R5): every discovery on a timeline by field (found here, or from abroad on history's date), the equipment each sector's stacks carry with the verdict on it, the recipes in use, how a bu... |
+| 39 | 1232 | **type** `public final class ResearchView` | What the research screens draw (R5): every discovery on a timeline by field (found here, or from abroad on its arrival, history's date today), the equipment each sector's stacks carry with the verdict on it, the recip... |
 | 41 | 1 | `private ResearchView()` |  |
 | 47 | 1 | **type** `public enum Source` | How a discovery reached the city: found here by its own researchers before it would have arrived from abroad, or from abroad on its arrival (Research.arrivalMonth(); under today's dates, history's month, and a find he... |
 
@@ -98,7 +98,7 @@
 | 91 | 3 | `private static int monthHere(Research research, Entry e)` | The month the city knows an entry from: its adoption (Research.adoptionMonth()), the month it found it or the month it arrived, whichever is first. |
 | 96 | 3 | `private static Source sourceOf(Research research, Entry e)` | How the city came to know an entry: HERE where it found it before it would have arrived (Research.arrivalMonth()), else ABROAD on its arrival. |
 | 104 | 11 | `static List<Discovery> timeline(ResearchCatalog catalogue, Research research, int month)` | The timeline of a research at a month, against a catalogue (the core): every entry the city came to know after FIRST_MONTH and by `month`, with the month it came to know it and how, ordered by month and, inside a mont... |
-| 121 | 3 | `public static List<Discovery> timeline(Game game)` | The city's discoveries so far, oldest first: in a city founded the 1900 way, each entry known by the city's month whose month in this city is after FIRST_MONTH - the month it was found here (Research.foundMonth()) whe... |
+| 121 | 3 | `public static List<Discovery> timeline(Game game)` | The city's discoveries so far, oldest first: in a city founded the 1900 way, each entry known by the city's month whose month in this city is after FIRST_MONTH - its adoption (Research.adoptionMonth()): the month it w... |
 | 126 | 5 | `static int knownAtFounding(ResearchCatalog catalogue, Research research)` | How many entries the city knew at the founding (the core): those whose month in this city is FIRST_MONTH or before. |
 | 136 | 4 | `public static int knownAtFounding(Game game)` | How many discoveries the city knew at the founding: the entries history dates at FIRST_MONTH or before in a city founded the 1900 way, and in a city founded the default way every entry that is not the near future's (E... |
 | 142 | 5 | `public static int nearFutureCount()` | How many of the catalogue's discoveries are the near future's (Entry.isNearFuture()): the ones a city founded the default way never knows. |

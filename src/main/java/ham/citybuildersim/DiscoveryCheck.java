@@ -1414,8 +1414,8 @@ public class DiscoveryCheck {
         Research rw1Fresh = new Research(rw1Rule);
         Research histFresh = new Research();
         int a = rw1Fresh.arrivalMonth(e);
-        int o1 = Research.openFrom(rw1Rule, e);
-        int oh = Research.openFrom(histRule, e);
+        int o1 = w - Research.RW1_EARLY_MONTHS;   // from the dials, not openFrom(), so a rule that stops opening early shows red here too
+        int oh = w - Research.lagMonths(e.field());
 
         // 1. Opening (W-121 / W-120 under RW1; control under HISTORY).
         boolean needsKnownByO1 = true;
