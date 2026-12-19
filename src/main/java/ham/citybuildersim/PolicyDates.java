@@ -80,7 +80,7 @@ public final class PolicyDates {
         /** Open from founding: schools were the school boards', on a school rate. */
         TUITION_SCALES("tuition scales", "schools were run by school boards on a school rate: compulsory and free in Ontario from 1871"),
         /** Open from founding: the fee scale on the three care types. */
-        HEALTH_FEE_SCALE("clinic fees", "doctors' fees were the doctors' own price, and in 1900 a city set its services"),
+        HEALTH_FEE_SCALE("care fees", "doctors' fees were the doctors' own price, and in 1900 a city set its services"),
         /** Open from founding: no source dates a fuel duty. */
         FUEL_DUTY("fuel duty", "no source dates it, and a duty with no cars taxes nothing"),
         /** Open from founding: harbour dues. */

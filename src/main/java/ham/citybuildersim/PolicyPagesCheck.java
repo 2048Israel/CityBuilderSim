@@ -2546,6 +2546,9 @@ public class PolicyPagesCheck {
                 b.pressAction("Enable fee waiver");
                 check("Apply waives the fees", policy().isCareFeeWaiver());
                 b.press("Off");
+                List<String> offWords = b.words();
+                check("staging waiver off keeps it on and shows the current monthly cost", policy().isCareFeeWaiver()
+                        && offWords.contains("Current monthly cost") && offWords.contains(quote));
                 b.pressAction("Disable fee waiver");
                 check("Apply restores the standard fees", !policy().isCareFeeWaiver());
             }

@@ -1,6 +1,6 @@
-# PolicyPagesCheck.java - 3,314 lines · 114 methods · 27 constants · harnesses
+# PolicyPagesCheck.java - 3,317 lines · 114 methods · 27 constants · harnesses
 
-`ham/citybuildersim/PolicyPagesCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PolicyPagesCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The Policy tab holds in the window: every door lands where the thing is, every page fits, and the hub says what the model holds and
 > no other (ui/PolicyScreen, ui/PolicyBench).
@@ -77,9 +77,9 @@
 | 1221 | 5. Wages |
 | 1639 | 6. Credit |
 | 2307 | 7. Transfers |
-| 2783 | 9. Who pays and a promise's page, docked beside the panel (UX23, slice 18) |
-| 2906 | 8. Research |
-| 3142 | 10. the staged tray in the panel (TXS1-T) |
+| 2786 | 9. Who pays and a promise's page, docked beside the panel (UX23, slice 18) |
+| 2909 | 8. Research |
+| 3145 | 10. the staged tray in the panel (TXS1-T) |
 
 ## Constants
 
@@ -105,13 +105,13 @@
 | 2310 | `PolicyPagesCheck.SUB_PAGES` | `{ { "Pensions", "PENSION COVERAGE", "PENSION CONTRIBUTION" }, { "Out of work"...` | Transfers' six sub-pages by the names today's pages have, each with the heading of its outcome card and of the first card after it: the outcome comes first. |
 | 2319 | `PolicyPagesCheck.ROW_ICONS` | `Map.of(PromisesFlow.HUNGRY, Icons.FOOD, PromisesFlow.SENIORS, Icons.CANE, Pro...` | The icon each promise's row wears. |
 | 2324 | `PolicyPagesCheck.CODE` | `java.util.regex.Pattern.compile("\\(\\p{Upper}\\)\|\\bQ\\d+\\b")` | What a code looks like in player text: a letter in brackets, or a question number. |
-| 2909 | `PolicyPagesCheck.FIELD_ICONS` | `Map.of(ResearchCatalog.Field.ENGINEERING, Icons.GEAR, ResearchCatalog.Field.M...` | The icon each field wears on its card: the icons that exist (none is new). |
-| 2913 | `PolicyPagesCheck.ANY_CODE` | `java.util.regex.Pattern.compile("\\b[A-Z]{1,2}\\d{1,3}\\b\|\\(\\p{Upper}\\)")` | What a study's code looks like anywhere in the page's words: letters and a number ("M4", "PE12", "Q16") or a letter in brackets. |
-| 2916 | `PolicyPagesCheck.CODE_NOTE` | `java.util.regex.Pattern.compile("\\s*\\([^()]*\\b[A-Z]{1,2}\\d+\\b[^()]*\\)")` | A parenthesis of research.json's notes that names a study's code: the words the page shows have it left out. |
-| 2919 | `PolicyPagesCheck.SHUT_WHY` | `"Grant unavailable.No school offers this field."` | What a shut grant says under its dial, in the brief's words. |
-| 2922 | `PolicyPagesCheck.MEDICINE_FIND` | `"PM2"` | The month's find the lane is caused by: insulin, a medicine entry that history dates in 1922 (the young town has no medicine find). |
-| 2925 | `PolicyPagesCheck.YOUNG` | `"the young town", MILLIONS = "a city of millions", T1900 = "the town founded ...` | The town of one name for each city the page is drawn in: the young town is founded the default way, the 1900 town the way research is for. |
-| 3145 | `PolicyPagesCheck.NARROW_TRAY` | `800` | The width a wide sheet narrower than the tray's row gives it (REV-TXS1-T: an 800 px sheet left 208 px for a 245 px chip). |
+| 2912 | `PolicyPagesCheck.FIELD_ICONS` | `Map.of(ResearchCatalog.Field.ENGINEERING, Icons.GEAR, ResearchCatalog.Field.M...` | The icon each field wears on its card: the icons that exist (none is new). |
+| 2916 | `PolicyPagesCheck.ANY_CODE` | `java.util.regex.Pattern.compile("\\b[A-Z]{1,2}\\d{1,3}\\b\|\\(\\p{Upper}\\)")` | What a study's code looks like anywhere in the page's words: letters and a number ("M4", "PE12", "Q16") or a letter in brackets. |
+| 2919 | `PolicyPagesCheck.CODE_NOTE` | `java.util.regex.Pattern.compile("\\s*\\([^()]*\\b[A-Z]{1,2}\\d+\\b[^()]*\\)")` | A parenthesis of research.json's notes that names a study's code: the words the page shows have it left out. |
+| 2922 | `PolicyPagesCheck.SHUT_WHY` | `"Grant unavailable.No school offers this field."` | What a shut grant says under its dial, in the brief's words. |
+| 2925 | `PolicyPagesCheck.MEDICINE_FIND` | `"PM2"` | The month's find the lane is caused by: insulin, a medicine entry that history dates in 1922 (the young town has no medicine find). |
+| 2928 | `PolicyPagesCheck.YOUNG` | `"the young town", MILLIONS = "a city of millions", T1900 = "the town founded ...` | The town of one name for each city the page is drawn in: the young town is founded the default way, the 1900 town the way research is for. |
+| 3148 | `PolicyPagesCheck.NARROW_TRAY` | `800` | The width a wide sheet narrower than the tray's row gives it (REV-TXS1-T: an 800 px sheet left 208 px for a 245 px chip). |
 
 ## Fields (state)
 
@@ -128,7 +128,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 135 | 3180 | **type** `public class PolicyPagesCheck` | The Policy tab holds in the window: every door lands where the thing is, every page fits, and the hub says what the model holds and no other (ui/PolicyScreen, ui/PolicyBench). |
+| 135 | 3183 | **type** `public class PolicyPagesCheck` | The Policy tab holds in the window: every door lands where the thing is, every page fits, and the hub says what the model holds and no other (ui/PolicyScreen, ui/PolicyBench). |
 | 141 | 1 | `static void check(String label, boolean ok)` |  |
 | 143 | 5 | `static void check(String label, boolean ok, String detail)` |  |
 | 215 | 20 | `public static void main(String[] args) throws Exception` |  |
@@ -242,7 +242,7 @@
 | 2222 | 47 | `static void changingGroups(String city) throws Exception` | A new ledger month puts one open row into refunds and a different, held dial into zero payments. |
 | 2271 | 35 | `static void refundCaused(String city) throws Exception` | The refund alarm caused from both sides through the ledger's own calls: its month cleared (no sector in refund), then one sector's input tax past its sales. |
 
-### 7. Transfers (lines 2307-2782)
+### 7. Transfers (lines 2307-2785)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -253,45 +253,45 @@
 | 2423 | 75 | `static void promisesList(String city) throws Exception` | By whom: six rows worst first by the level of the alarm each is coloured by, each its words, dials and cost, each a door to its sub-page. |
 | 2500 | 5 | `static int protectionAt(String words, String protection)` | Where the exact protection fragment begins: one protected sector cannot match the tail of eleven. |
 | 2507 | 17 | `static void payslip(String city) throws Exception` | What a payslip loses: the card moved here from Taxes' Wage page, the wage tax and the three premiums, each a door. |
-| 2526 | 29 | `static void subPages(String city) throws Exception` | Each sub-page: today's page kept, the outcome first, in the panel with no code in its words; each old name lands on it. |
-| 2557 | 71 | `static void eiSaysWhich() throws Exception` | Checks to settle 6: the EI dial says it is today's claimants at today's cheque; the cover and the row say it is last month's books. |
-| 2630 | 10 | `static Unemployment insuredLayoff(double lost, double wage, double rate)` | OutsideCheck's native job-loss cause: filled insured posts exist, then close; no cohort is assigned by hand. |
-| 2642 | 55 | `static void promisesFlow(String city) throws Exception` | The money: the flow, last month's books; the nodes are the Sankey's, the zeros are on the line under it and have no node, the head is the three figures, every door opens its page. |
-| 2699 | 52 | `static void hungerMovesTheOrder() throws Exception` | CAUSED: price the town out of a basket and the hungry row is red and first; feed it and its level and place move with the alarm. |
-| 2753 | 29 | `static void premiumsRaised() throws Exception` | CAUSED: raise the pension contribution and the health premium to their tops and a month on the premiums are a node of the flow (the health premium pays care) and no longer a zero; what they raised past what their prom... |
+| 2526 | 32 | `static void subPages(String city) throws Exception` | Each sub-page: today's page kept, the outcome first, in the panel with no code in its words; each old name lands on it. |
+| 2560 | 71 | `static void eiSaysWhich() throws Exception` | Checks to settle 6: the EI dial says it is today's claimants at today's cheque; the cover and the row say it is last month's books. |
+| 2633 | 10 | `static Unemployment insuredLayoff(double lost, double wage, double rate)` | OutsideCheck's native job-loss cause: filled insured posts exist, then close; no cohort is assigned by hand. |
+| 2645 | 55 | `static void promisesFlow(String city) throws Exception` | The money: the flow, last month's books; the nodes are the Sankey's, the zeros are on the line under it and have no node, the head is the three figures, every door opens its page. |
+| 2702 | 52 | `static void hungerMovesTheOrder() throws Exception` | CAUSED: price the town out of a basket and the hungry row is red and first; feed it and its level and place move with the alarm. |
+| 2756 | 29 | `static void premiumsRaised() throws Exception` | CAUSED: raise the pension contribution and the health premium to their tops and a month on the premiums are a node of the flow (the health premium pays care) and no longer a zero; what they raised past what their prom... |
 
-### 9. Who pays and a promise's page, docked beside the panel (UX23, slice 18) (lines 2783-2905)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2785 | 8 | `static void docked() throws Exception` |  |
-| 2794 | 6 | `static void dockedPages(String city) throws Exception` |  |
-| 2802 | 47 | `static void whoPaysDocked(String city) throws Exception` | Who pays in the panel docks beside it; the × and Wide. |
-| 2851 | 5 | `static void words(String label, String mode, String at, List<String> path, List<String> wanted) throws Exception` | A page laid wide: no dock, the path as given, and the words on the page. |
-| 2858 | 47 | `static void promiseDocked(String city, String[] sub) throws Exception` | One promise's page in the panel: docked beside the list by whom with its row open, from the outcome; the ×; Wide. |
-
-### 8. Research (lines 2906-3141)
+### 9. Who pays and a promise's page, docked beside the panel (UX23, slice 18) (lines 2786-2908)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2927 | 21 | `static void research() throws Exception` |  |
-| 2950 | 13 | `static void foundResearch() throws Exception` | The town the page is about when research has something to find: ResearchViewCheck's 1900 town, in a window of its own (the next section founds the young town again). |
-| 2965 | 4 | `static void fitsResearch(String city) throws Exception` | The page in the panel at both windows: nothing past its side, cut short or over other words. |
-| 2971 | 10 | `static void oldNames(String city) throws Exception` | Each old name of the area's pages lands on the one page, Policy > Research. |
-| 2983 | 3 | `static PolicyBench.FieldCard cardOf(String field) throws Exception` | The card of a field on the page on show, or null where it is not drawn. |
-| 2988 | 3 | `static String touchesShown(Entry e)` | What a field's problem touches as the page words it: research.json's text with a study's code left out. |
-| 2993 | 96 | `static void researchPage(String city) throws Exception` | The page as drawn against the model, the city as it stands: the alarm, the ways in, each field's problems and levers, the lanes. |
-| 3095 | 46 | `static void researchCaused() throws Exception` | CAUSED, both sides, on the town founded the 1900 way (its founding faculty host engineering and medicine, no school hosts business or law): a grant set in a field no school hosts is drawn shut with its why, and a scho... |
+| 2788 | 8 | `static void docked() throws Exception` |  |
+| 2797 | 6 | `static void dockedPages(String city) throws Exception` |  |
+| 2805 | 47 | `static void whoPaysDocked(String city) throws Exception` | Who pays in the panel docks beside it; the × and Wide. |
+| 2854 | 5 | `static void words(String label, String mode, String at, List<String> path, List<String> wanted) throws Exception` | A page laid wide: no dock, the path as given, and the words on the page. |
+| 2861 | 47 | `static void promiseDocked(String city, String[] sub) throws Exception` | One promise's page in the panel: docked beside the list by whom with its row open, from the outcome; the ×; Wide. |
 
-### 10. the staged tray in the panel (TXS1-T) (lines 3142-3314)
+### 8. Research (lines 2909-3144)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3154 | 16 | `static void trays() throws Exception` | One change staged on each page whose dials batch - Taxes, Transfers > Schools and a zone's page of the Land office's Zoning here, Research at section 8's end, where the 1900 town has a grant to stage - in the panel at... |
-| 3176 | 18 | `static void trayOn(String name, String area, String page, boolean wideToo, double[] window) throws Exception` | One change staged on the page, in the panel at a window and, `wideToo`, laid wide: the tray lists it, and trayAsserts. |
-| 3200 | 9 | `static void trayAsserts(String where, boolean stacked) throws Exception` | The tray as it stands: nothing of it or of its page column past either side (PolicyBench.trayFaults), none of its words cut short, no two of its parts - words, (i)s, chips, bars, buttons - over each other; THE BUDGET ... |
-| 3215 | 38 | `static void trayOfMany() throws Exception` | Every sector's property rate staged a step on Who pays > Property, in the panel at the laptop's window: the tray shows the newest Pieces.TRAY_CHIPS_SHOWN and one chip for the earlier ones, and THE BUDGET, Apply and Di... |
-| 3261 | 35 | `static void trayFold(String where, Map<String, Double> all) throws Exception` | The earlier changes' fold (REV-TXS1-T delta 2), on the pile staged: pressed, it opens on each of them in the order moved, the tray as trayAsserts has it with Apply in the window; scrolled to its foot, its last change ... |
-| 3298 | 3 | `static List<String> trayWordsAsChips() throws Exception` | The tray's list of changes as its chips' words read (the bench's chip words, quotes aside). |
-| 3303 | 11 | `static String stageOne() throws Exception` | The page's first dial with room for a step, staged a step up (down at its top); its key, or null with no such dial. |
+| 2930 | 21 | `static void research() throws Exception` |  |
+| 2953 | 13 | `static void foundResearch() throws Exception` | The town the page is about when research has something to find: ResearchViewCheck's 1900 town, in a window of its own (the next section founds the young town again). |
+| 2968 | 4 | `static void fitsResearch(String city) throws Exception` | The page in the panel at both windows: nothing past its side, cut short or over other words. |
+| 2974 | 10 | `static void oldNames(String city) throws Exception` | Each old name of the area's pages lands on the one page, Policy > Research. |
+| 2986 | 3 | `static PolicyBench.FieldCard cardOf(String field) throws Exception` | The card of a field on the page on show, or null where it is not drawn. |
+| 2991 | 3 | `static String touchesShown(Entry e)` | What a field's problem touches as the page words it: research.json's text with a study's code left out. |
+| 2996 | 96 | `static void researchPage(String city) throws Exception` | The page as drawn against the model, the city as it stands: the alarm, the ways in, each field's problems and levers, the lanes. |
+| 3098 | 46 | `static void researchCaused() throws Exception` | CAUSED, both sides, on the town founded the 1900 way (its founding faculty host engineering and medicine, no school hosts business or law): a grant set in a field no school hosts is drawn shut with its why, and a scho... |
+
+### 10. the staged tray in the panel (TXS1-T) (lines 3145-3317)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3157 | 16 | `static void trays() throws Exception` | One change staged on each page whose dials batch - Taxes, Transfers > Schools and a zone's page of the Land office's Zoning here, Research at section 8's end, where the 1900 town has a grant to stage - in the panel at... |
+| 3179 | 18 | `static void trayOn(String name, String area, String page, boolean wideToo, double[] window) throws Exception` | One change staged on the page, in the panel at a window and, `wideToo`, laid wide: the tray lists it, and trayAsserts. |
+| 3203 | 9 | `static void trayAsserts(String where, boolean stacked) throws Exception` | The tray as it stands: nothing of it or of its page column past either side (PolicyBench.trayFaults), none of its words cut short, no two of its parts - words, (i)s, chips, bars, buttons - over each other; THE BUDGET ... |
+| 3218 | 38 | `static void trayOfMany() throws Exception` | Every sector's property rate staged a step on Who pays > Property, in the panel at the laptop's window: the tray shows the newest Pieces.TRAY_CHIPS_SHOWN and one chip for the earlier ones, and THE BUDGET, Apply and Di... |
+| 3264 | 35 | `static void trayFold(String where, Map<String, Double> all) throws Exception` | The earlier changes' fold (REV-TXS1-T delta 2), on the pile staged: pressed, it opens on each of them in the order moved, the tray as trayAsserts has it with Apply in the window; scrolled to its foot, its last change ... |
+| 3301 | 3 | `static List<String> trayWordsAsChips() throws Exception` | The tray's list of changes as its chips' words read (the bench's chip words, quotes aside). |
+| 3306 | 11 | `static String stageOne() throws Exception` | The page's first dial with room for a step, staged a step up (down at its top); its key, or null with no such dial. |
 

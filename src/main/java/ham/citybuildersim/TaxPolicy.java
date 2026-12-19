@@ -832,7 +832,7 @@ public class TaxPolicy {
         double was = healthFeeScale;
         healthFeeScale = clamp(scale, MAX_HEALTH_FEE_SCALE);
         if (DecisionLog.moved(was, healthFeeScale)) {
-            decided(DecisionLog.PROMISE, "Clinic fees to " + DecisionLog.times(healthFeeScale));
+            decided(DecisionLog.PROMISE, "Care fees to " + DecisionLog.times(healthFeeScale));
         }
     }
 

@@ -7295,7 +7295,7 @@ final class PolicyScreen {
         double raised = em.getHealthPremiums(), treasury = PolicyPreview.careTreasuryShare(ui.game);
 
         List<Slice> parts = List.of(
-                new Slice("Treatment fees", fees, Palette.MONEY),
+                new Slice("Care fees", fees, Palette.MONEY),
                 new Slice("Funeral fees", funerals, Palette.MONEY_LIGHT),
                 new Slice("The health premium", raised, Palette.MONEY_DARK),
                 new Slice("The treasury", Math.max(0, treasury), Palette.RAMP_REST));
@@ -7339,12 +7339,12 @@ final class PolicyScreen {
         };
         HBox options = Kept.row(Palette.GAP_TIGHT, choiceChip("Off", !want, () -> pick.accept(false)),
                 choiceChip("On", want, () -> pick.accept(true)));
-        boolean showOffer = !live && !want;
-        double cost = PolicyPreview.careWaiverCost(ui.game, policy.getHealthFeeScale(), showOffer || want);
+        String costLabel = want ? "Monthly cost" : live ? "Current monthly cost" : "Monthly cost if enabled";
+        double cost = PolicyPreview.careWaiverCost(ui.game, policy.getHealthFeeScale(), true);
         VBox box = card(cardHead(Icons.HEALTH, Palette.MONEY, "CARE FEE WAIVER",
-                "The city pays treatment fees for unemployed households without EI, including those who lost their home. "
+                "The city pays care fees for unemployed households without EI, including those who lost their home, whatever their savings. "
                 + "The estimate uses this month's available care and current fees. Funeral fees stay the same.", options),
-                cardLine(showOffer ? "Monthly cost if enabled" : "Monthly cost", moneyFull(cost), null));
+                cardLine(costLabel, moneyFull(cost), null));
         box.getChildren().addAll(applyFoot(key, want ? "Enable fee waiver" : "Disable fee waiver",
                 () -> policy.setCareFeeWaiver(want)));
         return box;
@@ -7385,7 +7385,7 @@ final class PolicyScreen {
         String caveat = (breakEven > 0 && want >= breakEven ? "Fees cover operating costs. "
                 : want <= 0 ? "Free at the point of use. " : "")
                 + "Uses this month's patient count. Higher fees can prevent treatment.";
-        return dialCard(new DialCard(Icons.HEALTH, Palette.MONEY, "PATIENT FEES",
+        return dialCard(new DialCard(Icons.HEALTH, Palette.MONEY, "CARE FEES",
                 "The multiplier covers general, child and senior care. Funeral fees stay fixed."
                 + struckWords("fee"),
                 times(scale) + " the founding fee", status, null, ladder, want, effects,
