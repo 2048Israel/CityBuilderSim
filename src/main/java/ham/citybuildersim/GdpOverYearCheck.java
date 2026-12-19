@@ -30,11 +30,13 @@ import java.util.function.Supplier;
  *   5. THE YEAR ACROSS A SAVE (REV-GDV2 1): a new save loads the debt market and the foreign accounts the live city had, to the bit;
  *      main's format-69 save, which carries the one month in the market and the foreign accounts' own mean, loads the month over the
  *      year from its saved months, and every other figure as the new save does.
- *   6. THE YEAR AT FOUNDING'S PRICES (REV-GDV2 2): the header's and Partners' real year is each month over its own price index, summed.
+ *   6. THE YEAR AT FOUNDING'S PRICES (REV-GDV2 2): the header's and Partners' real year is each month over its own price index, summed;
+ *      on a graph that stops three months short of the city's month, those months over the index's own saved readings (round 2).
  *   7. THE YEAR'S PEOPLE AT THE CITY'S MONTH (REV-GDV2 8): a graph that stops short of the city's month gives the months of the year it
  *      has, not a year ending at its own end; one that has none of the year gives today's people.
  *   8. A CITY YOUNGER THAN A YEAR, ITS SKIP (REV-GDV2 5): the time skip's report changes the scaled year at both ends.
- *   9. THE OPTIONAL REPORT (REV-GDV2 10): the month, the year and per person as the screens read them, on the young city.
+ *   9. THE OPTIONAL REPORT (REV-GDV2 10): the month, the year and per person as the screens read them, on the young city; and a
+ *      month played with the report on, its people moving, says what the screens say once that month has closed (round 2).
  *  10. ITS CENTRAL BANK'S LENDING (REV-GDV2 4): weighed against the scaled year, so a city lending a fiftieth of its year strikes no
  *      premium, and the Policy screen's share is the same ratio.
  */
@@ -429,6 +431,26 @@ public class GdpOverYearCheck {
                         && whole.alignedTail("priceIndex", 1)[0] == last && whole.alignedTail("priceIndex", n)[0] == last && Math.abs(want / atLast - 1) > DIFFER);
         close("the header's and Partners' year in real 2015 US$ is the months each over its own index, summed", withGraph(g, ramped, g::realGdp2015UsdYear), want, RECOMPUTED);
         close("...and on the city's own graph, its index unmoved, the year over that index", g.realGdp2015UsdYear(), atLast, RECOMPUTED);
+        // Round 2: a native save may carry an earlier prefix of its graph (SavedHistory.nativePrefix()), so the months it lacks come from the
+        // index's own ring of readings, saved with the city (PriceIndex.toSaveArray()), set here to the ramp the full graph above carries.
+        HistorySave cut = ramped.cutAt(g.getMonth() - GRAPH_SHORT);
+        PriceIndex prices = g.getPriceIndex();
+        double[] kept = prices.toSaveArray(), rung = kept.clone();
+        rung[0] = 1;
+        rung[4] = n;
+        for (int k = 0; k < n; k++) rung[5 + k] = index[k];
+        prices.restore(rung);
+        try {
+            double[] lacks = cut.monthlyWindow("priceIndex", g.getMonth(), n);
+            int missing = 0;
+            for (double x : lacks) if (!(x > 0)) missing++;
+            check("the fixture: the graph cut " + GRAPH_SHORT + " months short of the city's month lacks those of the year, its index's readings the ramp's, today's its last",
+                    missing == GRAPH_SHORT && !(lacks[n - 1] > 0) && lacks[n - 1 - GRAPH_SHORT] == index[n - 1 - GRAPH_SHORT] && prices.getIndex() == last);
+            close("...and on that graph, the index moving, the year is the months each over its own index still: the missing over the index's own readings",
+                    withGraph(g, cut, g::realGdp2015UsdYear), want, RECOMPUTED);
+        } finally {
+            prices.restore(kept);
+        }
         System.out.println("  section 6: " + ASSERTED[6] + " assertions");
     }
 
@@ -527,6 +549,25 @@ public class GdpOverYearCheck {
                 said.contains("Annualized GDP:              " + Currency.writing().write(reported(na.getAnnualisedGdp()) + " Thousand")));
         check("its GDP per capita is the screens' per person, over the year's people",
                 said.contains("GDP per Capita:              " + Currency.writing().write(reported(young.getGdpPerPerson() * 1000))));
+        // Round 2: a real month with the report switched on, as Settings' "Monthly reports" does, played as the player does (a skip turns the
+        // report off), against the screens once the month has closed.
+        bytes.reset();
+        young.reports = true;
+        System.setOut(new PrintStream(bytes, true, java.nio.charset.StandardCharsets.UTF_8));
+        try { young.toggleNextMonth(); } finally { System.setOut(real); young.reports = false; }
+        String month = bytes.toString(java.nio.charset.StandardCharsets.UTF_8);
+        month.lines().filter(l -> l.contains("GDP")).forEach(l -> System.out.println("  the played month's report: " + l.strip()));
+        int covered = Math.min(YEAR, na.getMonthsRecorded());
+        double[] people = young.getHistorySave().monthlyWindow("population", young.getMonth(), covered);
+        double fewest = Double.MAX_VALUE, most = 0;
+        for (double x : people) { fewest = Math.min(fewest, x); most = Math.max(most, x); }
+        check("the fixture: a month played with the report on, the people moving across the months the year covers, the closed month among them",
+                month.contains("CITY FINANCIAL REPORT") && most > fewest && people[covered - 1] == young.getPopulationManager().getPopulation());
+        check("...its report's monthly GDP is the closed month's", month.contains("Monthly GDP:                 " + Currency.writing().write(reported(economy.getMonthGdp()) + " Thousand")));
+        check("...its annualised GDP the year the strip shows once the month has closed",
+                month.contains("Annualized GDP:              " + Currency.writing().write(reported(na.getAnnualisedGdp()) + " Thousand")));
+        check("...and its GDP per capita the screens' per person, over every month of the year's people, the closed month's too",
+                month.contains("GDP per Capita:              " + Currency.writing().write(reported(young.getGdpPerPerson() * 1000))));
         System.out.println("  section 9: " + ASSERTED[9] + " assertions");
     }
 

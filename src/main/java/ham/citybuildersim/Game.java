@@ -2993,8 +2993,9 @@ public class Game {
 
     /**
      * A year of output at founding's prices (GDV2): each month NationalAccounts.getAnnualisedGdp() sums over that month's own price index, the
-     * graph's (HistorySave "priceIndex", as the month closed), summed and scaled to a year as the nominal year is; a month the graph lacks is over
-     * today's index. WHY (REV-GDV2 2): the year was over the last month's index, so eleven months of 100 at an index of 1 and one of 200 at 2 read
+     * graph's (HistorySave "priceIndex", as the month closed), summed and scaled to a year as the nominal year is. A month the graph lacks - a
+     * native save may carry an earlier prefix of it (SavedHistory.nativePrefix()) - is over the index's own reading of that month, its saved
+     * ring (PriceIndex.indexMonthsAgo()) as the graph rounds it, and over today's index only past the ring (REV-GDV2 round 2). WHY (REV-GDV2 2): the year was over the last month's index, so eleven months of 100 at an index of 1 and one of 200 at 2 read
      * 650 where 1,200 is the real year. National accounts deflate each period before they sum them (the IMF's quarterly accounts manual), as
      * YearBook.realGdpYear() and CityMeasures do.
      */
@@ -3006,7 +3007,8 @@ public class Game {
         double[] index = historySave == null ? null : historySave.monthlyWindow("priceIndex", month, n);
         double real = 0;
         for (int k = 0; k < n; k++) {
-            double at = index != null && index[k] > 0 ? index[k] : today;
+            double ring = priceIndex.indexMonthsAgo(n - 1 - k);
+            double at = index != null && index[k] > 0 ? index[k] : ring > 0 ? HistorySave.round4(ring) : today;
             real += months.get(months.size() - n + k) / at;
         }
         return real * 12 / n;
@@ -17290,6 +17292,9 @@ public class Game {
         volatilityHistoryPending = false;
         recordMonth();
         if (historyRecordProbeForTest != null) historyRecordProbeForTest.accept(2);
+        // The optional report's city figures once the month has closed, its people on the graph (REV-GDV2 10, round 2): at the top of the
+        // month the year's people lacked this month's, eleven readings of twelve, against the screens' twelve.
+        if (reports) printCityStats();
         // A month has run since the city was founded or loaded: its flows are this month's (0.7.102).
         monthRun = true;
         // The city map takes the month's buildings (0.7.60): THE CITY MAP. Moves no pool.
@@ -17691,7 +17696,6 @@ public class Game {
             printSectorInfo();
             printUtilityInfo();
             debtManager.printDebtInfo(month);
-            printCityStats();
             System.out.println("Interest Rate: " + formatter.format(debtManager.getRate()*100) + "%");
         }
         if(graphs){
