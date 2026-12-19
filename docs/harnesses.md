@@ -2,7 +2,7 @@
 
 Generated 2026-12-19 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**330 harness files, 43,294 labelled assertions.** AllChecks runs 330 of them.
+**330 harness files, 43,295 labelled assertions.** AllChecks runs 330 of them.
 
 ## Which harnesses read which class
 
@@ -20363,7 +20363,7 @@ _(no printed sections or labelled assertions found)_
   - L1859 ...the power plants' fuel first and whole, then the smallest standing demands first and whole: the plants and every sector but the largest keep a literal 1 a...
   - L1862 ...and the largest is cut by the whole shortfall: its share is what it was carried less the shortfall, over what it asks
 
-## HealthCheck.java - 274 labelled assertions
+## HealthCheck.java - 275 labelled assertions
 
 > Sickness: what it moves, and - much more importantly - what it does not.
 > 
@@ -20668,20 +20668,21 @@ _(no printed sections or labelled assertions found)_
   - L1940 the reloaded service kept the coverage the month read
   - L1942 ...which is the figure the sick rate read, not the beds
   - L1966 the household statement charges only last month's patient receipts
-  - L1971 the mixed row includes a treatment bill for those on EI
-  - L1982 the mixed row pays its exact total
-  - L1984 the next settlement balances to the cent
-  - L1985 the new month's treatment is no longer waived
-  - L1991 a currency reform leaves the fee scale alone
-  - L1992 ...and the premium
-  - L1996 ...and the service's scale
-  - L1997 ...while its fees move with the money
-  - L2049 the insured have no new credit to draw
-  - L2052 those on EI miss part of their treatment bill
-  - L2053 the unpaid treatment follows the insured
-  - L2054 the same statement bills lamp fuel
-  - L2066 pooling the treatment would send the wrong amount to Retail
-  - L2067 the city alone loses the unpaid treatment fees
+  - L1970 the rows together owe exactly the clinics' treatment receipts
+  - L1975 the mixed row includes a treatment bill for those on EI
+  - L1986 the mixed row pays its exact total
+  - L1988 the next settlement balances to the cent
+  - L1989 the new month's treatment is no longer waived
+  - L1995 a currency reform leaves the fee scale alone
+  - L1996 ...and the premium
+  - L2000 ...and the service's scale
+  - L2001 ...while its fees move with the money
+  - L2053 the insured have no new credit to draw
+  - L2056 those on EI miss part of their treatment bill
+  - L2057 the unpaid treatment follows the insured
+  - L2058 the same statement bills lamp fuel
+  - L2070 pooling the treatment would send the wrong amount to Retail
+  - L2071 the city alone loses the unpaid treatment fees
 
 ## HeldQuotesCheck.java - 79 labelled assertions
 

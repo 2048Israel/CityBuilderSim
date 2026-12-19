@@ -1964,6 +1964,10 @@ public class HealthCheck {
         try { dialed.simulateMonths(1); } finally { System.setOut(out); }
         HouseholdAccounts statement = dialed.getHouseholds();
         check("the household statement charges only last month's patient receipts", statement.getHealthcare(), pc.getFees(), 0);
+        // The statement total comes from the clinics. Check the amounts actually apportioned as well.
+        double rowTreatment = 0;
+        for (int r = 0; r < statement.getRowCount(); r++) rowTreatment += statement.getRowCareBilled(r);
+        check("the rows together owe exactly the clinics' treatment receipts", rowTreatment, pc.getTreatmentFees(), 1e-12);
         int row = HouseholdAccounts.UNEMPLOYED;
         double bills = statement.getRowHealthcare(row) + statement.getRowTuition(row)
                 + statement.getRowFares(row) + statement.getRowFuel(row) + statement.getRowHomeFuel(row);

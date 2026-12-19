@@ -10292,13 +10292,13 @@ Generated 2026-12-19 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 2017 | `HealthCheck.BETWEEN_THE_BILLS` | `Math.sqrt(TaxPolicy.MAX_HEALTH_FEE_SCALE / TaxPolicy.DEFAULT_HEALTH_FEE_SCALE)` | Where a poor household's money is left, in bills: the geometric middle of the span from the founding fee's bill to the dial's top (HX1, RN1-F). |
-| 2024 | `HealthCheck.MATERIAL_TURNED_AWAY` | `.05` | HX1: how much more of the care offered the dear twin must turn away than the founding fee's, a fraction: five points. |
-| 2027 | `HealthCheck.FEE_PRICED_OUT` | `1e-4` | The most share of the heads a standard fee may leave unpaid in section 15b's town beyond the out of work with no income, whose every other cell of half a household pays whole (the .026 that cannot ... |
-| 2030 | `HealthCheck.HEADS_DRIFT` | `.01` | The most a month's deaths, births and migration after the clinics' reading move a care's heads, as a share: what the clinics were handed is the no-income's share at the heads now within it (MED2: .... |
-| 2102 | `HealthCheck.CHARGED` | `new java.util.IdentityHashMap<>()` | What each cell was charged for care in the month just run (the bill its last plan struck), by cell: betweenTheBills() reads the month's money before that bill. |
-| 2104 | `HealthCheck.LIFTED` | `new java.util.IdentityHashMap<>()` |  |
-| 2168 | `HealthCheck.BEDS_AHEAD` | `1.2` | HX1: how many places the clinics keep ahead of the people: a fifth over. |
+| 2021 | `HealthCheck.BETWEEN_THE_BILLS` | `Math.sqrt(TaxPolicy.MAX_HEALTH_FEE_SCALE / TaxPolicy.DEFAULT_HEALTH_FEE_SCALE)` | Where a poor household's money is left, in bills: the geometric middle of the span from the founding fee's bill to the dial's top (HX1, RN1-F). |
+| 2028 | `HealthCheck.MATERIAL_TURNED_AWAY` | `.05` | HX1: how much more of the care offered the dear twin must turn away than the founding fee's, a fraction: five points. |
+| 2031 | `HealthCheck.FEE_PRICED_OUT` | `1e-4` | The most share of the heads a standard fee may leave unpaid in section 15b's town beyond the out of work with no income, whose every other cell of half a household pays whole (the .026 that cannot ... |
+| 2034 | `HealthCheck.HEADS_DRIFT` | `.01` | The most a month's deaths, births and migration after the clinics' reading move a care's heads, as a share: what the clinics were handed is the no-income's share at the heads now within it (MED2: .... |
+| 2106 | `HealthCheck.CHARGED` | `new java.util.IdentityHashMap<>()` | What each cell was charged for care in the month just run (the bill its last plan struck), by cell: betweenTheBills() reads the month's money before that bill. |
+| 2108 | `HealthCheck.LIFTED` | `new java.util.IdentityHashMap<>()` |  |
+| 2172 | `HealthCheck.BEDS_AHEAD` | `1.2` | HX1: how many places the clinics keep ahead of the people: a fifth over. |
 
 ### HeldQuotesCheck.java ([map](map/HeldQuotesCheck.md))
 
