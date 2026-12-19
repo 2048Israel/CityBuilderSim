@@ -612,6 +612,7 @@ public class LandMarket {
     private void listIn(int i) {
         int side = i / OFFERS_A_SIDE, place = i % OFFERS_A_SIDE;
         GridOffers.Rect r = places.list(side, place);
+        if (r != null && !onThePlanet(r.x0(), r.y0(), r.x1(), r.y1())) r = null;   // PLN2: no offer of ground off the planet
         places.stand(side, place, r);
         offers[i] = r == null ? null : measure(r);
     }
@@ -1365,7 +1366,8 @@ public class LandMarket {
      * (whole blocks of getLevel(), half-open), measured as an offer of it is (measure(): the ground the city does not
      * own, its relief, its fields, its forest, priced at the price struck last), and the drafts standing now replaced
      * by these. A draft whose rectangle stands as it did keeps its id (the card is keyed by ids); a new one takes the
-     * next of -1, -2, ... A rectangle the city wholly owns, outside the world or empty is left out, and so is a second
+     * next of -1, -2, ... A rectangle the city wholly owns, outside the world, reaching off the planet (onThePlanet(),
+     * PLN2) or empty is left out, and so is a second
      * of the same. Returns the drafts, in the order given.
      */
     public List<LandParcel> draft(List<long[]> rects) {
@@ -1377,7 +1379,7 @@ public class LandMarket {
                 if (r == null || r.length < 4) continue;
                 long x0 = Math.max(0, Math.min(r[0], r[2])), y0 = Math.max(0, Math.min(r[1], r[3]));
                 long x1 = Math.min(World.SIDE, Math.max(r[0], r[2])), y1 = Math.min(World.SIDE, Math.max(r[1], r[3]));
-                if (x0 >= x1 || y0 >= y1 || land.grid().unowned(x0, y0, x1, y1) == 0) continue;
+                if (x0 >= x1 || y0 >= y1 || !onThePlanet(x0, y0, x1, y1) || land.grid().unowned(x0, y0, x1, y1) == 0) continue;
                 boolean twice = false;
                 for (LandParcel d : now) twice |= sameRect(d, x0, y0, x1, y1);
                 if (twice) continue;
@@ -1398,14 +1400,26 @@ public class LandMarket {
 
     /**
      * What a rectangle of plots would be drafted as, nothing kept and no id (0): the hover's figure for the block
-     * under the pointer. Null on a bare office or a rectangle outside the world.
+     * under the pointer. Null on a bare office, a rectangle outside the world or one reaching off the planet (PLN2).
      */
     public LandParcel quote(long x0, long y0, long x1, long y1) {
         if (land == null) return null;
         long ax0 = Math.max(0, Math.min(x0, x1)), ay0 = Math.max(0, Math.min(y0, y1));
         long ax1 = Math.min(World.SIDE, Math.max(x0, x1)), ay1 = Math.min(World.SIDE, Math.max(y0, y1));
-        if (ax0 >= ax1 || ay0 >= ay1) return null;
+        if (ax0 >= ax1 || ay0 >= ay1 || !onThePlanet(ax0, ay0, ax1, ay1)) return null;
         return measureDraft(ax0, ay0, ax1, ay1, 0);
+    }
+
+    /*
+     * (PLN2) WHERE A CITY'S GROUND CAN REACH. A city's world is the square of plots its projection draws round its site,
+     * World.SIDE a side (22,610 km): a rectangle is clipped to the square, and the planet beyond it - 9% of it, 45.6
+     * million km2 round the antipode - is no ground this city can buy. The square's four corners lie past the antipode's circle, off the
+     * planet, where the terrain is drawn as sea that is no ground and no nation's: a rectangle reaching any of it is left
+     * out (a draft), not quoted, and not listed (an office's place then waits empty). WHY: PLN1 bought nested squares past a
+     * country and found no rule for the edges: a rectangle at the corners was priced as sea that is not there, the host's.
+     */
+    private boolean onThePlanet(long x0, long y0, long x1, long y1) {
+        return !land.key().earth() || EarthProj.wholeOnPlanet(x0, y0, x1, y1);
     }
 
     private static boolean sameRect(LandParcel p, long x0, long y0, long x1, long y1) {

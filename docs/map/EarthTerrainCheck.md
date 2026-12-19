@@ -1,6 +1,6 @@
-# EarthTerrainCheck.java - 2,697 lines · 65 methods · 53 constants · harnesses
+# EarthTerrainCheck.java - 2,719 lines · 65 methods · 53 constants · harnesses
 
-`ham/citybuildersim/EarthTerrainCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/EarthTerrainCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The Earth's ground (0.7.115, batch E2; the project's spec-earth.md 3 and 8): EarthTerrain's plots held to the data they are drawn from on the three windows of EarthCheck's fixture and Fiji's date line, a world's key holding the generated world as it was, and the game's founding, land and screen standing on an Earth world - and since 0.7.117 (batch E3) its deposits on the Earth's geology (Geology), and since 0.7.127 (batch E7) its ice and desert.
 > 
@@ -64,7 +64,7 @@
 >   9. THE FULL FILE, when named: the cells pass in no more than
 > ... (130 more lines in the source)
 
-**Uses:** [World](World.md) (661), [Geology](Geology.md) (113), [EarthData](EarthData.md) (105), [Resource](Resource.md) (83), [CityLand](CityLand.md) (62), [EarthTerrain](EarthTerrain.md) (60), [EarthSite](EarthSite.md) (48), [MapCheck](MapCheck.md) (23), [Deposit](Deposit.md) (21), [EarthProj](EarthProj.md) (20), [LandManager](LandManager.md) (15), [DataSave](DataSave.md) (15), [Timing](Timing.md) (14), [DistrictPlan](DistrictPlan.md) (12), [GameVersion](GameVersion.md) (11), [CityMap](CityMap.md) (10), [LandCheck](LandCheck.md) (10), [LandMap](LandMap.md) (10), [LandDrawing](LandDrawing.md) (9), [TileRaster](TileRaster.md) (8), [CityRuns](CityRuns.md) (8), [GlobeFrame](GlobeFrame.md) (7), [MapFrame](MapFrame.md) (6), [EarthCheck](EarthCheck.md) (5), [BuildingVisual](BuildingVisual.md) (5), [TilePainter](TilePainter.md) (5), [PlanCheck](PlanCheck.md) (3), [GlobePicture](GlobePicture.md) (3), [Founding](Founding.md) (2), [LandGrid](LandGrid.md) (2)... and 4 more
+**Uses:** [World](World.md) (670), [Geology](Geology.md) (113), [EarthData](EarthData.md) (105), [Resource](Resource.md) (83), [CityLand](CityLand.md) (62), [EarthTerrain](EarthTerrain.md) (60), [EarthSite](EarthSite.md) (48), [MapCheck](MapCheck.md) (23), [Deposit](Deposit.md) (21), [EarthProj](EarthProj.md) (20), [LandManager](LandManager.md) (15), [DataSave](DataSave.md) (15), [Timing](Timing.md) (14), [DistrictPlan](DistrictPlan.md) (12), [GameVersion](GameVersion.md) (11), [CityMap](CityMap.md) (10), [LandCheck](LandCheck.md) (10), [LandMap](LandMap.md) (10), [LandDrawing](LandDrawing.md) (9), [TileRaster](TileRaster.md) (8), [CityRuns](CityRuns.md) (8), [GlobeFrame](GlobeFrame.md) (7), [MapFrame](MapFrame.md) (6), [EarthCheck](EarthCheck.md) (5), [BuildingVisual](BuildingVisual.md) (5), [TilePainter](TilePainter.md) (5), [PlanCheck](PlanCheck.md) (3), [GlobePicture](GlobePicture.md) (3), [Founding](Founding.md) (2), [LandGrid](LandGrid.md) (2)... and 4 more
 
 **Used by (4):** [GatewayCheck](GatewayCheck.md), [GlobeCheck](GlobeCheck.md), [MapCheck](MapCheck.md), [SlopeCheck](SlopeCheck.md)
 
@@ -143,7 +143,7 @@
 | 1972 | `EarthTerrainCheck.HILL_NAMES` | `{ "Medellin", "Everest", "the Upper Engadin", "Hong Kong", "La Paz", "Kathman...` |  |
 | 1975 | `EarthTerrainCheck.FLOOR_REACH` | `5, FLOOR_WIDE = 17` | How far round the floor's spot the plots are all held FLAT, in plots: 5 (150 m); and the share of the plots within FLOOR_WIDE (17: 510 m) that are flat, at least. |
 | 1976 | `EarthTerrainCheck.FLOOR_FLAT` | `0.95` |  |
-| 2523 | `EarthTerrainCheck.SHELVES` | `{ { 52.0, 3.0 }, { - 32.0, 115.4 }, { 28.5, - 94.0 }, { 27.0, 50.5 } }` | Four coasts of the full file, {lat, lon}, each a 61 km window with sea of both depths: the North Sea at the Flemish banks, the shelf off Perth, the Texas shelf off Galveston and the Gulf off Ras Tanura. |
+| 2545 | `EarthTerrainCheck.SHELVES` | `{ { 52.0, 3.0 }, { - 32.0, 115.4 }, { 28.5, - 94.0 }, { 27.0, 50.5 } }` | Four coasts of the full file, {lat, lon}, each a 61 km window with sea of both depths: the North Sea at the Flemish banks, the shelf off Perth, the Texas shelf off Galveston and the Gulf off Ras Tanura. |
 
 ## Fields (state)
 
@@ -171,15 +171,15 @@
 | 1990 | `final double[] want` |  |
 | 1991 | `long dry, lost` |  |
 | 1993 | `final long[] sloped` | Dry plots of each cover with a relief above FLAT, by cover class. |
-| 2664 | `final EarthData d` |  |
-| 2665 | `final int cpd` |  |
-| 2666 | `final Map<Integer, byte[]> grids` |  |
+| 2686 | `final EarthData d` |  |
+| 2687 | `final int cpd` |  |
+| 2688 | `final Map<Integer, byte[]> grids` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 206 | 2492 | **type** `public class EarthTerrainCheck` | The Earth's ground (0.7.115, batch E2; the project's spec-earth.md 3 and 8): EarthTerrain's plots held to the data they are drawn from on the three windows of EarthCheck's fixture and Fiji's date line, a world's key h... |
+| 206 | 2514 | **type** `public class EarthTerrainCheck` | The Earth's ground (0.7.115, batch E2; the project's spec-earth.md 3 and 8): EarthTerrain's plots held to the data they are drawn from on the three windows of EarthCheck's fixture and Fiji's date line, a world's key h... |
 | 251 | 4 | `static void check(String label, boolean ok)` |  |
 | 256 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 262 | 1 | **type** `record Spot(String name, double lat, double lon)` | The fixture's windows: name, latitude, longitude. |
@@ -290,7 +290,7 @@
 |---:|---:|---|---|
 | 1777 | 169 | `static void shallowSea(EarthData file, Map<String, Window> windows, EarthData fixture, String id) throws Exception` |  |
 
-### 17. THE RELIEF PLANE (ET1, spec-earth2-terrain 3.1, D4, D5 and D19) (lines 1947-2697)
+### 17. THE RELIEF PLANE (ET1, spec-earth2-terrain 3.1, D4, D5 and D19) (lines 1947-2719)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -306,18 +306,18 @@
 | 2064 | 12 | `static long[] reliefAbout(World w, double lat, double lon, int reach)` | The relief about a point (its lat, lon), plots dx, dy of it, for a window's world: counted by class over the dry plots within `reach`. |
 | 2077 | 132 | `static void reliefPlane(EarthData file, Map<String, Spot> spots, EarthData fixture, String id) throws Exception` |  |
 | 2211 | 27 | `static void reliefWindows(String where, List<String> names, List<ReliefWindow> ws, boolean fixtureWindows)` | The share check on each window, the checks that hold of all of them, and which hold slope. |
-| 2240 | 136 | `static void reliefRule(EarthData fixture, EarthData file, String id) throws Exception` | The rule's own: the cover untouched, the readers one another's, the classes nested within the data, the point rule the tile's, a tile's time. |
-| 2378 | 143 | `static void reliefFar(EarthData file) throws Exception` | The far views' relief: a far node at a stride, the globe's camera, the picture's, their cost against SCREEN_MS and FRAME_MS. |
-| 2526 | 1 | `static int luma(int c)` | A colour's luma, the plain sum of its channels. |
-| 2529 | 5 | `static long[] only(byte cls, long n)` | A count of n plots of one class, World.CLASSES long. |
-| 2536 | 3 | `static boolean adds(EarthSite.Card c)` | A card's plots add up: dry, fresh, sea and ice. |
-| 2541 | 5 | `static int westOf(DistrictPlan p)` | How many of a plan's buildings stand west of its district's middle. |
-| 2548 | 16 | `static long[] tileOf(World w, CityLand land, byte cls)` | The nearest whole tile to a city's founding site, ring by ring of tiles out to 48 (46 km), that the city owns no plot of and whose every plot is of one class: its north-west plot, or null. |
-| 2566 | 16 | `static boolean far(World.Key key, byte cls, String[] words)` | Whether the far nodes about a world's spot draw a class: every pixel of it at WATER_STRIDE and FAR_STRIDE / 4 (61 and 246 km a node), and at FAR_STRIDE (983 km, which reaches past the sheet's coast) more of it than of... |
-| 2593 | 68 | `static void cover(EarthData d, boolean ice, int lat0, int lon0)` | One kind's 1-degree cell on the full file, on a world centred there: every plot whose centre lies in the cell drawn, and among those the kind could take (ice any ground not water; the desert grass or desert, which for... |
-| 2663 | 34 | **type** `static final class Cover` | Land cover's 2' cells read from the file's grids, kept by tile: a cell's value, and a bit's share between the cells' centres as EarthTerrain reads it. |
-| 2668 | 4 | `Cover(EarthData d)` _(in EarthTerrainCheck.Cover)_ |  |
-| 2674 | 7 | `int cell(long r, long c)` _(in EarthTerrainCheck.Cover)_ | The value of the cell in global row r (from 90 N) and column c (from 180 W). |
-| 2683 | 3 | `int at(double lat, double lon)` _(in EarthTerrainCheck.Cover)_ | The value of the cell a point lies in. |
-| 2688 | 8 | `double share(double lat, double lon, int bit)` _(in EarthTerrainCheck.Cover)_ | A bit read 0 or 1 at each cell and interpolated between the four cells' centres about a point. |
+| 2240 | 158 | `static void reliefRule(EarthData fixture, EarthData file, String id) throws Exception` | The rule's own: the cover untouched, the readers one another's, the classes nested within the data, the point rule the tile's, a tile's time. |
+| 2400 | 143 | `static void reliefFar(EarthData file) throws Exception` | The far views' relief: a far node at a stride, the globe's camera, the picture's, their cost against SCREEN_MS and FRAME_MS. |
+| 2548 | 1 | `static int luma(int c)` | A colour's luma, the plain sum of its channels. |
+| 2551 | 5 | `static long[] only(byte cls, long n)` | A count of n plots of one class, World.CLASSES long. |
+| 2558 | 3 | `static boolean adds(EarthSite.Card c)` | A card's plots add up: dry, fresh, sea and ice. |
+| 2563 | 5 | `static int westOf(DistrictPlan p)` | How many of a plan's buildings stand west of its district's middle. |
+| 2570 | 16 | `static long[] tileOf(World w, CityLand land, byte cls)` | The nearest whole tile to a city's founding site, ring by ring of tiles out to 48 (46 km), that the city owns no plot of and whose every plot is of one class: its north-west plot, or null. |
+| 2588 | 16 | `static boolean far(World.Key key, byte cls, String[] words)` | Whether the far nodes about a world's spot draw a class: every pixel of it at WATER_STRIDE and FAR_STRIDE / 4 (61 and 246 km a node), and at FAR_STRIDE (983 km, which reaches past the sheet's coast) more of it than of... |
+| 2615 | 68 | `static void cover(EarthData d, boolean ice, int lat0, int lon0)` | One kind's 1-degree cell on the full file, on a world centred there: every plot whose centre lies in the cell drawn, and among those the kind could take (ice any ground not water; the desert grass or desert, which for... |
+| 2685 | 34 | **type** `static final class Cover` | Land cover's 2' cells read from the file's grids, kept by tile: a cell's value, and a bit's share between the cells' centres as EarthTerrain reads it. |
+| 2690 | 4 | `Cover(EarthData d)` _(in EarthTerrainCheck.Cover)_ |  |
+| 2696 | 7 | `int cell(long r, long c)` _(in EarthTerrainCheck.Cover)_ | The value of the cell in global row r (from 90 N) and column c (from 180 W). |
+| 2705 | 3 | `int at(double lat, double lon)` _(in EarthTerrainCheck.Cover)_ | The value of the cell a point lies in. |
+| 2710 | 8 | `double share(double lat, double lon, int bit)` _(in EarthTerrainCheck.Cover)_ | A bit read 0 or 1 at each cell and interpolated between the four cells' centres about a point. |
 

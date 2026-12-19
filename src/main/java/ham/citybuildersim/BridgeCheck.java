@@ -30,6 +30,8 @@ import java.util.Map;
  *      ground on the far landmass, and owned ground that touches no water); refusal 3 both ways (found, but over the cap, at the
  *      cap's own plot; and cut by the search window); refusal 4 on one landmass; the corner list replays to the chain; the
  *      words of all four are the card's, word for word. The worst case, a bay as wide as a bridge can be, is timed.
+ *      (PLN2) Seeded only from the far ground that touches something else (an island owned whole, a lake inside it, the bay),
+ *      the survey answers as seeded from every owned plot of the far landmass, field for field but the tiles read.
  *   2. THE PRICE. The deck rate is the base rate in the shallows and on fresh water, the Confederation Bridge's derived rate at
  *      its 35 m, linear between and beyond and never under the base; a metre costs more in rail than in highway than in road at
  *      every depth, and more in deeper water; a span is its steps' lengths at the rate of their ends' depths; points are
@@ -464,6 +466,44 @@ public class BridgeCheck {
                 wide.ok() && same(wide.lengthM(), (side + 1) * step),
                 String.format("%.0f m; %,d plots expanded over %d tiles", wide.lengthM(), wide.plotsExpanded(), wide.tiles()));
         report("...and surveyed inside BAY_BUDGET_MS", Timing.below(ms, BAY_BUDGET_MS), String.format("%,d ms (budget %,d)", ms, BAY_BUDGET_MS));
+
+        // (PLN2) The seeds that lead anywhere: an island owned whole, 300 plots by 300, a lake inside it, a channel out of it to home.
+        GridGround whole = new GridGround(HOME, HOME);
+        whole.dry(-300, -150, 0, 150, ISLAND, World.FLAT, true);
+        whole.water(-200, -40, -160, 40, World.FRESH, 0);
+        whole.water(0, -10, 30, 10, World.SHALLOW, 6);
+        whole.dry(30, -10, 34, 10, HOME, World.FLAT, true);
+        seededBothWays("an island owned whole with a lake inside it: found", whole, ISLAND);
+        seededBothWays("the bay's far shore four plots deep", bay, ISLAND);
+        seededBothWays("a channel with a deep plot in it (refusal 1)", channel(9, 1, World.SALT, 40).water(0, 0, 3, 1, World.SHALLOW, 6), ISLAND);
+        seededBothWays("the island's ground ringed with ground the city does not own (refusal 2)", inland, ISLAND);
+    }
+
+    /**
+     * (PLN2) A survey seeded only from the far ground that can lead anywhere (BridgeSurvey's leads(): the rest would come off the heap first and touch
+     * nothing) against the same survey seeded from every owned plot of the far landmass, as before: every field of the answer but the tiles read and the
+     * time, plots expanded included.
+     */
+    static void seededBothWays(String label, BridgeSurvey.Ground g, int far) {
+        BridgeSurvey.Result every;
+        BridgeSurvey.everySeedForTest = true;
+        try {
+            every = BridgeSurvey.survey(g, far);
+        } finally {
+            BridgeSurvey.everySeedForTest = false;
+        }
+        BridgeSurvey.Result shore = BridgeSurvey.survey(g, far);
+        String diff = null;
+        try {
+            for (java.lang.reflect.RecordComponent rc : BridgeSurvey.Result.class.getRecordComponents()) {
+                if (rc.getName().equals("millis") || rc.getName().equals("tiles")) continue;
+                if (!java.util.Objects.deepEquals(rc.getAccessor().invoke(every), rc.getAccessor().invoke(shore))) diff = diff == null ? rc.getName() : diff + ", " + rc.getName();
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        report("(PLN2) seeded from the far shore alone, the survey answers as seeded from every owned plot: " + label, diff == null,
+                String.format("%s, %,d plots expanded, %d tiles read against %d%s", shore.why(), shore.plotsExpanded(), shore.tiles(), every.tiles(), diff == null ? "" : "; differs in " + diff));
     }
 
     /* =====================================================================
@@ -607,6 +647,7 @@ public class BridgeCheck {
                 real != null, (real == null ? "null" : real.why() + (real.found() ? String.format(" %.1f km", real.lengthM() / 1000) : "")
                         + String.format(", %,d plots expanded, %d tiles, %,d ms", real.plotsExpanded(), real.tiles(), realMs)));
         report("...inside SURVEY_BUDGET_MS", Timing.below(realMs, SURVEY_BUDGET_MS), String.format("%,d ms (budget %,d)", realMs, SURVEY_BUDGET_MS));
+        seededBothWays("the real ground between the island square and Rotterdam's own", g.bridgeGround(), g.bridgeLandmass(road));
 
         // Deep water between, after a shallow fringe at the island: no path.
         GridGround deep = seam(c, f, 12, World.SALT, 45);

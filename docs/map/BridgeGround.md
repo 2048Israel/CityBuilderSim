@@ -1,6 +1,6 @@
-# BridgeGround.java - 130 lines · 10 methods · 0 constants · model
+# BridgeGround.java - 132 lines · 10 methods · 0 constants · model
 
-`ham/citybuildersim/BridgeGround.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BridgeGround.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The ground a bridge is surveyed over, read from the World and the city's land: the Earth's terrain, relief and landmass a
 > tile at a time, the city's ownership from the land's grid, and the linked set from the books by landmass.
@@ -38,16 +38,16 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 20 | 111 | **type** `final class BridgeGround implements BridgeSurvey.Ground` | The ground a bridge is surveyed over, read from the World and the city's land: the Earth's terrain, relief and landmass a tile at a time, the city's ownership from the land's grid, and the linked set from the books by... |
+| 20 | 113 | **type** `final class BridgeGround implements BridgeSurvey.Ground` | The ground a bridge is surveyed over, read from the World and the city's land: the Earth's terrain, relief and landmass a tile at a time, the city's ownership from the land's grid, and the linked set from the books by... |
 | 38 | 4 | **type** `static final class Seeds` | The seed tiles of every landmass a survey can seed from, found in one pass over ownedTiles() on the first ask and kept: the owned tiles in order, and for each landmass off home those whose window of cells (World.idsNe... |
 | 43 | 3 | `BridgeGround(World world, CityLand land, Landmasses landmasses)` |  |
 | 48 | 6 | `BridgeGround(World world, CityLand land, Landmasses landmasses, Seeds seeds)` | A ground whose seed tiles are found once into `seeds` and read from there after (null: asked of every owned tile each time, as the interface does). |
 | 55 | 1 | `public int home()` |  |
 | 57 | 1 | `public int[] linkedIds()` |  |
 | 59 | 13 | `public long[] ownedTiles()` |  |
-| 74 | 5 | `public boolean mayHold(long tx, long ty, int landmass)` | A tile can hold dry ground of a landmass off home only where the landmass layer has a cell of it within the reach of the tile (World.idsNear(): a window of cells, no plot read); home's ground can lie anywhere. |
-| 81 | 8 | `public long[] seedTiles(int landmass)` | The owned tiles that may hold the landmass (mayHold()), in order: from the kept Seeds, found in one pass on the first ask. |
-| 91 | 19 | `private void pass(Seeds into)` | The one pass: every owned tile's window of cells read once (idsNear() is each id once, ascending), the tile filed under each landmass it names but home, whose ground can lie anywhere: its seeds are every owned tile. |
-| 111 | 17 | `public void tile(long tx, long ty, BridgeSurvey.Tile out)` |  |
-| 129 | 1 | `public double depthM(long x, long y)` |  |
+| 74 | 6 | `public boolean mayHold(long tx, long ty, int landmass)` | A tile can hold dry ground of a landmass off home only where the landmass layer has a cell of it within the reach of the tile (World.idsNear(): a window of cells, no plot read); home's ground can lie anywhere. |
+| 82 | 8 | `public long[] seedTiles(int landmass)` | The owned tiles that may hold the landmass (mayHold()), in order: from the kept Seeds, found in one pass on the first ask. |
+| 92 | 20 | `private void pass(Seeds into)` | The one pass: every owned tile's window of cells read once (idsNear() is each id once, ascending), the tile filed under each landmass it names but home, whose ground can lie anywhere: its seeds are every owned tile. |
+| 113 | 17 | `public void tile(long tx, long ty, BridgeSurvey.Tile out)` |  |
+| 131 | 1 | `public double depthM(long x, long y)` |  |
 

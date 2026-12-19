@@ -74,6 +74,7 @@ final class BridgeGround implements BridgeSurvey.Ground {
     @Override public boolean mayHold(long tx, long ty, int landmass) {
         int home = landmasses.home();
         if (landmass == home || landmass == 0 || home == 0) return true;
+        if (world.nearOnlyByRegion(tx, ty, home)) return false;   // (PLN2) the region shows the window holds home's alone
         return java.util.Arrays.binarySearch(world.idsNear(tx, ty), landmass) >= 0;
     }
 
@@ -95,6 +96,7 @@ final class BridgeGround implements BridgeSurvey.Ground {
         java.util.HashMap<Integer, long[]> lists = new java.util.HashMap<>();
         java.util.HashMap<Integer, Integer> counts = new java.util.HashMap<>();
         for (long tk : owned) {
+            if (world.nearOnlyByRegion(tk >> 32, (int) tk, home)) continue;   // (PLN2) files the tile under no landmass
             for (int id : world.idsNear(tk >> 32, (int) tk)) {
                 if (id == home) continue;
                 int n = counts.getOrDefault(id, 0);

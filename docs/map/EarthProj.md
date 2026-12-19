@@ -1,6 +1,6 @@
-# EarthProj.java - 446 lines · 34 methods · 3 constants · model
+# EarthProj.java - 456 lines · 35 methods · 3 constants · model
 
-`ham/citybuildersim/EarthProj.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/EarthProj.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The real Earth flattened round a city's spot: Lambert's azimuthal
 > equal-area projection on a sphere, forward and inverse, the world's plots
@@ -58,7 +58,7 @@
 
 **Uses:** [World](World.md) (12)
 
-**Used by (28):** [CallPartners](CallPartners.md), [EarthCheck](EarthCheck.md), [EarthDepositsCheck](EarthDepositsCheck.md), [EarthSite](EarthSite.md), [EarthTerrain](EarthTerrain.md), [EarthTerrainCheck](EarthTerrainCheck.md), [FoundingScreen](FoundingScreen.md), [Geology](Geology.md), [GlobeCheck](GlobeCheck.md), [GlobeFrame](GlobeFrame.md), [GlobePicture](GlobePicture.md), [HydroSites](HydroSites.md), [LandMap](LandMap.md), [LandNationsCheck](LandNationsCheck.md), [LandReads](LandReads.md), [LandSellers](LandSellers.md), [LandmassCheck](LandmassCheck.md), [Landmasses](Landmasses.md), [MapCheck](MapCheck.md), [MapTiles](MapTiles.md), [MapView](MapView.md), [MenuGlobe](MenuGlobe.md), [NationsMap](NationsMap.md), [PartnerCallsCheck](PartnerCallsCheck.md), [PartnersCheck](PartnersCheck.md), [PartnersView](PartnersView.md), [PriceLevelCheck](PriceLevelCheck.md), [TradeLanes](TradeLanes.md)
+**Used by (29):** [CallPartners](CallPartners.md), [EarthCheck](EarthCheck.md), [EarthDepositsCheck](EarthDepositsCheck.md), [EarthSite](EarthSite.md), [EarthTerrain](EarthTerrain.md), [EarthTerrainCheck](EarthTerrainCheck.md), [FoundingScreen](FoundingScreen.md), [Geology](Geology.md), [GlobeCheck](GlobeCheck.md), [GlobeFrame](GlobeFrame.md), [GlobePicture](GlobePicture.md), [HydroSites](HydroSites.md), [LandMap](LandMap.md), [LandMarket](LandMarket.md), [LandNationsCheck](LandNationsCheck.md), [LandReads](LandReads.md), [LandSellers](LandSellers.md), [LandmassCheck](LandmassCheck.md), [Landmasses](Landmasses.md), [MapCheck](MapCheck.md), [MapTiles](MapTiles.md), [MapView](MapView.md), [MenuGlobe](MenuGlobe.md), [NationsMap](NationsMap.md), [PartnerCallsCheck](PartnerCallsCheck.md), [PartnersCheck](PartnersCheck.md), [PartnersView](PartnersView.md), [PriceLevelCheck](PriceLevelCheck.md), [TradeLanes](TradeLanes.md)
 
 ## Sections
 
@@ -67,8 +67,8 @@
 | 97 | FORWARD AND INVERSE - degrees on the sphere, metres in the plane |
 | 152 | PLOTS AND METRES - spec-earth 2: plot (x, y) is ((x - SIDE/2) x 30, (SIDE/2 - y) x 30) m |
 | 181 | AREAS - a cell's on the planet, and the same measured on the sphere |
-| 290 | THE BLEND - a tile's corners exact, the points between them blended |
-| 350 | THE GLOBE - the orthographic view round a view centre, with a roll |
+| 300 | THE BLEND - a tile's corners exact, the points between them blended |
+| 360 | THE GLOBE - the orthographic view round a view centre, with a roll |
 
 ## Constants
 
@@ -84,18 +84,18 @@
 |---:|---|---|
 | 69 | `private final double lat0, lon0` | the spot, degrees |
 | 70 | `private final double sinLat0, cosLat0` | the spot, degrees |
-| 307 | `private final EarthProj proj` |  |
-| 308 | `private final double x0, y0, side` |  |
-| 309 | `private final double lat00, lat10, lat01, lat11, lon00, lon10, lon01, lon11` |  |
-| 310 | `private final boolean exact` |  |
-| 376 | `private final double lat0, lon0, roll` |  |
-| 377 | `private final double sinLat0, cosLat0, sinRoll, cosRoll` |  |
+| 317 | `private final EarthProj proj` |  |
+| 318 | `private final double x0, y0, side` |  |
+| 319 | `private final double lat00, lat10, lat01, lat11, lon00, lon10, lon01, lon11` |  |
+| 320 | `private final boolean exact` |  |
+| 386 | `private final double lat0, lon0, roll` |  |
+| 387 | `private final double sinLat0, cosLat0, sinRoll, cosRoll` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 58 | 389 | **type** `public final class EarthProj` | The real Earth flattened round a city's spot: Lambert's azimuthal equal-area projection on a sphere, forward and inverse, the world's plots in metres, a tile's four corners blended, and a cell's area on the planet. |
+| 58 | 399 | **type** `public final class EarthProj` | The real Earth flattened round a city's spot: Lambert's azimuthal equal-area projection on a sphere, forward and inverse, the world's plots in metres, a tile's four corners blended, and a cell's area on the planet. |
 | 73 | 8 | `public EarthProj(double lat, double lon)` | The projection centred on a spot, in degrees; the longitude is taken modulo 360. |
 | 83 | 1 | `public double centreLat()` | The spot's latitude, degrees. |
 | 86 | 1 | `public double centreLon()` | The spot's longitude, degrees, in [-180, 180). |
@@ -120,41 +120,42 @@
 | 169 | 3 | `public boolean latLonOfPlot(double plotX, double plotY, double[] latLon)` | The (lat, lon) of a point in plot coordinates; false off the planet. |
 | 174 | 6 | `public boolean plotOf(double lat, double lon, double[] plot)` | The plot coordinates of (lat, lon); false at the antipode. |
 
-### AREAS - a cell's on the planet, and the same measured on the sphere (lines 181-289)
+### AREAS - a cell's on the planet, and the same measured on the sphere (lines 181-299)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 191 | 9 | `public static double areaOnPlanetM2(double x0, double y0, double x1, double y1)` | The planet's area under a plane rectangle, m2: the rectangle's part within REACH_M, which, the projection being equal-area, is exactly the area on the sphere it maps to. |
-| 202 | 12 | `private static double quadrant(double x, double y)` | The signed area of the disc of radius REACH_M between the axes and the corner (x, y). |
-| 216 | 4 | `private static double chordIntegral(double t)` | The integral of sqrt(R'^2 - t^2) from 0 to t, R' = REACH_M: the area under the circle. |
-| 222 | 5 | `public static double cellAreaKm2(int cellX, int cellY)` | The planet's area under one of the world's cells (World.CELL plots a side), km2: World.CELL_KM2 on the planet, less past the antipode's circle, 0 beyond it. |
-| 236 | 21 | `public double sphericalAreaM2(double x0, double y0, double x1, double y1, int perSide)` | The area on the sphere, m2, of what a plane rectangle maps to, measured there and not in the plane: perSide points along each edge are carried to the sphere by inverse() and joined by great circles, and the polygon is... |
-| 259 | 5 | `private static double[] unit(double lat, double lon)` | A point's unit vector. |
-| 271 | 9 | `private static double excess(double[] o, double[] a, double[] b)` | The signed spherical excess of the triangle (o, a, b), steradians: 2 atan2(o.(a x b), 1 + o.a + a.b + b.o) (Van Oosterom and Strackee, 1983), the triple product taken on a - o and b - o, which is the same number witho... |
-| 282 | 7 | `public static double distanceM(double lat1, double lon1, double lat2, double lon2)` | The great-circle distance between two points on the sphere, metres (haversine, which holds its digits for the centimetres EarthCheck measures). |
+| 206 | 4 | `public static boolean wholeOnPlanet(long x0, long y0, long x1, long y1)` | (PLN2) Whether every point of a rectangle of the world's plots, [x0, x1) x [y0, y1), lies on the planet: its corner furthest from the spot within REACH_M, the antipode's circle. |
+| 212 | 12 | `private static double quadrant(double x, double y)` | The signed area of the disc of radius REACH_M between the axes and the corner (x, y). |
+| 226 | 4 | `private static double chordIntegral(double t)` | The integral of sqrt(R'^2 - t^2) from 0 to t, R' = REACH_M: the area under the circle. |
+| 232 | 5 | `public static double cellAreaKm2(int cellX, int cellY)` | The planet's area under one of the world's cells (World.CELL plots a side), km2: World.CELL_KM2 on the planet, less past the antipode's circle, 0 beyond it. |
+| 246 | 21 | `public double sphericalAreaM2(double x0, double y0, double x1, double y1, int perSide)` | The area on the sphere, m2, of what a plane rectangle maps to, measured there and not in the plane: perSide points along each edge are carried to the sphere by inverse() and joined by great circles, and the polygon is... |
+| 269 | 5 | `private static double[] unit(double lat, double lon)` | A point's unit vector. |
+| 281 | 9 | `private static double excess(double[] o, double[] a, double[] b)` | The signed spherical excess of the triangle (o, a, b), steradians: 2 atan2(o.(a x b), 1 + o.a + a.b + b.o) (Van Oosterom and Strackee, 1983), the triple product taken on a - o and b - o, which is the same number witho... |
+| 292 | 7 | `public static double distanceM(double lat1, double lon1, double lat2, double lon2)` | The great-circle distance between two points on the sphere, metres (haversine, which holds its digits for the centimetres EarthCheck measures). |
 
-### THE BLEND - a tile's corners exact, the points between them blended (lines 290-349)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 301 | 3 | `public Blend blend(double plotX, double plotY, double side)` | A square of the world's plots - corner (plotX, plotY), side plots a side, World.TILE for a tile - with its four corners projected exactly and every point between blended (spec-earth 2: four inverses a tile, bilinear b... |
-| 306 | 43 | **type** `public static final class Blend` | One square's blend: see blend(). |
-| 312 | 16 | `private Blend(EarthProj proj, double x0, double y0, double side)` _(in EarthProj.Blend)_ |  |
-| 330 | 5 | `private static double unwrap(double lon, double ref)` _(in EarthProj.Blend)_ | A longitude moved by whole turns to within half a turn of a reference: the corners of a tile on the date line, made continuous. |
-| 337 | 1 | `public boolean exact()` _(in EarthProj.Blend)_ | Whether this square projects every point exactly: off the planet in part, or above BLEND_MAX_LAT. |
-| 340 | 8 | `public boolean latLon(double plotX, double plotY, double[] latLon)` _(in EarthProj.Blend)_ | The (lat, lon) of a point in plot coordinates, blended from the corners (exact if exact()); false off the planet. |
-
-### THE GLOBE - the orthographic view round a view centre, with a roll (lines 350-446)
+### THE BLEND - a tile's corners exact, the points between them blended (lines 300-359)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 370 | 3 | `public static Ortho ortho(double lat, double lon, double rollDeg)` | The planet as a globe looks from space, round a view centre and turned by a roll: the orthographic projection (Snyder, Map Projections - A Working Manual, 1987, chapter 20, as the study's globe-prototype.py and the fo... |
-| 375 | 71 | **type** `public static final class Ortho` | One view of the globe: see ortho(). |
-| 379 | 11 | `private Ortho(double lat, double lon, double rollDeg)` _(in EarthProj.Ortho)_ |  |
-| 392 | 1 | `public double centreLat()` _(in EarthProj.Ortho)_ | The view's centre, degrees. |
-| 393 | 1 | `public double centreLon()` _(in EarthProj.Ortho)_ |  |
-| 396 | 1 | `public double roll()` _(in EarthProj.Ortho)_ | The roll, degrees clockwise from the view's up to north at the centre. |
-| 399 | 3 | `public static boolean onDisc(double x, double y)` _(in EarthProj.Ortho)_ | Whether a point of the view's plane lies on the planet's disc: within RADIUS_M of the centre. |
-| 409 | 17 | `public boolean forward(double lat, double lon, double[] xy)` _(in EarthProj.Ortho)_ | The view's plane point of (lat, lon), metres right (xy[0]) and up (xy[1]) of the centre. |
-| 428 | 17 | `public boolean inverse(double x, double y, double[] latLon)` _(in EarthProj.Ortho)_ | The (lat, lon) of a point of the view's plane, degrees, the longitude in [-180, 180). |
+| 311 | 3 | `public Blend blend(double plotX, double plotY, double side)` | A square of the world's plots - corner (plotX, plotY), side plots a side, World.TILE for a tile - with its four corners projected exactly and every point between blended (spec-earth 2: four inverses a tile, bilinear b... |
+| 316 | 43 | **type** `public static final class Blend` | One square's blend: see blend(). |
+| 322 | 16 | `private Blend(EarthProj proj, double x0, double y0, double side)` _(in EarthProj.Blend)_ |  |
+| 340 | 5 | `private static double unwrap(double lon, double ref)` _(in EarthProj.Blend)_ | A longitude moved by whole turns to within half a turn of a reference: the corners of a tile on the date line, made continuous. |
+| 347 | 1 | `public boolean exact()` _(in EarthProj.Blend)_ | Whether this square projects every point exactly: off the planet in part, or above BLEND_MAX_LAT. |
+| 350 | 8 | `public boolean latLon(double plotX, double plotY, double[] latLon)` _(in EarthProj.Blend)_ | The (lat, lon) of a point in plot coordinates, blended from the corners (exact if exact()); false off the planet. |
+
+### THE GLOBE - the orthographic view round a view centre, with a roll (lines 360-456)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 380 | 3 | `public static Ortho ortho(double lat, double lon, double rollDeg)` | The planet as a globe looks from space, round a view centre and turned by a roll: the orthographic projection (Snyder, Map Projections - A Working Manual, 1987, chapter 20, as the study's globe-prototype.py and the fo... |
+| 385 | 71 | **type** `public static final class Ortho` | One view of the globe: see ortho(). |
+| 389 | 11 | `private Ortho(double lat, double lon, double rollDeg)` _(in EarthProj.Ortho)_ |  |
+| 402 | 1 | `public double centreLat()` _(in EarthProj.Ortho)_ | The view's centre, degrees. |
+| 403 | 1 | `public double centreLon()` _(in EarthProj.Ortho)_ |  |
+| 406 | 1 | `public double roll()` _(in EarthProj.Ortho)_ | The roll, degrees clockwise from the view's up to north at the centre. |
+| 409 | 3 | `public static boolean onDisc(double x, double y)` _(in EarthProj.Ortho)_ | Whether a point of the view's plane lies on the planet's disc: within RADIUS_M of the centre. |
+| 419 | 17 | `public boolean forward(double lat, double lon, double[] xy)` _(in EarthProj.Ortho)_ | The view's plane point of (lat, lon), metres right (xy[0]) and up (xy[1]) of the centre. |
+| 438 | 17 | `public boolean inverse(double x, double y, double[] latLon)` _(in EarthProj.Ortho)_ | The (lat, lon) of a point of the view's plane, degrees, the longitude in [-180, 180). |
 

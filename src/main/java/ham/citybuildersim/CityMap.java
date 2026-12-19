@@ -1079,8 +1079,7 @@ public final class CityMap {
             boolean any = false;
             for (boolean b : owns) if (b) { any = true; break; }
             if (!any) continue;
-            world.tileTerrain(tx, ty, ground);
-            world.tileRelief(tx, ty, relief);
+            world.tileGround(tx, ty, ground, relief);
             Arrays.fill(field, false);
             long px0 = tx * World.TILE, py0 = ty * World.TILE;
             List<long[]> here = new ArrayList<>();
@@ -1164,8 +1163,7 @@ public final class CityMap {
             boolean any = false;
             for (boolean b : owns) if (b) { any = true; break; }
             if (!any) continue;
-            world.tileTerrain(tx, ty, ground);
-            world.tileRelief(tx, ty, relief);
+            world.tileGround(tx, ty, ground, relief);
             for (int i = 0; i < TilePainter.PLOTS; i++) {
                 if (!owns[i] || !World.buildable(ground[i], relief[i])) continue;
                 total++;

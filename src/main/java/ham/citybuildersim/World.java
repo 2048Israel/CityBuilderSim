@@ -1251,6 +1251,16 @@ public final class World {
         else Arrays.fill(out, 0, TILE * TILE, FLAT);
     }
 
+    /** (PLN2) A tile's ground and relief at once, tileTerrain()'s and tileRelief()'s byte for byte: on Earth its cover drawn once (EarthTerrain.tileGround()). */
+    public void tileGround(long tx, long ty, byte[] cover, byte[] relief) {
+        if (earth != null) {
+            earth.tileGround(tx, ty, cover, relief);
+            return;
+        }
+        tileTerrain(tx, ty, cover);
+        Arrays.fill(relief, 0, TILE * TILE, FLAT);
+    }
+
     /**
      * Whether this world has landmasses to read (ET5): the real Earth drawn from data that has the landmass layer
      * (earth-2). A generated world has none (D19: it is one landmass, home, always linked), and nor does an earth-1 file.
@@ -1281,6 +1291,14 @@ public final class World {
     /** The landmass ids a tile's plots can take (ET5): the non-zero ids ascending of the land cells under the tile widened by EarthTerrain.LANDMASS_REACH cells, read as a window of cells without drawing a plot; empty where hasLandmasses() is false. */
     public int[] idsNear(long tx, long ty) {
         return earth != null ? earth.idsNear(tx, ty) : new int[0];
+    }
+
+    /**
+     * (PLN2) Whether the region round a tile shows its window of cells (idsNear()) holds no landmass but `id`: true is the tile's own answer,
+     * false says ask the tile (EarthTerrain.nearOnlyByRegion()). True on a generated world, where idsNear() is empty.
+     */
+    public boolean nearOnlyByRegion(long tx, long ty, int id) {
+        return earth == null || earth.nearOnlyByRegion(tx, ty, id);
     }
 
     /**

@@ -1,6 +1,6 @@
-# BridgeSurvey.java - 457 lines · 27 methods · 11 constants · model
+# BridgeSurvey.java - 521 lines · 29 methods · 12 constants · model
 
-`ham/citybuildersim/BridgeSurvey.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BridgeSurvey.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The survey of a long bridge's crossing: the shortest chain of plots from the city's own dry ground on a far landmass
 > to its own buildable ground on a linked one, across water that is FRESH or SHALLOW all the way - found or refused, all
@@ -23,7 +23,7 @@
 > time, only where the search goes. The chain is kept as its corner plots, where the heading changes, which is what the
 > saved list holds and the map lays the bridge along.
 
-**Uses:** [World](World.md) (45)
+**Uses:** [World](World.md) (49)
 
 **Used by (10):** [BridgeCheck](BridgeCheck.md), [BridgeGround](BridgeGround.md), [BridgeView](BridgeView.md), [BridgeWorks](BridgeWorks.md), [Bridges](Bridges.md), [BuildAdvice](BuildAdvice.md), [BuildCard](BuildCard.md), [Game](Game.md), [IslandLinkCheck](IslandLinkCheck.md), [ReadPathCheck](ReadPathCheck.md)
 
@@ -34,6 +34,7 @@
 | 54 | THE GROUND - what the survey reads |
 | 122 | THE ANSWER |
 | 165 | THE SEARCH |
+| 294 | · (PLN2) the seeds that can go anywhere |
 
 ## Enum constants
 
@@ -61,6 +62,7 @@
 | 173 | `BridgeSurvey.DX` | `{ 1, 1, 0, - 1, - 1, - 1, 0, 1 }` | The direction's step in plots and its cost in decimetres: E, SE, S, SW, W, NW, N, NE (index 8 marks a source). |
 | 174 | `BridgeSurvey.DY` | `{ 0, 1, 1, 1, 0, - 1, - 1, - 1 }` |  |
 | 175 | `BridgeSurvey.SOURCE` | `8` |  |
+| 297 | `BridgeSurvey.Search.CODES_KEPT` | `8_192` | (PLN2) How many tiles' codes the seeding keeps while it looks round its seeds (codesOf()): 8,192, 8 MB. |
 
 ## Fields (state)
 
@@ -76,21 +78,24 @@
 | 188 | `long[] a` |  |
 | 189 | `int n` |  |
 | 220 | `static int surveysRun` | How many surveys have run in this process (AP13): a harness reads that a survey kept by the game is not run again. |
-| 238 | `final Ground g` |  |
-| 239 | `final int far` |  |
-| 240 | `final int[] linked` |  |
-| 241 | `final Tile scratch` |  |
-| 242 | `final Map<Long, Cell> cells` |  |
-| 243 | `long wx0, wy0, wx1, wy1` | the window, in plots, half-open |
-| 244 | `long tilesRead, expanded` | the window, in plots, half-open |
-| 246 | `long lastKey` | The last cell asked for. |
-| 247 | `Cell last` |  |
+| 223 | `static volatile boolean everySeedForTest` | (PLN2) A harness's: every owned plot of the far landmass seeds the search, as before PLN2, to compare with the seeds that can lead anywhere (BridgeCheck). |
+| 241 | `final Ground g` |  |
+| 242 | `final int far` |  |
+| 243 | `final int[] linked` |  |
+| 244 | `final Tile scratch` |  |
+| 245 | `final Map<Long, Cell> cells` |  |
+| 246 | `long wx0, wy0, wx1, wy1` | the window, in plots, half-open |
+| 247 | `long tilesRead, expanded` | the window, in plots, half-open |
+| 249 | `long lastKey` | The last cell asked for. |
+| 250 | `Cell last` |  |
+| 300 | `final Map<Long, byte[]> codes` | (PLN2) The tiles' codes the seeding has read, most recent kept: a tile the search then enters takes its codes from here unread. |
+| 305 | `long inert` | (PLN2) Seeds every neighbour of which is a wall or more far ground: each would be taken off the heap first and lead nowhere. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 29 | 429 | **type** `public final class BridgeSurvey` | The survey of a long bridge's crossing: the shortest chain of plots from the city's own dry ground on a far landmass to its own buildable ground on a linked one, across water that is FRESH or SHALLOW all the way - fou... |
+| 29 | 493 | **type** `public final class BridgeSurvey` | The survey of a long bridge's crossing: the shortest chain of plots from the city's own dry ground on a far landmass to its own buildable ground on a linked one, across water that is FRESH or SHALLOW all the way - fou... |
 | 31 | 1 | `private BridgeSurvey()` |  |
 
 ### THE GROUND - what the survey reads (lines 54-121)
@@ -120,7 +125,7 @@
 | 158 | 1 | `public boolean found()` _(in BridgeSurvey.Result)_ | The nearest-landing figures are real (OK, or TOO_LONG with a chain found). |
 | 160 | 3 | `static Result refused(Why why, int far)` _(in BridgeSurvey.Result)_ |  |
 
-### THE SEARCH (lines 165-457)
+### THE SEARCH (lines 165-521)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -129,15 +134,17 @@
 | 187 | 31 | **type** `private static final class Heap` | A binary min-heap of longs. |
 | 191 | 11 | `void push(long v)` _(in BridgeSurvey.Heap)_ |  |
 | 203 | 14 | `long pop()` _(in BridgeSurvey.Heap)_ |  |
-| 227 | 9 | `public static Result survey(Ground g, int far)` | Surveys the crossing from the city's ground on landmass `far` to its buildable ground on a linked landmass other than it. |
-| 237 | 220 | **type** `private static final class Search` |  |
-| 249 | 5 | `Search(Ground g, int far, int[] linked)` _(in BridgeSurvey.Search)_ |  |
-| 255 | 4 | `boolean isLinked(int id)` _(in BridgeSurvey.Search)_ |  |
-| 261 | 9 | `byte classify(int i)` _(in BridgeSurvey.Search)_ | What a plot of the scratch tile is, as the search sees it. |
-| 271 | 15 | `Cell cell(long tx, long ty)` _(in BridgeSurvey.Search)_ |  |
-| 287 | 3 | `static int at(long x, long y)` _(in BridgeSurvey.Search)_ |  |
-| 291 | 3 | `long pack(int cost, long x, long y)` _(in BridgeSurvey.Search)_ |  |
-| 295 | 96 | `Result run(long started)` _(in BridgeSurvey.Search)_ |  |
-| 393 | 5 | `Result finish(Result r, long started)` _(in BridgeSurvey.Search)_ | The answer with the record of the search filled in. |
-| 400 | 56 | `Result chain(long gx, long gy)` _(in BridgeSurvey.Search)_ | The chain back from the near landing to the far shore it began on: OK, or TOO_LONG when longer than the cap. |
+| 230 | 9 | `public static Result survey(Ground g, int far)` | Surveys the crossing from the city's ground on landmass `far` to its buildable ground on a linked landmass other than it. |
+| 240 | 281 | **type** `private static final class Search` |  |
+| 252 | 5 | `Search(Ground g, int far, int[] linked)` _(in BridgeSurvey.Search)_ |  |
+| 258 | 4 | `boolean isLinked(int id)` _(in BridgeSurvey.Search)_ |  |
+| 264 | 9 | `byte classify(int i)` _(in BridgeSurvey.Search)_ | What a plot of the scratch tile is, as the search sees it. |
+| 274 | 19 | `Cell cell(long tx, long ty)` _(in BridgeSurvey.Search)_ |  |
+| 308 | 14 | `byte[] codesOf(long tx, long ty)` _(in BridgeSurvey.Search)_ | (PLN2) A tile's codes, from a cell, the kept codes, or read and kept. |
+| 329 | 17 | `boolean leads(byte[] code, long x, long y)` _(in BridgeSurvey.Search)_ | (PLN2) Whether a seed at (x, y) can lead anywhere: a neighbour of it that is neither a wall nor more far ground. |
+| 347 | 3 | `static int at(long x, long y)` _(in BridgeSurvey.Search)_ |  |
+| 351 | 3 | `long pack(int cost, long x, long y)` _(in BridgeSurvey.Search)_ |  |
+| 355 | 100 | `Result run(long started)` _(in BridgeSurvey.Search)_ |  |
+| 457 | 5 | `Result finish(Result r, long started)` _(in BridgeSurvey.Search)_ | The answer with the record of the search filled in. |
+| 464 | 56 | `Result chain(long gx, long gy)` _(in BridgeSurvey.Search)_ | The chain back from the near landing to the far shore it began on: OK, or TOO_LONG when longer than the cap. |
 

@@ -219,6 +219,9 @@ public final class BridgeSurvey {
     /** How many surveys have run in this process (AP13): a harness reads that a survey kept by the game is not run again. */
     static int surveysRun;
 
+    /** (PLN2) A harness's: every owned plot of the far landmass seeds the search, as before PLN2, to compare with the seeds that can lead anywhere (BridgeCheck). */
+    static volatile boolean everySeedForTest;
+
     /**
      * Surveys the crossing from the city's ground on landmass `far` to its buildable ground on a linked landmass other
      * than it. All or nothing: the answer is OK with the shortest chain, or the reason there is none. A pure read of the
@@ -274,14 +277,71 @@ public final class BridgeSurvey {
             Cell c = cells.get(k);
             if (c == null) {
                 c = new Cell();
-                g.tile(tx, ty, scratch);
-                tilesRead++;
-                for (int i = 0; i < c.code.length; i++) c.code[i] = classify(i);
+                byte[] known = codes.get(k);
+                if (known != null) System.arraycopy(known, 0, c.code, 0, known.length);
+                else {
+                    g.tile(tx, ty, scratch);
+                    tilesRead++;
+                    for (int i = 0; i < c.code.length; i++) c.code[i] = classify(i);
+                }
                 cells.put(k, c);
             }
             lastKey = k;
             last = c;
             return c;
+        }
+
+        /* ----- (PLN2) the seeds that can go anywhere ----- */
+
+        /** (PLN2) How many tiles' codes the seeding keeps while it looks round its seeds (codesOf()): 8,192, 8 MB. */
+        static final int CODES_KEPT = 8_192;
+
+        /** (PLN2) The tiles' codes the seeding has read, most recent kept: a tile the search then enters takes its codes from here unread. */
+        final Map<Long, byte[]> codes = new java.util.LinkedHashMap<>(256, 0.75f, true) {
+            @Override protected boolean removeEldestEntry(Map.Entry<Long, byte[]> eldest) { return size() > CODES_KEPT; }
+        };
+
+        /** (PLN2) Seeds every neighbour of which is a wall or more far ground: each would be taken off the heap first and lead nowhere. */
+        long inert;
+
+        /** (PLN2) A tile's codes, from a cell, the kept codes, or read and kept. */
+        byte[] codesOf(long tx, long ty) {
+            long k = key(tx, ty);
+            Cell c = cells.get(k);
+            if (c != null) return c.code;
+            byte[] code = codes.get(k);
+            if (code == null) {
+                g.tile(tx, ty, scratch);
+                tilesRead++;
+                code = new byte[World.TILE * World.TILE];
+                for (int i = 0; i < code.length; i++) code[i] = classify(i);
+                codes.put(k, code);
+            }
+            return code;
+        }
+
+        /**
+         * (PLN2) Whether a seed at (x, y) can lead anywhere: a neighbour of it that is neither a wall nor more far ground. One that
+         * cannot is taken off the heap first (every seed costs 0 and nothing else does), touches nothing and sets nothing, so leaving
+         * it off the heap gives the same search; it is counted as expanded all the same (inert), and its plot still sets the window.
+         * PLN1's x100 step seeded 110 million plots of Great Britain's interior: 4.6 GB, past the step's half hour.
+         */
+        boolean leads(byte[] code, long x, long y) {
+            int t = World.TILE, px = (int) Math.floorMod(x, (long) t), py = (int) Math.floorMod(y, (long) t);
+            if (px > 0 && py > 0 && px < t - 1 && py < t - 1) {   // all eight in the tile's own codes
+                int i = py * t + px;
+                for (int d = 0; d < 8; d++) {
+                    byte n = code[i + DY[d] * t + DX[d]];
+                    if (n != WALL && n != FAR) return true;
+                }
+                return false;
+            }
+            for (int d = 0; d < 8; d++) {
+                long nx = x + DX[d], ny = y + DY[d];
+                byte n = codesOf(Math.floorDiv(nx, (long) World.TILE), Math.floorDiv(ny, (long) World.TILE))[at(nx, ny)];
+                if (n != WALL && n != FAR) return true;
+            }
+            return false;
         }
 
         static int at(long x, long y) {
@@ -299,22 +359,26 @@ public final class BridgeSurvey {
             int seeds = 0;
             for (long tk : g.seedTiles(far)) {
                 long tx = tk >> 32, ty = (int) tk;
-                g.tile(tx, ty, scratch);
-                tilesRead++;
-                for (int i = 0; i < scratch.cover.length; i++) {
-                    if (!scratch.owned[i] || !World.dry(scratch.cover[i]) || scratch.landmass[i] != far) continue;
+                byte[] code = codesOf(tx, ty);   // FAR is the seed's test: owned, dry and of the far landmass (classify())
+                for (int i = 0; i < code.length; i++) {
+                    if (code[i] != FAR) continue;
                     long x = tx * World.TILE + i % World.TILE, y = ty * World.TILE + i / World.TILE;
-                    if (seeds == sx.length) { sx = Arrays.copyOf(sx, seeds * 2); sy = Arrays.copyOf(sy, seeds * 2); }
-                    sx[seeds] = x;
-                    sy[seeds] = y;
-                    seeds++;
                     minX = Math.min(minX, x);
                     minY = Math.min(minY, y);
                     maxX = Math.max(maxX, x);
                     maxY = Math.max(maxY, y);
+                    if (!everySeedForTest && !leads(code, x, y)) {
+                        inert++;
+                        continue;
+                    }
+                    if (seeds == sx.length) { sx = Arrays.copyOf(sx, seeds * 2); sy = Arrays.copyOf(sy, seeds * 2); }
+                    sx[seeds] = x;
+                    sy[seeds] = y;
+                    seeds++;
                 }
             }
-            if (seeds == 0) return finish(Result.refused(Why.NOT_DRY, far), started);
+            if (seeds + inert == 0) return finish(Result.refused(Why.NOT_DRY, far), started);
+            expanded += inert;
             wx0 = minX - MARGIN_PLOTS;
             wy0 = minY - MARGIN_PLOTS;
             wx1 = maxX + 1 + MARGIN_PLOTS;

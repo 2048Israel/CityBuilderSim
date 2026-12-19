@@ -1246,8 +1246,7 @@ public final class CityLand {
                 rel = new byte[n * n];
                 owned = new boolean[n * n];
             }
-            world.tileTerrain(tx, ty, t);
-            world.tileRelief(tx, ty, rel);
+            world.tileGround(tx, ty, t, rel);
             if (cov == LandGrid.SOME) grid.tileFlags(tx, ty, owned);
             else Arrays.fill(owned, false);
             int i0 = (int) (Math.max(x0, px0) - px0), i1 = (int) (Math.min(x1, px0 + n) - px0);

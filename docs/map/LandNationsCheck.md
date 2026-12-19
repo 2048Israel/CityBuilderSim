@@ -1,6 +1,6 @@
-# LandNationsCheck.java - 1,849 lines · 67 methods · 9 constants · harnesses
+# LandNationsCheck.java - 1,900 lines · 68 methods · 9 constants · harnesses
 
-`ham/citybuildersim/LandNationsCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LandNationsCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > Land bought from the nation it lies in, checked (WN5; docs/studies/spec-nations.md 6.2-6.4, D21, D22): the land table, each nation's land factor and
 > how it moves, the seller of every plot of a real-Earth world and the territorial sea, an offer's ground split by its sellers, the price each part
@@ -28,6 +28,8 @@
 >   5. THE SELLERS. The host at Windsor, Halifax and the Strait is the world market's host; the plots either side of the Detroit River sell through
 >      Canada and the United States; an area, no one and a number past the file are the host's; and the territorial sea: a walk off the Moroccan coast
 >      reads Morocco within TERRITORIAL_KM of its land and the host beyond, every plot as a brute-force search over the landmass layer says.
+>      (PLN2) So does every plot of a raster of walks over the whole Strait, Spain, Gibraltar and Morocco: the coast search reads only the blocks
+>      of cells that hold a nation's land, and gives the answer reading every cell gives.
 >   6. THE SPLIT. An offer across the river keeps parts whose areas add up to its own and whose dollars add up to its price; split() of a rectangle
 >      across it counts, class by class, what CityLand counts whole; a block of Canadian ground away from the river is one part and reads no plot.
 >   7. THE PRICE. Halifax's offers, every offer wholly Canadian at Windsor, and every offer of a generated world are priced by the one-part formula to
@@ -51,11 +53,13 @@
 >      price, to the bit. Retained splits read no seller plots in the month. Changed ground and cancelled requests are rejected.
 >  14. HOVER LIFECYCLE (WN5d). Slow work spans months, the previous price stays visible, an unwanted quote yields,
 >      RuntimeException and Error release their requests for retry, and low-priority counts stay off the common pool.
+>  15. WHERE THE GROUND CAN REACH (PLN2). A rectangle past the square is clipped to it; one reaching the square's corner, off the planet, is not
+>      drafted, quoted or listed, while one at the square's edge on the planet is; and a draft's sellers' parts still add up to its price.
 > 
 > Every premise is asserted before what rests on it. Without the world file (-Dcbs.world) nothing here runs; without the Earth's data (-Dcbs.earth)
-> sections 1 to 4 run and 5 to 14 say so and are skipped. Sections 12 to 14 hold frame budgets through Timing.within (TimingCheck owns the mechanism).
+> sections 1 to 4 run and 5 to 15 say so and are skipped. Sections 12 to 14 hold frame budgets through Timing.within (TimingCheck owns the mechanism).
 
-**Uses:** [LandParcel](LandParcel.md) (124), [LandMap](LandMap.md) (39), [LandMarket](LandMarket.md) (37), [LandFactors](LandFactors.md) (33), [WorldData](WorldData.md) (26), [LandSellers](LandSellers.md) (22), [Nations](Nations.md) (21), [LandSellersView](LandSellersView.md) (18), [CityLand](CityLand.md) (16), [World](World.md) (14), [Game](Game.md) (12), [Founding](Founding.md) (11), [Timing](Timing.md) (11), [GameFiles](GameFiles.md) (8), [CityCalendar](CityCalendar.md) (6), [Resource](Resource.md) (4), [ForeignAccounts](ForeignAccounts.md) (4), [EarthData](EarthData.md) (3), [EarthSite](EarthSite.md) (2), [EarthProj](EarthProj.md) (2), [Landmasses](Landmasses.md) (2), [LandGrid](LandGrid.md) (2), [MapFrame](MapFrame.md) (2), [LandTable](LandTable.md) (1), [LandManager](LandManager.md) (1)
+**Uses:** [LandParcel](LandParcel.md) (128), [LandMap](LandMap.md) (39), [LandMarket](LandMarket.md) (38), [LandFactors](LandFactors.md) (33), [WorldData](WorldData.md) (26), [LandSellers](LandSellers.md) (22), [Nations](Nations.md) (21), [LandSellersView](LandSellersView.md) (18), [CityLand](CityLand.md) (16), [World](World.md) (15), [Game](Game.md) (12), [Founding](Founding.md) (11), [Timing](Timing.md) (11), [GameFiles](GameFiles.md) (8), [CityCalendar](CityCalendar.md) (6), [Resource](Resource.md) (4), [EarthProj](EarthProj.md) (4), [ForeignAccounts](ForeignAccounts.md) (4), [EarthData](EarthData.md) (3), [EarthSite](EarthSite.md) (2), [Landmasses](Landmasses.md) (2), [LandGrid](LandGrid.md) (2), [MapFrame](MapFrame.md) (2), [LandTable](LandTable.md) (1), [LandManager](LandManager.md) (1)
 
 **Used by (1):** [PartnersCheck](PartnersCheck.md)
 
@@ -63,223 +67,230 @@
 
 | line | section |
 |---:|---|
-| 134 | THE FIXTURES |
-| 195 | MAIN |
-| 254 | 1. THE TABLE |
-| 320 | 2. CANADA IS 1 |
-| 351 | 3. THE FOUNDING, AND HISTORICAL'S 2024 |
-| 395 | 4. RANDOM MOVES IT, WITHIN ITS BOUNDS |
-| 442 | 5. THE SELLERS |
-| 592 | 6. THE SPLIT |
-| 676 | 7. THE PRICE |
-| 722 | 8. PAYING |
-| 825 | 9. THE SAVE |
-| 900 | 10. HOW OFTEN IT FIRES IN A REAL RUN |
-| 967 | 11. THE WORDS |
-| 1094 | 12. THE HOVER'S QUOTE AWAY FROM THE SCREEN'S THREAD |
-| 1272 | 13. PICKED GROUND MEASURED AWAY, PRICED IN THE CURRENT MONTH |
-| 1524 | 14. A HOVER ACROSS MONTHS, POINTER MOVES AND FAILED WORK |
+| 138 | THE FIXTURES |
+| 199 | MAIN |
+| 259 | 1. THE TABLE |
+| 325 | 2. CANADA IS 1 |
+| 356 | 3. THE FOUNDING, AND HISTORICAL'S 2024 |
+| 400 | 4. RANDOM MOVES IT, WITHIN ITS BOUNDS |
+| 447 | 5. THE SELLERS |
+| 612 | 6. THE SPLIT |
+| 696 | 7. THE PRICE |
+| 742 | 8. PAYING |
+| 845 | 9. THE SAVE |
+| 920 | 10. HOW OFTEN IT FIRES IN A REAL RUN |
+| 987 | 11. THE WORDS |
+| 1114 | 12. THE HOVER'S QUOTE AWAY FROM THE SCREEN'S THREAD |
+| 1292 | 13. PICKED GROUND MEASURED AWAY, PRICED IN THE CURRENT MONTH |
+| 1544 | 14. A HOVER ACROSS MONTHS, POINTER MOVES AND FAILED WORK |
+| 1598 | 15. WHERE THE GROUND CAN REACH (PLN2) |
 
 ## Enum constants
 
 | line | constant | says |
 |---:|---|---|
-| 958 | `LandNationsCheck.Kind.HOME` |  |
-| 958 | `LandNationsCheck.Kind.SPLIT` |  |
-| 958 | `LandNationsCheck.Kind.FOREIGN` |  |
+| 978 | `LandNationsCheck.Kind.HOME` |  |
+| 978 | `LandNationsCheck.Kind.SPLIT` |  |
+| 978 | `LandNationsCheck.Kind.FOREIGN` |  |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 87 | `LandNationsCheck.out` | `System.out` |  |
-| 88 | `LandNationsCheck.QUIET` | `new PrintStream(OutputStream.nullOutputStream())` |  |
-| 91 | `LandNationsCheck.SEED_A` | `20261101L, SEED_B = 20261102L` | The seeds the Random paths are drawn from. |
-| 98 | `LandNationsCheck.WINDSOR_LAT` | `42.315, WINDSOR_LON = - 83.04, DETROIT_LAT = 42.335, DETROIT_LON = - 83.045` | Where the cities stand: Windsor on the Detroit River (Canada), Detroit across it (the United States), Halifax (Canada, the reference), the Strait of Gibraltar. |
-| 99 | `LandNationsCheck.HALIFAX_LAT` | `44.64, HALIFAX_LON = - 63.57, GIBRALTAR_LAT = 36.14, GIBRALTAR_LON = - 5.35` |  |
-| 102 | `LandNationsCheck.ACRES_PER_HECTARE` | `ham.citybuildersim.tools.LandTable.ACRES_PER_HECTARE` | A hectare in acres: the unit the USDA and Statistics Canada give their prices in (tools.LandTable converts by the same figure). |
-| 905 | `LandNationsCheck.RUN_YEARS` | `10` | How many years the run plays, a look and some purchases at the start of each. |
-| 1099 | `LandNationsCheck.RIVER_LAT` | `42.32, RIVER_LON = - 83.04, COAST_LAT = 35.95, COAST_LON = - 5.45` | Where the hover is held: a spot on the Detroit River at Windsor, and one off the coast at the Strait of Gibraltar. |
-| 1827 | `LandNationsCheck.QUOTE_LOOKS` | `40` | How many looks at a quote's rows their priority is judged by: 40, a quarter of which a lift at random moments does not reach. |
+| 91 | `LandNationsCheck.out` | `System.out` |  |
+| 92 | `LandNationsCheck.QUIET` | `new PrintStream(OutputStream.nullOutputStream())` |  |
+| 95 | `LandNationsCheck.SEED_A` | `20261101L, SEED_B = 20261102L` | The seeds the Random paths are drawn from. |
+| 102 | `LandNationsCheck.WINDSOR_LAT` | `42.315, WINDSOR_LON = - 83.04, DETROIT_LAT = 42.335, DETROIT_LON = - 83.045` | Where the cities stand: Windsor on the Detroit River (Canada), Detroit across it (the United States), Halifax (Canada, the reference), the Strait of Gibraltar. |
+| 103 | `LandNationsCheck.HALIFAX_LAT` | `44.64, HALIFAX_LON = - 63.57, GIBRALTAR_LAT = 36.14, GIBRALTAR_LON = - 5.35` |  |
+| 106 | `LandNationsCheck.ACRES_PER_HECTARE` | `ham.citybuildersim.tools.LandTable.ACRES_PER_HECTARE` | A hectare in acres: the unit the USDA and Statistics Canada give their prices in (tools.LandTable converts by the same figure). |
+| 925 | `LandNationsCheck.RUN_YEARS` | `10` | How many years the run plays, a look and some purchases at the start of each. |
+| 1119 | `LandNationsCheck.RIVER_LAT` | `42.32, RIVER_LON = - 83.04, COAST_LAT = 35.95, COAST_LON = - 5.45` | Where the hover is held: a spot on the Detroit River at Windsor, and one off the coast at the Strait of Gibraltar. |
+| 1878 | `LandNationsCheck.QUOTE_LOOKS` | `40` | How many looks at a quote's rows their priority is judged by: 40, a quarter of which a lift at random moments does not reach. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 86 | `static int fails` |  |
-| 140 | `final Game g` |  |
-| 141 | `final GameFiles files` |  |
-| 479 | `int salt, kept, given, wrong` |  |
-| 480 | `boolean givenOwnedByMorocco` |  |
-| 481 | `final StringBuilder bad` |  |
-| 482 | `double lastKeptKm` |  |
-| 483 | `boolean givenThenKept` |  |
-| 1530 | `final City city` |  |
-| 1531 | `final List<Runnable> jobs` |  |
-| 1532 | `final ExecutorService worker` |  |
-| 1533 | `final long[] now` |  |
-| 1534 | `final LandMap.Quotes quotes` |  |
-| 1535 | `final long block` |  |
-| 1536 | `int fault` |  |
-| 1537 | `int changes` |  |
-| 1829 | `static long frameChecksum` |  |
+| 90 | `static int fails` |  |
+| 144 | `final Game g` |  |
+| 145 | `final GameFiles files` |  |
+| 484 | `int salt, kept, given, wrong` |  |
+| 485 | `boolean givenOwnedByMorocco` |  |
+| 486 | `final StringBuilder bad` |  |
+| 487 | `double lastKeptKm` |  |
+| 488 | `boolean givenThenKept` |  |
+| 1550 | `final City city` |  |
+| 1551 | `final List<Runnable> jobs` |  |
+| 1552 | `final ExecutorService worker` |  |
+| 1553 | `final long[] now` |  |
+| 1554 | `final LandMap.Quotes quotes` |  |
+| 1555 | `final long block` |  |
+| 1556 | `int fault` |  |
+| 1557 | `int changes` |  |
+| 1880 | `static long frameChecksum` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 84 | 1766 | **type** `public class LandNationsCheck` | Land bought from the nation it lies in, checked (WN5; docs/studies/spec-nations.md 6.2-6.4, D21, D22): the land table, each nation's land factor and how it moves, the seller of every plot of a real-Earth world and the... |
-| 104 | 4 | `static void check(String label, boolean ok)` |  |
-| 109 | 4 | `static void report(String label, boolean ok, String detail)` |  |
-| 114 | 5 | `static void quietly(Runnable r)` |  |
-| 120 | 5 | `static<T> T quietlyGet(Supplier<T> s)` |  |
-| 127 | 3 | `static boolean near(double a, double b, double rel)` | Two figures within a relative gap (and equal when both are 0). |
-| 132 | 1 | `static int januaryOf(int year)` | The game month of January of a year. |
+| 88 | 1813 | **type** `public class LandNationsCheck` | Land bought from the nation it lies in, checked (WN5; docs/studies/spec-nations.md 6.2-6.4, D21, D22): the land table, each nation's land factor and how it moves, the seller of every plot of a real-Earth world and the... |
+| 108 | 4 | `static void check(String label, boolean ok)` |  |
+| 113 | 4 | `static void report(String label, boolean ok, String detail)` |  |
+| 118 | 5 | `static void quietly(Runnable r)` |  |
+| 124 | 5 | `static<T> T quietlyGet(Supplier<T> s)` |  |
+| 131 | 3 | `static boolean near(double a, double b, double rel)` | Two figures within a relative gap (and equal when both are 0). |
+| 136 | 1 | `static int januaryOf(int year)` | The game month of January of a year. |
 
-### THE FIXTURES (lines 134-194)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 139 | 31 | **type** `static final class City` | A city on a fixture world: its game and its folder. |
-| 143 | 8 | `City(String label, Founding founding)` _(in LandNationsCheck.City)_ |  |
-| 153 | 8 | `City(String label, City played) throws IOException` _(in LandNationsCheck.City)_ | Copy a played fixture through slot 10 in two scratch folders; neither folder is a player's save folder. |
-| 162 | 1 | `LandSellers sellers()` _(in LandNationsCheck.City)_ |  |
-| 164 | 1 | `LandMarket office()` _(in LandNationsCheck.City)_ |  |
-| 166 | 1 | `List<LandParcel> offers()` _(in LandNationsCheck.City)_ |  |
-| 168 | 1 | `void months(int n)` _(in LandNationsCheck.City)_ |  |
-| 172 | 14 | **type** `record Founded(List<LandParcel> offers, double groundUsd, double usLevel)` | A city as it stood when founded: its offers and the numbers they were priced at (the office's, which move with the month). |
-| 173 | 3 | `static Founded of(City c)` _(in LandNationsCheck.Founded)_ |  |
-| 178 | 7 | `double formula(LandParcel p)` _(in LandNationsCheck.Founded)_ | The one-part dollar formula on an offer's own ground, at the numbers it was listed by. |
-| 187 | 1 | `static Founding onEarth(double lat, double lon)` |  |
-| 189 | 5 | `static long[] plotOf(World w, double lat, double lon)` |  |
-
-### MAIN (lines 195-253)
+### THE FIXTURES (lines 138-198)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 199 | 48 | `public static void main(String[] args) throws Exception` |  |
-| 248 | 5 | `static void finish(long started)` |  |
+| 143 | 31 | **type** `static final class City` | A city on a fixture world: its game and its folder. |
+| 147 | 8 | `City(String label, Founding founding)` _(in LandNationsCheck.City)_ |  |
+| 157 | 8 | `City(String label, City played) throws IOException` _(in LandNationsCheck.City)_ | Copy a played fixture through slot 10 in two scratch folders; neither folder is a player's save folder. |
+| 166 | 1 | `LandSellers sellers()` _(in LandNationsCheck.City)_ |  |
+| 168 | 1 | `LandMarket office()` _(in LandNationsCheck.City)_ |  |
+| 170 | 1 | `List<LandParcel> offers()` _(in LandNationsCheck.City)_ |  |
+| 172 | 1 | `void months(int n)` _(in LandNationsCheck.City)_ |  |
+| 176 | 14 | **type** `record Founded(List<LandParcel> offers, double groundUsd, double usLevel)` | A city as it stood when founded: its offers and the numbers they were priced at (the office's, which move with the month). |
+| 177 | 3 | `static Founded of(City c)` _(in LandNationsCheck.Founded)_ |  |
+| 182 | 7 | `double formula(LandParcel p)` _(in LandNationsCheck.Founded)_ | The one-part dollar formula on an offer's own ground, at the numbers it was listed by. |
+| 191 | 1 | `static Founding onEarth(double lat, double lon)` |  |
+| 193 | 5 | `static long[] plotOf(World w, double lat, double lon)` |  |
 
-### 1. THE TABLE (lines 254-319)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 258 | 61 | `static void theTable(WorldData file, LandFactors f) throws IOException` |  |
-
-### 2. CANADA IS 1 (lines 320-350)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 324 | 26 | `static void canadaIsOne(WorldData file, Nations hist, Nations rand)` |  |
-
-### 3. THE FOUNDING, AND HISTORICAL'S 2024 (lines 351-394)
+### MAIN (lines 199-258)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 355 | 39 | `static void theFounding(WorldData file, Nations hist, Nations rand)` |  |
+| 203 | 49 | `public static void main(String[] args) throws Exception` |  |
+| 253 | 5 | `static void finish(long started)` |  |
 
-### 4. RANDOM MOVES IT, WITHIN ITS BOUNDS (lines 395-441)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 399 | 42 | `static void randomMovesIt(WorldData file, Nations hist, Nations randA, Nations randB)` |  |
-
-### 5. THE SELLERS (lines 442-591)
+### 1. THE TABLE (lines 259-324)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 446 | 30 | `static void theSellers(WorldData file, City windsor, City halifax, City strait)` |  |
-| 478 | 7 | **type** `static final class Walk` | What a walk of plots found: how many sea plots it read, how many of a foreign nation's sea were kept and how many given to the host, and the plots that disagreed with the search. |
-| 486 | 17 | `static void territorialSea(WorldData file, City strait)` |  |
-| 509 | 50 | `static Walk walk(WorldData file, LandSellers sellers, World w, double lat0, double lon0, double lat1, double lon1, int samples)` | Walks `samples` points from (lat0, lon0) to (lat1, lon1), takes the plot under each and checks its seller against the rule written out the slow way: the owner at the plot's blend point sells it; a sea plot of a foreig... |
-| 564 | 21 | `static double nearestLandKm(WorldData file, EarthData data, LandSellers sellers, double lat, double lon, int seller)` | The least great-circle distance, in kilometres, from the centre of the 15" cell holding a point to the centre of a land cell (the landmass layer's) whose owner sells through `seller`, looking at every cell of a box th... |
-| 586 | 5 | `static double greatCircleKm(double radius, double lat1, double lon1, double lat2, double lon2)` |  |
+| 263 | 61 | `static void theTable(WorldData file, LandFactors f) throws IOException` |  |
 
-### 6. THE SPLIT (lines 592-675)
+### 2. CANADA IS 1 (lines 325-355)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 596 | 73 | `static void theSplit(WorldData file, City windsor)` |  |
-| 670 | 5 | `static long[] sum(List<LandSellers.Part> parts)` |  |
+| 329 | 26 | `static void canadaIsOne(WorldData file, Nations hist, Nations rand)` |  |
 
-### 7. THE PRICE (lines 676-721)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 681 | 4 | `static LandParcel detroitQuote(City windsor)` | A block of the United States' ground in Detroit, quoted by the Windsor office: a draft of it, nothing kept. |
-| 686 | 35 | `static void thePrice(WorldData file, Founded windsorF, City windsor, Founded halifaxF, City halifax, Founded generatedF, City g...` |  |
-
-### 8. PAYING (lines 722-824)
+### 3. THE FOUNDING, AND HISTORICAL'S 2024 (lines 356-399)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 726 | 93 | `static void paying(WorldData file, City windsor, City halifax, City generated)` |  |
-| 820 | 4 | `static LandParcel.Sale part(LandParcel p, int seller)` |  |
+| 360 | 39 | `static void theFounding(WorldData file, Nations hist, Nations rand)` |  |
 
-### 9. THE SAVE (lines 825-899)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 829 | 55 | `static void theSave(WorldData file, City windsor) throws IOException` |  |
-| 886 | 13 | `static Game loadCopy(GameFiles from, String text, String label) throws IOException` | A save's text written to slot 1 of a folder of its own, beside whatever else the city's saves folder holds, and loaded into a fresh game. |
-
-### 10. HOW OFTEN IT FIRES IN A REAL RUN (lines 900-966)
+### 4. RANDOM MOVES IT, WITHIN ITS BOUNDS (lines 400-446)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 907 | 50 | `static void howOften(WorldData file)` |  |
-| 958 | 1 | **type** `enum Kind` |  |
-| 960 | 6 | `static Kind kind(LandParcel p, int host)` |  |
+| 404 | 42 | `static void randomMovesIt(WorldData file, Nations hist, Nations randA, Nations randB)` |  |
 
-### 11. THE WORDS (lines 967-1093)
+### 5. THE SELLERS (lines 447-611)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 971 | 114 | `static void theWords(WorldData file, City windsor, Founded founded, LandParcel detroit)` |  |
-| 1087 | 6 | `private static int[] percentsIn(Pattern percent, String line)` | The whole percents a line shows, in order: the digits before each "%". |
+| 451 | 30 | `static void theSellers(WorldData file, City windsor, City halifax, City strait)` |  |
+| 483 | 7 | **type** `static final class Walk` | What a walk of plots found: how many sea plots it read, how many of a foreign nation's sea were kept and how many given to the host, and the plots that disagreed with the search. |
+| 491 | 32 | `static void territorialSea(WorldData file, City strait)` |  |
+| 529 | 50 | `static Walk walk(WorldData file, LandSellers sellers, World w, double lat0, double lon0, double lat1, double lon1, int samples)` | Walks `samples` points from (lat0, lon0) to (lat1, lon1), takes the plot under each and checks its seller against the rule written out the slow way: the owner at the plot's blend point sells it; a sea plot of a foreig... |
+| 584 | 21 | `static double nearestLandKm(WorldData file, EarthData data, LandSellers sellers, double lat, double lon, int seller)` | The least great-circle distance, in kilometres, from the centre of the 15" cell holding a point to the centre of a land cell (the landmass layer's) whose owner sells through `seller`, looking at every cell of a box th... |
+| 606 | 5 | `static double greatCircleKm(double radius, double lat1, double lon1, double lat2, double lon2)` |  |
 
-### 12. THE HOVER'S QUOTE AWAY FROM THE SCREEN'S THREAD (lines 1094-1271)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1102 | 4 | `static long[] blockAround(World w, double lat, double lon, int level)` | The block of `level` holding a point, as the map's hover cuts it (LandMap.blockAt(), blockRect()): {x0, y0, x1, y1}. |
-| 1107 | 1 | `static LandParcel quoteOf(LandMarket office, long[] r)` |  |
-| 1109 | 1 | `static LandParcel quoteOf(LandMarket.Quoter quoter, long[] r)` |  |
-| 1112 | 1 | `static boolean bits(double a, double b)` | Two figures the same to the bit. |
-| 1115 | 14 | `static boolean sameQuote(LandParcel a, LandParcel b, int[] parts)` | Whether two quotes of one block are the same to the bit: the price, the area of every kind, and the sellers one by one (seller, area, dollars). |
-| 1131 | 1 | **type** `record Cost(int level, double km, double ms, long plots, int sellers)` | What one cold quote of a block cost: its level, its side in km, its milliseconds, the plots the sellers read for it, and the sellers it named. |
-| 1134 | 3 | `static String costLine(Cost c)` | A cost as a line of the table: level L (km across): N ms, P plots read, S sellers. |
-| 1139 | 9 | `static Cost costOf(City c, double lat, double lon, int level)` | The block of `level` round a point quoted once by the city's office, timed, with the plots LandSellers read beside it. |
-| 1150 | 16 | `static List<LandParcel> quotedElsewhere(LandMarket.Quoter quoter, List<long[]> blocks) throws Exception` | The quotes of blocks asked of a quoter on a thread of its own, in the order given; the thread is stopped after. |
-| 1167 | 105 | `static void theHover(WorldData file, City windsor, City strait) throws Exception` |  |
-
-### 13. PICKED GROUND MEASURED AWAY, PRICED IN THE CURRENT MONTH (lines 1272-1523)
+### 6. THE SPLIT (lines 612-695)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1277 | 10 | `static List<long[]> pickedRects(City c, double lat, double lon, int level, int count)` | Individual rectangles supplied directly so the 50-pick case cannot collapse into one rectangle. |
-| 1288 | 5 | `static void reprice(City c, int month)` |  |
-| 1294 | 5 | `static void frameTime(String label, double ms)` |  |
-| 1300 | 6 | `static boolean sameDraft(LandParcel a, LandParcel b)` |  |
-| 1307 | 97 | `static void thePicks(City windsor, City strait) throws Exception` |  |
-| 1406 | 34 | `static void picksLifecycle(City c, ExecutorService worker, String where) throws Exception` | Exercise the screen's Picks path with a held worker queue and an owner-only completion queue. |
-| 1442 | 82 | `static void reviewCases(City c, ExecutorService worker, String where) throws Exception` | A pending pick cancelled by ordinary selection edits, and a level-changing purchase outside a retained draft. |
+| 616 | 73 | `static void theSplit(WorldData file, City windsor)` |  |
+| 690 | 5 | `static long[] sum(List<LandSellers.Part> parts)` |  |
 
-### 14. A HOVER ACROSS MONTHS, POINTER MOVES AND FAILED WORK (lines 1524-1849)
+### 7. THE PRICE (lines 696-741)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1529 | 44 | **type** `static final class HoverFixture implements AutoCloseable` | A worker held until the fixture releases it, and an owner dispatcher drained explicitly. |
-| 1539 | 15 | `HoverFixture(int fault)` _(in LandNationsCheck.HoverFixture)_ |  |
-| 1555 | 1 | `List<String> words()` _(in LandNationsCheck.HoverFixture)_ |  |
-| 1557 | 7 | `void work() throws Exception` _(in LandNationsCheck.HoverFixture)_ |  |
-| 1565 | 5 | `void handBack()` _(in LandNationsCheck.HoverFixture)_ |  |
-| 1571 | 1 | `public void close()` _(in LandNationsCheck.HoverFixture)_ |  |
-| 1574 | 3 | `static boolean hasPrice(List<String> words)` |  |
-| 1578 | 93 | `static void hoverLifecycle() throws Exception` |  |
-| 1672 | 18 | `static void hoverAdoption() throws Exception` |  |
-| 1691 | 46 | `static void hoverRealCancellation() throws Exception` |  |
-| 1738 | 31 | `static void hoverQueueWait() throws Exception` |  |
-| 1770 | 55 | `static void hoverCountPriority() throws Exception` |  |
-| 1832 | 17 | `static double hoverFrameMs(City city)` | The frame's transform, block lines and hover hit-tests, timed equally with and without a count out. |
+| 701 | 4 | `static LandParcel detroitQuote(City windsor)` | A block of the United States' ground in Detroit, quoted by the Windsor office: a draft of it, nothing kept. |
+| 706 | 35 | `static void thePrice(WorldData file, Founded windsorF, City windsor, Founded halifaxF, City halifax, Founded generatedF, City g...` |  |
+
+### 8. PAYING (lines 742-844)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 746 | 93 | `static void paying(WorldData file, City windsor, City halifax, City generated)` |  |
+| 840 | 4 | `static LandParcel.Sale part(LandParcel p, int seller)` |  |
+
+### 9. THE SAVE (lines 845-919)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 849 | 55 | `static void theSave(WorldData file, City windsor) throws IOException` |  |
+| 906 | 13 | `static Game loadCopy(GameFiles from, String text, String label) throws IOException` | A save's text written to slot 1 of a folder of its own, beside whatever else the city's saves folder holds, and loaded into a fresh game. |
+
+### 10. HOW OFTEN IT FIRES IN A REAL RUN (lines 920-986)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 927 | 50 | `static void howOften(WorldData file)` |  |
+| 978 | 1 | **type** `enum Kind` |  |
+| 980 | 6 | `static Kind kind(LandParcel p, int host)` |  |
+
+### 11. THE WORDS (lines 987-1113)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 991 | 114 | `static void theWords(WorldData file, City windsor, Founded founded, LandParcel detroit)` |  |
+| 1107 | 6 | `private static int[] percentsIn(Pattern percent, String line)` | The whole percents a line shows, in order: the digits before each "%". |
+
+### 12. THE HOVER'S QUOTE AWAY FROM THE SCREEN'S THREAD (lines 1114-1291)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1122 | 4 | `static long[] blockAround(World w, double lat, double lon, int level)` | The block of `level` holding a point, as the map's hover cuts it (LandMap.blockAt(), blockRect()): {x0, y0, x1, y1}. |
+| 1127 | 1 | `static LandParcel quoteOf(LandMarket office, long[] r)` |  |
+| 1129 | 1 | `static LandParcel quoteOf(LandMarket.Quoter quoter, long[] r)` |  |
+| 1132 | 1 | `static boolean bits(double a, double b)` | Two figures the same to the bit. |
+| 1135 | 14 | `static boolean sameQuote(LandParcel a, LandParcel b, int[] parts)` | Whether two quotes of one block are the same to the bit: the price, the area of every kind, and the sellers one by one (seller, area, dollars). |
+| 1151 | 1 | **type** `record Cost(int level, double km, double ms, long plots, int sellers)` | What one cold quote of a block cost: its level, its side in km, its milliseconds, the plots the sellers read for it, and the sellers it named. |
+| 1154 | 3 | `static String costLine(Cost c)` | A cost as a line of the table: level L (km across): N ms, P plots read, S sellers. |
+| 1159 | 9 | `static Cost costOf(City c, double lat, double lon, int level)` | The block of `level` round a point quoted once by the city's office, timed, with the plots LandSellers read beside it. |
+| 1170 | 16 | `static List<LandParcel> quotedElsewhere(LandMarket.Quoter quoter, List<long[]> blocks) throws Exception` | The quotes of blocks asked of a quoter on a thread of its own, in the order given; the thread is stopped after. |
+| 1187 | 105 | `static void theHover(WorldData file, City windsor, City strait) throws Exception` |  |
+
+### 13. PICKED GROUND MEASURED AWAY, PRICED IN THE CURRENT MONTH (lines 1292-1543)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1297 | 10 | `static List<long[]> pickedRects(City c, double lat, double lon, int level, int count)` | Individual rectangles supplied directly so the 50-pick case cannot collapse into one rectangle. |
+| 1308 | 5 | `static void reprice(City c, int month)` |  |
+| 1314 | 5 | `static void frameTime(String label, double ms)` |  |
+| 1320 | 6 | `static boolean sameDraft(LandParcel a, LandParcel b)` |  |
+| 1327 | 97 | `static void thePicks(City windsor, City strait) throws Exception` |  |
+| 1426 | 34 | `static void picksLifecycle(City c, ExecutorService worker, String where) throws Exception` | Exercise the screen's Picks path with a held worker queue and an owner-only completion queue. |
+| 1462 | 82 | `static void reviewCases(City c, ExecutorService worker, String where) throws Exception` | A pending pick cancelled by ordinary selection edits, and a level-changing purchase outside a retained draft. |
+
+### 14. A HOVER ACROSS MONTHS, POINTER MOVES AND FAILED WORK (lines 1544-1597)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1549 | 44 | **type** `static final class HoverFixture implements AutoCloseable` | A worker held until the fixture releases it, and an owner dispatcher drained explicitly. |
+| 1559 | 15 | `HoverFixture(int fault)` _(in LandNationsCheck.HoverFixture)_ |  |
+| 1575 | 1 | `List<String> words()` _(in LandNationsCheck.HoverFixture)_ |  |
+| 1577 | 7 | `void work() throws Exception` _(in LandNationsCheck.HoverFixture)_ |  |
+| 1585 | 5 | `void handBack()` _(in LandNationsCheck.HoverFixture)_ |  |
+| 1591 | 1 | `public void close()` _(in LandNationsCheck.HoverFixture)_ |  |
+| 1594 | 3 | `static boolean hasPrice(List<String> words)` |  |
+
+### 15. WHERE THE GROUND CAN REACH (PLN2) (lines 1598-1900)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1602 | 26 | `static void theReach(City windsor)` |  |
+| 1629 | 93 | `static void hoverLifecycle() throws Exception` |  |
+| 1723 | 18 | `static void hoverAdoption() throws Exception` |  |
+| 1742 | 46 | `static void hoverRealCancellation() throws Exception` |  |
+| 1789 | 31 | `static void hoverQueueWait() throws Exception` |  |
+| 1821 | 55 | `static void hoverCountPriority() throws Exception` |  |
+| 1883 | 17 | `static double hoverFrameMs(City city)` | The frame's transform, block lines and hover hit-tests, timed equally with and without a count out. |
 

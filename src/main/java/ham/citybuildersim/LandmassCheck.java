@@ -105,7 +105,9 @@ import java.util.function.Predicate;
  *      player placed a terminal off home is printed, the run's path (FS7: its buying is section 8's, its linking IslandLinkCheck 8's).
  *  14. A TILE'S LANDMASS IDS ARE KEPT, THE SAME AS READ FROM THE CELLS (AP2). On the fixture's Rotterdam, every tile of a window about the
  *      founding tile gives the same ids as EarthTerrain.idsNearDrawn() reads from the cells, the same array on a second ask, and the same
- *      again after tiles by the thousand have filled the keep (EarthTerrain.IDS_KEPT) and it has been cleared.
+ *      again after tiles by the thousand have filled the keep (EarthTerrain.IDS_KEPT) and it has been cleared. (PLN2) A region's window read as
+ *      one (EarthTerrain.nearOnlyByRegion()) never says a tile holds one landmass alone where the tile's own window holds another, and says it
+ *      of some tiles of home's.
  *
  * The waits on the builders (sections 5, 6 and 12, and IslandLinkCheck's and BridgeCheck's that borrow it) are Wait: a site on site
  * stands once the builders' work since its order covers twice what was owed on site then, the water fill's own bound with room for
@@ -3977,5 +3979,31 @@ public class LandmassCheck {
             for (long tx = fx - WINDOW; tx <= fx + WINDOW; tx++) allSame &= Arrays.equals(e.idsNear(tx, ty), e.idsNearDrawn(tx, ty));
         }
         check("...and every tile of the first window still reads as the cells give it", allSame);
+
+        // (PLN2) A region's window read as one (EarthTerrain.nearOnlyByRegion()): its "one landmass alone" is every tile's own answer.
+        int[] founding = e.idsNear(fx, fy);
+        int homeId = founding.length > 0 ? founding[0] : 0;
+        int asked = 0, sound = 0, toldHome = 0, toldNone = 0, homeTiles = 0;
+        for (long ty = fy - WINDOW; ty <= fy + WINDOW; ty++) {
+            for (long tx = fx - WINDOW; tx <= fx + WINDOW; tx++) {
+                int[] own = e.idsNearDrawn(tx, ty);
+                boolean ownHome = true;
+                for (int i : own) ownHome &= i == homeId;
+                if (ownHome) homeTiles++;
+                for (int id : new int[] { homeId, 0 }) {
+                    boolean only = true;
+                    for (int i : own) only &= i == id;
+                    boolean region = e.nearOnlyByRegion(tx, ty, id);
+                    asked++;
+                    if (!region || only) sound++;
+                    if (region && id == homeId) toldHome++;
+                    if (region && id == 0) toldNone++;
+                }
+            }
+        }
+        report("(PLN2) a region's window, read as one, never says a tile's window holds one landmass alone where the tile's own holds another",
+                sound == asked, sound + " of " + asked + " answers (home's landmass and none, for each tile of the window)");
+        report("...and it answers for the tiles: some told home's alone without their own windows read", founding.length == 1 && toldHome > 0 && toldHome <= homeTiles,
+                toldHome + " tiles told home's alone of " + homeTiles + " whose own windows hold home's alone, " + toldNone + " told none at all; landmass " + homeId);
     }
 }

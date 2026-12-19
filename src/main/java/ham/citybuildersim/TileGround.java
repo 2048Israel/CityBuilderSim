@@ -114,8 +114,7 @@ final class TileGround {
     private static void fill(World world, long tx, long ty, Region r, int at) {
         int t = World.TILE;
         byte[] cover = new byte[t * t], relief = new byte[t * t];
-        world.tileTerrain(tx, ty, cover);
-        world.tileRelief(tx, ty, relief);
+        world.tileGround(tx, ty, cover, relief);
         long[] c = new long[CityLand.WIDE];
         int inner = 0;
         for (int i = 0; i < cover.length; i++) {

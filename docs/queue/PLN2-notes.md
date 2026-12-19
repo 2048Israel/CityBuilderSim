@@ -55,3 +55,133 @@ areas, price and each seller's share as bits) and every district's room. The
 two outputs, 1,245 lines each, are byte for byte the same, Copenhagen's and
 Charlottetown's off-home islands (and Afro-Eurasia across the Sound) and
 their shores included.
+
+## What changed, and the calls made (★)
+
+1. **Terrain totals by region (item 1).** ★ `TileGround` keeps each tile's
+   exact figures - its plots by class, its dry ground by relief and its
+   shallow sea (`CityLand.WIDE`), and its buildable plots inside the edge ring
+   (the map's inner) - as shorts, a region of 16 x 16 tiles at a time, drawn
+   once a tile on demand; up to 16,384 regions (4.2 million tiles, 3.9
+   million km2, about 120 MB) by `EarthMemory`. It replaces `CityLand`'s
+   65,536-tile cache, which a purchase past 60,000 km2 cycled, so the draft,
+   the buy and the month after drew the same tiles three times. A region of
+   data (a municipality, a province) can sum the regions inside it and finish
+   its border tile by tile, which is what his later steps need.
+2. **The offer's ground counted once (item 1).** `LandMarket.readGround`
+   counts the rectangle once and walks its fields once, and hands both to
+   `LandSellers.split`, whose one-seller rectangle takes them as its part
+   instead of counting them again. The split's tiles that one nation sells
+   whole no longer project their corners (`proj.blend`) for nothing.
+3. **The fields split in one pass (item 1).** `CityLand.fieldsOn` hands each
+   field (or part field's site) to a visitor; `LandSellers.withFields` adds
+   each to its seller's sums in one walk, in the order a walk for that seller
+   alone would add them, so every sum is the same to the bit. It walked the
+   fields once for each seller (16 at PLN1's x100).
+4. **The cover drawn once (found on the way).** Every reader that wanted a
+   tile's cover and relief called `tileTerrain`, which draws the cover, then
+   `tileRelief`, which for a tile not kept draws the same cover again to lay
+   the relief on. `World.tileGround` gives both from one drawing, kept as
+   `tileRelief` keeps them, byte for byte (EarthTerrainCheck holds it on tiles
+   not kept, kept, and off the square); the land's seven paired readers use it.
+5. **The landmass recount on the changed tiles (item 2).** ★ The books are
+   kept as the sum of each owned tile's share (whole numbers, the same in any
+   order); a fill since the last recount reads again only the tiles it
+   claimed plots in and the four beside each (a tile's shore reads one plot
+   across its edges), found by a quadtree of the fills already counted, never
+   a set of tiles. ★ Until the city owns ground off home, no shore is counted
+   (as before) and an inland tile of home's keeps nothing; the first ground
+   off home joins every owned tile's shore once. A new grid (a redraw) counts
+   afresh. No sorted object per tile and no array as long as the city's tiles.
+6. **The map's room on demand (item 3).** ★ `CityMap.measureRoom` sets a
+   district's room (free and inner plots) from the tiles' kept figures where
+   the city owns the tile whole and the island rule masks none of it, and
+   plot by plot elsewhere; the tiles' detail (`tileFree` and the sites'
+   counts) is left to `tileFree()`, which nothing in the game reads but the
+   checks, as after a sidecar is read. `roomAstray()` compares every
+   district's room with `measure()`'s count; LandmassCheck asserts it.
+7. **Where the ground can reach (item 4).** ★ A city's world is its square,
+   22,610 km a side: a rectangle is clipped to it (as before), and the
+   planet beyond - 9%, 45.6 million km2 round the antipode - is not this
+   city's to buy. ★ The square's corners lie past the antipode's circle, off
+   the planet, drawn as sea that is no one's: a rectangle reaching any of it
+   is not drafted, quoted or listed (`LandMarket.onThePlanet`,
+   `EarthProj.wholeOnPlanet`; LandNationsCheck 15). Nothing a city can afford
+   comes near either edge.
+8. **Paying foreign sellers (item 4).** The rule stands as WN5 set it, and
+   holds at any size: each seller's part is paid in that seller's money, from
+   the vault's holding of it first when the toggle says so, the rest
+   converted from cash at usd x rate through the treasury's land line; a
+   purchase whose parts are all paid in full costs its price exactly, not the
+   sum of its parts. LandNationsCheck 8 holds it; 15 holds the parts adding
+   up to the price at the square's edge. MoneyAudit and MoneyCheck are
+   untouched.
+9. **The territorial sea's search by block (found at c1e2).** A foreign
+   nation's sea plot asks whether that nation has a land cell within 22.2 km;
+   the search read every cell of the window round it (about 15,000 at 52 N),
+   and in open sea found none. At c1e2 it was 31% of the draft and 22% of the
+   buy. `LandSellers.coastBlocks` files each degree tile's land cells by the
+   nation that sells them, a bit for every 16 x 16 block, read once a tile and
+   kept (4,096 tiles); the search reads only the blocks that hold the nation's
+   land. Its answer is whether one such cell lies in the radius, so the cells
+   passed over could not have made it true: the same answer. LandNationsCheck
+   5 adds a raster of 21 walks over the Strait (476 sea plots, Spain,
+   Gibraltar and Morocco) against the brute force.
+10. **The bridge survey seeded from the shore (found at c1e2).** The month
+    after c1e2 surveyed Great Britain's crossing from every owned dry plot of
+    it, about 110 million seeds: 4.6 GB, still in the survey when the step's
+    half hour ran out. A seed no neighbour of which is water, deep water or a
+    landing is taken off the heap first (every seed costs 0, nothing else
+    does) and touches nothing, so `BridgeSurvey` leaves it off and counts it
+    as expanded; it still sets the window. The tiles' codes read to tell are
+    kept (8,192) and a cell the search then enters takes them unread.
+    BridgeCheck 1 and 3 compare the survey seeded both ways on five grounds,
+    the real Rotterdam crossing included: every field the same but the tiles.
+11. **A window of cells, its degree tile looked up once (found at c1e1).**
+    `EarthTerrain.idsNear` looked up the landmass layer by name for every cell
+    of a tile's window, to learn which degree tile the cell is in: half of a
+    load's recount at c1e1. It now looks up only where the cells cross into
+    another degree tile. The same ids (LandmassCheck 14 compares them).
+12. **A region's window read as one (found at c1e2).** ★ The recount, the
+    offers' landmass split and the bridge's seeds ask of each tile only
+    whether its window holds any landmass but home's. `nearOnlyByRegion`
+    reads the union of the windows of a 16 x 16-tile region once (kept,
+    65,536 regions); where it holds home's alone, or none, every tile in the
+    region is answered without its own window. A superset's answer, so a yes
+    is the tile's own; a no says ask the tile. At Rotterdam 7,313 of the
+    8,595 tiles whose windows hold home's alone were answered by their
+    region (LandmassCheck 14).
+
+## Checks red before, by mutation (one site each, file copied, compiled apart)
+
+| # | the mutation | the check that went red |
+|---|---|---|
+| M1 | the map's room from the tiles' figures wrong | LandmassCheck (14 FAILs, `roomAstray`) |
+| M2 | the recount without the four neighbour tiles | LandmassCheck kept-over-purchases (4) |
+| M3 | the recount walking every owned tile | LandmassCheck's tiles-looked count (4) |
+| M5 | `tileGround` giving flat relief | EarthTerrainCheck PLN2 (254 of 288 tiles differ) |
+| M6 | the draft without the reach rule | LandNationsCheck 15 (the corner drafted) |
+| M7 | the coast blocks transposed | LandNationsCheck 5's raster (a seller misread at 19.7 km); the two old walks stayed green, so the raster was added |
+| M8 | the bridge seeds blind past their tile | BridgeCheck 1 (the first channel's survey throws: its seeds lie on a tile's edge) |
+| M9 | the region's window without its columns' union | LandmassCheck 14 (362 of 18,818 answers unsound) |
+
+## The probe on the branch, before items 9 to 12
+
+Laptop, the same driver and seed as Step 0, branch at `66e9627e7` plus the
+cover-drawn-once change not yet in it, 2026-12-19 02:58-03:37 UTC, the
+laptop about twice as loaded as for Step 0 (main's own save took 10.6 s at
+c1e1, the branch's 21.1 s).
+
+| step | draft s | buy s | first month ms | step s |
+|---|---:|---:|---:|---:|
+| x1e4 | - | - | 649 (main 3,566) | - |
+| country | - | - | 529 (main 6,215) | - |
+| c1e1 | 28.6 (main 63.5) | 36.1 (main 25.8) | 2,170 (main 63,183) | - |
+| c1e2 | 804.6 (main 944.7) | 713.5 (main capped) | capped after 282 s, 4.6 GB, in the bridge survey | cap |
+
+The c1e2 purchase finished where main's never did; the month after it was
+the next break: `Inbox.takeIslands` asked the bridge survey for Great
+Britain, seeded from 110 million plots (item 10). The recording of the step
+(draft, buy, month): tile drawing about 35%, the territorial sea's search
+23% (item 9), the offers' landmass split and its windows 22% (items 11, 12),
+the survey the rest.

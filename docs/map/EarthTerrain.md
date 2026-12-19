@@ -1,6 +1,6 @@
-# EarthTerrain.java - 3,324 lines · 176 methods · 64 constants · model
+# EarthTerrain.java - 3,423 lines · 181 methods · 68 constants · model
 
-`ham/citybuildersim/EarthTerrain.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/EarthTerrain.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The real Earth's ground on the world's plots: a tile, a plot, a line or a region at a time, each world cell's land and forest (the cells pass), the founding site snapped to dry ground, and a point's sea - spec-earth 3's detail below the data, drawn from earth-1 through EarthData and EarthProj.
 > 
@@ -64,7 +64,7 @@
 > centre from the shares there and the octaves wider than a pixel, the
 > ... (61 more lines in the source)
 
-**Uses:** [World](World.md) (195), [EarthData](EarthData.md) (95), [EarthProj](EarthProj.md) (37), [EarthMemory](EarthMemory.md) (26), [Resource](Resource.md) (13), [Geology](Geology.md) (7), [MapFrame](MapFrame.md) (4)
+**Uses:** [World](World.md) (204), [EarthData](EarthData.md) (95), [EarthProj](EarthProj.md) (37), [EarthMemory](EarthMemory.md) (26), [Resource](Resource.md) (13), [Geology](Geology.md) (7), [MapFrame](MapFrame.md) (4)
 
 **Used by (31):** [BridgeCheck](BridgeCheck.md), [DrawnEdgeCheck](DrawnEdgeCheck.md), [EarthDepositsCheck](EarthDepositsCheck.md), [EarthFoundingCheck](EarthFoundingCheck.md), [EarthSite](EarthSite.md), [EarthTerrainCheck](EarthTerrainCheck.md), [FB13Check](FB13Check.md), [GatewayCheck](GatewayCheck.md), [Gateways](Gateways.md), [GlobeCheck](GlobeCheck.md), [GlobeFrame](GlobeFrame.md), [GlobePicture](GlobePicture.md), [HydroSites](HydroSites.md), [IslandLinkCheck](IslandLinkCheck.md), [IslandRailCheck](IslandRailCheck.md), [KeptCheck](KeptCheck.md), [LandCheck](LandCheck.md), [LandMap](LandMap.md), [LandReads](LandReads.md), [LandSellers](LandSellers.md), [LandmassCheck](LandmassCheck.md), [Landmasses](Landmasses.md), [MapCheck](MapCheck.md), [MapTiles](MapTiles.md), [MapWaitCheck](MapWaitCheck.md), [NewGameCheck](NewGameCheck.md), [ReadPathCheck](ReadPathCheck.md), [ReliefRenders](ReliefRenders.md), [SaveFileCheck](SaveFileCheck.md), [SlopeCheck](SlopeCheck.md), [World](World.md)
 
@@ -81,13 +81,14 @@
 | 738 | A TILE, OR A LINE OF ONE |
 | 976 | A PLOT, A LINE, A REGION AND A POINT'S SEA |
 | 1167 | THE RELIEF: a second plane beside the cover (ET1, spec-earth2-terrain 3.1) |
-| 1305 | THE LANDMASS OF A PLOT (ET5, 2026-10-25; the ET5 design, D2 to D4) |
-| 1743 | RIVERS AND SMALL LAKES, PROJECTED: a 1-degree tile's, and a district's |
-| 1876 | THE FAR VIEW'S NODES (0.7.119, batch E5; spec-earth 3, "Far views") |
-| 2251 | · the camera: where the far rule's pixels lie on the planet (0.7.132, batch E8; spec-globe 3.5) |
-| 2834 | THE CELLS PASS AND THE SNAP (the world's build) |
-| 2854 | THE SEA'S DEPTH (0.7.121, batch E4; ET1, 2026-10-24: spec-earth2-terrain 7) |
-| 3007 | FIELD LAND AT A POINT (0.8.12, batch EG1; spec-earth2-terrain 8.5) |
+| 1322 | THE LANDMASS OF A PLOT (ET5, 2026-10-25; the ET5 design, D2 to D4) |
+| 1558 | · (PLN2) a region's window of cells: whether its tiles can hold any landmass but one |
+| 1842 | RIVERS AND SMALL LAKES, PROJECTED: a 1-degree tile's, and a district's |
+| 1975 | THE FAR VIEW'S NODES (0.7.119, batch E5; spec-earth 3, "Far views") |
+| 2350 | · the camera: where the far rule's pixels lie on the planet (0.7.132, batch E8; spec-globe 3.5) |
+| 2933 | THE CELLS PASS AND THE SNAP (the world's build) |
+| 2953 | THE SEA'S DEPTH (0.7.121, batch E4; ET1, 2026-10-24: spec-earth2-terrain 7) |
+| 3106 | FIELD LAND AT A POINT (0.8.12, batch EG1; spec-earth2-terrain 8.5) |
 
 ## Constants
 
@@ -132,31 +133,35 @@
 | 469 | `EarthTerrain.LATTICE_Z` | `0x165667B19E3779F9L` | The third lattice coordinate's hash constant, beside World.lattice()'s two: an odd number the other two are not. |
 | 680 | `EarthTerrain.Scratch.RING` | `World.TILE + 2, RING_AREA = RING * RING, AREA = World.TILE * World.TILE` | A tile with its ring of one plot each side, RING plots a side (RING_AREA in all); a tile alone, AREA plots. |
 | 730 | `EarthTerrain.SCRATCH` | `ThreadLocal.withInitial(Scratch : : new)` | Each thread's own working arrays and readers, so tiles drawn on several threads at once share none. |
-| 1330 | `EarthTerrain.LANDMASS_REACH` | `8` | How many 15" cells either way (east-west and north-south, about 3.7 km north-south) a dry plot on a cell the layer calls no land looks for the nearest land cell: 8. |
-| 1333 | `EarthTerrain.RESOLVED_KEPT` | `65_536` | Cells whose nearest land cell is kept (resolvedCell()) before the memory is cleared: 65,536. |
-| 1494 | `EarthTerrain.IDS_KEPT` | `100_000` | Tiles whose landmass ids (idsNear()) are kept before the memory is cleared: 100,000 (about 8 MB), Landmasses.NEAR_KEPT's size. |
-| 1683 | `EarthTerrain.FarShares.OF` | `new WeakHashMap<>()` |  |
-| 1685 | `EarthTerrain.FarShares.NONE` | `new byte [ 0 ]` | A tile built and found flat or without land, kept in place of an array. |
-| 1779 | `EarthTerrain.NO_WATER` | `new Water()` | A district's water where it lies off the world or off the planet: no river and no small lake. |
-| 1881 | `EarthTerrain.DITHER_STRIDE` | `1<<NOISE_HI` | A far node's forest is dithered by a hash from this stride, in plots: 2^NOISE_HI, 16 (480 m) - where no octave of the forest's noise is wider than a pixel, so the ranked noise stands at its mean and would draw forest ... |
-| 1884 | `EarthTerrain.FAR_RIVER_HALF_PX` | `RIVER_MIN_HALF` | A river's least half-width on a far node, in pixels: RIVER_MIN_HALF, 0.75 - a far pixel is to the node what a plot is to a tile, so a river is stroked at least 1.5 px wide, past the 0.71 px (half a pixel's diagonal) u... |
-| 1899 | `EarthTerrain.FAR_RIVER_SHARE` | `30.0 / 2500` | The least width, as a share of a far pixel, at which a river is stroked: 30 / 2,500, 0.012 (★E5) - the narrowest river in the data, GRWL's 30 m (spec-earth 1), at the study's far render of 2.5 km a pixel (spec-earth 3... |
-| 1902 | `EarthTerrain.FAR_BLEND_PX` | `8` | From WATER_STRIDE a far node's pixels take their latitude and longitude from blocks of this many a side, each blended from its four corners (EarthProj.blend(), the tile's way): 8 - measured, at worst 0.15 of a pixel o... |
-| 1914 | `EarthTerrain.FAR_TILE_BLEND_STRIDE` | `64` | From this stride, in plots, a far node places a 1-degree tile's river vertices and small lakes bilinear between the tile's four corners, projected exactly, rather than projecting each: 64 (★E5) - measured at worst 0.0... |
-| 1917 | `EarthTerrain.NODE_EDGE_POINTS` | `32` | Points along each edge of a far node its box of 1-degree tiles is found from: 32 - at the widest node (1,024 plots a pixel, 3,932 km a side) one every 123 km, where a straight edge strays from its chord by a fraction ... |
-| 1920 | `EarthTerrain.LONGEST_SEGMENT_M` | `17_915` | The longest river segment in earth-1, in metres on the sphere: 17,915, measured over all its tiles (MapCheck 10 holds it when the file is named). |
-| 1932 | `EarthTerrain.RIM_M` | `(double) LONGEST_SEGMENT_M * LONGEST_SEGMENT_M /(4 * EarthProj.RADIUS_M)` | A river segment with an end this close to the planet's rim is not stroked, in metres: LONGEST_SEGMENT_M^2 / 4R, 12.6 (★E5). |
-| 1935 | `EarthTerrain.F_DITHER` | `0xD17E4L` | The far view's dither's stream. |
-| 2070 | `EarthTerrain.FAR_COUNTS` | `ThreadLocal.withInitial(() -> new long [ 3 ])` | How many river segments and small lakes the last far node on this thread drew from, and how many 1-degree tiles it read: what a harness prints. |
-| 2329 | `EarthTerrain.Camera.NO_SHIFT` | `{ 0 }` | The one shift a camera whose x does not wrap draws a shape at: none, the shape where it is. |
-| 2409 | `EarthTerrain.GLOBE_DITHER_DEG` | `4.0 / 60` | The globe's dither cell (spec-globe 3.5: "the dither's hash comes from a fixed latitude-longitude grid at the pixel's scale, so the forest does not shimmer as the globe turns"): rows of GLOBE_DITHER_DEG x 2^level degr... |
-| 2412 | `EarthTerrain.DITHER_WIDENS` | `new double [ 30 ]` | The latitudes past which a dither cell is 2^m times as wide in longitude as tall, m = 1, 2, ...: where cos lat falls to 2^-m. |
-| 2419 | `EarthTerrain.F_GLOBE_DITHER` | `0x610BED17L` | The globe's dither's stream (the far node's F_DITHER is the plane's, by plot and the world's seed). |
-| 2442 | `EarthTerrain.M_A_DEGREE` | `Math.PI * EarthProj.RADIUS_M / 180` | How many metres of ground a degree of latitude is on the sphere: pi R / 180. |
-| 2806 | `EarthTerrain.FOOTPRINT_POINTS` | `3` | Points a side of a 1-degree tile its footprint is read at: 3, its corners, the middles of its edges and its centre. |
-| 2887 | `EarthTerrain.COAST_BELOW` | `(int) Math.ceil(SEA_LEVEL * EarthData.SHARE_LEVELS)` | The sea layer's levels under which a 15" cell is the coast's land side: the share under SEA_LEVEL, 0 to 7 of 15 - the land of the landmass layer (tools/earth/FORMAT-2.txt). |
-| 2890 | `EarthTerrain.SEA_LEAST_DEPTH_M` | `1` | The shallowest a sea plot is, metres: 1 (FORMAT-2: "a sea plot is never shallower than 1 m in the game"), so World.depthAt() over 0 is still how a sea plot is told from land. |
-| 2893 | `EarthTerrain.DEPTHS_KEPT` | `4096` | Depths kept, by plot: 4,096 (a field's depth is asked again every time the city's ground changes). |
+| 1347 | `EarthTerrain.LANDMASS_REACH` | `8` | How many 15" cells either way (east-west and north-south, about 3.7 km north-south) a dry plot on a cell the layer calls no land looks for the nearest land cell: 8. |
+| 1350 | `EarthTerrain.RESOLVED_KEPT` | `65_536` | Cells whose nearest land cell is kept (resolvedCell()) before the memory is cleared: 65,536. |
+| 1511 | `EarthTerrain.IDS_KEPT` | `100_000` | Tiles whose landmass ids (idsNear()) are kept before the memory is cleared: 100,000 (about 8 MB), Landmasses.NEAR_KEPT's size. |
+| 1561 | `EarthTerrain.IDS_REGION` | `16` | (PLN2) The side, in tiles, of the regions whose windows of cells are read as one (nearOnlyByRegion()): 16, TileGround's. |
+| 1564 | `EarthTerrain.REGION_IDS_KEPT` | `65_536` | (PLN2) Regions whose landmass ids are kept before the memory is cleared: 65,536 (a few MB; a region of the Earth's is 15 km a side). |
+| 1567 | `EarthTerrain.REGION_CELLS_MOST` | `1_000_000` | (PLN2) The most cells a region's window may hold to be read as one: 1,000,000 (near a pole a window runs wide, and the tiles answer alone). |
+| 1571 | `EarthTerrain.NO_REGION` | `new int[] { Integer.MIN_VALUE }` |  |
+| 1782 | `EarthTerrain.FarShares.OF` | `new WeakHashMap<>()` |  |
+| 1784 | `EarthTerrain.FarShares.NONE` | `new byte [ 0 ]` | A tile built and found flat or without land, kept in place of an array. |
+| 1878 | `EarthTerrain.NO_WATER` | `new Water()` | A district's water where it lies off the world or off the planet: no river and no small lake. |
+| 1980 | `EarthTerrain.DITHER_STRIDE` | `1<<NOISE_HI` | A far node's forest is dithered by a hash from this stride, in plots: 2^NOISE_HI, 16 (480 m) - where no octave of the forest's noise is wider than a pixel, so the ranked noise stands at its mean and would draw forest ... |
+| 1983 | `EarthTerrain.FAR_RIVER_HALF_PX` | `RIVER_MIN_HALF` | A river's least half-width on a far node, in pixels: RIVER_MIN_HALF, 0.75 - a far pixel is to the node what a plot is to a tile, so a river is stroked at least 1.5 px wide, past the 0.71 px (half a pixel's diagonal) u... |
+| 1998 | `EarthTerrain.FAR_RIVER_SHARE` | `30.0 / 2500` | The least width, as a share of a far pixel, at which a river is stroked: 30 / 2,500, 0.012 (★E5) - the narrowest river in the data, GRWL's 30 m (spec-earth 1), at the study's far render of 2.5 km a pixel (spec-earth 3... |
+| 2001 | `EarthTerrain.FAR_BLEND_PX` | `8` | From WATER_STRIDE a far node's pixels take their latitude and longitude from blocks of this many a side, each blended from its four corners (EarthProj.blend(), the tile's way): 8 - measured, at worst 0.15 of a pixel o... |
+| 2013 | `EarthTerrain.FAR_TILE_BLEND_STRIDE` | `64` | From this stride, in plots, a far node places a 1-degree tile's river vertices and small lakes bilinear between the tile's four corners, projected exactly, rather than projecting each: 64 (★E5) - measured at worst 0.0... |
+| 2016 | `EarthTerrain.NODE_EDGE_POINTS` | `32` | Points along each edge of a far node its box of 1-degree tiles is found from: 32 - at the widest node (1,024 plots a pixel, 3,932 km a side) one every 123 km, where a straight edge strays from its chord by a fraction ... |
+| 2019 | `EarthTerrain.LONGEST_SEGMENT_M` | `17_915` | The longest river segment in earth-1, in metres on the sphere: 17,915, measured over all its tiles (MapCheck 10 holds it when the file is named). |
+| 2031 | `EarthTerrain.RIM_M` | `(double) LONGEST_SEGMENT_M * LONGEST_SEGMENT_M /(4 * EarthProj.RADIUS_M)` | A river segment with an end this close to the planet's rim is not stroked, in metres: LONGEST_SEGMENT_M^2 / 4R, 12.6 (★E5). |
+| 2034 | `EarthTerrain.F_DITHER` | `0xD17E4L` | The far view's dither's stream. |
+| 2169 | `EarthTerrain.FAR_COUNTS` | `ThreadLocal.withInitial(() -> new long [ 3 ])` | How many river segments and small lakes the last far node on this thread drew from, and how many 1-degree tiles it read: what a harness prints. |
+| 2428 | `EarthTerrain.Camera.NO_SHIFT` | `{ 0 }` | The one shift a camera whose x does not wrap draws a shape at: none, the shape where it is. |
+| 2508 | `EarthTerrain.GLOBE_DITHER_DEG` | `4.0 / 60` | The globe's dither cell (spec-globe 3.5: "the dither's hash comes from a fixed latitude-longitude grid at the pixel's scale, so the forest does not shimmer as the globe turns"): rows of GLOBE_DITHER_DEG x 2^level degr... |
+| 2511 | `EarthTerrain.DITHER_WIDENS` | `new double [ 30 ]` | The latitudes past which a dither cell is 2^m times as wide in longitude as tall, m = 1, 2, ...: where cos lat falls to 2^-m. |
+| 2518 | `EarthTerrain.F_GLOBE_DITHER` | `0x610BED17L` | The globe's dither's stream (the far node's F_DITHER is the plane's, by plot and the world's seed). |
+| 2541 | `EarthTerrain.M_A_DEGREE` | `Math.PI * EarthProj.RADIUS_M / 180` | How many metres of ground a degree of latitude is on the sphere: pi R / 180. |
+| 2905 | `EarthTerrain.FOOTPRINT_POINTS` | `3` | Points a side of a 1-degree tile its footprint is read at: 3, its corners, the middles of its edges and its centre. |
+| 2986 | `EarthTerrain.COAST_BELOW` | `(int) Math.ceil(SEA_LEVEL * EarthData.SHARE_LEVELS)` | The sea layer's levels under which a 15" cell is the coast's land side: the share under SEA_LEVEL, 0 to 7 of 15 - the land of the landmass layer (tools/earth/FORMAT-2.txt). |
+| 2989 | `EarthTerrain.SEA_LEAST_DEPTH_M` | `1` | The shallowest a sea plot is, metres: 1 (FORMAT-2: "a sea plot is never shallower than 1 m in the game"), so World.depthAt() over 0 is still how a sea plot is told from land. |
+| 2992 | `EarthTerrain.DEPTHS_KEPT` | `4096` | Depths kept, by plot: 4,096 (a field's depth is asked again every time the city's ground changes). |
 
 ## Fields (state)
 
@@ -205,62 +210,63 @@
 | 705 | `byte[] farBlocks` |  |
 | 980 | `private final EarthMemory<Long, byte[]> tiles` |  |
 | 1217 | `private final EarthMemory<Long, byte[]> reliefTiles` |  |
-| 1335 | `private final Map<Long, Integer> resolved` |  |
-| 1337 | `private final EarthMemory<Long, int[]> landmassTiles` |  |
-| 1497 | `private final Map<Long, int[]> idsKept` | idsNear() by tile, (tx << 32 \| ty): the data is frozen, so a tile's window of cells never changes; shared, do not write into one. |
-| 1686 | `private final AtomicReferenceArray<byte[]> tiles` |  |
-| 1749 | `double[] ax` |  |
-| 1750 | `double[] minX` |  |
-| 1751 | `double[] lx` |  |
-| 1752 | `int segs, lakes` |  |
-| 1781 | `private final EarthMemory<Integer, Water> dataTiles` |  |
-| 1783 | `private final EarthMemory<Long, Water> districts` |  |
-| 1938 | `private volatile int[] widestRun` | Each 1-degree tile's widest river run, by its median width in metres, once a far node has read it: -1 until then. |
-| 1951 | `final double least` |  |
-| 1952 | `final List<EarthData.Run> runs` |  |
-| 1953 | `final int[] medians` |  |
-| 1954 | `final int most` |  |
-| 1967 | `private final FarRivers[] farRivers` | Each 1-degree tile's FarRivers, once a far node has read it: null until then, and made again (not kept) for a node whose narrowest is under the kept one's `least`. |
-| 2277 | `final int w, h, stride` |  |
-| 2278 | `final double ox, oy, step, unitM` |  |
-| 2280 | `final double wrap` | Units round the planet across, where the camera's x wraps (the grid's columns at the date line); 0 where it does not. |
-| 2350 | `private final long x0, y0` |  |
-| 2351 | `private final long ds` |  |
-| 2352 | `private final double rim` |  |
-| 2353 | `private final double[] corners` |  |
-| 2354 | `private boolean blended` |  |
-| 2355 | `private int tile` |  |
-| 2356 | `private EarthProj.Blend blend` |  |
-| 2357 | `private int blendX` |  |
-| 2457 | `private final double perDeg` |  |
-| 2458 | `private final int level` |  |
-| 2515 | `final EarthProj.Ortho view` |  |
-| 2516 | `final double viewW, viewH, m` |  |
-| 2517 | `private final int level` |  |
-| 2577 | `private final double cosLat0, sinLat0, cosLon0, sinLon0` |  |
-| 2578 | `private final double cityX, cityY, cityZ, eastX, eastY, northX, northY, northZ` |  |
-| 2579 | `private final double fromUp, c0, bandRad, cosEnd` |  |
-| 2580 | `private double t, sx, sy, sz, planeX, planeY` |  |
-| 2895 | `private final EarthMemory<Long, Double> depths` |  |
-| 3022 | `final EarthData.Layer farLand` |  |
-| 3023 | `final int fcpd` |  |
-| 3024 | `final byte[][] landBands` |  |
-| 3025 | `final int[] landUniform` |  |
-| 3026 | `final boolean[] bandRead` |  |
-| 3027 | `int dry, wet` |  |
-| 3049 | `private final Geology geo` |  |
-| 3050 | `private final double[][] mult` |  |
-| 3051 | `private final boolean[] seaOil` |  |
-| 3052 | `private final int oil` |  |
-| 3074 | `private volatile PointWeights pointWeights` |  |
-| 3192 | `private volatile long[] site` |  |
-| 3245 | `private volatile long[] snapGround, beyond` |  |
+| 1352 | `private final Map<Long, Integer> resolved` |  |
+| 1354 | `private final EarthMemory<Long, int[]> landmassTiles` |  |
+| 1514 | `private final Map<Long, int[]> idsKept` | idsNear() by tile, (tx << 32 \| ty): the data is frozen, so a tile's window of cells never changes; shared, do not write into one. |
+| 1570 | `private final Map<Long, int[]> regionIdsKept` | A region's ids, (rx << 32 \| ry); NO_REGION where its windows cannot be read as one. |
+| 1785 | `private final AtomicReferenceArray<byte[]> tiles` |  |
+| 1848 | `double[] ax` |  |
+| 1849 | `double[] minX` |  |
+| 1850 | `double[] lx` |  |
+| 1851 | `int segs, lakes` |  |
+| 1880 | `private final EarthMemory<Integer, Water> dataTiles` |  |
+| 1882 | `private final EarthMemory<Long, Water> districts` |  |
+| 2037 | `private volatile int[] widestRun` | Each 1-degree tile's widest river run, by its median width in metres, once a far node has read it: -1 until then. |
+| 2050 | `final double least` |  |
+| 2051 | `final List<EarthData.Run> runs` |  |
+| 2052 | `final int[] medians` |  |
+| 2053 | `final int most` |  |
+| 2066 | `private final FarRivers[] farRivers` | Each 1-degree tile's FarRivers, once a far node has read it: null until then, and made again (not kept) for a node whose narrowest is under the kept one's `least`. |
+| 2376 | `final int w, h, stride` |  |
+| 2377 | `final double ox, oy, step, unitM` |  |
+| 2379 | `final double wrap` | Units round the planet across, where the camera's x wraps (the grid's columns at the date line); 0 where it does not. |
+| 2449 | `private final long x0, y0` |  |
+| 2450 | `private final long ds` |  |
+| 2451 | `private final double rim` |  |
+| 2452 | `private final double[] corners` |  |
+| 2453 | `private boolean blended` |  |
+| 2454 | `private int tile` |  |
+| 2455 | `private EarthProj.Blend blend` |  |
+| 2456 | `private int blendX` |  |
+| 2556 | `private final double perDeg` |  |
+| 2557 | `private final int level` |  |
+| 2614 | `final EarthProj.Ortho view` |  |
+| 2615 | `final double viewW, viewH, m` |  |
+| 2616 | `private final int level` |  |
+| 2676 | `private final double cosLat0, sinLat0, cosLon0, sinLon0` |  |
+| 2677 | `private final double cityX, cityY, cityZ, eastX, eastY, northX, northY, northZ` |  |
+| 2678 | `private final double fromUp, c0, bandRad, cosEnd` |  |
+| 2679 | `private double t, sx, sy, sz, planeX, planeY` |  |
+| 2994 | `private final EarthMemory<Long, Double> depths` |  |
+| 3121 | `final EarthData.Layer farLand` |  |
+| 3122 | `final int fcpd` |  |
+| 3123 | `final byte[][] landBands` |  |
+| 3124 | `final int[] landUniform` |  |
+| 3125 | `final boolean[] bandRead` |  |
+| 3126 | `int dry, wet` |  |
+| 3148 | `private final Geology geo` |  |
+| 3149 | `private final double[][] mult` |  |
+| 3150 | `private final boolean[] seaOil` |  |
+| 3151 | `private final int oil` |  |
+| 3173 | `private volatile PointWeights pointWeights` |  |
+| 3291 | `private volatile long[] site` |  |
+| 3344 | `private volatile long[] snapGround, beyond` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 139 | 3186 | **type** `public final class EarthTerrain` | The real Earth's ground on the world's plots: a tile, a plot, a line or a region at a time, each world cell's land and forest (the cells pass), the founding site snapped to dry ground, and a point's sea - spec-earth 3... |
+| 139 | 3285 | **type** `public final class EarthTerrain` | The real Earth's ground on the world's plots: a tile, a plot, a line or a region at a time, each world cell's land and forest (the cells pass), the founding site snapped to dry ground, and a point's sea - spec-earth 3... |
 
 ### THE DIALS (lines 141-297)
 
@@ -355,180 +361,190 @@
 | 1155 | 8 | `public boolean seaAt(double x, double y)` | Whether a point (plot coordinates) is sea, by the coast's rule at the point itself: the sea share there, read through the exact projection, and the coast noise at every octave - what a field drawn off the sea asks (Wo... |
 | 1165 | 1 | `void clearSeaReader()` | The purchase worker collects its pool tiles through EarthData, including the sea reader's previous four. |
 
-### THE RELIEF: a second plane beside the cover (ET1, spec-earth2-terrain 3.1) (lines 1167-1304)
+### THE RELIEF: a second plane beside the cover (ET1, spec-earth2-terrain 3.1) (lines 1167-1321)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1220 | 9 | `byte[] keptRelief(long tx, long ty)` | A tile's relief, kept (RELIEF_KEPT): shared, do not write into it. |
 | 1231 | 5 | `public byte reliefAt(long x, long y)` | One plot's relief: its tile's (tileRelief()), from a kept tile; FLAT off the world, and for data with no slope layer. |
 | 1243 | 8 | `public void tileRelief(long tx, long ty, byte[] out)` | One tile's relief, a byte a plot in rows (out[py x 32 + px], as tileTerrain()'s cover): the rule above, on the plots whose cover tileTerrain() draws dry. |
-| 1257 | 47 | `private void drawRelief(long tx, long ty, byte[] cover, byte[] out)` | A tile's relief given its cover (the rule's tile copy): FLAT but on dry plots, and on those the nested classes over the relief noise. |
+| 1258 | 10 | `public void tileGround(long tx, long ty, byte[] cover, byte[] reliefOut)` | (PLN2) A tile's cover and relief together, tileTerrain()'s and tileRelief()'s byte for byte, its cover drawn once: kept as tileRelief() keeps it (keptTile(), keptRelief()), so the caches stand as after the two calls. |
+| 1274 | 47 | `private void drawRelief(long tx, long ty, byte[] cover, byte[] out)` | A tile's relief given its cover (the rule's tile copy): FLAT but on dry plots, and on those the nested classes over the relief noise. |
 
-### THE LANDMASS OF A PLOT (ET5, 2026-10-25; the ET5 design, D2 to D4) (lines 1305-1742)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1340 | 1 | `public boolean hasLandmasses()` | Whether the data has the landmass layer (EarthData.hasRelief()): without it every plot's landmass is 0. |
-| 1343 | 1 | `static boolean onLand(byte cover)` | Whether a plot of this cover class has a landmass: dry ground and ice, never water. |
-| 1350 | 35 | `int resolvedCell(long g, long c)` | The landmass a plot of the layer's cell (row g, column c) belongs to when it is dry: the cell's own id, or - for a cell with no land - the nearest land cell's within LANDMASS_REACH (least dr squared + dc squared, the ... |
-| 1387 | 9 | `int[] keptLandmass(long tx, long ty)` | A tile's landmass, kept (RELIEF_KEPT): shared, do not write into it. |
-| 1398 | 28 | `private void drawLandmass(long tx, long ty, byte[] cover, int[] out)` | A tile's landmass given its cover: 0 on water and where the layer places nothing (see the section above), the plot's landmass on the rest. |
-| 1431 | 8 | `public void tileLandmass(long tx, long ty, int[] out)` | One tile's landmass, an id a plot in rows (out[py x 32 + px], as tileTerrain()'s cover): 0 on water, off the world's square and for data with no landmass layer. |
-| 1441 | 5 | `public int landmassAt(long x, long y)` | One plot's landmass: its tile's (tileLandmass()), from a kept tile; 0 off the world and for data with no landmass layer. |
-| 1453 | 9 | `public int landmassOfPlot(long x, long y)` | A plot's landmass by its 15" cell alone, whether the plot is dry or water: the cell's own id, or the nearest land cell's within LANDMASS_REACH (resolvedCell(), the rule landmassAt() gives a dry plot), read at the plot... |
-| 1470 | 11 | `int[] idsNear(long tx, long ty)` | The landmass ids a tile's plots can take, the non-zero ones ascending: those of the land cells under the tile's blend box widened by LANDMASS_REACH cells every way. |
-| 1483 | 9 | `private static<V> void keep(Map<Long, V> memory, long key, V thing, int most)` | A thing kept in a memory that is cleared at its most, at normal priority for as long: a map keeps it under a lock of its own (EarthMemory). |
-| 1500 | 54 | `int[] idsNearDrawn(long tx, long ty)` | idsNear() read from the cells, never kept: a harness's (LandmassCheck, AP2) beside idsNear(). |
-| 1564 | 20 | `private byte reliefOf(Scratch s, double[] q, double x, double y, double lat, double lon, int stride, double dither)` | A point's relief at a stride, the rule's point copy (the regions' and the far views'): the shares at the point (Reader.shares(), a 15" cell's own land-weighted blend; from FAR_STRIDE the 4' block's - FarShares) agains... |
-| 1590 | 7 | `byte pointRelief(long x, long y, byte cover)` | A plot's relief by the point rule at its centre, at a stride of one, given its cover: the rule's other copy (drawRelief() is the tile's) for a plot of dry cover, FLAT for any other. |
-| 1604 | 8 | `double[] reliefShares(double lat, double lon, boolean far)` | The shares the tile and point rules draw against at a point (ET1): of the land there, at or above foothill, at or above steep and very steep (Reader.shares(): the four 15" cells' about it, weighted by each cell's land... |
-| 1621 | 27 | `public void regionRelief(long x0, long y0, int stride, int n, byte[] out)` | A region's relief at a stride (World.regionRelief()'s contract), as regionTerrain() lays its cover: n x n pixels from plot (x0, y0), each `stride` plots wide, FLAT where the pixel's cover is not dry ground. |
-| 1650 | 21 | `private void farShares(Scratch s, double lat, double lon, double[] out)` | The far shares of the slope at a point into out[0..2] (the 4' block it lies in, FarShares), the last tile read kept in hand. |
-| 1682 | 60 | **type** `private static final class FarShares` | The slope's shares summarised for the far views (ET1): per 1-degree tile, built the first time a far pixel lies in it and kept, the land-weighted shares at or above foothill, steep and very steep of each FAR_BLOCK x F... |
-| 1688 | 8 | `static FarShares of(EarthData d)` _(in EarthTerrain.FarShares)_ |  |
-| 1698 | 7 | `byte[] blocks(EarthData d, int t)` _(in EarthTerrain.FarShares)_ | Tile t's blocks, three planes of (cpd / FAR_BLOCK)^2; null where the tile has no slope to speak of. |
-| 1706 | 35 | `private static byte[] build(EarthData d, int t)` _(in EarthTerrain.FarShares)_ |  |
-
-### RIVERS AND SMALL LAKES, PROJECTED: a 1-degree tile's, and a district's (lines 1743-1875)
+### THE LANDMASS OF A PLOT (ET5, 2026-10-25; the ET5 design, D2 to D4) (lines 1322-1557)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1748 | 29 | **type** `private static final class Water` | Rivers' segments and small lakes in plots: each segment's ends, half-widths and box widened by them, each lake's centre and radius. |
-| 1754 | 13 | `void addSeg(double ax0, double ay0, double bx0, double by0, double h0, double h1)` _(in EarthTerrain.Water)_ |  |
-| 1768 | 8 | `void addLake(double x, double y, double r)` _(in EarthTerrain.Water)_ |  |
-| 1786 | 25 | `private Water dataTile(int tile)` | A 1-degree tile's rivers and small lakes through the projection, kept: every run's segments as stored (one crossing the tile's edge is in each tile it touches), each half-width at least RIVER_MIN_HALF. |
-| 1813 | 1 | `private static double halfWidth(int widthM)` | A river's half-width in plots from its width in metres: at least RIVER_MIN_HALF. |
-| 1816 | 8 | `private Water water(long dx, long dy)` | A district's rivers and small lakes, kept: those of the 1-degree tiles within WATER_PAD_DEG of it whose reach touches it. |
-| 1825 | 50 | `private Water districtWater(long dx, long dy)` |  |
+| 1357 | 1 | `public boolean hasLandmasses()` | Whether the data has the landmass layer (EarthData.hasRelief()): without it every plot's landmass is 0. |
+| 1360 | 1 | `static boolean onLand(byte cover)` | Whether a plot of this cover class has a landmass: dry ground and ice, never water. |
+| 1367 | 35 | `int resolvedCell(long g, long c)` | The landmass a plot of the layer's cell (row g, column c) belongs to when it is dry: the cell's own id, or - for a cell with no land - the nearest land cell's within LANDMASS_REACH (least dr squared + dc squared, the ... |
+| 1404 | 9 | `int[] keptLandmass(long tx, long ty)` | A tile's landmass, kept (RELIEF_KEPT): shared, do not write into it. |
+| 1415 | 28 | `private void drawLandmass(long tx, long ty, byte[] cover, int[] out)` | A tile's landmass given its cover: 0 on water and where the layer places nothing (see the section above), the plot's landmass on the rest. |
+| 1448 | 8 | `public void tileLandmass(long tx, long ty, int[] out)` | One tile's landmass, an id a plot in rows (out[py x 32 + px], as tileTerrain()'s cover): 0 on water, off the world's square and for data with no landmass layer. |
+| 1458 | 5 | `public int landmassAt(long x, long y)` | One plot's landmass: its tile's (tileLandmass()), from a kept tile; 0 off the world and for data with no landmass layer. |
+| 1470 | 9 | `public int landmassOfPlot(long x, long y)` | A plot's landmass by its 15" cell alone, whether the plot is dry or water: the cell's own id, or the nearest land cell's within LANDMASS_REACH (resolvedCell(), the rule landmassAt() gives a dry plot), read at the plot... |
+| 1487 | 11 | `int[] idsNear(long tx, long ty)` | The landmass ids a tile's plots can take, the non-zero ones ascending: those of the land cells under the tile's blend box widened by LANDMASS_REACH cells every way. |
+| 1500 | 9 | `private static<V> void keep(Map<Long, V> memory, long key, V thing, int most)` | A thing kept in a memory that is cleared at its most, at normal priority for as long: a map keeps it under a lock of its own (EarthMemory). |
+| 1517 | 4 | `int[] idsNearDrawn(long tx, long ty)` | idsNear() read from the cells, never kept: a harness's (LandmassCheck, AP2) beside idsNear(). |
+| 1526 | 31 | `private long[] window(long tx, long ty)` | (PLN2) A tile's window of cells, as idsNear() reads it: rows gTop..gBottom (before the clamp to the planet) and columns cLeft..cRight counted on (they may run below 0 or past the last: the planet wraps); null where no... |
 
-### THE FAR VIEW'S NODES (0.7.119, batch E5; spec-earth 3, "Far views") (lines 1876-2250)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1950 | 10 | **type** `private static final class FarRivers` | A tile's rivers as a far node draws them: the runs of two vertices or more whose median width is `least` or more, in the order EarthData.rivers() gives them, each with its median, and `most`, the largest median over a... |
-| 1956 | 3 | `FarRivers(double least, List<EarthData.Run> runs, int[] medians, int most)` _(in EarthTerrain.FarRivers)_ |  |
-| 1988 | 3 | `public void farTerrain(long x0, long y0, int stride, int n, byte[] out)` | A far node's ground (spec-earth 3, "Far views"; MapTiles.nodeTerrain()): n x n pixels from plot (x0, y0), `stride` plots each. |
-| 1998 | 8 | `public void farTerrain(long x0, long y0, int stride, int n, byte[] out, byte[] relief)` | ...and, where `relief` is not null, its relief beside it (ET1, spec-earth2-terrain 3.1): n x n bytes laid as `out` is, FLAT where the pixel's cover is not dry ground - the cover is the same byte for byte as without it. |
-| 2017 | 3 | `public void farTerrain(Camera c, byte[] out)` | The far rule through a camera (0.7.132, batch E8; spec-globe 3.5): the camera's w x h pixels, each classed at its centre on the planet as a far node's are (classAt(), the camera's stride picking the layers and the oct... |
-| 2029 | 9 | `public void farTerrain(Camera c, byte[] out, byte[] relief)` | ...and, where `relief` is not null, the relief of its pixels beside the cover (ET1, spec-earth2-terrain 3.1; w x h bytes laid as `out` is): on each pixel whose cover is dry ground, once the rivers and small lakes are ... |
-| 2040 | 28 | `private void farTerrain(Camera c, byte[] out, byte[] relief, Scratch s)` | ...on this thread's scratch, whose chart (if the camera is one) is set. |
-| 2073 | 83 | `private void strokeWater(Camera c, byte[] out, double[] q)` | The rivers and small lakes over a camera's pixels (farTerrain()): fresh water on every pixel that is not sea whose centre a river's stroke or a small lake's blob covers. |
-| 2158 | 5 | `private static double unwrapped(double v, double ref, double wrap)` | A wrapped coordinate moved by whole turns to within half a turn of a reference: a river's next vertex across the grid's date line. |
-| 2165 | 11 | `private boolean tileCorners(int t, double[] c, double rim)` | Tile t's four corners in plots into c (south-west, south-east, north-west, north-east, x then y), projected exactly: false - the tile's points then each projected - where the tile reaches past EarthProj.BLEND_MAX_LAT ... |
-| 2178 | 8 | `private boolean place(double lat, double lon, boolean blended, double[] c, int t, double[] out)` | A point's plot in tile t: bilinear between the tile's corners where `blended` (tileCorners()), else projected; false off the planet. |
-| 2188 | 4 | `private static boolean nearRim(double[] p, double rim)` | Whether a point in plots lies within RIM_M of the rim: `rim` metres or more from the spot. |
-| 2200 | 19 | `private static void stroke(double ax, double ay, double bx, double by, double ha, double hb, Camera c, double xs, byte[] out)` | One river segment stroked onto a camera's pixels: every pixel not sea whose centre lies within the segment's half-width there, interpolated along it (onRiver()'s rule) - the camera's x units xs of its y units on the g... |
-| 2221 | 17 | `private void blob(double lx, double ly, double r, Camera c, double xs, byte[] out, double[] q)` | One small lake drawn onto a camera's pixels: every pixel not sea whose centre its blob holds - inLake()'s rule, its noise at the camera's stride (at DITHER_STRIDE and up, at its mean: the lake's disc) - x scaled as st... |
-| 2240 | 4 | `private static int first(double v, double o, double step, int n)` | The first pixel of a run (from `o`, `step` units each, n of them) whose centre is at `v` or past it, clamped to the run: n when none is. |
-| 2246 | 4 | `private static int last(double v, double o, double step, int n)` | ...and the last whose centre is at `v` or before it: -1 when none is. |
-
-### the camera: where the far rule's pixels lie on the planet (0.7.132, batch E8; spec-globe 3.5) (lines 2251-2833)
+### (PLN2) a region's window of cells: whether its tiles can hold any landmass but one (lines 1558-1841)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2276 | 66 | **type** `public abstract static class Camera` | Where the far rule's pixels lie on the planet, and where a river's vertex lands among them (0.7.132, batch E8; docs/studies/spec-globe.md 3.5). |
-| 2282 | 10 | `Camera(int w, int h, int stride, double ox, double oy, double step, double unitM, double wrap)` _(in EarthTerrain.Camera)_ |  |
-| 2294 | 1 | `public int width()` _(in EarthTerrain.Camera)_ | Its pixels across and down. |
-| 2295 | 1 | `public int height()` _(in EarthTerrain.Camera)_ |  |
-| 2298 | 1 | `public int stride()` _(in EarthTerrain.Camera)_ | The rule's stride: a pixel's ground, in plots. |
-| 2301 | 1 | `public double pixelM()` _(in EarthTerrain.Camera)_ | Metres of ground a pixel stands for, down. |
-| 2304 | 1 | `abstract boolean latLon(int px, int py, double[] ll)` _(in EarthTerrain.Camera)_ | Pixel (px, py)'s centre on the planet into ll; false off the planet (or off the plane's square), where it is drawn as sea. |
-| 2307 | 1 | `abstract double x(int px)` _(in EarthTerrain.Camera)_ | Where pixel column px and row py stand for the rule's noise, in plots. |
-| 2308 | 1 | `abstract double y(int py)` _(in EarthTerrain.Camera)_ |  |
-| 2311 | 1 | `abstract double dither(int px, int py, double lat, double lon)` _(in EarthTerrain.Camera)_ | The dither at pixel (px, py), whose centre is (lat, lon): a number in [0, 1), or NaN where the forest is ranked through its noise. |
-| 2314 | 1 | `abstract int[] tiles()` _(in EarthTerrain.Camera)_ | The 1-degree tiles whose rivers and small lakes may reach its pixels. |
-| 2317 | 1 | `void tile(int t)` _(in EarthTerrain.Camera)_ | Ready to place tile t's vertices and small lakes. |
-| 2320 | 1 | `boolean aim(int px, int py)` _(in EarthTerrain.Camera)_ | Ready for the noise at pixel (px, py) when a rule reads it away from latLon() (a small lake's fray); false where the pixel is not on the planet. |
-| 2323 | 1 | `abstract boolean place(double lat, double lon, double[] xy, boolean river)` _(in EarthTerrain.Camera)_ | A point of tile t's - a river's vertex (`river`) or a small lake's - in the camera's units into xy; false where it is not drawn. |
-| 2326 | 1 | `double xScale(double lat)` _(in EarthTerrain.Camera)_ | A unit's ground across over a unit's ground down, at a latitude: 1 but on the grid. |
-| 2332 | 9 | `double[] shifts(double x0, double x1)` _(in EarthTerrain.Camera)_ | The whole turns a shape spanning x0 to x1 is drawn at: none but where x wraps (the grid's). |
-| 2344 | 3 | `public Camera plane(long x0, long y0, int stride, int n)` | The city's plane's camera: a far node of n x n pixels from plot (x0, y0), stride plots each (MapTiles.nodeTerrain()). |
-| 2349 | 50 | **type** `private final class Plane extends Camera` | The city's plane: the far node as it was drawn before the camera, the same arithmetic in the same order. |
-| 2359 | 6 | `Plane(long x0, long y0, int stride, int n)` _(in EarthTerrain.Plane)_ |  |
-| 2366 | 1 | `double x(int px)` _(in EarthTerrain.Plane)_ |  |
-| 2367 | 1 | `double y(int py)` _(in EarthTerrain.Plane)_ |  |
-| 2369 | 12 | `boolean latLon(int px, int py, double[] ll)` _(in EarthTerrain.Plane)_ |  |
-| 2382 | 5 | `double dither(int px, int py, double lat, double lon)` _(in EarthTerrain.Plane)_ |  |
-| 2388 | 1 | `int[] tiles()` _(in EarthTerrain.Plane)_ |  |
-| 2390 | 4 | `void tile(int t)` _(in EarthTerrain.Plane)_ |  |
-| 2395 | 3 | `boolean place(double lat, double lon, double[] xy, boolean river)` _(in EarthTerrain.Plane)_ |  |
-| 2414 | 3 | `static { ... }` |  |
-| 2422 | 3 | `public static int ditherLevel(double degrees)` | The dither level of a pixel `degrees` of latitude tall: the least whose cell, GLOBE_DITHER_DEG x 2^level, is no shorter than the pixel. |
-| 2427 | 13 | `public static double globeDither(int level, double lat, double lon)` | The globe's dither at (lat, lon) at a level: its cell's hash, a number in [0, 1) - a function of the point and the level alone, not of the view, the city or its seed. |
-| 2445 | 3 | `public Camera grid(int arcmin, int row0, int rows)` | A latitude-longitude grid's camera: rows row0 to row0 + rows - 1 of the planet at `arcmin` minutes a texel, every column (360 x 60 / arcmin), row 0 at the north pole - the planet's picture (GlobePicture). |
-| 2456 | 45 | **type** `private final class Grid extends Camera` | The planet on a latitude-longitude grid: a pixel a texel, its centre the texel's; the rule's stride at least FAR_STRIDE, so each pixel reads the 4' far layers at its centre - at 4' its own cell of them (★E8); a vertex... |
-| 2460 | 7 | `Grid(int arcmin, int row0, int rows)` _(in EarthTerrain.Grid)_ |  |
-| 2468 | 1 | `double x(int px)` _(in EarthTerrain.Grid)_ |  |
-| 2469 | 1 | `double y(int py)` _(in EarthTerrain.Grid)_ |  |
-| 2471 | 5 | `boolean latLon(int px, int py, double[] ll)` _(in EarthTerrain.Grid)_ |  |
-| 2477 | 1 | `double dither(int px, int py, double lat, double lon)` _(in EarthTerrain.Grid)_ |  |
-| 2479 | 13 | `int[] tiles()` _(in EarthTerrain.Grid)_ |  |
-| 2493 | 5 | `boolean place(double lat, double lon, double[] xy, boolean river)` _(in EarthTerrain.Grid)_ |  |
-| 2499 | 1 | `double xScale(double lat)` _(in EarthTerrain.Grid)_ |  |
-| 2509 | 3 | `public Camera globe(EarthProj.Ortho view, double kmPx, double viewW, double viewH, int sx0, int sy0, int w, int h)` | The globe's camera: pixels sx0 to sx0 + w - 1 across and sy0 to sy0 + h - 1 down of a view viewW x viewH pixels at kmPx km a pixel, orthographic round its centre with its roll (EarthProj.Ortho) - GlobeFrame's GROUND t... |
-| 2514 | 38 | **type** `private class Globe extends Camera` | The globe round a view centre with a roll: a pixel's centre through the orthographic inverse, a vertex through the forward (hidden on the far side), the forest dithered by globeDither() at the pixel's scale. |
-| 2519 | 3 | `Globe(EarthProj.Ortho view, double kmPx, double viewW, double viewH, int sx0, int sy0, int w, int h)` _(in EarthTerrain.Globe)_ |  |
-| 2524 | 8 | `Globe(EarthProj.Ortho view, double m, int stride, double viewW, double viewH, double ox, double oy, int w, int h)` _(in EarthTerrain.Globe)_ | ...a pixel `m` metres, its rule's stride given (a chart's is not raised to DITHER_STRIDE), the first pixel at (ox, oy). |
-| 2533 | 1 | `double x(int px)` _(in EarthTerrain.Globe)_ |  |
-| 2534 | 1 | `double y(int py)` _(in EarthTerrain.Globe)_ |  |
-| 2536 | 4 | `boolean latLon(int px, int py, double[] ll)` _(in EarthTerrain.Globe)_ |  |
-| 2541 | 1 | `double dither(int px, int py, double lat, double lon)` _(in EarthTerrain.Globe)_ |  |
-| 2543 | 1 | `int[] tiles()` _(in EarthTerrain.Globe)_ |  |
-| 2545 | 6 | `boolean place(double lat, double lon, double[] xy, boolean river)` _(in EarthTerrain.Globe)_ |  |
-| 2576 | 71 | **type** `private final class Chart extends Globe` | A chart's camera (MS3; GlobeFrame.chart()): node (nx, ny) of an anchor's chart - MapFrame.NODE_PX square pixels of `plots` x World.PLOT_M metres each, pixel (i, j)'s centre at (nx NODE_PX + i + 0.5) such pixels east a... |
-| 2582 | 23 | `Chart(EarthProj.Ortho anchor, int plots, long nx, long ny, double fromUp, double bandRad)` _(in EarthTerrain.Chart)_ |  |
-| 2607 | 21 | `boolean aim(int px, int py)` _(in EarthTerrain.Chart)_ | Aims the noise at the pixel: its point on the planet, planet-fixed, in plots; t, the share of the sphere's noise it reads (0 to 1, by its angle from the city); and, where t is under 1, its plot on the city's plane. |
-| 2630 | 6 | `double noise(long[] os, double scale, double stride)` _(in EarthTerrain.Chart)_ | The aimed pixel's noise in the field `os` at `scale` (1, or the relief's RELIEF_SCALE) and a stride: the sphere's, blended in from the plane's at its plot within the band. |
-| 2637 | 4 | `boolean latLon(int px, int py, double[] ll)` _(in EarthTerrain.Chart)_ |  |
-| 2642 | 1 | `double x(int px)` _(in EarthTerrain.Chart)_ |  |
-| 2643 | 1 | `double y(int py)` _(in EarthTerrain.Chart)_ |  |
-| 2645 | 1 | `double dither(int px, int py, double lat, double lon)` _(in EarthTerrain.Chart)_ |  |
-| 2658 | 3 | `public Camera chart(EarthProj.Ortho anchor, int plots, long nx, long ny, double fromUp, double bandRad)` | The camera of node (nx, ny) of the chart about an anchor (MS3): the far rule through the planet's own orthographic camera, true in shape, `plots` plots a pixel, MapFrame.NODE_PX pixels a side. |
-| 2670 | 60 | `private int[] globeTiles(EarthProj.Ortho view, double m, double viewW, double viewH, double sx0, double sy0, int w, int h)` | The 1-degree tiles whose rivers and small lakes may reach a piece of the globe's screen: (NODE_EDGE_POINTS + 1)^2 points over the piece - those past the disc taken at its limb - give a box of latitude and its arc of l... |
-| 2732 | 4 | `private static boolean inPiece(double[] xy, double m, double viewW, double viewH, double sx0, double sy0, int w, int h)` | Whether a point of the view's plane (metres) lies on the piece's pixels. |
-| 2748 | 56 | `int[] nodeTiles(double x0, double y0, double side)` | The 1-degree tiles whose rivers and small lakes may reach a box of plots [x0, x0 + side)^2. |
-| 2815 | 18 | `private boolean footprint(int t, double x0, double y0, double side)` | Whether 1-degree tile t, widened by WATER_PAD_DEG (the reach of its widest river past its edge), may reach a box of plots: its FOOTPRINT_POINTS x FOOTPRINT_POINTS points projected, their box widened by an eighth of it... |
+| 1579 | 13 | `boolean nearOnlyByRegion(long tx, long ty, int id)` | (PLN2) Whether the IDS_REGION square of tiles round this one shows that the tile's window of cells (idsNear()) holds no landmass but `id`: true when the union of every window in the region holds none, false when it ho... |
+| 1594 | 28 | `int[] regionIdsDrawn(long rx, long ry)` | (PLN2) A region's ids read from the union of its tiles' windows (window()), null where that union runs round the planet or past REGION_CELLS_MOST. |
+| 1624 | 29 | `private int[] idsIn(long gTop, long gBottom, long cLeft, long cRight)` | The non-zero landmass ids, ascending, of the cells in rows g0..g1 (clamped to the planet) and columns c0..c1 counted on. |
+| 1663 | 20 | `private byte reliefOf(Scratch s, double[] q, double x, double y, double lat, double lon, int stride, double dither)` | A point's relief at a stride, the rule's point copy (the regions' and the far views'): the shares at the point (Reader.shares(), a 15" cell's own land-weighted blend; from FAR_STRIDE the 4' block's - FarShares) agains... |
+| 1689 | 7 | `byte pointRelief(long x, long y, byte cover)` | A plot's relief by the point rule at its centre, at a stride of one, given its cover: the rule's other copy (drawRelief() is the tile's) for a plot of dry cover, FLAT for any other. |
+| 1703 | 8 | `double[] reliefShares(double lat, double lon, boolean far)` | The shares the tile and point rules draw against at a point (ET1): of the land there, at or above foothill, at or above steep and very steep (Reader.shares(): the four 15" cells' about it, weighted by each cell's land... |
+| 1720 | 27 | `public void regionRelief(long x0, long y0, int stride, int n, byte[] out)` | A region's relief at a stride (World.regionRelief()'s contract), as regionTerrain() lays its cover: n x n pixels from plot (x0, y0), each `stride` plots wide, FLAT where the pixel's cover is not dry ground. |
+| 1749 | 21 | `private void farShares(Scratch s, double lat, double lon, double[] out)` | The far shares of the slope at a point into out[0..2] (the 4' block it lies in, FarShares), the last tile read kept in hand. |
+| 1781 | 60 | **type** `private static final class FarShares` | The slope's shares summarised for the far views (ET1): per 1-degree tile, built the first time a far pixel lies in it and kept, the land-weighted shares at or above foothill, steep and very steep of each FAR_BLOCK x F... |
+| 1787 | 8 | `static FarShares of(EarthData d)` _(in EarthTerrain.FarShares)_ |  |
+| 1797 | 7 | `byte[] blocks(EarthData d, int t)` _(in EarthTerrain.FarShares)_ | Tile t's blocks, three planes of (cpd / FAR_BLOCK)^2; null where the tile has no slope to speak of. |
+| 1805 | 35 | `private static byte[] build(EarthData d, int t)` _(in EarthTerrain.FarShares)_ |  |
 
-### THE CELLS PASS AND THE SNAP (the world's build) (lines 2834-2853)
+### RIVERS AND SMALL LAKES, PROJECTED: a 1-degree tile's, and a district's (lines 1842-1974)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2839 | 14 | `void build()` | The cells pass and the snap, once (World.build() asks). |
+| 1847 | 29 | **type** `private static final class Water` | Rivers' segments and small lakes in plots: each segment's ends, half-widths and box widened by them, each lake's centre and radius. |
+| 1853 | 13 | `void addSeg(double ax0, double ay0, double bx0, double by0, double h0, double h1)` _(in EarthTerrain.Water)_ |  |
+| 1867 | 8 | `void addLake(double x, double y, double r)` _(in EarthTerrain.Water)_ |  |
+| 1885 | 25 | `private Water dataTile(int tile)` | A 1-degree tile's rivers and small lakes through the projection, kept: every run's segments as stored (one crossing the tile's edge is in each tile it touches), each half-width at least RIVER_MIN_HALF. |
+| 1912 | 1 | `private static double halfWidth(int widthM)` | A river's half-width in plots from its width in metres: at least RIVER_MIN_HALF. |
+| 1915 | 8 | `private Water water(long dx, long dy)` | A district's rivers and small lakes, kept: those of the 1-degree tiles within WATER_PAD_DEG of it whose reach touches it. |
+| 1924 | 50 | `private Water districtWater(long dx, long dy)` |  |
 
-### THE SEA'S DEPTH (0.7.121, batch E4; ET1, 2026-10-24: spec-earth2-terrain 7) (lines 2854-3006)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2906 | 11 | `public double depthAt(long x, long y)` | The sea's depth at a plot's centre, metres below its level (ET1, the study's 7): 0 where the plot is not the sea's (World.salt()), else the depth layer's metres there (EarthData.depthM()), at least SEA_LEAST_DEPTH_M, ... |
-| 2923 | 4 | `public double depthOf(double lat, double lon)` | The depth layer's metres at a point of the planet (ET1 slice D; the globe's hover, which has a point and no plot): what depthAt() gives the plot there if it is sea - at least SEA_LEAST_DEPTH_M - whether or not the poi... |
-| 2952 | 54 | `public void cellsPass()` | Each world cell's land and forest, as shares of its area (spec-earth 4): CELL_SAMPLES x CELL_SAMPLES points a cell, each read from the 4' far layers - its land the ground that is not sea, dry and lake (the generated w... |
-
-### FIELD LAND AT A POINT (0.8.12, batch EG1; spec-earth2-terrain 8.5) (lines 3007-3324)
+### THE FAR VIEW'S NODES (0.7.119, batch E5; spec-earth 3, "Far views") (lines 1975-2349)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3021 | 25 | **type** `private final class FarReader` | Reads the 4' far layers at a point, keeping the bands it has inflated (a band of a layer is a row of degrees all round the planet): the cells pass's reader, and pointFieldWeights()'s - dry and wet, 0 to FAR_LEVELS each. |
-| 3030 | 15 | `void read(double lat, double lon)` _(in EarthTerrain.FarReader)_ | The point's dry land and its lakes, in the layers' levels, left in dry and wet. |
-| 3048 | 25 | **type** `private static final class PointWeights` | What a point contributes to each resource's field land: its land share (and oil's sea share on a province whose sea holds oil) times the multiplier there. |
-| 3054 | 12 | `PointWeights(Geology geo)` _(in EarthTerrain.PointWeights)_ |  |
-| 3068 | 4 | `double of(int k, int row, double lat, double lon, double pl, int levels)` _(in EarthTerrain.PointWeights)_ | Resource k's weight at a point in province `row`: `pl` the point's land share, `levels` its dry and lake levels added (FAR_LEVELS less them is the sea). |
-| 3076 | 15 | `private PointWeights pointWeights()` |  |
-| 3101 | 19 | `double[] pointFieldWeights(int cell, Resource r)` | The weights a cell's CELL_SAMPLES x CELL_SAMPLES points carry for a resource (EG1), in the cells pass's order - rows from the north, each from the west, j x CELL_SAMPLES + i - each the point's land (oil's with a sea t... |
-| 3129 | 9 | `boolean fieldGround(Resource r, double x, double y)` | Whether a point (plot coordinates) is ground a resource's fields lie on (EG1): the province under it (Geology.provinceAt(), the patches in) gives the resource a multiplier above nought there (Geology.multiplierAt(), a... |
-| 3140 | 1 | `public Geology geology()` | The geology of its data (Geology.of()): the provinces, their classes and multipliers. |
-| 3149 | 5 | `double cellFieldLand(int cell, Resource r)` | A cell's FIELD LAND for a resource, as a share of its area (0.7.117): its 16 points' land each times the multiplier there (Geology.multiplier(), and since EG1 iron's at the point, Geology.multiplierAt()), oil's with a... |
-| 3156 | 5 | `public int provinceAt(double x, double y)` | The province under a point in plot coordinates, its row in the data; 0 off the planet or in none. |
-| 3163 | 1 | `public double cellsPassMs()` | How long the cells pass took, in ms (the last time it ran). |
-| 3166 | 1 | `double cellLand(int cell)` | A cell's land, as a share of its area: the ground that is not sea (World.cellLandShare()). |
-| 3169 | 1 | `double cellForest(int cell)` | A cell's forest, as a share of its area. |
-| 3184 | 7 | `private void snap()` | THE SNAP (spec-earth 2): from the spot's plot - the projection's centre is the corner of four, and this is the one south-east of it, (SIDE/2, SIDE/2) - the nearest plot that passes the founding's test 1, buildable gro... |
-| 3200 | 27 | `public long[] siteNear()` | The snap's answer without the cells pass (0.7.121, batch E4: the founding card's first question, and Random spot's test): {x, y, plots tested}, x and y -1 when no plot within SNAP_PLOTS passes - a spot in the sea, or ... |
-| 3229 | 9 | `boolean siteBuildable(long px, long py)` | The founding's test 1 at plot (px, py) (ET2: buildable ground, spec-earth2-terrain 3.4): it and eight points World.SITE_DRY_PLOTS round its centre are ground a building may stand on - dry, and flat or foothill (World.... |
-| 3240 | 4 | `private boolean buildable(long x, long y)` | Whether plot (x, y) is ground a building may stand on: its cover is dry, and its relief - read only where it is - flat or foothill. |
-| 3252 | 24 | `long[] snapGround()` | What the snap's disc holds when it found no site (ET2): {dry plots, and of them the steep and very steep} within SNAP_PLOTS of the spot, counted plot by plot from the tiles drawn for them - what tells a spot among ste... |
-| 3284 | 28 | `long[] siteBeyond()` | The nearest buildable ground past a snap that found none (ET2, spec-earth2-terrain 3.4): {x, y} of the nearest spot that passes the founding's test 1 (siteBuildable()) on a lattice of BEYOND_STEP plots from the spot, ... |
-| 3314 | 1 | `long siteX()` | The founding site, as a plot: the snap's. |
-| 3317 | 1 | `long siteY()` | ...and its row. |
-| 3320 | 1 | `int siteTests()` | How many plots the snap tested. |
-| 3323 | 1 | `public static long spotPlot()` | The plot the snap starts from: the spot's, (SIDE/2, SIDE/2). |
+| 2049 | 10 | **type** `private static final class FarRivers` | A tile's rivers as a far node draws them: the runs of two vertices or more whose median width is `least` or more, in the order EarthData.rivers() gives them, each with its median, and `most`, the largest median over a... |
+| 2055 | 3 | `FarRivers(double least, List<EarthData.Run> runs, int[] medians, int most)` _(in EarthTerrain.FarRivers)_ |  |
+| 2087 | 3 | `public void farTerrain(long x0, long y0, int stride, int n, byte[] out)` | A far node's ground (spec-earth 3, "Far views"; MapTiles.nodeTerrain()): n x n pixels from plot (x0, y0), `stride` plots each. |
+| 2097 | 8 | `public void farTerrain(long x0, long y0, int stride, int n, byte[] out, byte[] relief)` | ...and, where `relief` is not null, its relief beside it (ET1, spec-earth2-terrain 3.1): n x n bytes laid as `out` is, FLAT where the pixel's cover is not dry ground - the cover is the same byte for byte as without it. |
+| 2116 | 3 | `public void farTerrain(Camera c, byte[] out)` | The far rule through a camera (0.7.132, batch E8; spec-globe 3.5): the camera's w x h pixels, each classed at its centre on the planet as a far node's are (classAt(), the camera's stride picking the layers and the oct... |
+| 2128 | 9 | `public void farTerrain(Camera c, byte[] out, byte[] relief)` | ...and, where `relief` is not null, the relief of its pixels beside the cover (ET1, spec-earth2-terrain 3.1; w x h bytes laid as `out` is): on each pixel whose cover is dry ground, once the rivers and small lakes are ... |
+| 2139 | 28 | `private void farTerrain(Camera c, byte[] out, byte[] relief, Scratch s)` | ...on this thread's scratch, whose chart (if the camera is one) is set. |
+| 2172 | 83 | `private void strokeWater(Camera c, byte[] out, double[] q)` | The rivers and small lakes over a camera's pixels (farTerrain()): fresh water on every pixel that is not sea whose centre a river's stroke or a small lake's blob covers. |
+| 2257 | 5 | `private static double unwrapped(double v, double ref, double wrap)` | A wrapped coordinate moved by whole turns to within half a turn of a reference: a river's next vertex across the grid's date line. |
+| 2264 | 11 | `private boolean tileCorners(int t, double[] c, double rim)` | Tile t's four corners in plots into c (south-west, south-east, north-west, north-east, x then y), projected exactly: false - the tile's points then each projected - where the tile reaches past EarthProj.BLEND_MAX_LAT ... |
+| 2277 | 8 | `private boolean place(double lat, double lon, boolean blended, double[] c, int t, double[] out)` | A point's plot in tile t: bilinear between the tile's corners where `blended` (tileCorners()), else projected; false off the planet. |
+| 2287 | 4 | `private static boolean nearRim(double[] p, double rim)` | Whether a point in plots lies within RIM_M of the rim: `rim` metres or more from the spot. |
+| 2299 | 19 | `private static void stroke(double ax, double ay, double bx, double by, double ha, double hb, Camera c, double xs, byte[] out)` | One river segment stroked onto a camera's pixels: every pixel not sea whose centre lies within the segment's half-width there, interpolated along it (onRiver()'s rule) - the camera's x units xs of its y units on the g... |
+| 2320 | 17 | `private void blob(double lx, double ly, double r, Camera c, double xs, byte[] out, double[] q)` | One small lake drawn onto a camera's pixels: every pixel not sea whose centre its blob holds - inLake()'s rule, its noise at the camera's stride (at DITHER_STRIDE and up, at its mean: the lake's disc) - x scaled as st... |
+| 2339 | 4 | `private static int first(double v, double o, double step, int n)` | The first pixel of a run (from `o`, `step` units each, n of them) whose centre is at `v` or past it, clamped to the run: n when none is. |
+| 2345 | 4 | `private static int last(double v, double o, double step, int n)` | ...and the last whose centre is at `v` or before it: -1 when none is. |
+
+### the camera: where the far rule's pixels lie on the planet (0.7.132, batch E8; spec-globe 3.5) (lines 2350-2932)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2375 | 66 | **type** `public abstract static class Camera` | Where the far rule's pixels lie on the planet, and where a river's vertex lands among them (0.7.132, batch E8; docs/studies/spec-globe.md 3.5). |
+| 2381 | 10 | `Camera(int w, int h, int stride, double ox, double oy, double step, double unitM, double wrap)` _(in EarthTerrain.Camera)_ |  |
+| 2393 | 1 | `public int width()` _(in EarthTerrain.Camera)_ | Its pixels across and down. |
+| 2394 | 1 | `public int height()` _(in EarthTerrain.Camera)_ |  |
+| 2397 | 1 | `public int stride()` _(in EarthTerrain.Camera)_ | The rule's stride: a pixel's ground, in plots. |
+| 2400 | 1 | `public double pixelM()` _(in EarthTerrain.Camera)_ | Metres of ground a pixel stands for, down. |
+| 2403 | 1 | `abstract boolean latLon(int px, int py, double[] ll)` _(in EarthTerrain.Camera)_ | Pixel (px, py)'s centre on the planet into ll; false off the planet (or off the plane's square), where it is drawn as sea. |
+| 2406 | 1 | `abstract double x(int px)` _(in EarthTerrain.Camera)_ | Where pixel column px and row py stand for the rule's noise, in plots. |
+| 2407 | 1 | `abstract double y(int py)` _(in EarthTerrain.Camera)_ |  |
+| 2410 | 1 | `abstract double dither(int px, int py, double lat, double lon)` _(in EarthTerrain.Camera)_ | The dither at pixel (px, py), whose centre is (lat, lon): a number in [0, 1), or NaN where the forest is ranked through its noise. |
+| 2413 | 1 | `abstract int[] tiles()` _(in EarthTerrain.Camera)_ | The 1-degree tiles whose rivers and small lakes may reach its pixels. |
+| 2416 | 1 | `void tile(int t)` _(in EarthTerrain.Camera)_ | Ready to place tile t's vertices and small lakes. |
+| 2419 | 1 | `boolean aim(int px, int py)` _(in EarthTerrain.Camera)_ | Ready for the noise at pixel (px, py) when a rule reads it away from latLon() (a small lake's fray); false where the pixel is not on the planet. |
+| 2422 | 1 | `abstract boolean place(double lat, double lon, double[] xy, boolean river)` _(in EarthTerrain.Camera)_ | A point of tile t's - a river's vertex (`river`) or a small lake's - in the camera's units into xy; false where it is not drawn. |
+| 2425 | 1 | `double xScale(double lat)` _(in EarthTerrain.Camera)_ | A unit's ground across over a unit's ground down, at a latitude: 1 but on the grid. |
+| 2431 | 9 | `double[] shifts(double x0, double x1)` _(in EarthTerrain.Camera)_ | The whole turns a shape spanning x0 to x1 is drawn at: none but where x wraps (the grid's). |
+| 2443 | 3 | `public Camera plane(long x0, long y0, int stride, int n)` | The city's plane's camera: a far node of n x n pixels from plot (x0, y0), stride plots each (MapTiles.nodeTerrain()). |
+| 2448 | 50 | **type** `private final class Plane extends Camera` | The city's plane: the far node as it was drawn before the camera, the same arithmetic in the same order. |
+| 2458 | 6 | `Plane(long x0, long y0, int stride, int n)` _(in EarthTerrain.Plane)_ |  |
+| 2465 | 1 | `double x(int px)` _(in EarthTerrain.Plane)_ |  |
+| 2466 | 1 | `double y(int py)` _(in EarthTerrain.Plane)_ |  |
+| 2468 | 12 | `boolean latLon(int px, int py, double[] ll)` _(in EarthTerrain.Plane)_ |  |
+| 2481 | 5 | `double dither(int px, int py, double lat, double lon)` _(in EarthTerrain.Plane)_ |  |
+| 2487 | 1 | `int[] tiles()` _(in EarthTerrain.Plane)_ |  |
+| 2489 | 4 | `void tile(int t)` _(in EarthTerrain.Plane)_ |  |
+| 2494 | 3 | `boolean place(double lat, double lon, double[] xy, boolean river)` _(in EarthTerrain.Plane)_ |  |
+| 2513 | 3 | `static { ... }` |  |
+| 2521 | 3 | `public static int ditherLevel(double degrees)` | The dither level of a pixel `degrees` of latitude tall: the least whose cell, GLOBE_DITHER_DEG x 2^level, is no shorter than the pixel. |
+| 2526 | 13 | `public static double globeDither(int level, double lat, double lon)` | The globe's dither at (lat, lon) at a level: its cell's hash, a number in [0, 1) - a function of the point and the level alone, not of the view, the city or its seed. |
+| 2544 | 3 | `public Camera grid(int arcmin, int row0, int rows)` | A latitude-longitude grid's camera: rows row0 to row0 + rows - 1 of the planet at `arcmin` minutes a texel, every column (360 x 60 / arcmin), row 0 at the north pole - the planet's picture (GlobePicture). |
+| 2555 | 45 | **type** `private final class Grid extends Camera` | The planet on a latitude-longitude grid: a pixel a texel, its centre the texel's; the rule's stride at least FAR_STRIDE, so each pixel reads the 4' far layers at its centre - at 4' its own cell of them (★E8); a vertex... |
+| 2559 | 7 | `Grid(int arcmin, int row0, int rows)` _(in EarthTerrain.Grid)_ |  |
+| 2567 | 1 | `double x(int px)` _(in EarthTerrain.Grid)_ |  |
+| 2568 | 1 | `double y(int py)` _(in EarthTerrain.Grid)_ |  |
+| 2570 | 5 | `boolean latLon(int px, int py, double[] ll)` _(in EarthTerrain.Grid)_ |  |
+| 2576 | 1 | `double dither(int px, int py, double lat, double lon)` _(in EarthTerrain.Grid)_ |  |
+| 2578 | 13 | `int[] tiles()` _(in EarthTerrain.Grid)_ |  |
+| 2592 | 5 | `boolean place(double lat, double lon, double[] xy, boolean river)` _(in EarthTerrain.Grid)_ |  |
+| 2598 | 1 | `double xScale(double lat)` _(in EarthTerrain.Grid)_ |  |
+| 2608 | 3 | `public Camera globe(EarthProj.Ortho view, double kmPx, double viewW, double viewH, int sx0, int sy0, int w, int h)` | The globe's camera: pixels sx0 to sx0 + w - 1 across and sy0 to sy0 + h - 1 down of a view viewW x viewH pixels at kmPx km a pixel, orthographic round its centre with its roll (EarthProj.Ortho) - GlobeFrame's GROUND t... |
+| 2613 | 38 | **type** `private class Globe extends Camera` | The globe round a view centre with a roll: a pixel's centre through the orthographic inverse, a vertex through the forward (hidden on the far side), the forest dithered by globeDither() at the pixel's scale. |
+| 2618 | 3 | `Globe(EarthProj.Ortho view, double kmPx, double viewW, double viewH, int sx0, int sy0, int w, int h)` _(in EarthTerrain.Globe)_ |  |
+| 2623 | 8 | `Globe(EarthProj.Ortho view, double m, int stride, double viewW, double viewH, double ox, double oy, int w, int h)` _(in EarthTerrain.Globe)_ | ...a pixel `m` metres, its rule's stride given (a chart's is not raised to DITHER_STRIDE), the first pixel at (ox, oy). |
+| 2632 | 1 | `double x(int px)` _(in EarthTerrain.Globe)_ |  |
+| 2633 | 1 | `double y(int py)` _(in EarthTerrain.Globe)_ |  |
+| 2635 | 4 | `boolean latLon(int px, int py, double[] ll)` _(in EarthTerrain.Globe)_ |  |
+| 2640 | 1 | `double dither(int px, int py, double lat, double lon)` _(in EarthTerrain.Globe)_ |  |
+| 2642 | 1 | `int[] tiles()` _(in EarthTerrain.Globe)_ |  |
+| 2644 | 6 | `boolean place(double lat, double lon, double[] xy, boolean river)` _(in EarthTerrain.Globe)_ |  |
+| 2675 | 71 | **type** `private final class Chart extends Globe` | A chart's camera (MS3; GlobeFrame.chart()): node (nx, ny) of an anchor's chart - MapFrame.NODE_PX square pixels of `plots` x World.PLOT_M metres each, pixel (i, j)'s centre at (nx NODE_PX + i + 0.5) such pixels east a... |
+| 2681 | 23 | `Chart(EarthProj.Ortho anchor, int plots, long nx, long ny, double fromUp, double bandRad)` _(in EarthTerrain.Chart)_ |  |
+| 2706 | 21 | `boolean aim(int px, int py)` _(in EarthTerrain.Chart)_ | Aims the noise at the pixel: its point on the planet, planet-fixed, in plots; t, the share of the sphere's noise it reads (0 to 1, by its angle from the city); and, where t is under 1, its plot on the city's plane. |
+| 2729 | 6 | `double noise(long[] os, double scale, double stride)` _(in EarthTerrain.Chart)_ | The aimed pixel's noise in the field `os` at `scale` (1, or the relief's RELIEF_SCALE) and a stride: the sphere's, blended in from the plane's at its plot within the band. |
+| 2736 | 4 | `boolean latLon(int px, int py, double[] ll)` _(in EarthTerrain.Chart)_ |  |
+| 2741 | 1 | `double x(int px)` _(in EarthTerrain.Chart)_ |  |
+| 2742 | 1 | `double y(int py)` _(in EarthTerrain.Chart)_ |  |
+| 2744 | 1 | `double dither(int px, int py, double lat, double lon)` _(in EarthTerrain.Chart)_ |  |
+| 2757 | 3 | `public Camera chart(EarthProj.Ortho anchor, int plots, long nx, long ny, double fromUp, double bandRad)` | The camera of node (nx, ny) of the chart about an anchor (MS3): the far rule through the planet's own orthographic camera, true in shape, `plots` plots a pixel, MapFrame.NODE_PX pixels a side. |
+| 2769 | 60 | `private int[] globeTiles(EarthProj.Ortho view, double m, double viewW, double viewH, double sx0, double sy0, int w, int h)` | The 1-degree tiles whose rivers and small lakes may reach a piece of the globe's screen: (NODE_EDGE_POINTS + 1)^2 points over the piece - those past the disc taken at its limb - give a box of latitude and its arc of l... |
+| 2831 | 4 | `private static boolean inPiece(double[] xy, double m, double viewW, double viewH, double sx0, double sy0, int w, int h)` | Whether a point of the view's plane (metres) lies on the piece's pixels. |
+| 2847 | 56 | `int[] nodeTiles(double x0, double y0, double side)` | The 1-degree tiles whose rivers and small lakes may reach a box of plots [x0, x0 + side)^2. |
+| 2914 | 18 | `private boolean footprint(int t, double x0, double y0, double side)` | Whether 1-degree tile t, widened by WATER_PAD_DEG (the reach of its widest river past its edge), may reach a box of plots: its FOOTPRINT_POINTS x FOOTPRINT_POINTS points projected, their box widened by an eighth of it... |
+
+### THE CELLS PASS AND THE SNAP (the world's build) (lines 2933-2952)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2938 | 14 | `void build()` | The cells pass and the snap, once (World.build() asks). |
+
+### THE SEA'S DEPTH (0.7.121, batch E4; ET1, 2026-10-24: spec-earth2-terrain 7) (lines 2953-3105)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3005 | 11 | `public double depthAt(long x, long y)` | The sea's depth at a plot's centre, metres below its level (ET1, the study's 7): 0 where the plot is not the sea's (World.salt()), else the depth layer's metres there (EarthData.depthM()), at least SEA_LEAST_DEPTH_M, ... |
+| 3022 | 4 | `public double depthOf(double lat, double lon)` | The depth layer's metres at a point of the planet (ET1 slice D; the globe's hover, which has a point and no plot): what depthAt() gives the plot there if it is sea - at least SEA_LEAST_DEPTH_M - whether or not the poi... |
+| 3051 | 54 | `public void cellsPass()` | Each world cell's land and forest, as shares of its area (spec-earth 4): CELL_SAMPLES x CELL_SAMPLES points a cell, each read from the 4' far layers - its land the ground that is not sea, dry and lake (the generated w... |
+
+### FIELD LAND AT A POINT (0.8.12, batch EG1; spec-earth2-terrain 8.5) (lines 3106-3423)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3120 | 25 | **type** `private final class FarReader` | Reads the 4' far layers at a point, keeping the bands it has inflated (a band of a layer is a row of degrees all round the planet): the cells pass's reader, and pointFieldWeights()'s - dry and wet, 0 to FAR_LEVELS each. |
+| 3129 | 15 | `void read(double lat, double lon)` _(in EarthTerrain.FarReader)_ | The point's dry land and its lakes, in the layers' levels, left in dry and wet. |
+| 3147 | 25 | **type** `private static final class PointWeights` | What a point contributes to each resource's field land: its land share (and oil's sea share on a province whose sea holds oil) times the multiplier there. |
+| 3153 | 12 | `PointWeights(Geology geo)` _(in EarthTerrain.PointWeights)_ |  |
+| 3167 | 4 | `double of(int k, int row, double lat, double lon, double pl, int levels)` _(in EarthTerrain.PointWeights)_ | Resource k's weight at a point in province `row`: `pl` the point's land share, `levels` its dry and lake levels added (FAR_LEVELS less them is the sea). |
+| 3175 | 15 | `private PointWeights pointWeights()` |  |
+| 3200 | 19 | `double[] pointFieldWeights(int cell, Resource r)` | The weights a cell's CELL_SAMPLES x CELL_SAMPLES points carry for a resource (EG1), in the cells pass's order - rows from the north, each from the west, j x CELL_SAMPLES + i - each the point's land (oil's with a sea t... |
+| 3228 | 9 | `boolean fieldGround(Resource r, double x, double y)` | Whether a point (plot coordinates) is ground a resource's fields lie on (EG1): the province under it (Geology.provinceAt(), the patches in) gives the resource a multiplier above nought there (Geology.multiplierAt(), a... |
+| 3239 | 1 | `public Geology geology()` | The geology of its data (Geology.of()): the provinces, their classes and multipliers. |
+| 3248 | 5 | `double cellFieldLand(int cell, Resource r)` | A cell's FIELD LAND for a resource, as a share of its area (0.7.117): its 16 points' land each times the multiplier there (Geology.multiplier(), and since EG1 iron's at the point, Geology.multiplierAt()), oil's with a... |
+| 3255 | 5 | `public int provinceAt(double x, double y)` | The province under a point in plot coordinates, its row in the data; 0 off the planet or in none. |
+| 3262 | 1 | `public double cellsPassMs()` | How long the cells pass took, in ms (the last time it ran). |
+| 3265 | 1 | `double cellLand(int cell)` | A cell's land, as a share of its area: the ground that is not sea (World.cellLandShare()). |
+| 3268 | 1 | `double cellForest(int cell)` | A cell's forest, as a share of its area. |
+| 3283 | 7 | `private void snap()` | THE SNAP (spec-earth 2): from the spot's plot - the projection's centre is the corner of four, and this is the one south-east of it, (SIDE/2, SIDE/2) - the nearest plot that passes the founding's test 1, buildable gro... |
+| 3299 | 27 | `public long[] siteNear()` | The snap's answer without the cells pass (0.7.121, batch E4: the founding card's first question, and Random spot's test): {x, y, plots tested}, x and y -1 when no plot within SNAP_PLOTS passes - a spot in the sea, or ... |
+| 3328 | 9 | `boolean siteBuildable(long px, long py)` | The founding's test 1 at plot (px, py) (ET2: buildable ground, spec-earth2-terrain 3.4): it and eight points World.SITE_DRY_PLOTS round its centre are ground a building may stand on - dry, and flat or foothill (World.... |
+| 3339 | 4 | `private boolean buildable(long x, long y)` | Whether plot (x, y) is ground a building may stand on: its cover is dry, and its relief - read only where it is - flat or foothill. |
+| 3351 | 24 | `long[] snapGround()` | What the snap's disc holds when it found no site (ET2): {dry plots, and of them the steep and very steep} within SNAP_PLOTS of the spot, counted plot by plot from the tiles drawn for them - what tells a spot among ste... |
+| 3383 | 28 | `long[] siteBeyond()` | The nearest buildable ground past a snap that found none (ET2, spec-earth2-terrain 3.4): {x, y} of the nearest spot that passes the founding's test 1 (siteBuildable()) on a lattice of BEYOND_STEP plots from the spot, ... |
+| 3413 | 1 | `long siteX()` | The founding site, as a plot: the snap's. |
+| 3416 | 1 | `long siteY()` | ...and its row. |
+| 3419 | 1 | `int siteTests()` | How many plots the snap tested. |
+| 3422 | 1 | `public static long spotPlot()` | The plot the snap starts from: the spot's, (SIDE/2, SIDE/2). |
 

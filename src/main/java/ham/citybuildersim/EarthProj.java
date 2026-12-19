@@ -198,6 +198,16 @@ public final class EarthProj {
         return quadrant(xb, yb) - quadrant(xa, yb) - quadrant(xb, ya) + quadrant(xa, ya);
     }
 
+    /**
+     * (PLN2) Whether every point of a rectangle of the world's plots, [x0, x1) x [y0, y1), lies on the planet: its corner
+     * furthest from the spot within REACH_M, the antipode's circle. The plane's square reaches past that circle at its
+     * four corners, where the terrain is drawn as sea that is no ground (EarthTerrain); the land office sells none of it.
+     */
+    public static boolean wholeOnPlanet(long x0, long y0, long x1, long y1) {
+        double fx = Math.max(Math.abs(metresX(x0)), Math.abs(metresX(x1))), fy = Math.max(Math.abs(metresY(y0)), Math.abs(metresY(y1)));
+        return fx * fx + fy * fy <= REACH_M * REACH_M;
+    }
+
     /** The signed area of the disc of radius REACH_M between the axes and the corner (x, y). */
     private static double quadrant(double x, double y) {
         double r = REACH_M;

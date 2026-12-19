@@ -2331,6 +2331,28 @@ public class EarthTerrainCheck {
         }
         report("...and the drawn classes lie where the data has them: a foothill plot beside a cell with foothill ground, a steep one beside steep, a very steep one beside very steep, in the 3 x 3 cells about it",
                 checked > 0 && bad == 0 && varied > 0, String.format("%,d sampled plots with relief, %,d out of place, %,d steep or more", checked, bad, varied));
+        // (PLN2) ...and tileGround(), the cover drawn once for both, is the two readers byte for byte: on tiles no reader has
+        // kept yet (east of those above), on the same tiles kept, and on a tile off the world's square.
+        long groundTiles = 0, groundDiffer = 0, groundDry = 0;
+        byte[] gCov = new byte[World.TILE * World.TILE], gRel = new byte[World.TILE * World.TILE];
+        for (int pass = 0; pass < 2; pass++) {
+            for (long ty = c / World.TILE - 6; ty < c / World.TILE + 6; ty++) {
+                for (long tx = c / World.TILE + 40; tx < c / World.TILE + 52; tx++) {
+                    w.tileGround(tx, ty, gCov, gRel);
+                    w.tileTerrain(tx, ty, cov);
+                    w.tileRelief(tx, ty, rel);
+                    groundTiles++;
+                    if (!Arrays.equals(gCov, cov) || !Arrays.equals(gRel, rel)) groundDiffer++;
+                    for (byte g : gCov) if (World.dry(g)) groundDry++;
+                }
+            }
+        }
+        w.tileGround(-1, -1, gCov, gRel);
+        w.tileTerrain(-1, -1, cov);
+        w.tileRelief(-1, -1, rel);
+        report("tileGround() is tileTerrain() and tileRelief() byte for byte, on tiles not kept yet, on them kept, and off the world's square (PLN2)",
+                groundTiles > 0 && groundDiffer == 0 && groundDry > 0 && Arrays.equals(gCov, cov) && Arrays.equals(gRel, rel),
+                String.format("%,d tiles, %,d differing, %,d dry plots", groundTiles, groundDiffer, groundDry));
         // 3. The two copies: the tile's and the point's agree on all but RELIEF_COPIES_POINTS of the dry plots.
         long both = 0, differ = 0;
         for (long ty = c / World.TILE - 12; ty < c / World.TILE + 12; ty++) {

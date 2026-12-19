@@ -387,6 +387,11 @@ public final class Landmasses {
         return true;
     }
 
+    /** (PLN2) Whether a tile's window of cells holds no landmass but home's: from its region's window where that shows it (World.nearOnlyByRegion()), else the tile's own (near()). */
+    private boolean homeOnlyAt(World world, long tx, long ty) {
+        return world.nearOnlyByRegion(tx, ty, home) || homeOnly(near(world, tx, ty));
+    }
+
     /** The ids a tile's window of cells holds (World.idsNear()), from the memory of this world's tiles or read once and remembered. */
     private int[] near(World world, long tx, long ty) {
         if (!world.key().equals(nearKey)) {
@@ -516,7 +521,7 @@ public final class Landmasses {
      */
     private Share shareOf(World world, LandGrid grid, long tx, long ty, Scratch s) {
         Share share = new Share();
-        if (!homeOnly(near(world, tx, ty))) {
+        if (!homeOnlyAt(world, tx, ty)) {
             load(world, grid, tx, ty, s.cover, s.rel, s.ids, s.held);
             tally(grid, world, tx, ty, s.cover, s.rel, s.ids, s.held, true, share);
             return share.empty() ? null : share;
@@ -615,8 +620,7 @@ public final class Landmasses {
 
     /** Reads one tile's plots: cover, relief, landmass and holding. */
     private void load(World world, LandGrid grid, long tx, long ty, byte[] cover, byte[] rel, int[] ids, int[] held) {
-        world.tileTerrain(tx, ty, cover);
-        world.tileRelief(tx, ty, rel);
+        world.tileGround(tx, ty, cover, rel);
         world.tileLandmass(tx, ty, ids);
         grid.tileHoldings(tx, ty, held);
         plotsRead += World.TILE * World.TILE;
@@ -719,9 +723,8 @@ public final class Landmasses {
         for (long ty = Math.floorDiv(y0, t); ty <= Math.floorDiv(y1 - 1, t); ty++) {
             for (long tx = Math.floorDiv(x0, t); tx <= Math.floorDiv(x1 - 1, t); tx++) {
                 int cov = grid.cover(5, tx, ty);
-                if (cov == LandGrid.ALL || homeOnly(near(world, tx, ty))) continue;
-                world.tileTerrain(tx, ty, cover);
-                world.tileRelief(tx, ty, rel);
+                if (cov == LandGrid.ALL || homeOnlyAt(world, tx, ty)) continue;
+                world.tileGround(tx, ty, cover, rel);
                 world.tileLandmass(tx, ty, ids);
                 if (cov == LandGrid.SOME) grid.tileFlags(tx, ty, owned);
                 else java.util.Arrays.fill(owned, false);

@@ -1250,6 +1250,23 @@ public final class EarthTerrain {
     }
 
     /**
+     * (PLN2) A tile's cover and relief together, tileTerrain()'s and tileRelief()'s byte for byte, its cover drawn once:
+     * kept as tileRelief() keeps it (keptTile(), keptRelief()), so the caches stand as after the two calls. WHY: every
+     * reader that wanted both called tileTerrain(), which draws the cover, and then tileRelief(), which for a tile not
+     * kept draws the same cover again to lay the relief on - half the drawing of a purchase's new ground.
+     */
+    public void tileGround(long tx, long ty, byte[] cover, byte[] reliefOut) {
+        int n = World.TILE;
+        if (!relief || tx < 0 || ty < 0 || tx >= World.SIDE / n || ty >= World.SIDE / n) {
+            tileTerrain(tx, ty, cover);
+            Arrays.fill(reliefOut, 0, n * n, World.FLAT);
+            return;
+        }
+        System.arraycopy(keptTile(tx, ty), 0, cover, 0, n * n);
+        System.arraycopy(keptRelief(tx, ty), 0, reliefOut, 0, n * n);
+    }
+
+    /**
      * A tile's relief given its cover (the rule's tile copy): FLAT but on dry plots, and on those the
      * nested classes over the relief noise. The lattice of shares is read only where the tile holds
      * dry ground, the noise only where some lattice point holds a slope.
@@ -1498,6 +1515,15 @@ public final class EarthTerrain {
 
     /** idsNear() read from the cells, never kept: a harness's (LandmassCheck, AP2) beside idsNear(). */
     int[] idsNearDrawn(long tx, long ty) {
+        long[] w = window(tx, ty);
+        return w == null ? new int[0] : idsIn(w[0], w[1], w[2], w[3]);
+    }
+
+    /**
+     * (PLN2) A tile's window of cells, as idsNear() reads it: rows gTop..gBottom (before the clamp to the planet) and columns cLeft..cRight
+     * counted on (they may run below 0 or past the last: the planet wraps); null where no point of the tile is on the planet.
+     */
+    private long[] window(long tx, long ty) {
         int n = World.TILE;
         long x0 = tx * n, y0 = ty * n;
         EarthProj.Blend b = proj.blend(x0, y0, n);
@@ -1518,7 +1544,7 @@ public final class EarthTerrain {
                 maxLon = Math.max(maxLon, lon);
             }
         }
-        if (Double.isNaN(refLon)) return new int[0];
+        if (Double.isNaN(refLon)) return null;
         int cpd = data.landmassCellsPerDegree();
         long wrap = 360L * cpd;
         long gTop = data.landmassRow(maxLat) - LANDMASS_REACH, gBottom = data.landmassRow(minLat) + LANDMASS_REACH;
@@ -1526,17 +1552,90 @@ public final class EarthTerrain {
         long span = Math.floorMod(data.landmassCol(maxLon) - cLeft, wrap);
         long cRight = cLeft + Math.min(span, wrap) + LANDMASS_REACH;
         cLeft -= LANDMASS_REACH;
+        return new long[] { gTop, gBottom, cLeft, cRight };
+    }
+
+    /* ----- (PLN2) a region's window of cells: whether its tiles can hold any landmass but one ----- */
+
+    /** (PLN2) The side, in tiles, of the regions whose windows of cells are read as one (nearOnlyByRegion()): 16, TileGround's. */
+    static final int IDS_REGION = 16;
+
+    /** (PLN2) Regions whose landmass ids are kept before the memory is cleared: 65,536 (a few MB; a region of the Earth's is 15 km a side). */
+    static final int REGION_IDS_KEPT = 65_536;
+
+    /** (PLN2) The most cells a region's window may hold to be read as one: 1,000,000 (near a pole a window runs wide, and the tiles answer alone). */
+    static final long REGION_CELLS_MOST = 1_000_000;
+
+    /** A region's ids, (rx << 32 | ry); NO_REGION where its windows cannot be read as one. Shared, do not write into one. */
+    private final Map<Long, int[]> regionIdsKept = new ConcurrentHashMap<>();
+    private static final int[] NO_REGION = new int[] { Integer.MIN_VALUE };
+
+    /**
+     * (PLN2) Whether the IDS_REGION square of tiles round this one shows that the tile's window of cells (idsNear()) holds no landmass but `id`:
+     * true when the union of every window in the region holds none, false when it holds one or the region cannot be read as one. A superset's
+     * answer, so true is the tile's own answer too; false says only "ask the tile". PLN1's x100 step read 1.6 million tiles' windows, a window a
+     * tile, at a load and again in the next month; a region of the continent's interior or the open sea is one window, kept.
+     */
+    boolean nearOnlyByRegion(long tx, long ty, int id) {
+        int n = World.TILE;
+        if (!relief || tx < 0 || ty < 0 || tx >= World.SIDE / n || ty >= World.SIDE / n) return true;   // idsNear() is empty there
+        long rx = tx / IDS_REGION, ry = ty / IDS_REGION, key = (rx << 32) | ry;
+        int[] ids = regionIdsKept.get(key);
+        if (ids == null) {
+            ids = regionIdsDrawn(rx, ry);
+            keep(regionIdsKept, key, ids == null ? NO_REGION : ids, REGION_IDS_KEPT);
+        }
+        if (ids == null || ids == NO_REGION) return false;
+        for (int i : ids) if (i != id) return false;
+        return true;
+    }
+
+    /** (PLN2) A region's ids read from the union of its tiles' windows (window()), null where that union runs round the planet or past REGION_CELLS_MOST. */
+    int[] regionIdsDrawn(long rx, long ry) {
+        long tiles = World.SIDE / World.TILE;
+        long wrap = 360L * data.landmassCellsPerDegree();
+        long g0 = Long.MAX_VALUE, g1 = Long.MIN_VALUE, c0 = 0, c1 = 0, ref = 0;
+        boolean any = false;
+        for (long ty = ry * IDS_REGION; ty < Math.min(tiles, (ry + 1) * IDS_REGION); ty++) {
+            for (long tx = rx * IDS_REGION; tx < Math.min(tiles, (rx + 1) * IDS_REGION); tx++) {
+                long[] w = window(tx, ty);
+                if (w == null) continue;
+                long l = w[2], r = w[3];
+                if (!any) {
+                    ref = l;
+                    c0 = l;
+                    c1 = r;
+                    any = true;
+                } else {
+                    long shift = Math.round((double) (ref - l) / wrap) * wrap;   // the same columns, counted on beside the first window's
+                    c0 = Math.min(c0, l + shift);
+                    c1 = Math.max(c1, r + shift);
+                }
+                g0 = Math.min(g0, w[0]);
+                g1 = Math.max(g1, w[1]);
+            }
+        }
+        if (!any) return new int[0];
+        if (c1 - c0 + 1 >= wrap || (g1 - g0 + 1) * (c1 - c0 + 1) > REGION_CELLS_MOST) return null;
+        return idsIn(g0, g1, c0, c1);
+    }
+
+    /** The non-zero landmass ids, ascending, of the cells in rows g0..g1 (clamped to the planet) and columns c0..c1 counted on. */
+    private int[] idsIn(long gTop, long gBottom, long cLeft, long cRight) {
+        int cpd = data.landmassCellsPerDegree();
+        long wrap = 360L * cpd;
         int[] ids = new int[8];
         int count = 0;
-        int gridTile = -1;
+        long gridRow = -1, gridCol = -1;
         EarthData.LandmassGrid grid = null;
         for (long g = Math.max(0, gTop); g <= Math.min(180L * cpd - 1, gBottom); g++) {
             for (long c = cLeft; c <= cRight; c++) {
                 long cc = Math.floorMod(c, wrap);
-                int t = data.landmassTileOf(g, cc);
-                if (t != gridTile) {
-                    grid = data.landmassGrid(t);
-                    gridTile = t;
+                // (PLN2) The degree tile looked up only where the cells cross into another: a lookup a cell was half of a load's recount at c1e1.
+                if (g / cpd != gridRow || cc / cpd != gridCol) {
+                    grid = data.landmassGrid(data.landmassTileOf(g, cc));
+                    gridRow = g / cpd;
+                    gridCol = cc / cpd;
                 }
                 int id = grid.id((int) (g % cpd), (int) (cc % cpd));
                 if (id == 0) continue;

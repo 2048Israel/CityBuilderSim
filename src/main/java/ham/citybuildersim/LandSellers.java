@@ -227,34 +227,84 @@ public final class LandSellers {
         return found;
     }
 
-    /** The window of cells round (g, c) that TERRITORIAL_KM can reach, read a degree tile at a time; true at the first land cell of the nation inside the radius. */
+    /**
+     * The window of cells round (g, c) that TERRITORIAL_KM can reach, read a degree tile at a time; true at the first land cell of the nation inside the
+     * radius. (PLN2) Only the blocks of a degree tile that hold a land cell the nation sells are read (coastBlocks()): an answer of whether one such cell
+     * lies in the radius, so the cells passed over are cells that could not have made it true, and the answer is the one every cell read gives.
+     */
     private boolean searchCoast(long g, long c, int s) {
         double lat0 = cellLat(g), lon0 = cellLon(c);
         long rows = (long) Math.ceil(TERRITORIAL_KM / cellKm);
         long cols = Math.min(COLS / 2, (long) Math.ceil(TERRITORIAL_KM / (cellKm * Math.max(1e-3, Math.cos(Math.toRadians(lat0))))));
         long g0 = Math.max(0, g - rows), g1 = Math.min(ROWS - 1, g + rows), c0 = c - cols, c1 = c + cols;
         for (long dr = g0 / CPD; dr <= g1 / CPD; dr++) {
-            long ga = Math.max(g0, dr * CPD), gb = Math.min(g1, dr * CPD + CPD - 1);
+            int r0 = (int) (Math.max(g0, dr * CPD) - dr * CPD), r1 = (int) (Math.min(g1, dr * CPD + CPD - 1) - dr * CPD);
             for (long dc = Math.floorDiv(c0, CPD); dc <= Math.floorDiv(c1, CPD); dc++) {
-                long ca = Math.max(c0, dc * CPD), cb = Math.min(c1, dc * CPD + CPD - 1);
+                int k0 = (int) (Math.max(c0, dc * CPD) - dc * CPD), k1 = (int) (Math.min(c1, dc * CPD + CPD - 1) - dc * CPD);
                 long colBase = Math.floorMod(dc, 360L) * CPD;
                 int tile = WorldData.tile(89 - (int) dr, (int) Math.floorMod(dc, 360L) - 180);
+                long[] blocks = coastBlocks(tile).get(s);
+                if (blocks == null) continue;   // no land cell of the tile is the nation's
                 EarthData.LandmassGrid land = data.landmassGrid(tile);
                 int uniform = file.ownerUniform(tile);
                 byte[] owners = uniform >= 0 ? null : file.ownerTile(tile);
-                for (long row = ga; row <= gb; row++) {
-                    int r = (int) (row - dr * CPD);
-                    for (long col = ca; col <= cb; col++) {
-                        int k = (int) (col - dc * CPD);
-                        if (land.id(r, k) == 0) continue;
-                        int owner = owners == null ? uniform : owners[r * CPD + k] & 0xFF;
-                        if (seller[owner] != s) continue;
-                        if (gc(lat0, lon0, cellLat(row), cellLon(colBase + k)) <= TERRITORIAL_KM) return true;
+                for (int br = r0 / COAST_BLOCK; br <= r1 / COAST_BLOCK; br++) {
+                    for (int bk = k0 / COAST_BLOCK; bk <= k1 / COAST_BLOCK; bk++) {
+                        int bit = br * COAST_BLOCKS + bk;
+                        if ((blocks[bit >> 6] & (1L << bit)) == 0) continue;
+                        for (int r = Math.max(r0, br * COAST_BLOCK), rEnd = Math.min(r1, br * COAST_BLOCK + COAST_BLOCK - 1); r <= rEnd; r++) {
+                            for (int k = Math.max(k0, bk * COAST_BLOCK), kEnd = Math.min(k1, bk * COAST_BLOCK + COAST_BLOCK - 1); k <= kEnd; k++) {
+                                if (land.id(r, k) == 0) continue;
+                                int owner = owners == null ? uniform : owners[r * CPD + k] & 0xFF;
+                                if (seller[owner] != s) continue;
+                                if (gc(lat0, lon0, cellLat(dr * CPD + r), cellLon(colBase + k)) <= TERRITORIAL_KM) return true;
+                            }
+                        }
                     }
                 }
             }
         }
         return false;
+    }
+
+    /** (PLN2) The side, in cells, of the blocks a degree tile's land is filed by for the coast search: 16, so a tile of 240 cells is 15 blocks a side. */
+    static final int COAST_BLOCK = 16;
+
+    private static final int COAST_BLOCKS = CPD / COAST_BLOCK;
+
+    /** (PLN2) How many degree tiles' blocks of land by nation (coastBlocks()) are kept: 4,096, a few hundred bytes a tile. */
+    static final int COAST_TILES_KEPT = 4_096;
+
+    private final Map<Integer, Map<Integer, long[]>> coastTiles = new LinkedHashMap<>(256, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<Integer, Map<Integer, long[]>> eldest) { return size() > COAST_TILES_KEPT; }
+    };
+
+    /**
+     * (PLN2) A degree tile's land cells (the landmass layer's) filed by the nation that sells them: for each such nation, a bit for every COAST_BLOCK block
+     * of cells holding one of its land cells, row-major. Read once a tile (57,600 cells) and kept, so the coast search reads only the blocks that can answer.
+     */
+    private Map<Integer, long[]> coastBlocks(int tile) {
+        synchronized (coastTiles) {
+            Map<Integer, long[]> hit = coastTiles.get(tile);
+            if (hit != null) return hit;
+        }
+        EarthData.LandmassGrid land = data.landmassGrid(tile);
+        int uniform = file.ownerUniform(tile);
+        byte[] owners = uniform >= 0 ? null : file.ownerTile(tile);
+        Map<Integer, long[]> by = new HashMap<>();
+        int words = (COAST_BLOCKS * COAST_BLOCKS + 63) / 64;
+        for (int r = 0; r < CPD; r++) {
+            for (int k = 0; k < CPD; k++) {
+                if (land.id(r, k) == 0) continue;
+                int owner = owners == null ? uniform : owners[r * CPD + k] & 0xFF;
+                int bit = (r / COAST_BLOCK) * COAST_BLOCKS + k / COAST_BLOCK;
+                by.computeIfAbsent(seller[owner], x -> new long[words])[bit >> 6] |= 1L << bit;
+            }
+        }
+        synchronized (coastTiles) {
+            coastTiles.put(tile, by);
+        }
+        return by;
     }
 
     /* =====================================================================
@@ -464,8 +514,7 @@ public final class LandSellers {
                     continue;
                 }
                 EarthProj.Blend b = proj.blend(px0, py0, t);   // the plots' places, read only for a tile read plot by plot (PLN2)
-                world.tileTerrain(tx, ty, cover);
-                world.tileRelief(tx, ty, rel);
+                world.tileGround(tx, ty, cover, rel);
                 if (cov == LandGrid.SOME) grid.tileFlags(tx, ty, owned);
                 else Arrays.fill(owned, false);
                 plotsRead.add((long) t * t);

@@ -1,6 +1,6 @@
-# LandSellers.java - 513 lines · 35 methods · 7 constants · model
+# LandSellers.java - 574 lines · 37 methods · 10 constants · model
 
-`ham/citybuildersim/LandSellers.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LandSellers.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The nation that sells each plot of a real-Earth world's ground, and an offer's unowned ground split by its sellers. A pure model of the world file's
 > owner layer and the Earth's coasts; the land office prices each part at its seller's land factor (LandFactors) and pays it to that nation (WN5).
@@ -23,7 +23,7 @@
 > (a tile uniform to one owner is one read); an offer wholly one seller's is counted as the land office counts it today (CityLand.unownedCounts()), and
 > only the tiles a border or a foreign coast crosses are read plot by plot (plotsRead()).
 
-**Uses:** [CityLand](CityLand.md) (19), [World](World.md) (18), [WorldData](WorldData.md) (8), [EarthProj](EarthProj.md) (6), [LandFactors](LandFactors.md) (4), [LandGrid](LandGrid.md) (3), [EarthData](EarthData.md) (2), [EarthTerrain](EarthTerrain.md) (1), [LandDrawing](LandDrawing.md) (1)
+**Uses:** [CityLand](CityLand.md) (20), [World](World.md) (18), [WorldData](WorldData.md) (8), [EarthProj](EarthProj.md) (6), [LandFactors](LandFactors.md) (4), [EarthData](EarthData.md) (3), [LandGrid](LandGrid.md) (3), [EarthTerrain](EarthTerrain.md) (1), [LandDrawing](LandDrawing.md) (1)
 
 **Used by (7):** [Game](Game.md), [LandMap](LandMap.md), [LandMarket](LandMarket.md), [LandNationsCheck](LandNationsCheck.md), [LandSellersView](LandSellersView.md), [PartnersCheck](PartnersCheck.md), [PartnersView](PartnersView.md)
 
@@ -34,8 +34,8 @@
 | 117 | THE HOST, AND WHO SELLS AN OWNER'S GROUND |
 | 179 | ONE PLOT'S SELLER |
 | 197 | THE TERRITORIAL SEA - a land cell of the nation within TERRITORIAL_KM |
-| 260 | THE SELLERS A BOX OF GROUND CAN HAVE |
-| 386 | THE SPLIT OF AN OFFER'S GROUND |
+| 310 | THE SELLERS A BOX OF GROUND CAN HAVE |
+| 436 | THE SPLIT OF AN OFFER'S GROUND |
 
 ## Constants
 
@@ -48,6 +48,9 @@
 | 49 | `LandSellers.NOTHING` | `- 2` |  |
 | 50 | `LandSellers.CPD` | `WorldData.OWNER_CELLS` |  |
 | 51 | `LandSellers.ROWS` | `180L * CPD, COLS = 360L * CPD` |  |
+| 271 | `LandSellers.COAST_BLOCK` | `16` | (PLN2) The side, in cells, of the blocks a degree tile's land is filed by for the coast search: 16, so a tile of 240 cells is 15 blocks a side. |
+| 273 | `LandSellers.COAST_BLOCKS` | `CPD / COAST_BLOCK` |  |
+| 276 | `LandSellers.COAST_TILES_KEPT` | `4_096` | (PLN2) How many degree tiles' blocks of land by nation (coastBlocks()) are kept: 4,096, a few hundred bytes a tile. |
 
 ## Fields (state)
 
@@ -69,15 +72,16 @@
 | 66 | `private final LongAdder plotsRead` |  |
 | 68 | `private final Map<Long, Boolean> reach` |  |
 | 71 | `private final Map<Integer, Integer> wholeTiles` |  |
-| 331 | `double latMin` |  |
-| 332 | `double ref` |  |
-| 333 | `boolean sound` |  |
+| 278 | `private final Map<Integer, Map<Integer, long[]>> coastTiles` |  |
+| 381 | `double latMin` |  |
+| 382 | `double ref` |  |
+| 383 | `boolean sound` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 35 | 479 | **type** `public final class LandSellers` | The nation that sells each plot of a real-Earth world's ground, and an offer's unowned ground split by its sellers. |
+| 35 | 540 | **type** `public final class LandSellers` | The nation that sells each plot of a real-Earth world's ground, and an offer's unowned ground split by its sellers. |
 | 75 | 32 | `private LandSellers(World world, WorldData file, LandFactors factors)` |  |
 | 112 | 4 | `public static LandSellers on(World world, WorldData file, LandFactors factors)` | The sellers of a real-Earth world's ground, or null where the world is a generated one (it has no borders: every offer is the host's, at factor 1, and the land office does as it did). |
 
@@ -102,7 +106,7 @@
 | 184 | 5 | `public int sellerAt(long x, long y)` | The nation that sells a plot of the world, plot coordinates: its owner's seller, and the host's where a foreign nation's sea is further than TERRITORIAL_KM from that nation's land. |
 | 190 | 6 | `private int plotSeller(EarthProj.Blend b, long x, long y, int cover, double[] ll)` |  |
 
-### THE TERRITORIAL SEA - a land cell of the nation within TERRITORIAL_KM (lines 197-259)
+### THE TERRITORIAL SEA - a land cell of the nation within TERRITORIAL_KM (lines 197-309)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -111,33 +115,35 @@
 | 211 | 1 | `private static double cellLat(long row)` |  |
 | 213 | 1 | `private static double cellLon(long col)` |  |
 | 216 | 13 | `private boolean coastWithin(double lat, double lon, int s)` | Whether the nation has a land cell (the landmass layer's) within TERRITORIAL_KM of the cell holding a point, centre to centre; kept by cell and nation. |
-| 231 | 28 | `private boolean searchCoast(long g, long c, int s)` | The window of cells round (g, c) that TERRITORIAL_KM can reach, read a degree tile at a time; true at the first land cell of the nation inside the radius. |
+| 235 | 34 | `private boolean searchCoast(long g, long c, int s)` | The window of cells round (g, c) that TERRITORIAL_KM can reach, read a degree tile at a time; true at the first land cell of the nation inside the radius. |
+| 286 | 23 | `private Map<Integer, long[]> coastBlocks(int tile)` | (PLN2) A degree tile's land cells (the landmass layer's) filed by the nation that sells them: for each such nation, a bit for every COAST_BLOCK block of cells holding one of its land cells, row-major. |
 
-### THE SELLERS A BOX OF GROUND CAN HAVE (lines 260-385)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 269 | 20 | `private int sellerIn(long g0, long g1, long c0, long c1)` | The one nation every owner under a box of 15" cells sells through, or MANY. |
-| 291 | 30 | `private int sellerInTile(int tile, int r0, int r1, int k0, int k1)` | ...within one degree tile: rows r0..r1 by columns k0..k1 of its 240 x 240 cells. |
-| 323 | 5 | `private int sellerInBox(double latMin, double latMax, double lonMin, double lonMax)` | A box of latitude and longitude (longitudes counted on, from the first corner, so a box across the date line is one run), grown a cell each way for the rounding of the blend, read by sellerIn(). |
-| 330 | 32 | **type** `private static final class Span` | What the corners of some squares of plots cover on the sphere: min latitude, max latitude, min longitude, max longitude (counted on), and whether it is good to read a box by. |
-| 336 | 22 | `void add(EarthProj proj, long x0, long y0, long side)` _(in LandSellers.Span)_ | Adds the four corners of the square of `side` plots at (x0, y0), through its blend; unsound where the blend is exact (off the planet in part, or near a pole). |
-| 360 | 1 | `boolean usable()` _(in LandSellers.Span)_ | Whether the span is one a box can stand for: sound, and not so wide in longitude that the unwrapping could be wrong. |
-| 364 | 14 | `private int sellerOfRect(long x0, long y0, long x1, long y1)` | The one seller of a rectangle of plots, from the boxes of the tiles along its edge (the interior of a smooth projection lies inside what its edge does); MANY where it cannot tell. |
-| 380 | 5 | `private int sellerOfTile(long px0, long py0)` | The one seller of the ground of a tile, MANY where its box crosses a border or cannot be told. |
-
-### THE SPLIT OF AN OFFER'S GROUND (lines 386-513)
+### THE SELLERS A BOX OF GROUND CAN HAVE (lines 310-435)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 395 | 21 | **type** `public record Part(int seller, long[] counts, int[] sites, double[] amounts)` | One seller's part of an offer: the plots no holding owns that it sells, counted by class and by relief as CityLand.unownedCounts() counts them (World.CLASSES of class, then RELIEF_AREAS more), and the sites and amount... |
-| 398 | 1 | `public double[] km2()` _(in LandSellers.Part)_ | The five areas, in square kilometres (LandDrawing.km2Of()). |
-| 401 | 1 | `public double[] relief()` _(in LandSellers.Part)_ | The dry ground by relief and the shallow sea, in square kilometres (CityLand.RELIEF_FLAT to RELIEF_SHALLOW). |
-| 404 | 5 | `long plots()` _(in LandSellers.Part)_ | The plots the part holds: the class counts summed. |
-| 410 | 5 | `boolean empty()` _(in LandSellers.Part)_ |  |
-| 425 | 51 | `public List<Part> split(CityLand land, long x0, long y0, long x1, long y1, double seaKm2)` | The unowned ground of [x0, x1) x [y0, y1) and its fields, split by the nation that sells each plot: the parts by plots, most first (ties to the lower nation), those with no ground and no field left out; a rectangle wi... |
-| 478 | 4 | `private boolean hasSea(long tx, long ty)` | Whether a whole tile of the world holds any sea (its kept count: SALT and SHALLOW). |
-| 483 | 4 | `private static void add(TreeMap<Integer, long[]> counts, int seller, long[] more)` |  |
-| 489 | 20 | `private List<Part> withFields(CityLand land, long x0, long y0, long x1, long y1, TreeMap<Integer, long[]> counts)` | The parts, each with the fields whose centre or site plot it sells (a field's seller is found by plot, remembered for the call), in the order split() says. |
-| 510 | 3 | `private static Part empty(int seller)` |  |
+| 319 | 20 | `private int sellerIn(long g0, long g1, long c0, long c1)` | The one nation every owner under a box of 15" cells sells through, or MANY. |
+| 341 | 30 | `private int sellerInTile(int tile, int r0, int r1, int k0, int k1)` | ...within one degree tile: rows r0..r1 by columns k0..k1 of its 240 x 240 cells. |
+| 373 | 5 | `private int sellerInBox(double latMin, double latMax, double lonMin, double lonMax)` | A box of latitude and longitude (longitudes counted on, from the first corner, so a box across the date line is one run), grown a cell each way for the rounding of the blend, read by sellerIn(). |
+| 380 | 32 | **type** `private static final class Span` | What the corners of some squares of plots cover on the sphere: min latitude, max latitude, min longitude, max longitude (counted on), and whether it is good to read a box by. |
+| 386 | 22 | `void add(EarthProj proj, long x0, long y0, long side)` _(in LandSellers.Span)_ | Adds the four corners of the square of `side` plots at (x0, y0), through its blend; unsound where the blend is exact (off the planet in part, or near a pole). |
+| 410 | 1 | `boolean usable()` _(in LandSellers.Span)_ | Whether the span is one a box can stand for: sound, and not so wide in longitude that the unwrapping could be wrong. |
+| 414 | 14 | `private int sellerOfRect(long x0, long y0, long x1, long y1)` | The one seller of a rectangle of plots, from the boxes of the tiles along its edge (the interior of a smooth projection lies inside what its edge does); MANY where it cannot tell. |
+| 430 | 5 | `private int sellerOfTile(long px0, long py0)` | The one seller of the ground of a tile, MANY where its box crosses a border or cannot be told. |
+
+### THE SPLIT OF AN OFFER'S GROUND (lines 436-574)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 445 | 21 | **type** `public record Part(int seller, long[] counts, int[] sites, double[] amounts)` | One seller's part of an offer: the plots no holding owns that it sells, counted by class and by relief as CityLand.unownedCounts() counts them (World.CLASSES of class, then RELIEF_AREAS more), and the sites and amount... |
+| 448 | 1 | `public double[] km2()` _(in LandSellers.Part)_ | The five areas, in square kilometres (LandDrawing.km2Of()). |
+| 451 | 1 | `public double[] relief()` _(in LandSellers.Part)_ | The dry ground by relief and the shallow sea, in square kilometres (CityLand.RELIEF_FLAT to RELIEF_SHALLOW). |
+| 454 | 5 | `long plots()` _(in LandSellers.Part)_ | The plots the part holds: the class counts summed. |
+| 460 | 5 | `boolean empty()` _(in LandSellers.Part)_ |  |
+| 475 | 3 | `public List<Part> split(CityLand land, long x0, long y0, long x1, long y1, double seaKm2)` | The unowned ground of [x0, x1) x [y0, y1) and its fields, split by the nation that sells each plot: the parts by plots, most first (ties to the lower nation), those with no ground and no field left out; a rectangle wi... |
+| 484 | 50 | `List<Part> split(CityLand land, long x0, long y0, long x1, long y1, double seaKm2, long[] counted, int[] fieldSites, double[] f...` | (PLN2) ...given, when the caller has them, the rectangle's unowned counts (CityLand.unownedCounts()) and its fields' sites and amounts (CityLand.fieldsOn()), which a rectangle one nation sells takes as its one part in... |
+| 536 | 4 | `private boolean hasSea(long tx, long ty)` | Whether a whole tile of the world holds any sea (its kept count: SALT and SHALLOW). |
+| 541 | 4 | `private static void add(TreeMap<Integer, long[]> counts, int seller, long[] more)` |  |
+| 547 | 23 | `private List<Part> withFields(CityLand land, long x0, long y0, long x1, long y1, TreeMap<Integer, long[]> counts)` | The parts, each with the fields whose centre or site plot it sells (a field's seller is found by plot, remembered for the call), in the order split() says. |
+| 571 | 3 | `private static Part empty(int seller)` |  |
 

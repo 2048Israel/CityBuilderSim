@@ -52,6 +52,8 @@ import java.util.stream.Stream;
  *   5. THE SELLERS. The host at Windsor, Halifax and the Strait is the world market's host; the plots either side of the Detroit River sell through
  *      Canada and the United States; an area, no one and a number past the file are the host's; and the territorial sea: a walk off the Moroccan coast
  *      reads Morocco within TERRITORIAL_KM of its land and the host beyond, every plot as a brute-force search over the landmass layer says.
+ *      (PLN2) So does every plot of a raster of walks over the whole Strait, Spain, Gibraltar and Morocco: the coast search reads only the blocks
+ *      of cells that hold a nation's land, and gives the answer reading every cell gives.
  *   6. THE SPLIT. An offer across the river keeps parts whose areas add up to its own and whose dollars add up to its price; split() of a rectangle
  *      across it counts, class by class, what CityLand counts whole; a block of Canadian ground away from the river is one part and reads no plot.
  *   7. THE PRICE. Halifax's offers, every offer wholly Canadian at Windsor, and every offer of a generated world are priced by the one-part formula to
@@ -75,9 +77,11 @@ import java.util.stream.Stream;
  *      price, to the bit. Retained splits read no seller plots in the month. Changed ground and cancelled requests are rejected.
  *  14. HOVER LIFECYCLE (WN5d). Slow work spans months, the previous price stays visible, an unwanted quote yields,
  *      RuntimeException and Error release their requests for retry, and low-priority counts stay off the common pool.
+ *  15. WHERE THE GROUND CAN REACH (PLN2). A rectangle past the square is clipped to it; one reaching the square's corner, off the planet, is not
+ *      drafted, quoted or listed, while one at the square's edge on the planet is; and a draft's sellers' parts still add up to its price.
  *
  * Every premise is asserted before what rests on it. Without the world file (-Dcbs.world) nothing here runs; without the Earth's data (-Dcbs.earth)
- * sections 1 to 4 run and 5 to 14 say so and are skipped. Sections 12 to 14 hold frame budgets through Timing.within (TimingCheck owns the mechanism).
+ * sections 1 to 4 run and 5 to 15 say so and are skipped. Sections 12 to 14 hold frame budgets through Timing.within (TimingCheck owns the mechanism).
  *
  * @author Jerus
  */
@@ -215,7 +219,7 @@ public class LandNationsCheck {
             randomMovesIt(file, hist, randA, randB);
             EarthSite.Data earth = EarthSite.gameData();
             if (!earth.here()) {
-                out.println("\nthe game's Earth is not here (" + earth.words() + "): sections 5 to 14 were not run");
+                out.println("\nthe game's Earth is not here (" + earth.words() + "): sections 5 to 15 were not run");
             } else {
                 out.println("\n--- the fixtures: Windsor, Halifax and the Strait on the real Earth, and a generated world ---");
                 City windsor = new City("land-nations-windsor", onEarth(WINDSOR_LAT, WINDSOR_LON));
@@ -240,6 +244,7 @@ public class LandNationsCheck {
                 theHover(file, windsor, strait);
                 thePicks(windsor, strait);
                 hoverLifecycle();
+                theReach(windsor);
             }
         }
         finish(started);
@@ -499,6 +504,21 @@ public class LandNationsCheck {
                 west.kept > 0 && west.given > 0 && !west.givenThenKept && west.lastKeptKm <= LandSellers.TERRITORIAL_KM && west.firstGivenKm > LandSellers.TERRITORIAL_KM,
                 String.format("the last plot kept is %.1f km from Morocco's land, the first given %.1f km (the limit %.1f km)", west.lastKeptKm, west.firstGivenKm, LandSellers.TERRITORIAL_KM));
         check("...and the owner layer gave Morocco every plot of the stretch that was given away (the layer's sea is a tile's nearest owner's, the rule's work is the cut)", west.givenOwnedByMorocco);
+        // (PLN2) The coast search reads only the blocks of cells that hold a nation's land: a raster over the whole Strait, every plot against the brute force.
+        int salt = 0, kept = 0, given = 0, wrong = 0, lines = 0;
+        StringBuilder bad = new StringBuilder();
+        for (int i = 0; i <= 20; i++) {
+            double lat = 35.30 + 0.05 * i;
+            Walk line = walk(file, sellers, w, lat, -6.60, lat, -4.90, 35);
+            salt += line.salt;
+            kept += line.kept;
+            given += line.given;
+            wrong += line.wrong;
+            lines++;
+            if (bad.length() < 300) bad.append(line.bad);
+        }
+        report("(PLN2) a raster of " + lines + " walks over the Strait, Spain, Gibraltar and Morocco: each of its " + salt + " sea plots sells through the nation the brute force says, "
+                + kept + " kept by a nation within the limit and " + given + " given to the host past it", wrong == 0 && kept > 0 && given > 0, bad.toString());
     }
 
     /**
@@ -1573,6 +1593,37 @@ public class LandNationsCheck {
 
     static boolean hasPrice(List<String> words) {
         return words != null && words.stream().anyMatch(s -> s.startsWith("Price ") && !s.equals(LandMap.Quotes.FAILED));
+    }
+
+    /* =====================================================================
+       15. WHERE THE GROUND CAN REACH (PLN2)
+       ===================================================================== */
+
+    static void theReach(City windsor) {
+        out.println("\n--- 15. where the ground can reach: the square clips, its corners off the planet are no ground, its edge on the planet is ---");
+        LandMarket office = windsor.office();
+        long b = office.getBlockPlots(), half = World.SIDE / 2;
+        long[] corner = { 0, 0, b, b };                 // the square's north-west corner, past the antipode's circle
+        long[] edge = { half, 0, half + b, b };          // the square's north edge straight up from the spot, 11,305 km away: on the planet
+        long[] past = { half, -b, half + b, b };         // ...the same reaching a block past the square
+        check("premise: the square's corner block is off the planet, and its edge block straight up from the spot is on it",
+                b > 0 && !EarthProj.wholeOnPlanet(corner[0], corner[1], corner[2], corner[3]) && EarthProj.wholeOnPlanet(edge[0], edge[1], edge[2], edge[3]));
+        check("a draft of the square's corner, off the planet, is left out", office.draft(List.<long[]>of(corner)).isEmpty());
+        check("...and the corner is not quoted", office.quote(corner[0], corner[1], corner[2], corner[3]) == null);
+        List<LandParcel> drafted = office.draft(List.of(edge, past));
+        LandParcel d = drafted.size() == 1 ? drafted.get(0) : null;
+        report("a draft at the square's edge stands, and one reaching past the square is clipped to it (the same rectangle, drafted once)",
+                d != null && d.getX0() == edge[0] && d.getY0() == edge[1] && d.getX1() == edge[2] && d.getY1() == edge[3] && d.getKm2() > 0,
+                drafted.size() + " drafts");
+        double parts = 0;
+        if (d != null) for (LandParcel.Sale s : d.getSellers()) parts += s.usd();
+        report("...its sellers' parts, where it names any, add up to its price to a part in a billion",
+                d != null && (d.getSellers().isEmpty() || near(parts, d.getPriceUsd(), 1e-9)),
+                d == null ? "no draft" : String.format("%d sellers, the parts %.9g against the price %.9g", d.getSellers().size(), parts, d.getPriceUsd()));
+        LandParcel q = office.quote(edge[0], edge[1], edge[2], edge[3]);
+        check("...and the edge is quoted as drafted", d != null && q != null && Double.doubleToLongBits(q.getKm2()) == Double.doubleToLongBits(d.getKm2())
+                && Double.doubleToLongBits(q.getPriceUsd()) == Double.doubleToLongBits(d.getPriceUsd()));
+        office.draft(List.of());
     }
 
     static void hoverLifecycle() throws Exception {
