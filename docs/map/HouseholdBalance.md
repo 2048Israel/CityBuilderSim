@@ -1,4 +1,4 @@
-# HouseholdBalance.java - 8,353 lines · 544 methods · 60 constants · model
+# HouseholdBalance.java - 8,355 lines · 544 methods · 60 constants · model
 
 `ham/citybuildersim/HouseholdBalance.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
@@ -116,8 +116,8 @@
 | 6576 | THE OFFER |
 | 6933 | · saving |
 | 7234 | · THE SLOT COUNT ALONE DOES NOT SAY WHAT THE SLOTS ARE (2026-09-12) |
-| 7619 | HOMES OWNED (HO1) |
-| 8111 | · the owners' bills (HO1) |
+| 7621 | HOMES OWNED (HO1) |
+| 8113 | · the owners' bills (HO1) |
 
 ## Enum constants
 
@@ -195,8 +195,8 @@
 | 7091 | `HouseholdBalance.CELL_SLOTS_BEFORE_CARDS` | `CELL_SLOTS_BEFORE_SECURED_TAX + 2 * Equity.COMPANIES.length` | The tagged units and limited claims, appended after the basis checkpoint. |
 | 7093 | `HouseholdBalance.CELL_SLOTS_BEFORE_EVERYDAY` | `CELL_SLOTS_BEFORE_CARDS + 16` | Four card stocks, ten settled figures and two pending departure positions (HC1). |
 | 7095 | `HouseholdBalance.CELL_SLOTS` | `CELL_SLOTS_BEFORE_EVERYDAY + 1` | The plan's everyday spending, the cushion's measure of spending (ASH4); an older save reads it as nothing until the month plans. |
-| 7660 | `HouseholdBalance.MONEY_DUST` | `1e-9` | Founding-money slack for spending and amounts recovered from a save. |
-| 7668 | `HouseholdBalance.HOME_DUST` | `1e-9` | How far, relative to the figure, a total taken apart into households and put back may differ before addHomes() or a restore calls it more than there is. |
+| 7662 | `HouseholdBalance.MONEY_DUST` | `1e-9` | Founding-money slack for spending and amounts recovered from a save. |
+| 7670 | `HouseholdBalance.HOME_DUST` | `1e-9` | How far, relative to the figure, a total taken apart into households and put back may differ before addHomes() or a restore calls it more than there is. |
 
 ## Fields (state)
 
@@ -328,40 +328,40 @@
 | 5995 | `private double lastCardInterestKept, lastInstalmentKept` | The card interest and the student instalments the month's cells could not fund and still owe (REV-HL2 r2). |
 | 7104 | `private java.util.function.DoubleSupplier carAssetPrice` |  |
 | 7105 | `private java.util.function.DoubleSupplier assetExchangeRate` |  |
-| 7603 | `private int[][] flatshares` |  |
-| 7647 | `private final HomeContracts homeContracts` | The loans' contracts (HO1): what a dollar first lent on each owes and pays, which the positions' loans are counted on. |
-| 7651 | `private final java.util.Map<String, java.util.TreeMap<Household.HomeKey, Household.HomePosition>> homesToEs...` | This month's estates' homes by the source cell's key and the kind, in the order the flows struck them; the live ledger's only. |
-| 7653 | `private final java.util.TreeMap<Household.HomeKey, Household.HomePosition> homesOutbound` | ...and the homes that left the city, by kind. |
-| 7655 | `private final java.util.Map<String, java.util.TreeMap<Household.HomeKey, Household.HomePosition>> homesSpare` | ...and the homes a cell had over one a household once its people had moved, by the cell's key and the kind. |
-| 7657 | `private final java.util.Map<String, java.util.TreeMap<Household.HomeKey, Double>> stageMoved` | ...and the homes the month's stage movers carried into a cell, by its key and the kind, a count (HO2: takeStageMoves()). |
-| 7661 | `private double moneyDust` |  |
-| 7671 | `private final java.util.Map<String, java.util.TreeMap<Household.HomeKey, Double>> estateHomeCash` | ...and what the estates had to pay on the homes they had lost. |
-| 8005 | `public String cell` |  |
-| 8006 | `public int recipe` |  |
-| 8007 | `public String dwelling` |  |
-| 8008 | `public boolean insured, lost` |  |
-| 8009 | `public double homes, basis, behind, owedLoan, owedFee, owedTax, owedCost, latePrincipal, lateRate, lostHomes` |  |
-| 8011 | `public int from` | The dollars first lent on the kind's contracts from `from` on (DataSave's homeContracts are the contracts); none without a loan. |
-| 8012 | `public double[] lent` |  |
-| 8014 | `public double unit, balance, rateWeight, payment` | What each of them is times, and the sums over the loans as they stood (none in a row without a loan, or an edited one's: struck from the loans then). |
-| 8120 | `private java.util.function.Function<Household.HomeKey, HomeMarket.Charge> homeCharges` | The charge per home of a kind that the owners are billed this month (HomeMarket's unit charges struck last month): none for a kind the market has no row for. |
-| 8122 | `private java.util.function.ToDoubleFunction<Boolean> homeRate` | ...and the rate a renewing contract reprices to today, insured or not (Bank.homeMortgageRate at the policy rate): none keeps each contract's own. |
-| 8132 | `final Household.HomeKey key` |  |
-| 8133 | `final Household.HomePosition p` |  |
-| 8134 | `final double interest, principal, tax, fee, cost, cureLate, cureLoan, cureTax, cureFee, cureCost, cure` |  |
-| 8162 | `private final java.util.Map<String, Double> ownerBill` | What a cell's owners were billed this month per household of the cell, by cell: the housing quote leaves it out of the renters' fixed bills. |
-| 8164 | `private final double[] ownerPrincipalPaid` | The month's owner bills paid, totals over the households: the bank's principal and interest by whether the loan is insured, the treasury's tax, the common accounts' fees by recipe, Real Estate's costs. |
-| 8165 | `private double ownerTaxPaid, ownerBilled` |  |
-| 8166 | `private final ByRecipe ownerFeesPaid` |  |
-| 8170 | `private double[] sum` |  |
-| 8171 | `private boolean[] has` |  |
-| 8188 | `private double unpaidInterest, unpaidPrincipal, unpaidTax, unpaidFees, unpaidCosts` | ...and not paid (arrears, never booked by a recipient): the interest, the principal that stays in the balance, the tax, the fees and the costs, totals. |
+| 7605 | `private int[][] flatshares` |  |
+| 7649 | `private final HomeContracts homeContracts` | The loans' contracts (HO1): what a dollar first lent on each owes and pays, which the positions' loans are counted on. |
+| 7653 | `private final java.util.Map<String, java.util.TreeMap<Household.HomeKey, Household.HomePosition>> homesToEs...` | This month's estates' homes by the source cell's key and the kind, in the order the flows struck them; the live ledger's only. |
+| 7655 | `private final java.util.TreeMap<Household.HomeKey, Household.HomePosition> homesOutbound` | ...and the homes that left the city, by kind. |
+| 7657 | `private final java.util.Map<String, java.util.TreeMap<Household.HomeKey, Household.HomePosition>> homesSpare` | ...and the homes a cell had over one a household once its people had moved, by the cell's key and the kind. |
+| 7659 | `private final java.util.Map<String, java.util.TreeMap<Household.HomeKey, Double>> stageMoved` | ...and the homes the month's stage movers carried into a cell, by its key and the kind, a count (HO2: takeStageMoves()). |
+| 7663 | `private double moneyDust` |  |
+| 7673 | `private final java.util.Map<String, java.util.TreeMap<Household.HomeKey, Double>> estateHomeCash` | ...and what the estates had to pay on the homes they had lost. |
+| 8007 | `public String cell` |  |
+| 8008 | `public int recipe` |  |
+| 8009 | `public String dwelling` |  |
+| 8010 | `public boolean insured, lost` |  |
+| 8011 | `public double homes, basis, behind, owedLoan, owedFee, owedTax, owedCost, latePrincipal, lateRate, lostHomes` |  |
+| 8013 | `public int from` | The dollars first lent on the kind's contracts from `from` on (DataSave's homeContracts are the contracts); none without a loan. |
+| 8014 | `public double[] lent` |  |
+| 8016 | `public double unit, balance, rateWeight, payment` | What each of them is times, and the sums over the loans as they stood (none in a row without a loan, or an edited one's: struck from the loans then). |
+| 8122 | `private java.util.function.Function<Household.HomeKey, HomeMarket.Charge> homeCharges` | The charge per home of a kind that the owners are billed this month (HomeMarket's unit charges struck last month): none for a kind the market has no row for. |
+| 8124 | `private java.util.function.ToDoubleFunction<Boolean> homeRate` | ...and the rate a renewing contract reprices to today, insured or not (Bank.homeMortgageRate at the policy rate): none keeps each contract's own. |
+| 8134 | `final Household.HomeKey key` |  |
+| 8135 | `final Household.HomePosition p` |  |
+| 8136 | `final double interest, principal, tax, fee, cost, cureLate, cureLoan, cureTax, cureFee, cureCost, cure` |  |
+| 8164 | `private final java.util.Map<String, Double> ownerBill` | What a cell's owners were billed this month per household of the cell, by cell: the housing quote leaves it out of the renters' fixed bills. |
+| 8166 | `private final double[] ownerPrincipalPaid` | The month's owner bills paid, totals over the households: the bank's principal and interest by whether the loan is insured, the treasury's tax, the common accounts' fees by recipe, Real Estate's costs. |
+| 8167 | `private double ownerTaxPaid, ownerBilled` |  |
+| 8168 | `private final ByRecipe ownerFeesPaid` |  |
+| 8172 | `private double[] sum` |  |
+| 8173 | `private boolean[] has` |  |
+| 8190 | `private double unpaidInterest, unpaidPrincipal, unpaidTax, unpaidFees, unpaidCosts` | ...and not paid (arrears, never booked by a recipient): the interest, the principal that stays in the balance, the tax, the fees and the costs, totals. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 95 | 8259 | **type** `public class HouseholdBalance` | The households' balance sheet: what they have saved, what they owe, and what happens in the month they cannot cover the shop. |
+| 95 | 8261 | **type** `public class HouseholdBalance` | The households' balance sheet: what they have saved, what they owe, and what happens in the month they cannot cover the shop. |
 
 ### the dials (lines 106-160)
 
@@ -998,7 +998,7 @@
 | 6928 | 1 | `public double totalRepaid()` | ...and what came back: the cells' repayments and the estates' (HS1, the dead's debt settled from their savings). |
 | 6931 | 1 | `public double totalNetWorth()` | What every household in the city has, less what it owes. |
 
-### saving (lines 6933-7618)
+### saving (lines 6933-7620)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -1025,91 +1025,91 @@
 | 7445 | 59 | `public void restore(double[] saved, ToDoubleBiFunction<FamilyStructure, PayTier> census)` | Puts a ROW array back, seeding every cell of the row with the row's position: the save from a build that kept the stocks per tier. |
 | 7513 | 8 | `private void seedGroceries(Household c)` | The last sale's baskets for a household from a save before 0.7.43, which carries the money measure its hunger was struck on: its plan times the share the shops handed over, against subsistence - turned into baskets by... |
 | 7523 | 1 | `public void restore(double[] saved)` | The row array alone, with no census: the cells wait for the plan to count them. |
-| 7531 | 60 | `public void redenominate(double scale)` | The households' stocks and this month's working, in the new unit. |
-| 7593 | 10 | `private int[][] flatshares()` | A stage's and a tier's single adults: the cell of those alone and the cell of their flatshares, for every pair of them (places in `cells`). |
-| 7606 | 12 | `private void ownersAlone(HomeTable homes, int alone, int flat, double adults, double[] fresh)` | What the single adults of a pair hold, a position per adult of `adults`, is theirs who live alone, to a home each; the flats hold what is over that. |
+| 7531 | 62 | `public void redenominate(double scale)` | The households' stocks and this month's working, in the new unit. |
+| 7595 | 10 | `private int[][] flatshares()` | A stage's and a tier's single adults: the cell of those alone and the cell of their flatshares, for every pair of them (places in `cells`). |
+| 7608 | 12 | `private void ownersAlone(HomeTable homes, int alone, int flat, double adults, double[] fresh)` | What the single adults of a pair hold, a position per adult of `adults`, is theirs who live alone, to a home each; the flats hold what is over that. |
 
-### HOMES OWNED (HO1) (lines 7619-8110)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 7642 | 3 | **type** `public record HomeFlow(String cell, Household.HomeKey key, Household.HomePosition total, double cash)` | Homes the people left behind, in totals (the position per household times the households that moved): `cell` is the source cell's key, and null for the homes that left the city. |
-| 7643 | 1 | `public HomeFlow(String cell, Household.HomeKey key, Household.HomePosition total)` _(in HouseholdBalance.HomeFlow)_ |  |
-| 7648 | 1 | `public HomeContracts homeContracts()` |  |
-| 7663 | 3 | `void seedMoneyTolerance(double unit)` |  |
-| 7674 | 5 | `private void captureEstateHomes(String cell, Household.HomeKey key, Household.HomePosition p, double households, double cash)` | An estate's homes: `households` of the cell's, and what they leave to pay on one lost. |
-| 7681 | 4 | `void captureOutboundHomes(Household.HomeKey key, Household.HomePosition p, double households)` | Leavers' homes: `households` of a cell's (package: HomeMarketCheck makes a leaver's). |
-| 7687 | 4 | `private void captureSpareHomes(String cell, Household.HomeKey key, Household.HomePosition p, double households)` | A cell's spare homes: what `households` of it would hold, which is what it has over one a household. |
-| 7698 | 14 | `java.util.Map<String, Double> whereTheyAre(String cell)` | Where the people of a cell are, in shares that come to one: the cell, while it has any; else the cells of its row, by their grown-ups, as the census's change places them first; else the city's. |
-| 7718 | 5 | `public java.util.Map<String, java.util.TreeMap<Household.HomeKey, Double>> takeStageMoves()` | HO2: the homes the month's stage movers carried into each cell (MOVING_UP, RETIRING, AGEING_ON: isStageMove()), by the cell's key and the kind, a count; the moves cleared. |
-| 7725 | 1 | `static boolean isStageMove(int kind)` | Whether a flow is a household moving into another stage of its life (HO2): the young turning 35, the established retiring, the seniors turning elders. |
-| 7732 | 10 | `public HomeFlow tradeHomes(String cell, Household.HomeKey key, double homes)` | HO2: `homes` of a cell's homes of one kind put up to trade, as a share of the kind (its loans, its arrears and its cost with them, the cell's average, as every capture is), in totals; the share stays the cell's no more. |
-| 7744 | 7 | `public java.util.List<HomeFlow> takeHomesSpare()` | The homes a cell's households had over one each, in totals with their cell, and the capture cleared: the home market sells them for it. |
-| 7753 | 10 | `public java.util.List<HomeFlow> takeHomesToEstate()` | The homes the month's estates left (a household that died alone), in totals with their source cell, and the capture cleared: the home market sells them. |
-| 7765 | 7 | `public java.util.List<HomeFlow> takeHomesOutbound()` | The homes that left the city (leavers, bankrupt leavers, what no cell claimed, an ownerless cell's), in totals with no cell, and the capture cleared. |
-| 7773 | 5 | `private Household homeCell(String cell)` |  |
-| 7779 | 1 | `private static void checkHomeAmounts(Household.HomePosition p, String what)` |  |
-| 7782 | 7 | `private static void checkHomeAmounts(Household.HomePosition p, String what, double slack)` | ...and less than nothing only by `slack`, what a subtraction of two equal sums leaves in a saved row (HOME_DUST). |
-| 7796 | 1 | `public void addHomes(String cell, Household.HomeKey key, Household.HomePosition total, double cashFromSavings)` | A purchase: `total` homes of one kind (totals, not per household) go to the cell's owners, at the cell's average, and the cash they paid comes out of the cell's savings. |
-| 7802 | 21 | `public void addHomes(String cell, Household.HomeKey key, Household.HomePosition total, double cashFromSavings, double leaving)` | ...and as a stage's traders buy (HO2, REV-HO2's delta): `leaving` of the cell's homes (totals), its traders' old ones, which the market sells once this purchase is booked (HomeMarket.closeBatch()), count as gone from ... |
-| 7833 | 3 | `public java.util.List<HomeFlow> takeDefaults(double rate)` | The homes in arrears that default: `rate` of the homes behind, in every cell. |
-| 7841 | 3 | `public java.util.List<HomeFlow> takeDefaults(double insuredRate, double uninsuredRate)` | ...at one rate for the positions on an insured mortgage (their HomeKey's insured flag) and another for the rest: a bank that passes on the risk of loans with no insurer makes worse ones (LP1, LoanPackage.LAX_PD). |
-| 7853 | 49 | `public java.util.List<HomeFlow> takeDefaults(double insuredRate, double uninsuredRate, double[] tilt)` | ...and, on an uninsured mortgage, a rate of each contract's own: `tilt` is what the uninsured rate is times, for the contract of each place from homeContracts().first(false) (LoanPackage.Book.laxTilt(), at the laxity ... |
-| 7908 | 18 | `java.util.List<HomeFlow> loseHomes(int recipe, double share)` | Homes of a recipe destroyed (HO1; HomeMarket.destroyed()): the share of every cell's positions in it that goes, every total of it in that share, its loans too, and what went, in totals with its source cell. |
-| 7932 | 7 | `void oweOnLost(String cell, Household.HomeKey key, Household.HomePosition total)` | ...and what is still owed on them, a total: a personal debt of the households whose homes they were (REV-HO1's second look, 3). |
-| 7941 | 7 | `double payFromSavings(String cell, double amount, double saved)` | What some of a cell's households pay out of their savings, a total: no more than `households` of them have saved. |
-| 7950 | 6 | `public void receiveCash(String cell, double amount)` | A defaulted seller's surplus: the amount, shared over the cell's households, into their savings. |
-| 7961 | 3 | `public void receiveEstateCash(String cell, double amount)` | An estate's net home proceeds, paid as passOn() pays the cash of an estate: to the heirs of the source cell's tier and stage first, then the tier's, then the city's working households, by grown-ups; with none, to the ... |
-| 7970 | 32 | `public void receiveEstateCash(java.util.Map<String, Double> amounts)` | Several cells' estate cash, each paid as receiveEstateCash(cell, amount) pays it, in the map's order: the census and the one stock a dollar estate moves (the savings; the others have no part in it) are built once for ... |
-| 8004 | 12 | **type** `public static final class HomeRow` | One cell's owned homes in a save, PER HOUSEHOLD of the cell (Gson-friendly: public fields, no constructor). |
-| 8021 | 19 | **type** `static final class Packed extends com.google.gson.TypeAdapter<double[]>` | A row's contracts as one Base64 string of their doubles' bits, in order (HO1): a city of owners holds up to 360 in each of some thousands of rows, and the save wrote each on its own line (24 MB of a 35 MB save at mont... |
-| 8022 | 6 | `public void write(com.google.gson.stream.JsonWriter out, double[] v) throws java.io.IOException` _(in HouseholdBalance.Packed)_ |  |
-| 8028 | 11 | `public double[] read(com.google.gson.stream.JsonReader in) throws java.io.IOException` _(in HouseholdBalance.Packed)_ |  |
-| 8042 | 15 | `public java.util.List<HomeRow> homePositionsForSave()` | Every position in the cells, per household, cell by cell and kind by kind, for the save. |
-| 8063 | 43 | `public void restoreHomePositions(java.util.List<HomeRow> rows, java.util.List<HomeContracts.Contract> contracts)` | Loads the positions a save held, replacing every cell's: the whole list is checked first and nothing changes if any row is refused (an unknown cell, a figure negative or not finite, a loan on a contract the list has n... |
-| 8107 | 3 | `private boolean close(double held, double struck)` |  |
-
-### the owners' bills (HO1) (lines 8111-8353)
+### HOMES OWNED (HO1) (lines 7621-8112)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 8125 | 4 | `public void setHomeTerms(java.util.function.Function<Household.HomeKey, HomeMarket.Charge> charges, java.util.function.ToDouble...` | Sets where the owners' unit charges and the day's mortgage rate come from: Game sets them before each settlement. |
-| 8131 | 18 | **type** `private static final class OwnerLine` | One position's bill for the month, per household of its cell: the loans' payments split into interest and principal, the unit charges on its homes, and the cure of what is owed. |
-| 8135 | 12 | `OwnerLine(Household.HomeKey key, Household.HomePosition p, HomeMarket.Charge ch)` _(in HouseholdBalance.OwnerLine)_ |  |
-| 8147 | 1 | `double total()` _(in HouseholdBalance.OwnerLine)_ |  |
-| 8150 | 10 | `private java.util.List<OwnerLine> ownerLinesOf(Household c)` |  |
-| 8169 | 17 | **type** `private static final class ByRecipe` | A sum of money a recipe, by its id. |
-| 8172 | 5 | `void add(int recipe, double v)` _(in HouseholdBalance.ByRecipe)_ |  |
-| 8177 | 1 | `void clear()` _(in HouseholdBalance.ByRecipe)_ |  |
-| 8178 | 1 | `void scale(double f)` _(in HouseholdBalance.ByRecipe)_ |  |
-| 8179 | 1 | `double total()` _(in HouseholdBalance.ByRecipe)_ |  |
-| 8180 | 5 | `java.util.TreeMap<Integer, Double> map()` _(in HouseholdBalance.ByRecipe)_ |  |
-| 8190 | 9 | `private void clearOwnerMonth()` |  |
-| 8200 | 8 | `private void scaleOwnerMonth(double scale)` |  |
-| 8217 | 33 | `private void payOwnerBills(Household c, java.util.List<OwnerLine> lines, double bill, double shopping)` | Pays a cell's owner bills after its settlement: the unpaid part is the lesser of the bill and the cell's unfunded hole past its `shopping` (REV-HL2 r3: the family goes without at the shops before it misses its mortgag... |
-| 8255 | 11 | `private void homeMonth()` | The loans' month, once the cells' bills are paid: every contract a payment on and one whose term has ended at the day's rate (HomeContracts.advance()), the cells' sums struck from them, and a lost home's debt that is ... |
-| 8268 | 1 | `double settleOwners(Household c, double hole)` | One cell's owner bills alone, with `hole` a household it could not fund, settled as advanceMonth() settles them and the loans' month with them, and what they came to a household: the harness's month, of a city of one ... |
-| 8271 | 9 | `double settleOwners(Household c, double hole, double shopping)` | ...with `shopping` a household's shopping that month, which the hole falls on before the owner bills (REV-HL2 r3). |
-| 8282 | 1 | `public double homeBillsPrincipal(boolean insured)` | The month's owner bills PAID, totals over the households (HO1): the principal the bank was paid, of insured loans or all of them. |
-| 8283 | 1 | `public double homeBillsPrincipal()` |  |
-| 8285 | 1 | `public double homeBillsInterest(boolean insured)` | ...the interest, of insured loans or all of them (the cure of what was owed on a loan is interest). |
-| 8286 | 1 | `public double homeBillsInterest()` |  |
-| 8288 | 1 | `public double homeBillsTax()` | ...the property tax, for the treasury. |
-| 8290 | 1 | `public java.util.Map<Integer, Double> homeBillsFees()` | ...the common fees by recipe, for the common accounts (a copy), and their sum. |
-| 8291 | 1 | `public double homeBillsFeesTotal()` |  |
-| 8293 | 1 | `public double homeBillsCosts()` | ...the private costs, for Real Estate. |
-| 8295 | 1 | `public java.util.Map<Integer, Double> homeBillsCostsByRecipe()` | ...by the building they are for (HomeMarket.serviceOf() tells the manager's own work in them from what it paid on). |
-| 8297 | 1 | `public double homeBillsBilled()` | Everything the month's owners were billed, and what they paid; the difference is the unpaid. |
-| 8298 | 1 | `public double homeBillsPaid()` |  |
-| 8300 | 1 | `public double homeBillsUnpaidInterest()` | The month's owner bills NOT paid, by part: arrears on the positions, no recipient's income (the interest and the cure of the loan, the principal that stays in the balance, tax, fees, costs), and their sum. |
-| 8301 | 1 | `public double homeBillsUnpaidPrincipal()` |  |
-| 8302 | 1 | `public double homeBillsUnpaidTax()` |  |
-| 8303 | 1 | `public double homeBillsUnpaidFees()` |  |
-| 8304 | 1 | `public double homeBillsUnpaidCosts()` |  |
-| 8305 | 1 | `public double homeBillsUnpaid()` |  |
-| 8307 | 1 | `public double ownerBillOf(String cell)` | What a cell's owners were billed this month per household of the cell (0 for a cell with none, or one skipped by the settlement). |
-| 8310 | 1 | **type** `public record OwnerCohort(String cell, HousingInventory.Key home, double homes, double billPerHome)` | One cell's owner households of one class (insured or not): the homes they hold, one household living in each, and what each home costs its owner a month at the positions NOW (the mortgage, the tax, the fee and the cos... |
-| 8317 | 25 | `public java.util.List<OwnerCohort> ownerCohorts()` | The owner cohorts, cell by cell and class by class (HO1): what Parking asks of the households that live in the homes they own, the cars of whom lease the pool's bays past the home's own like a renter's. |
-| 8344 | 1 | `public double owners(String cell)` | The share of one cell's households that own their home, per household of the cell. |
-| 8347 | 5 | `public double ownerHouseholds()` | The households that own their home, in the whole city. |
+| 7644 | 3 | **type** `public record HomeFlow(String cell, Household.HomeKey key, Household.HomePosition total, double cash)` | Homes the people left behind, in totals (the position per household times the households that moved): `cell` is the source cell's key, and null for the homes that left the city. |
+| 7645 | 1 | `public HomeFlow(String cell, Household.HomeKey key, Household.HomePosition total)` _(in HouseholdBalance.HomeFlow)_ |  |
+| 7650 | 1 | `public HomeContracts homeContracts()` |  |
+| 7665 | 3 | `void seedMoneyTolerance(double unit)` |  |
+| 7676 | 5 | `private void captureEstateHomes(String cell, Household.HomeKey key, Household.HomePosition p, double households, double cash)` | An estate's homes: `households` of the cell's, and what they leave to pay on one lost. |
+| 7683 | 4 | `void captureOutboundHomes(Household.HomeKey key, Household.HomePosition p, double households)` | Leavers' homes: `households` of a cell's (package: HomeMarketCheck makes a leaver's). |
+| 7689 | 4 | `private void captureSpareHomes(String cell, Household.HomeKey key, Household.HomePosition p, double households)` | A cell's spare homes: what `households` of it would hold, which is what it has over one a household. |
+| 7700 | 14 | `java.util.Map<String, Double> whereTheyAre(String cell)` | Where the people of a cell are, in shares that come to one: the cell, while it has any; else the cells of its row, by their grown-ups, as the census's change places them first; else the city's. |
+| 7720 | 5 | `public java.util.Map<String, java.util.TreeMap<Household.HomeKey, Double>> takeStageMoves()` | HO2: the homes the month's stage movers carried into each cell (MOVING_UP, RETIRING, AGEING_ON: isStageMove()), by the cell's key and the kind, a count; the moves cleared. |
+| 7727 | 1 | `static boolean isStageMove(int kind)` | Whether a flow is a household moving into another stage of its life (HO2): the young turning 35, the established retiring, the seniors turning elders. |
+| 7734 | 10 | `public HomeFlow tradeHomes(String cell, Household.HomeKey key, double homes)` | HO2: `homes` of a cell's homes of one kind put up to trade, as a share of the kind (its loans, its arrears and its cost with them, the cell's average, as every capture is), in totals; the share stays the cell's no more. |
+| 7746 | 7 | `public java.util.List<HomeFlow> takeHomesSpare()` | The homes a cell's households had over one each, in totals with their cell, and the capture cleared: the home market sells them for it. |
+| 7755 | 10 | `public java.util.List<HomeFlow> takeHomesToEstate()` | The homes the month's estates left (a household that died alone), in totals with their source cell, and the capture cleared: the home market sells them. |
+| 7767 | 7 | `public java.util.List<HomeFlow> takeHomesOutbound()` | The homes that left the city (leavers, bankrupt leavers, what no cell claimed, an ownerless cell's), in totals with no cell, and the capture cleared. |
+| 7775 | 5 | `private Household homeCell(String cell)` |  |
+| 7781 | 1 | `private static void checkHomeAmounts(Household.HomePosition p, String what)` |  |
+| 7784 | 7 | `private static void checkHomeAmounts(Household.HomePosition p, String what, double slack)` | ...and less than nothing only by `slack`, what a subtraction of two equal sums leaves in a saved row (HOME_DUST). |
+| 7798 | 1 | `public void addHomes(String cell, Household.HomeKey key, Household.HomePosition total, double cashFromSavings)` | A purchase: `total` homes of one kind (totals, not per household) go to the cell's owners, at the cell's average, and the cash they paid comes out of the cell's savings. |
+| 7804 | 21 | `public void addHomes(String cell, Household.HomeKey key, Household.HomePosition total, double cashFromSavings, double leaving)` | ...and as a stage's traders buy (HO2, REV-HO2's delta): `leaving` of the cell's homes (totals), its traders' old ones, which the market sells once this purchase is booked (HomeMarket.closeBatch()), count as gone from ... |
+| 7835 | 3 | `public java.util.List<HomeFlow> takeDefaults(double rate)` | The homes in arrears that default: `rate` of the homes behind, in every cell. |
+| 7843 | 3 | `public java.util.List<HomeFlow> takeDefaults(double insuredRate, double uninsuredRate)` | ...at one rate for the positions on an insured mortgage (their HomeKey's insured flag) and another for the rest: a bank that passes on the risk of loans with no insurer makes worse ones (LP1, LoanPackage.LAX_PD). |
+| 7855 | 49 | `public java.util.List<HomeFlow> takeDefaults(double insuredRate, double uninsuredRate, double[] tilt)` | ...and, on an uninsured mortgage, a rate of each contract's own: `tilt` is what the uninsured rate is times, for the contract of each place from homeContracts().first(false) (LoanPackage.Book.laxTilt(), at the laxity ... |
+| 7910 | 18 | `java.util.List<HomeFlow> loseHomes(int recipe, double share)` | Homes of a recipe destroyed (HO1; HomeMarket.destroyed()): the share of every cell's positions in it that goes, every total of it in that share, its loans too, and what went, in totals with its source cell. |
+| 7934 | 7 | `void oweOnLost(String cell, Household.HomeKey key, Household.HomePosition total)` | ...and what is still owed on them, a total: a personal debt of the households whose homes they were (REV-HO1's second look, 3). |
+| 7943 | 7 | `double payFromSavings(String cell, double amount, double saved)` | What some of a cell's households pay out of their savings, a total: no more than `households` of them have saved. |
+| 7952 | 6 | `public void receiveCash(String cell, double amount)` | A defaulted seller's surplus: the amount, shared over the cell's households, into their savings. |
+| 7963 | 3 | `public void receiveEstateCash(String cell, double amount)` | An estate's net home proceeds, paid as passOn() pays the cash of an estate: to the heirs of the source cell's tier and stage first, then the tier's, then the city's working households, by grown-ups; with none, to the ... |
+| 7972 | 32 | `public void receiveEstateCash(java.util.Map<String, Double> amounts)` | Several cells' estate cash, each paid as receiveEstateCash(cell, amount) pays it, in the map's order: the census and the one stock a dollar estate moves (the savings; the others have no part in it) are built once for ... |
+| 8006 | 12 | **type** `public static final class HomeRow` | One cell's owned homes in a save, PER HOUSEHOLD of the cell (Gson-friendly: public fields, no constructor). |
+| 8023 | 19 | **type** `static final class Packed extends com.google.gson.TypeAdapter<double[]>` | A row's contracts as one Base64 string of their doubles' bits, in order (HO1): a city of owners holds up to 360 in each of some thousands of rows, and the save wrote each on its own line (24 MB of a 35 MB save at mont... |
+| 8024 | 6 | `public void write(com.google.gson.stream.JsonWriter out, double[] v) throws java.io.IOException` _(in HouseholdBalance.Packed)_ |  |
+| 8030 | 11 | `public double[] read(com.google.gson.stream.JsonReader in) throws java.io.IOException` _(in HouseholdBalance.Packed)_ |  |
+| 8044 | 15 | `public java.util.List<HomeRow> homePositionsForSave()` | Every position in the cells, per household, cell by cell and kind by kind, for the save. |
+| 8065 | 43 | `public void restoreHomePositions(java.util.List<HomeRow> rows, java.util.List<HomeContracts.Contract> contracts)` | Loads the positions a save held, replacing every cell's: the whole list is checked first and nothing changes if any row is refused (an unknown cell, a figure negative or not finite, a loan on a contract the list has n... |
+| 8109 | 3 | `private boolean close(double held, double struck)` |  |
+
+### the owners' bills (HO1) (lines 8113-8355)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 8127 | 4 | `public void setHomeTerms(java.util.function.Function<Household.HomeKey, HomeMarket.Charge> charges, java.util.function.ToDouble...` | Sets where the owners' unit charges and the day's mortgage rate come from: Game sets them before each settlement. |
+| 8133 | 18 | **type** `private static final class OwnerLine` | One position's bill for the month, per household of its cell: the loans' payments split into interest and principal, the unit charges on its homes, and the cure of what is owed. |
+| 8137 | 12 | `OwnerLine(Household.HomeKey key, Household.HomePosition p, HomeMarket.Charge ch)` _(in HouseholdBalance.OwnerLine)_ |  |
+| 8149 | 1 | `double total()` _(in HouseholdBalance.OwnerLine)_ |  |
+| 8152 | 10 | `private java.util.List<OwnerLine> ownerLinesOf(Household c)` |  |
+| 8171 | 17 | **type** `private static final class ByRecipe` | A sum of money a recipe, by its id. |
+| 8174 | 5 | `void add(int recipe, double v)` _(in HouseholdBalance.ByRecipe)_ |  |
+| 8179 | 1 | `void clear()` _(in HouseholdBalance.ByRecipe)_ |  |
+| 8180 | 1 | `void scale(double f)` _(in HouseholdBalance.ByRecipe)_ |  |
+| 8181 | 1 | `double total()` _(in HouseholdBalance.ByRecipe)_ |  |
+| 8182 | 5 | `java.util.TreeMap<Integer, Double> map()` _(in HouseholdBalance.ByRecipe)_ |  |
+| 8192 | 9 | `private void clearOwnerMonth()` |  |
+| 8202 | 8 | `private void scaleOwnerMonth(double scale)` |  |
+| 8219 | 33 | `private void payOwnerBills(Household c, java.util.List<OwnerLine> lines, double bill, double shopping)` | Pays a cell's owner bills after its settlement: the unpaid part is the lesser of the bill and the cell's unfunded hole past its `shopping` (REV-HL2 r3: the family goes without at the shops before it misses its mortgag... |
+| 8257 | 11 | `private void homeMonth()` | The loans' month, once the cells' bills are paid: every contract a payment on and one whose term has ended at the day's rate (HomeContracts.advance()), the cells' sums struck from them, and a lost home's debt that is ... |
+| 8270 | 1 | `double settleOwners(Household c, double hole)` | One cell's owner bills alone, with `hole` a household it could not fund, settled as advanceMonth() settles them and the loans' month with them, and what they came to a household: the harness's month, of a city of one ... |
+| 8273 | 9 | `double settleOwners(Household c, double hole, double shopping)` | ...with `shopping` a household's shopping that month, which the hole falls on before the owner bills (REV-HL2 r3). |
+| 8284 | 1 | `public double homeBillsPrincipal(boolean insured)` | The month's owner bills PAID, totals over the households (HO1): the principal the bank was paid, of insured loans or all of them. |
+| 8285 | 1 | `public double homeBillsPrincipal()` |  |
+| 8287 | 1 | `public double homeBillsInterest(boolean insured)` | ...the interest, of insured loans or all of them (the cure of what was owed on a loan is interest). |
+| 8288 | 1 | `public double homeBillsInterest()` |  |
+| 8290 | 1 | `public double homeBillsTax()` | ...the property tax, for the treasury. |
+| 8292 | 1 | `public java.util.Map<Integer, Double> homeBillsFees()` | ...the common fees by recipe, for the common accounts (a copy), and their sum. |
+| 8293 | 1 | `public double homeBillsFeesTotal()` |  |
+| 8295 | 1 | `public double homeBillsCosts()` | ...the private costs, for Real Estate. |
+| 8297 | 1 | `public java.util.Map<Integer, Double> homeBillsCostsByRecipe()` | ...by the building they are for (HomeMarket.serviceOf() tells the manager's own work in them from what it paid on). |
+| 8299 | 1 | `public double homeBillsBilled()` | Everything the month's owners were billed, and what they paid; the difference is the unpaid. |
+| 8300 | 1 | `public double homeBillsPaid()` |  |
+| 8302 | 1 | `public double homeBillsUnpaidInterest()` | The month's owner bills NOT paid, by part: arrears on the positions, no recipient's income (the interest and the cure of the loan, the principal that stays in the balance, tax, fees, costs), and their sum. |
+| 8303 | 1 | `public double homeBillsUnpaidPrincipal()` |  |
+| 8304 | 1 | `public double homeBillsUnpaidTax()` |  |
+| 8305 | 1 | `public double homeBillsUnpaidFees()` |  |
+| 8306 | 1 | `public double homeBillsUnpaidCosts()` |  |
+| 8307 | 1 | `public double homeBillsUnpaid()` |  |
+| 8309 | 1 | `public double ownerBillOf(String cell)` | What a cell's owners were billed this month per household of the cell (0 for a cell with none, or one skipped by the settlement). |
+| 8312 | 1 | **type** `public record OwnerCohort(String cell, HousingInventory.Key home, double homes, double billPerHome)` | One cell's owner households of one class (insured or not): the homes they hold, one household living in each, and what each home costs its owner a month at the positions NOW (the mortgage, the tax, the fee and the cos... |
+| 8319 | 25 | `public java.util.List<OwnerCohort> ownerCohorts()` | The owner cohorts, cell by cell and class by class (HO1): what Parking asks of the households that live in the homes they own, the cars of whom lease the pool's bays past the home's own like a renter's. |
+| 8346 | 1 | `public double owners(String cell)` | The share of one cell's households that own their home, per household of the cell. |
+| 8349 | 5 | `public double ownerHouseholds()` | The households that own their home, in the whole city. |
 
