@@ -30,7 +30,7 @@ showed as abroad at 210). The cause is as the brief says; built to it.
   Pure: `openFrom(rule, e)`, `ownArrival(rule, e)` (no wait for a code dated
   at the founding or before, `FOUNDING_MONTH`), `finishesBefore(...)`,
   `arrivalsOf(rule, catalogue)`, parents first to a fixed point;
-  `parentsFirst` and `arrivingIn`, the month's announcements. The city's:
+  `arrivingIn`, the month's announcements. The city's:
   `inventionMonth`, `openFrom`, `arrivalMonth`, `adoptionMonth`,
   `waitMonths`, `arrivalFrom`, `beforeArrival`. `knownFrom`, `isOpen`, the
   month's arrivals and the chase read them.
@@ -63,8 +63,9 @@ showed as abroad at 210). The cause is as the brief says; built to it.
   needs (RW1: "release parents first"; "an invalid future row must not confer
   knowledge out of order"). Worked to a fixed point, so codes on a loop of
   needs arrive together at the latest date among them, and a raise reaches a
-  whole chain (REV-RW2 6). A month announces its arrivals parents first,
-  codes linked to nothing in the file's order (`arrivingIn`, REV-RW2 5). On
+  whole chain (REV-RW2 6). A month announces its arrivals parents first
+  among its own codes, those not linked within the month in the file's
+  order whatever their links to other months' (`arrivingIn`, REV-RW2 5). On
   the packaged catalogue every link already has the parent no later than
   the child, so neither binds under either rule: all 104 arrival months
   announce in the file's order and no code moves off its own date (a
@@ -113,7 +114,7 @@ Each new section sets RW1's rule beside today's (`HISTORY`) as the control,
 and takes its months from the dials and the catalogue (PE14: world 210, RW1
 opening 90, today's 126, RW1 arrival 450; PE17 needs it).
 
-- **ResearchCheck 14** (17 assertions, 4 from the review): today's rule gives history's months
+- **ResearchCheck 14** (19 assertions, 6 from the review): today's rule gives history's months
   for all 113 entries; RW1's moves them (a parsed January 1900 row never
   waits); parents first on the packaged file (37 links, 31 entries, none
   binds) and on a parsed misdated row; a parsed loop of needs reported once;
@@ -212,7 +213,8 @@ halves: the base (`ec6a128c6`, 12-18 22:39-23:54) and the branch
 byte for byte (sha256): month, house, pop, bank, bonds, build and labour
 2,405 lines each, borrow 30. After the review's mends the branch half
 again (`8768b9b8e`, 10:18-10:52, exit 0): the same eight files byte for
-byte. The trace did not move, so no ensemble is owed.
+byte; and after round 2's mend (`b4f8f1cc3`, 11:28-12:05, exit 0), the
+same eight again. The trace did not move, so no ensemble is owed.
 
 ## The stranger's review, round 1
 
@@ -250,6 +252,34 @@ Not mutable alone: `month()` calling `arrivingIn` (on the packaged file no
 two linked codes share a month), and the screens' one call each to
 `aheadWords` and the line's end (no harness reads `ResearchScreen` or
 `SectorScreen`'s words; under today's rule they are unchanged).
+
+## The stranger's review, round 2
+
+SHIP on `6ce6d25bd`: 1-4, 6 and 7 mended; 5 partial (P2, no packaged tie
+affected). The ordering ran over the whole catalogue before the month's
+filter, so a need of a later month's code reordered an unrelated tie: file
+order B (1961, needs A), X (1960), A (1960) announced 1960 as A, X. Mended
+in `b4f8f1cc3`, one site: `arrivingIn` orders the month's own codes alone
+(a path of needs between two codes of one month never leaves it, an
+arrival never being before a need's), walking through a found code without
+announcing it; `parentsFirst` went. Red first on the unmended tree (the
+reviewer's case, "the 1960 tie is announced X, A": `[A, X]` under both
+rules), then by mutation: R5e (needs not pulled) on "four codes ... A, B,
+X, Y" and the found-code check, R5f (found codes dropped before the walk)
+on "D needs F needs G ... F found: G, then D". The five research
+harnesses green after it (ResearchCheck 283, ResearchPreviewCheck 106,
+ResearchViewCheck 240, DiscoveryCheck 292, PrizeCheck 307); on the
+packaged catalogue all 104 arrival months still announce in the file's
+order under both rules (the driver).
+
+Main merged after the SHIP (`66238a3c1`, merge `8b84ad79c`): one conflict,
+SectorScreen's origin line, which main reworded ("Local discovery May 1973
+· 1.5 years ahead of global adoption", "Imported · ...", "Since
+founding"). Main's words kept, their years from `yearsGained()` (the
+arrival less the find), not `yearsAhead()`: the same today, and under RW1
+"ahead of global adoption" is the arrival, never below nothing (finding 7).
+KeptCheck's line for that row reads `yearsGained()` the same way. Stale on
+the merged tree: 0 firm.
 
 ## Slices
 
