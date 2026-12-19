@@ -179,6 +179,26 @@ trees to the digit (three tracer agents, 12-18/19). None is a fault of the batch
   "Nominal ... year on year" (the NOMINAL, A YEAR cell has it) or "this month · per person" (the head is the
   year, PER PERSON a cell of its own); `YEAR_INFO` in its style; `BooksPanelCheck` reads "Annual".
 
+## REV-GDV2 round 1 (12-19), each mended red first
+
+| # | the finding | the mend | red first |
+|---|---|---|---|
+| 1 | a main format-69 save loads one month's GDP into the market and the old FX mean | `readTheSave` gives both the month over the saved rolling year before the market is quoted (`ForeignAccounts.restoreGdp`, `DebtManager.setGDP` after `restoreMarket`); no format bump | GdpOverYearCheck 5: the old 69's market GDP 0.0152 against the year's 0.0127, the curve, the FX trailing GDP, the new save's arrays (4) |
+| 2 | the real year deflated whole at the last index | `Game.realAnnualisedGdp()`: each month over its own index (`monthlyWindow("priceIndex")`), then to a year; PartnersCheck recomputes it so | GdpOverYearCheck 6 on a ramped index: 4,342,655 against 5,383,444 |
+| 3 | Rankings' GDP per person over the final people | `CityMeasures`: nominal, real and household spending per person over `mean("population")` of the same window, short years too; the population row stays the latest | RankingsCheck 10: 4 FAILED |
+| 4 | auction financing against the unscaled sum, the pane computing its own | `CentralBank.turnFinancing()` and `financedShare(year)`; `Game.financedShareOfGdp()` read by the expectations and `HoldingsRulesPane` | GdpOverYearCheck 10: 2% lent of a 4-month city's year added the premium |
+| 5 | the skip report on unscaled partial years | both snapshots the annualised year | GdpOverYearCheck 8: 11.27 against 27.12 |
+| 6 | Village1900Check's cash roads unchecked | both paths to the cent, nothing borrowed on cash, the queue and budget for every paid road; section 1b keeps the village before its first cash road with ground (m6) and replays it with a tenth of its cash: a bond, 152.25k face | free road work (one site in `processBuildOrder`, apart): 8 FAILED, the five cash roads and the bond's cash |
+| 7 | MoneyPagesCheck skipped the Money part's first table | the skip-ahead gone; the Money part's first month is verified growth as the income's is (`growth()`: rows, figures, footing to M0, every other node kept); `firstMoney()` causes both parts at once apart from the path | the allowance taken out (apart): the played page 236 of 342 kept, 106 made, 0 allowed, and the fixture (4 FAILED) |
+| 8 | the year's people anchored to the graph's last month | anchored at the city's month, the months the graph lacks left out, none: today's | GdpOverYearCheck 7: 44.17 against 54.67, 12.67 against 102 |
+| 9 | the alert row shrinking both ways below 30 px | across only | AlertsCheck at 1280x720: "down 0.833" |
+| 10 | the Reports block's month/12, unscaled year, today's people | the month's GDP, the annualised year, the screens' per person | GdpOverYearCheck 9: 3 lines |
+| 11 | the final 80 | run on the tree that ships, after the merge | - |
+
+- The played Statement page now crosses m56-57 as it is: 106 money nodes made, every one inside the Money part
+  and verified, 236 of 236 others kept. `firstMoney()`: 113 money and 127 income nodes, 227 of 233 kept.
+- Household spending per person follows GDP per person to the mean people: the same denominator rule.
+
 ## The nightly's packing line (the orchestrator, 12-19 08:27)
 
 LongPlaytest's month-4,000 watch (MVF1): "the map packs more than the difference between the house lot and its

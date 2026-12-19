@@ -20,9 +20,10 @@ swings 22% a month instead of 38%, a grown city's 12% instead of 19%.
   is 15.18 x 1.222 = 18.55 yardsticks, above the 17.47 measured: a person costs less a month, not more. The month
   runs nothing new but a twelve-entry sum (NationalAccounts.getAnnualisedGdp()) read by six readers, and the
   standing mix's price a point.
-- The suite: GdpOverYearCheck is new, 13 s on the laptop (one city of 14 months, two of 4). Re-caused fixtures
-  add a few months: LongPlaytest's bond town up to 24 (4 on the branch), MoneyPagesCheck's Statement page up to
-  24, AutoBuildCheck one save and load, AuctionCheck one callable sale. Nothing was cut to pay for them: the
+- The suite: GdpOverYearCheck is new, 37 s on the laptop under load (one city of 14 months, one of 4, two
+  save round trips). Re-caused fixtures add a little: LongPlaytest's bond town up to 24 months (4 on the
+  branch), Village1900Check six saves and one month replayed, MoneyPagesCheck one bare central bank,
+  AutoBuildCheck one save and load, AuctionCheck one callable sale. Nothing was cut to pay for them: the
   readers of GDP had no harness.
 
 ## pending
