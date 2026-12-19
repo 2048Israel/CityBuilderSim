@@ -54,7 +54,8 @@ landmass books and rows, the unlinked sums, every listed offer (its bounds,
 areas, price and each seller's share as bits) and every district's room. The
 two outputs, 1,245 lines each, are byte for byte the same, Copenhagen's and
 Charlottetown's off-home islands (and Afro-Eurasia across the Sound) and
-their shores included.
+their shores included. Rerun on the branch's last classes (items 1 to 12,
+2026-12-19 01:17): the same 1,245 lines, no line different.
 
 ## What changed, and the calls made (★)
 
@@ -185,3 +186,13 @@ Britain, seeded from 110 million plots (item 10). The recording of the step
 (draft, buy, month): tile drawing about 35%, the territorial sea's search
 23% (item 9), the offers' landmass split and its windows 22% (items 11, 12),
 the survey the rest.
+
+## For the manual
+
+Not this batch's to write; what a page on land would say, in plain words:
+
+- Buying land no longer slows the months after it. A large purchase, up to a
+  region the size of a large country, is drafted, bought and played through at
+  about the speed of a small one; the price is the same as before, to the cent.
+- A draft whose square would reach past the edge of the world's map, where
+  the map's square leaves the planet, is not offered.
