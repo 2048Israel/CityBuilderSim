@@ -1,4 +1,4 @@
-# BondPremiumCheck.java - 1,382 lines · 53 methods · 16 constants · harnesses
+# BondPremiumCheck.java - 1,386 lines · 53 methods · 16 constants · harnesses
 
 `ham/citybuildersim/BondPremiumCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
@@ -39,7 +39,7 @@
 >  9. Through a save: the signed discount crosses the save to the bit, and the reloaded city's month is the live one's.
 > 10. The held pair: the bank's unearned discount as it carries it against the book's sum of its own on every line, after each of the
 >     writers BPM1 adds or changes, with nothing re-struck between them (BD1's re-strike would hide a writer that forgot the bank).
-> 11. The played finding: the ensemble's ZERO_HOT seed 4 (CBK3's solvency replay: m176's re-strike of -1,730.02), played past it on
+> 11. The played finding: the ensemble's ZERO_HOT seed 1 (seed 4 was CBK3's solvency replay, m176's re-strike of -1,730.02), played past m176 on
 >     the ensemble's own founding, every month's audit, equity bridge and re-strike held; its m176 and m200 printed as the ensemble's
 >     columns, so the replay is matched to the runner's CSV and the box's.
 > 12. The Bank tab's balance sheet (REV-BPM1's P2): a net premium where the sheet has it, on the discount line against what the bank
@@ -68,7 +68,7 @@
 | 1059 | 9. THROUGH A SAVE |
 | 1102 | 10. THE HELD PAIR |
 | 1138 | 12. THE BANK TAB'S BALANCE SHEET |
-| 1234 | 11. THE PLAYED FINDING: THE ENSEMBLE'S ZERO_HOT SEED 4 |
+| 1234 | 11. THE PLAYED FINDING: THE ENSEMBLE'S ZERO_HOT SEED 1 |
 
 ## Constants
 
@@ -86,10 +86,10 @@
 | 743 | `BondPremiumCheck.MIXED_YEARS` | `10` | The ten-year section 6's mixed book sells with the rates up, beside the twenty-year carried over its face. |
 | 746 | `BondPremiumCheck.MIXED_DISCOUNT_OVER` | `2` | How many times the premium on the twenty-year the bank's discount on the ten-year is made: over it, so the book's net is over nothing. |
 | 1143 | `BondPremiumCheck.SHEET_YEAR` | `13` | How many months section 12 plays past the premium's settle, so the sheet a year ago carries the premium too. |
-| 1239 | `BondPremiumCheck.REPLAY_SEED` | `4, REPLAY_CROSSING = 176` | The finding's seed, and the month CBK3's replay crossed (docs/queue/BPM1.md: m176, a re-strike of -1,730.02 on equity of 1,684.62). |
-| 1241 | `BondPremiumCheck.REPLAY_END` | `REPLAY_CROSSING + 24` | Played to here: past the crossing by two years. |
-| 1243 | `BondPremiumCheck.TARGET` | `.02` | The ensemble's ZERO_HOT (the runner in tools/ensemble/): the autopilot at TARGET, held at 0% from HOT_START for HOT_ZERO_MONTHS. |
-| 1244 | `BondPremiumCheck.HOT_START` | `42, HOT_ZERO_MONTHS = 240` |  |
+| 1243 | `BondPremiumCheck.REPLAY_SEED` | `1, REPLAY_CROSSING = 176` | The seed played, and the month CBK3's replay crossed (docs/queue/BPM1.md: seed 4, m176, a re-strike of -1,730.02 on equity of 1,684.62). |
+| 1245 | `BondPremiumCheck.REPLAY_END` | `REPLAY_CROSSING + 24` | Played to here: past the crossing by two years. |
+| 1247 | `BondPremiumCheck.TARGET` | `.02` | The ensemble's ZERO_HOT (the runner in tools/ensemble/): the autopilot at TARGET, held at 0% from HOT_START for HOT_ZERO_MONTHS. |
+| 1248 | `BondPremiumCheck.HOT_START` | `42, HOT_ZERO_MONTHS = 240` |  |
 
 ## Fields (state)
 
@@ -100,15 +100,15 @@
 | 62 | `static PrintStream quiet` |  |
 | 119 | `static int monthsPlayed, auditBroken, bridgeBroken, restruckMonths` | The months this harness played, and how many of them broke the audit, the bank's equity bridge or re-struck anything (section 8). |
 | 163 | `static double restruckRounding` | The largest re-strike any month booked, rounding included: reported, so the rounding the count leaves out is seen. |
-| 1246 | `static boolean stuck` |  |
-| 1247 | `static int premiumMonths` |  |
-| 1248 | `static double mostCarried` |  |
+| 1250 | `static boolean stuck` |  |
+| 1251 | `static int premiumMonths` |  |
+| 1252 | `static double mostCarried` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 58 | 1325 | **type** `public class BondPremiumCheck` | The bank's purchased bond premiums carried (BPM1): what the bank pays over face for the city's paper is its cost, carried and amortised over the paper's life by the interest method, and not a loss to its equity the mo... |
+| 58 | 1329 | **type** `public class BondPremiumCheck` | The bank's purchased bond premiums carried (BPM1): what the bank pays over face for the city's paper is its cost, carried and amortised over the paper's life by the interest method, and not a loss to its equity the mo... |
 | 64 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 69 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 75 | 4 | `static boolean fixture(String label, boolean ok)` | A fixture's assertion that says whether it held, so a section stops where what follows would read nonsense (counted). |
@@ -217,12 +217,12 @@
 | 1179 | 4 | `static Pieces.Tick named(List<Pieces.Tick> ticks, String start)` _(in BondPremiumCheck.SheetBars)_ | The first tick whose name starts so (null: the year ago's, which has none), or null. |
 | 1190 | 43 | `static void theSheetOnTheTab() throws Exception` | REV-BPM1's P2 (its second look, 2026-11-29): the premium drawn on the owns bar alone left both bars the premium past the totals their words and the key say. |
 
-### 11. THE PLAYED FINDING: THE ENSEMBLE'S ZERO_HOT SEED 4 (lines 1234-1382)
+### 11. THE PLAYED FINDING: THE ENSEMBLE'S ZERO_HOT SEED 1 (lines 1234-1386)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1250 | 30 | `static void thePlayedFinding() throws Exception` |  |
-| 1282 | 10 | `static void zeroHot(Game g)` | Ensemble.applyPolicy()'s ZERO_HOT: the Policy screen's own setters, for the month about to run. |
-| 1293 | 19 | `static void run(Game g, int months)` |  |
-| 1314 | 68 | `static void foundAndPlay(Game g)` | Ensemble.foundAndPlay(), line for line, with run() above in place of the driver's: keep it in step with the driver when that changes. |
+| 1254 | 30 | `static void thePlayedFinding() throws Exception` |  |
+| 1286 | 10 | `static void zeroHot(Game g)` | Ensemble.applyPolicy()'s ZERO_HOT: the Policy screen's own setters, for the month about to run. |
+| 1297 | 19 | `static void run(Game g, int months)` |  |
+| 1318 | 68 | `static void foundAndPlay(Game g)` | Ensemble.foundAndPlay(), line for line, with run() above in place of the driver's: keep it in step with the driver when that changes. |
 

@@ -1559,7 +1559,18 @@ public final class IndustryPicture {
     public record Row(String label, String figure, boolean hot) { }
 
     /** One cell under the picture: a field, the forest, a product, the old metal, the power. */
-    public record Cell(String name, String colour, List<Segment> bar, List<Row> rows) { }
+    public record Cell(String name, String colour, List<Segment> bar, List<Row> rows) {
+        /**
+         * The cell's lasting name: its name without the month's figure after its last ", " or " ×" ("Sold, $6.52M" is "Sold",
+         * "Builder's Yard ×12" "Builder's Yard"), a name whose tail has no digit whole. WHY (GDV2): the strip kept a cell by its
+         * name, so Sold and Added here, named with the month's money, were a new cell every month and made again whole
+         * (KeptCheck 49: Construction's month page handed back 89.9% of its nodes on the batch's city, 90.1% on main's).
+         */
+        public String key() {
+            int cut = Math.max(name.lastIndexOf(", "), name.lastIndexOf(" ×"));
+            return cut > 0 && name.substring(cut).chars().anyMatch(Character::isDigit) ? name.substring(0, cut) : name;
+        }
+    }
 
     /** The strip's line: what its bars show. */
     public static final String STRIP_WORDS = "a field's bar what is left of it · a product's: used here, shipped (pale), into the warehouse (hatched)";

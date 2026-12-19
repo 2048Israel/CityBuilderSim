@@ -1261,6 +1261,8 @@ public final class CentralBank {
     public double getParAtAuctionLifetime()         { return parAtAuctionLifetime; }
     /** What it has lent the treasury at auction lately: see financedLately. */
     public double getFinancedLately()               { return financedLately; }
+    /** A check's own lending lately (GdpOverYearCheck, section 9): the month turns it as it turns what it lent. */
+    void setFinancedLatelyForTest(double lately)    { financedLately = lately; }
 
     /** How many months financedLately is read over: its payments fall a twelfth a month, about a year's. */
     public static final int FINANCING_MONTHS = 12;
@@ -1268,15 +1270,19 @@ public final class CentralBank {
     /**
      * The month's turn of what it lent the treasury at auction lately (CBK2): the
      * whole falls a FINANCING_MONTHS-th and this month's auction share joins it;
-     * read against a year's GDP, the share Expectations.financed() is told. Once
-     * a month, after the window (Game, beside the anchor). Nothing lent, and
-     * nothing ever lent, leaves it at exactly zero.
+     * read against a year's GDP (financedShare()), the share Expectations.financed()
+     * is told. Once a month, after the window (Game, beside the anchor). Nothing
+     * lent, and nothing ever lent, leaves it at exactly zero.
      */
-    public double turnFinancing(double yearGdp) {
+    public void turnFinancing() {
         if (financedLately != 0 || boughtAtAuction != 0)
             financedLately = financedLately * (1 - 1.0 / FINANCING_MONTHS) + boughtAtAuction;
         // Decayed to the arithmetic's dust, a cent's millionth: forgotten, so a city that stopped long ago reads none.
         if (financedLately < MoneyAudit.CENT * 1e-6 * moneyScale) financedLately = 0;
+    }
+
+    /** What it has lent the treasury at auction lately over a year's GDP: 0 with nothing lent, unbounded with no GDP. Game.financedShareOfGdp() hands it the year the strip shows. */
+    public double financedShare(double yearGdp) {
         if (!(financedLately > 0)) return 0;
         return yearGdp > 0 ? financedLately / yearGdp : Double.POSITIVE_INFINITY;
     }

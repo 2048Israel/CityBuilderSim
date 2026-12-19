@@ -1,4 +1,4 @@
-# MoneyPagesCheck.java - 3,335 lines · 118 methods · 19 constants · harnesses
+# MoneyPagesCheck.java - 3,447 lines · 126 methods · 21 constants · harnesses
 
 `ham/citybuildersim/MoneyPagesCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      page's column, Inflation & trust no page and its door landing on the card; the dials' verdict, the market's path, the regime as the model's (staged, then applied, as Policy's),
 > ... (23 more lines in the source)
 
-**Uses:** [MoneyBench](MoneyBench.md) (551), [CentralBankStatements](CentralBankStatements.md) (79), [SectorStatements](SectorStatements.md) (79), [Bank](Bank.md) (74), [ForeignAccounts](ForeignAccounts.md) (70), [LoanPackage](LoanPackage.md) (56), [Danger](Danger.md) (37), [CentralBank](CentralBank.md) (35), [DebtManager](DebtManager.md) (35), [KeptBench](KeptBench.md) (23), [FinancesBench](FinancesBench.md) (20), [Sankey](Sankey.md) (20), [Money](Money.md) (19), [FollowBench](FollowBench.md) (16), [HoldingsRules](HoldingsRules.md) (16), [HousingView](HousingView.md) (15), [CorporateBond](CorporateBond.md) (13), [Game](Game.md) (12), [CapitalFlows](CapitalFlows.md) (8), [KeptCheck](KeptCheck.md) (8), [BusinessDebtManager](BusinessDebtManager.md) (8), [MapBuildings](MapBuildings.md) (7), [PriceIndex](PriceIndex.md) (6), [Expectations](Expectations.md) (6), [PartnerTrade](PartnerTrade.md) (6), [PartnersView](PartnersView.md) (5), [BondMarket](BondMarket.md) (5), [CityCalendar](CityCalendar.md) (5), [BankSheetFlow](BankSheetFlow.md) (5), [NationsMap](NationsMap.md) (5)... and 21 more
+**Uses:** [MoneyBench](MoneyBench.md) (551), [CentralBankStatements](CentralBankStatements.md) (100), [SectorStatements](SectorStatements.md) (81), [Bank](Bank.md) (74), [ForeignAccounts](ForeignAccounts.md) (70), [LoanPackage](LoanPackage.md) (56), [CentralBank](CentralBank.md) (40), [Danger](Danger.md) (37), [DebtManager](DebtManager.md) (35), [KeptBench](KeptBench.md) (26), [Game](Game.md) (20), [FinancesBench](FinancesBench.md) (20), [Sankey](Sankey.md) (20), [Money](Money.md) (19), [FollowBench](FollowBench.md) (17), [HoldingsRules](HoldingsRules.md) (16), [HousingView](HousingView.md) (15), [CorporateBond](CorporateBond.md) (13), [CapitalFlows](CapitalFlows.md) (8), [KeptCheck](KeptCheck.md) (8), [BusinessDebtManager](BusinessDebtManager.md) (8), [MapBuildings](MapBuildings.md) (7), [PriceIndex](PriceIndex.md) (6), [Expectations](Expectations.md) (6), [PartnerTrade](PartnerTrade.md) (6), [PartnersView](PartnersView.md) (5), [BondMarket](BondMarket.md) (5), [CityCalendar](CityCalendar.md) (5), [BankSheetFlow](BankSheetFlow.md) (5), [NationsMap](NationsMap.md) (5)... and 21 more
 
 **Used by (9):** [AlertsCheck](AlertsCheck.md), [ChainViewCheck](ChainViewCheck.md), [ConstructionPageCheck](ConstructionPageCheck.md), [GovernmentViewCheck](GovernmentViewCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PromisesFlowCheck](PromisesFlowCheck.md), [RankingsCheck](RankingsCheck.md), [SankeyCheck](SankeyCheck.md), [SectorsViewCheck](SectorsViewCheck.md)
 
@@ -79,29 +79,29 @@
 | 813 | 5. danger |
 | 972 | 6. one alert, once |
 | 1017 | 7. kept |
-| 1240 | 10. the Bank's switch and the bond market (UX22) |
-| 1309 | · what Finances' Money and bond market pages were asserted to be, where they are now (moved from FinancesPanelCheck, UX22) |
-| 1557 | 11. the commercial bank's Overview and Lending (UX22) |
-| 1586 | 12. the commercial bank's books |
-| 2036 | 13. the central bank's Overview and its dials (UX22) |
-| 2256 | 14. the central bank's books: one page, Picture \| Statement (UX22) |
-| 2452 | 9. what the bank lent on the families' homes (HO1) |
-| 2513 | 17. the families' two books on Lending (HO5) |
-| 2699 | 18. the loans the bank sold, on Lending (LP1) |
-| 2867 | 8. Trade's figures and its doors |
-| 3062 | 15. Trade's overview and the vault and the $ (UX22) |
-| 3212 | 16. what we trade, by partner (UX22) |
+| 1352 | 10. the Bank's switch and the bond market (UX22) |
+| 1421 | · what Finances' Money and bond market pages were asserted to be, where they are now (moved from FinancesPanelCheck, UX22) |
+| 1669 | 11. the commercial bank's Overview and Lending (UX22) |
+| 1698 | 12. the commercial bank's books |
+| 2148 | 13. the central bank's Overview and its dials (UX22) |
+| 2368 | 14. the central bank's books: one page, Picture \| Statement (UX22) |
+| 2564 | 9. what the bank lent on the families' homes (HO1) |
+| 2625 | 17. the families' two books on Lending (HO5) |
+| 2811 | 18. the loans the bank sold, on Lending (LP1) |
+| 2979 | 8. Trade's figures and its doors |
+| 3174 | 15. Trade's overview and the vault and the $ (UX22) |
+| 3324 | 16. what we trade, by partner (UX22) |
 
 ## Enum constants
 
 | line | constant | says |
 |---:|---|---|
-| 2522 | `MoneyPagesCheck.Shows.ALWAYS` |  |
-| 2522 | `MoneyPagesCheck.Shows.MONEY` |  |
-| 2522 | `MoneyPagesCheck.Shows.WORDS` |  |
-| 2522 | `MoneyPagesCheck.Shows.DESK` |  |
-| 2522 | `MoneyPagesCheck.Shows.ABOVE` |  |
-| 2522 | `MoneyPagesCheck.Shows.COUNT` |  |
+| 2634 | `MoneyPagesCheck.Shows.ALWAYS` |  |
+| 2634 | `MoneyPagesCheck.Shows.MONEY` |  |
+| 2634 | `MoneyPagesCheck.Shows.WORDS` |  |
+| 2634 | `MoneyPagesCheck.Shows.DESK` |  |
+| 2634 | `MoneyPagesCheck.Shows.ABOVE` |  |
+| 2634 | `MoneyPagesCheck.Shows.COUNT` |  |
 
 ## Constants
 
@@ -116,16 +116,18 @@
 | 956 | `MoneyPagesCheck.TREASURY` | `1, CURRENCY = 4, MONTHS_SEEN = 4, YEAR = 5` | Slots of CentralBank.toSaveArray() and PriceIndex.toSaveArray(), asserted by the fixtures they cause. |
 | 1012 | `MoneyPagesCheck.WHOLE` | `List.of("bank/Overview", "bank/Its books", "bank/Its books/statement")` | The pages that draw the bank's action cards whole, a word of the rescue's card alone, and the failure's title. |
 | 1013 | `MoneyPagesCheck.RESCUE` | `"CURRENT REOPENING THRESHOLD", FAILED = "The bank has failed"` |  |
-| 2516 | `MoneyPagesCheck.CARDS` | `"CREDIT CARDS", CARDS_OWED = "Card balance", MORTGAGES = "HOME MORTGAGES", MO...` | The two cards' titles on Lending, and the caption under the big figure of each (BankScreen.cardBookCard(), mortgageBookCard()). |
-| 2519 | `MoneyPagesCheck.SOMETHING` | `.01` | A figure over this is something on any card; one under SAME is nothing; between, the card's own line of nothing decides and this check asserts only the words of the line if it is drawn. |
-| 2627 | `MoneyPagesCheck.CARD_LENT` | `7, CARD_PRINCIPAL = 3, CARD_INTEREST = 1, HOME_LENT = 11, HOME_PRINCIPAL = 5,...` | What the month lent, took and charged, raised by these (thousands) for a state of the bank in which every line of the month has something to say. |
-| 2630 | `MoneyPagesCheck.HOMES_DEFAULTED` | `2.5, HOME_CLAIMED = 6` | ...and the month's homes sold in default (a count) and claims on the city's insurance (thousands), raised in HomeMarket's month flows (REV-HO5). |
-| 2702 | `MoneyPagesCheck.SOLD` | `"LOANS SOLD", SOLD_OWED = "Due to buyers"` | The card's title and the caption under its big figure (BankScreen.soldLoansCard()). |
-| 2710 | `MoneyPagesCheck.SOLD_BALANCE` | `40, SOLD_FOR = 25, SOLD_GAIN = 2, SOLD_SERVICING = 1, SOLD_PASSED = 3, SOLD_L...` | What a state of the bank adds (thousands): a balance of each kind held by each buyer (the fund's, and half of it abroad's), and the month's sale, gain, servicing, interest passed on and losses borne. |
-| 2870 | `MoneyPagesCheck.FIVE` | `{ { "SOLD ABROAD", MoneyBench.GOODS }, { "BOUGHT ABROAD", MoneyBench.GOODS },...` | Where each of the Overview's four figures leads (UX22: five stood over every page until then, THE CURRENCY and IN THE VAULT among them). |
-| 2873 | `MoneyPagesCheck.WIDE` | `{ { MoneyBench.MONTH, "Balance of payments", "details ▾ Balance of payments" ...` | What each "Open wide" of the two tabs opens on the wide page: its page, how its line starts, and how the fold's own line starts when it is open ("" where the table is under no fold); # is the count the line starts with. |
-| 3215 | `MoneyPagesCheck.HELD_BEFORE` | `76` | What the panel's Partners table held each figure column to before it fitted them (PartnersPage's 76 px): a figure wider than this is what it cut. |
-| 3218 | `MoneyPagesCheck.WIDE_FIGURE` | `"D$376,361,067,238,000"` | A figure wider than HELD_BEFORE in the table's font: what the city's short way of writing money never gives it, put into a cell to see the columns grow. |
+| 1152 | `MoneyPagesCheck.MONEY_CENT` | `0.00001` | A cent, in thousands: the money table's footing to the M0 it closes on, whose figures run to the city's millions. |
+| 1274 | `MoneyPagesCheck.FIRST_MONEY_LENT` | `50, FIRST_MONEY_MORE = 25` | Lends at the window in a month two back, so the sheet holds an advance while neither month made or retired money and nothing was earned. |
+| 2628 | `MoneyPagesCheck.CARDS` | `"CREDIT CARDS", CARDS_OWED = "Card balance", MORTGAGES = "HOME MORTGAGES", MO...` | The two cards' titles on Lending, and the caption under the big figure of each (BankScreen.cardBookCard(), mortgageBookCard()). |
+| 2631 | `MoneyPagesCheck.SOMETHING` | `.01` | A figure over this is something on any card; one under SAME is nothing; between, the card's own line of nothing decides and this check asserts only the words of the line if it is drawn. |
+| 2739 | `MoneyPagesCheck.CARD_LENT` | `7, CARD_PRINCIPAL = 3, CARD_INTEREST = 1, HOME_LENT = 11, HOME_PRINCIPAL = 5,...` | What the month lent, took and charged, raised by these (thousands) for a state of the bank in which every line of the month has something to say. |
+| 2742 | `MoneyPagesCheck.HOMES_DEFAULTED` | `2.5, HOME_CLAIMED = 6` | ...and the month's homes sold in default (a count) and claims on the city's insurance (thousands), raised in HomeMarket's month flows (REV-HO5). |
+| 2814 | `MoneyPagesCheck.SOLD` | `"LOANS SOLD", SOLD_OWED = "Due to buyers"` | The card's title and the caption under its big figure (BankScreen.soldLoansCard()). |
+| 2822 | `MoneyPagesCheck.SOLD_BALANCE` | `40, SOLD_FOR = 25, SOLD_GAIN = 2, SOLD_SERVICING = 1, SOLD_PASSED = 3, SOLD_L...` | What a state of the bank adds (thousands): a balance of each kind held by each buyer (the fund's, and half of it abroad's), and the month's sale, gain, servicing, interest passed on and losses borne. |
+| 2982 | `MoneyPagesCheck.FIVE` | `{ { "SOLD ABROAD", MoneyBench.GOODS }, { "BOUGHT ABROAD", MoneyBench.GOODS },...` | Where each of the Overview's four figures leads (UX22: five stood over every page until then, THE CURRENCY and IN THE VAULT among them). |
+| 2985 | `MoneyPagesCheck.WIDE` | `{ { MoneyBench.MONTH, "Balance of payments", "details ▾ Balance of payments" ...` | What each "Open wide" of the two tabs opens on the wide page: its page, how its line starts, and how the fold's own line starts when it is open ("" where the table is under no fold); # is the count the line starts with. |
+| 3327 | `MoneyPagesCheck.HELD_BEFORE` | `76` | What the panel's Partners table held each figure column to before it fitted them (PartnersPage's 76 px): a figure wider than this is what it cut. |
+| 3330 | `MoneyPagesCheck.WIDE_FIGURE` | `"D$376,361,067,238,000"` | A figure wider than HELD_BEFORE in the table's font: what the city's short way of writing money never gives it, put into a cell to see the columns grow. |
 
 ## Fields (state)
 
@@ -140,7 +142,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 107 | 3229 | **type** `public class MoneyPagesCheck` | The Bank, the central bank and Trade hold in the panel: every page fits, every dial says the value the model holds and no other, and what is in danger is coloured by the model's own lines (ui/BankPanel, ui/CentralDial... |
+| 107 | 3341 | **type** `public class MoneyPagesCheck` | The Bank, the central bank and Trade hold in the panel: every page fits, every dial says the value the model holds and no other, and what is in danger is coloured by the model's own lines (ui/BankPanel, ui/CentralDial... |
 | 223 | 3 | `static String expectedCaption(SectorStatements.Row row)` |  |
 | 230 | 1 | `static void check(String label, boolean ok)` |  |
 | 232 | 4 | `static void check(String label, boolean ok, String detail)` |  |
@@ -213,151 +215,159 @@
 | 974 | 36 | `static void onceOnly() throws Exception` |  |
 | 1015 | 1 | `static int count(List<String> words, String said)` |  |
 
-### 7. kept (lines 1017-1239)
+### 7. kept (lines 1017-1351)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1019 | 66 | `static void kept(int expectedPages) throws Exception` |  |
-| 1087 | 1 | **type** `record IncomeOpening(Set<Node> before, Set<Node> summary, Node part)` | Only a genuinely empty income summary can retire when its first real statement arrives. |
-| 1089 | 3 | `static SectorStatements.Table centralIncome(Game city)` |  |
-| 1093 | 3 | `static boolean earnsOrPays(SectorStatements.Table t)` |  |
-| 1097 | 4 | `static boolean under(Node node, Node ancestor)` |  |
-| 1102 | 6 | `static List<Node> subtree(Node root)` |  |
-| 1109 | 3 | `static List<String> words(Node root)` |  |
-| 1113 | 12 | `static IncomeOpening incomeOpening(Game city, Set<Node> nodes)` |  |
-| 1129 | 43 | `static int incomeGrowth(Game city, IncomeOpening opening, Set<Node> after, int made)` | A larger, required statement is growth, not discarded rows. |
-| 1175 | 34 | `static void firstIncome() throws Exception` | Isolated central-bank unit fixture with supplied collateral and native funded/collected bookings. |
-| 1211 | 19 | `static void comesAndGoes(KeptBench bench) throws Exception` | A nation nothing was traded with, then something, then nothing again: its card and its line are scopes of their own. |
-| 1231 | 8 | `static int stranger() throws Exception` |  |
+| 1019 | 71 | `static void kept(int expectedPages) throws Exception` |  |
+| 1092 | 1 | **type** `record IncomeOpening(boolean money, Set<Node> before, Set<Node> summary, Node part)` | Only a genuinely empty summary can retire when its first real statement arrives: the income's, or (GDV2) the money's. |
+| 1094 | 3 | `static SectorStatements.Table centralIncome(Game city)` |  |
+| 1098 | 3 | `static boolean earnsOrPays(SectorStatements.Table t)` |  |
+| 1103 | 4 | `static boolean madeOrDestroyed(Game city)` | Whether the central bank made or retired money this month or last: CentralBankScreen draws its Money part whole then, a line of words otherwise. |
+| 1108 | 4 | `static boolean under(Node node, Node ancestor)` |  |
+| 1113 | 6 | `static List<Node> subtree(Node root)` |  |
+| 1120 | 3 | `static List<String> words(Node root)` |  |
+| 1124 | 3 | `static IncomeOpening incomeOpening(Game city, Set<Node> nodes)` |  |
+| 1129 | 3 | `static IncomeOpening moneyOpening(Game city, Set<Node> nodes)` | The Money part's line of words, "No money created or retired in either month", on the Statement, as incomeOpening() has the Profit part's (GDV2). |
+| 1133 | 12 | `static IncomeOpening opening(Game city, Set<Node> nodes, boolean money)` |  |
+| 1147 | 3 | `static SectorStatements.Table centralMoney(Game city)` | The money table as the Statement draws it, in the city's unit (CentralBankScreen.moneyTable()). |
+| 1154 | 3 | `static boolean near(double a, double b)` |  |
+| 1161 | 3 | `static int incomeGrowth(Game city, IncomeOpening opening, Set<Node> after, int made)` | A larger, required statement is growth, not discarded rows. |
+| 1166 | 3 | `static boolean arrived(Game city, IncomeOpening opening)` | Whether the opening's part has its table this month: the summary it opened on retires. |
+| 1174 | 61 | `static int growth(Game city, IncomeOpening opening, IncomeOpening other, Set<Node> after, int made)` | incomeGrowth() for either part (GDV2, REV-GDV2 7): the part's new table verified row by row, figure by figure and to its footing, and every prior node kept but the summaries that retired this month - its own, and the ... |
+| 1238 | 34 | `static void firstIncome() throws Exception` | Isolated central-bank unit fixture with supplied collateral and native funded/collected bookings. |
+| 1281 | 40 | `static void firstMoney() throws Exception` | THE FIRST MONEY, APART FROM THE PATH (GDV2, REV-GDV2 7): an isolated central bank that lent at the window two months back - an advance on its sheet, both its Money and Profit parts lines of words - then lends more and... |
+| 1323 | 19 | `static void comesAndGoes(KeptBench bench) throws Exception` | A nation nothing was traded with, then something, then nothing again: its card and its line are scopes of their own. |
+| 1343 | 8 | `static int stranger() throws Exception` |  |
 
-### 10. the Bank's switch and the bond market (UX22) (lines 1240-1308)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1248 | 60 | `static void switchPlaces() throws Exception` | 10. |
-
-### what Finances' Money and bond market pages were asserted to be, where they are now (moved from FinancesPanelCheck, UX22) (lines 1309-1556)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1311 | 5 | `static CorporateBond largest()` |  |
-| 1317 | 1 | `static boolean same(double a, double c)` |  |
-| 1319 | 1 | `static void close(String label, double a, double c)` |  |
-| 1322 | 5 | `static FinancesBench.Table table() throws Exception` | The widest table on the page on show: the issues' (the picker's, in the panel, is the only one). |
-| 1328 | 4 | `static FinancesBench.Line row(FinancesBench.Table t, String id)` |  |
-| 1334 | 5 | `static List<String> rows(FinancesBench.Table t)` | The ids of a table's rows: "bonds:Retail" for a business, "bond:12" for a bond. |
-| 1341 | 5 | `static List<String> bondRows()` | The row every bond has when the issues are laid by their due dates. |
-| 1348 | 6 | `static void adds(String what, FinancesBench.Table t, String column, double model)` | A column's rows sum to its totals row, and the totals row is the model's. |
-| 1356 | 11 | `static void issues(String what, int rows) throws Exception` | The issues' table adds up to the market's own figures, a row each. |
-| 1369 | 4 | `static void is(String page, FinancesBench.Head h, String id, double model, String words)` | A figure is the model's, and the words it is drawn in are that figure's. |
-| 1375 | 7 | `static void bondFits(String what) throws Exception` | The bond market's page in the panel fits its width, and draws the four figures of its head. |
-| 1389 | 160 | `static void moved() throws Exception` | The figures of Finances' Money page, as the central bank's Money page draws them (M2, M0, what it holds, its equity, and the parts of M2 it gained in UX22), and everything FinancesPanelCheck asserted of Finances' bond... |
-| 1551 | 5 | `static boolean monthKeeps() throws Exception` | A month stepped and the Bank still where it was: the redraw's check. |
-
-### 11. the commercial bank's Overview and Lending (UX22) (lines 1557-1585)
+### 10. the Bank's switch and the bond market (UX22) (lines 1352-1420)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1566 | 19 | `static void overviewAndLending() throws Exception` | 11. |
+| 1360 | 60 | `static void switchPlaces() throws Exception` | 10. |
 
-### 12. the commercial bank's books (lines 1586-2035)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1594 | 26 | `static void books() throws Exception` | Profit, Balance sheet and Capital & owners are one page, Its books, with a switch Picture \| Statement (UX22; mockups 11, 16 and 18): in the panel and laid wide, each old name lands on its part, each jump chip does, th... |
-| 1622 | 25 | `static void jumpSizes() throws Exception` | A chip must still put the same card under the top inset at the least window and a wide one, the city scaled as it is drawn (below 1280 px wide; WIN1 grew the least to 1280 x 720, so neither is now). |
-| 1648 | 6 | `static void landing(boolean bank, String part, double scale, String at) throws Exception` |  |
-| 1656 | 19 | `static void booksLand(String form) throws Exception` | Each old name lands on Its books at its part, from the Overview's doors and from a name opened by the screen's own door; each jump chip does too. |
-| 1677 | 64 | `static void picture(Bank bank, boolean wide, String form) throws Exception` | The Picture: the waterfall, the sheet as the model's Sankey, the year ago, both capital ratios, its owners and its record. |
-| 1743 | 65 | `static void statements(Bank bank, boolean wide, String form) throws Exception` | The Statement: every row the statement keeps, each statement's comparison column, and every row with "lines at nothing" open. |
-| 1810 | 5 | `static String missing(List<String> want, List<String> drawn)` | The ids of a list that a page does not draw, for a check's line. |
-| 1817 | 15 | `static void kept(Bank bank) throws Exception` | The switch and the jump chips keep their choice through the clock's redraw, and a switch back draws the Picture again. |
-| 1834 | 5 | `static java.util.Set<String> stageTwo(Bank bank)` | The sectors in stage 2, by the model's own count. |
-| 1841 | 7 | `static String stagedSector()` | The first sector of the registry with works standing on the map: one the map by credit stage can light. |
-| 1850 | 66 | `static void overview(Bank bank) throws Exception` | The Overview: the verdict on the gauge, four figures, what to watch, six doors, the ladder, the desk. |
-| 1918 | 60 | `static void lendingRows(Bank bank, BusinessDebtManager credit, String staged) throws Exception` | Lending: four figures, a row a borrower worst first, the worst docked, a row pressed docks its card. |
-| 1980 | 15 | `static boolean worstFirst(List<String> rows, Bank bank, BusinessDebtManager credit)` | Whether rows are in the order stage 2 first, then shut out, then the more leveraged. |
-| 1997 | 38 | `static void mapByStage(Bank bank, String staged) throws Exception` | The map by credit stage: the switch lights the stage-2 sectors' buildings in amber and puts them out; with none in stage 2 it lights nothing. |
-
-### 13. the central bank's Overview and its dials (UX22) (lines 2036-2255)
+### what Finances' Money and bond market pages were asserted to be, where they are now (moved from FinancesPanelCheck, UX22) (lines 1421-1668)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2039 | 4 | `static boolean says(List<String> words, String...these)` | What the page says on its Overview in the panel and wide: the words of the model's own figures, each looked for as the screen writes them. |
-| 2053 | 202 | `static void centralOverviewAndDials() throws Exception` | 13. |
+| 1423 | 5 | `static CorporateBond largest()` |  |
+| 1429 | 1 | `static boolean same(double a, double c)` |  |
+| 1431 | 1 | `static void close(String label, double a, double c)` |  |
+| 1434 | 5 | `static FinancesBench.Table table() throws Exception` | The widest table on the page on show: the issues' (the picker's, in the panel, is the only one). |
+| 1440 | 4 | `static FinancesBench.Line row(FinancesBench.Table t, String id)` |  |
+| 1446 | 5 | `static List<String> rows(FinancesBench.Table t)` | The ids of a table's rows: "bonds:Retail" for a business, "bond:12" for a bond. |
+| 1453 | 5 | `static List<String> bondRows()` | The row every bond has when the issues are laid by their due dates. |
+| 1460 | 6 | `static void adds(String what, FinancesBench.Table t, String column, double model)` | A column's rows sum to its totals row, and the totals row is the model's. |
+| 1468 | 11 | `static void issues(String what, int rows) throws Exception` | The issues' table adds up to the market's own figures, a row each. |
+| 1481 | 4 | `static void is(String page, FinancesBench.Head h, String id, double model, String words)` | A figure is the model's, and the words it is drawn in are that figure's. |
+| 1487 | 7 | `static void bondFits(String what) throws Exception` | The bond market's page in the panel fits its width, and draws the four figures of its head. |
+| 1501 | 160 | `static void moved() throws Exception` | The figures of Finances' Money page, as the central bank's Money page draws them (M2, M0, what it holds, its equity, and the parts of M2 it gained in UX22), and everything FinancesPanelCheck asserted of Finances' bond... |
+| 1663 | 5 | `static boolean monthKeeps() throws Exception` | A month stepped and the Bank still where it was: the redraw's check. |
 
-### 14. the central bank's books: one page, Picture | Statement (UX22) (lines 2256-2451)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2265 | 40 | `static void centralBooks() throws Exception` | Income, Balance sheet and Money are one page of the central bank, Its books, with the switch Picture \| Statement (UX22, mockup 17 of study UX19C): an old name of the three, and each figure at the top that was a door t... |
-| 2307 | 4 | `static boolean either(SectorStatements.Table t, String row)` | Whether a statement's row has something on it, in either column, as the central bank's page reads it (CentralBankScreen.either()). |
-| 2313 | 24 | `static void centralLands(boolean wide, String form) throws Exception` | Each old name lands on Its books, and each figure that was a door to one of the three lands on its part; each jump chip does too and lights. |
-| 2339 | 20 | `static void centralPicture(CentralBank cb, boolean wide, String form) throws Exception` | The Picture: what the three pages drew over their statements - their ratios, and the money's cards - and no statement. |
-| 2361 | 64 | `static void centralStatements(boolean wide, String form) throws Exception` | The Statement: the three statements, each row the statement keeps drawn with today's figure, each against its comparison, and the lines at nothing. |
-| 2427 | 7 | `static boolean openNil(String key)` | Whether one of the central bank's statements' "lines at nothing" is open. |
-| 2436 | 15 | `static void centralKept() throws Exception` | The switch and the jump chips keep their choice through the clock's redraw, and a switch back draws the Picture again. |
-
-### 9. what the bank lent on the families' homes (HO1) (lines 2452-2512)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2453 | 28 | `static void homes() throws Exception` |  |
-| 2486 | 16 | `static void sheetNote(boolean wide, String note, String what, String form) throws Exception` | The balance sheet's line of the families: on the panel's Statement view, named as the key names it (its note is that view's (i)); wide, its note opened on the sheet line by line: the two parts and what is insured, or ... |
-| 2504 | 1 | `static String families() throws Exception` | What the page says of the families and the households, for a check's line. |
-| 2507 | 5 | `static String after(String word) throws Exception` | The word after this one on the page. |
-
-### 17. the families' two books on Lending (HO5) (lines 2513-2698)
+### 11. the commercial bank's Overview and Lending (UX22) (lines 1669-1697)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2522 | 1 | **type** `enum Shows` | How a card draws a line: always; a line of money (wide always, in the panel only for something); a line of words (in the panel only for a figure over nothing); a desk line (only for something, in both forms). |
-| 2525 | 14 | **type** `record Say(String label, String value, Shows rule, double figure, boolean alone)` | One line of a card as the card writes it for the view's figure: its label, its value, how it is drawn, the figure it is drawn for, and whether it is a line no other card of Lending writes. |
-| 2527 | 11 | `Boolean drawn(boolean wide)` _(in MoneyPagesCheck.Say)_ | Whether the card draws it in this form: null where the figure is too near nothing to say which. |
-| 2541 | 9 | `static List<Say> cardSays(HousingView.Credit k)` | The card's lines as the view's figures give them. |
-| 2552 | 17 | `static List<Say> mortgageSays(HousingView.Credit k, HousingView.Owning o)` | ...and the mortgage book's. |
-| 2571 | 9 | `static void mortgageLinesSaid(String state, String form, List<String> card, HousingView.Homes h)` | The mortgage card's two lines of words with no label of their own: a new loan's two rates, and under the loan to value what it divides, the debt on the homes standing over what they are worth. |
-| 2582 | 9 | `static List<String> cardWords(List<String> page, String title, String...until)` | The words of a card: from its title to the next card's (or the page's end). |
-| 2593 | 19 | `static void cardSaid(String what, String state, String form, boolean wide, List<String> page, List<String> card, String caption...` | One card against the view: the big figure under its caption, then each line it draws as the view's figure is written, and each it leaves out. |
-| 2614 | 11 | `static void booksSaid(String state, String form, boolean wide) throws Exception` | What Lending's two cards of the families say now, against the view's figures at this moment. |
-| 2634 | 5 | `static java.util.Map<String, Double> marketFlows() throws Exception` | HomeMarket's month flows, which the market adds to as it closes a sale and claims a loss: private, so reached here by reflection, for a state and back. |
-| 2640 | 58 | `static void familiesBooks() throws Exception` |  |
+| 1678 | 19 | `static void overviewAndLending() throws Exception` | 11. |
 
-### 18. the loans the bank sold, on Lending (LP1) (lines 2699-2866)
+### 12. the commercial bank's books (lines 1698-2147)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2705 | 1 | `static String away(String loans)` | What the card's line of words says of a kind of loan whose buyers stay away (appetite nothing), or take less (BankScreen.buyersSay()). |
-| 2707 | 1 | `static String less(String loans)` |  |
-| 2713 | 16 | `static List<Say> soldSays(Bank bank)` | The card's lines as the bank's figures give them (the packages' book, and the bank's four lines of the month). |
-| 2731 | 6 | `static double[] withSold(double[] lines, double gain, double servicing, double passed, double losses)` | The bank's month lines with LP1's four set: they are the last four of Bank.monthLinesToSave(), and a fixture line below says so if a later line moves them. |
-| 2739 | 7 | `static void buyersSeen(LoanPackage.Book s, LoanPackage.Kind kind, double ratio)` | What the buyers of a kind have seen: its yearly default rate at `recent` for the last LEARN months and lower before them, so that what they expect is `ratio` times what they are used to. |
-| 2748 | 39 | `static void soldSaid(String state, String form, boolean wide) throws Exception` | What Lending says of the loans the bank sold now, against the bank's figures at this moment. |
-| 2788 | 78 | `static void soldLoans() throws Exception` |  |
+| 1706 | 26 | `static void books() throws Exception` | Profit, Balance sheet and Capital & owners are one page, Its books, with a switch Picture \| Statement (UX22; mockups 11, 16 and 18): in the panel and laid wide, each old name lands on its part, each jump chip does, th... |
+| 1734 | 25 | `static void jumpSizes() throws Exception` | A chip must still put the same card under the top inset at the least window and a wide one, the city scaled as it is drawn (below 1280 px wide; WIN1 grew the least to 1280 x 720, so neither is now). |
+| 1760 | 6 | `static void landing(boolean bank, String part, double scale, String at) throws Exception` |  |
+| 1768 | 19 | `static void booksLand(String form) throws Exception` | Each old name lands on Its books at its part, from the Overview's doors and from a name opened by the screen's own door; each jump chip does too. |
+| 1789 | 64 | `static void picture(Bank bank, boolean wide, String form) throws Exception` | The Picture: the waterfall, the sheet as the model's Sankey, the year ago, both capital ratios, its owners and its record. |
+| 1855 | 65 | `static void statements(Bank bank, boolean wide, String form) throws Exception` | The Statement: every row the statement keeps, each statement's comparison column, and every row with "lines at nothing" open. |
+| 1922 | 5 | `static String missing(List<String> want, List<String> drawn)` | The ids of a list that a page does not draw, for a check's line. |
+| 1929 | 15 | `static void kept(Bank bank) throws Exception` | The switch and the jump chips keep their choice through the clock's redraw, and a switch back draws the Picture again. |
+| 1946 | 5 | `static java.util.Set<String> stageTwo(Bank bank)` | The sectors in stage 2, by the model's own count. |
+| 1953 | 7 | `static String stagedSector()` | The first sector of the registry with works standing on the map: one the map by credit stage can light. |
+| 1962 | 66 | `static void overview(Bank bank) throws Exception` | The Overview: the verdict on the gauge, four figures, what to watch, six doors, the ladder, the desk. |
+| 2030 | 60 | `static void lendingRows(Bank bank, BusinessDebtManager credit, String staged) throws Exception` | Lending: four figures, a row a borrower worst first, the worst docked, a row pressed docks its card. |
+| 2092 | 15 | `static boolean worstFirst(List<String> rows, Bank bank, BusinessDebtManager credit)` | Whether rows are in the order stage 2 first, then shut out, then the more leveraged. |
+| 2109 | 38 | `static void mapByStage(Bank bank, String staged) throws Exception` | The map by credit stage: the switch lights the stage-2 sectors' buildings in amber and puts them out; with none in stage 2 it lights nothing. |
 
-### 8. Trade's figures and its doors (lines 2867-3061)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2883 | 178 | `static void trade() throws Exception` |  |
-
-### 15. Trade's overview and the vault and the $ (UX22) (lines 3062-3211)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3065 | 1 | `static boolean floor(String starts) throws Exception` | A button of the floor card pressed where the form has it: docked beside the panel, or in the wide page's column. |
-| 3068 | 8 | `static void shockLimits(List<String> words, String page)` | The labels on each shock card, independent of the explanatory tooltip and the other gauges on the vault page. |
-| 3077 | 125 | `static void tradeOverviewAndVault() throws Exception` |  |
-| 3204 | 7 | `static boolean figuresAre(List<String[]> four, boolean wide) throws Exception` | The vault page's four figures stand on it, each the model's. |
-
-### 16. what we trade, by partner (UX22) (lines 3212-3335)
+### 13. the central bank's Overview and its dials (UX22) (lines 2148-2367)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3221 | 8 | `static boolean sameFlow(Sankey got, Sankey want)` | Two Sankeys are the same flow: the same nodes in the same places with the same figures and doors, and the same bands (the drawn one's labels may be shortened). |
-| 3230 | 75 | `static void tradeByPartner() throws Exception` |  |
-| 3307 | 8 | `static int repeats(String line)` | How many of a line's parts "a (b)" have b the same as a: a figure said twice. |
-| 3317 | 5 | `static void vault(double local)` | The vault put at this much of the city's money. |
-| 3324 | 9 | `static String owe(String code) throws Exception` | The city owing in a money, by the desk abroad, and the proceeds not kept: what it said. |
-| 3334 | 1 | `static String name(int nation)` |  |
+| 2151 | 4 | `static boolean says(List<String> words, String...these)` | What the page says on its Overview in the panel and wide: the words of the model's own figures, each looked for as the screen writes them. |
+| 2165 | 202 | `static void centralOverviewAndDials() throws Exception` | 13. |
+
+### 14. the central bank's books: one page, Picture | Statement (UX22) (lines 2368-2563)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2377 | 40 | `static void centralBooks() throws Exception` | Income, Balance sheet and Money are one page of the central bank, Its books, with the switch Picture \| Statement (UX22, mockup 17 of study UX19C): an old name of the three, and each figure at the top that was a door t... |
+| 2419 | 4 | `static boolean either(SectorStatements.Table t, String row)` | Whether a statement's row has something on it, in either column, as the central bank's page reads it (CentralBankScreen.either()). |
+| 2425 | 24 | `static void centralLands(boolean wide, String form) throws Exception` | Each old name lands on Its books, and each figure that was a door to one of the three lands on its part; each jump chip does too and lights. |
+| 2451 | 20 | `static void centralPicture(CentralBank cb, boolean wide, String form) throws Exception` | The Picture: what the three pages drew over their statements - their ratios, and the money's cards - and no statement. |
+| 2473 | 64 | `static void centralStatements(boolean wide, String form) throws Exception` | The Statement: the three statements, each row the statement keeps drawn with today's figure, each against its comparison, and the lines at nothing. |
+| 2539 | 7 | `static boolean openNil(String key)` | Whether one of the central bank's statements' "lines at nothing" is open. |
+| 2548 | 15 | `static void centralKept() throws Exception` | The switch and the jump chips keep their choice through the clock's redraw, and a switch back draws the Picture again. |
+
+### 9. what the bank lent on the families' homes (HO1) (lines 2564-2624)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2565 | 28 | `static void homes() throws Exception` |  |
+| 2598 | 16 | `static void sheetNote(boolean wide, String note, String what, String form) throws Exception` | The balance sheet's line of the families: on the panel's Statement view, named as the key names it (its note is that view's (i)); wide, its note opened on the sheet line by line: the two parts and what is insured, or ... |
+| 2616 | 1 | `static String families() throws Exception` | What the page says of the families and the households, for a check's line. |
+| 2619 | 5 | `static String after(String word) throws Exception` | The word after this one on the page. |
+
+### 17. the families' two books on Lending (HO5) (lines 2625-2810)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2634 | 1 | **type** `enum Shows` | How a card draws a line: always; a line of money (wide always, in the panel only for something); a line of words (in the panel only for a figure over nothing); a desk line (only for something, in both forms). |
+| 2637 | 14 | **type** `record Say(String label, String value, Shows rule, double figure, boolean alone)` | One line of a card as the card writes it for the view's figure: its label, its value, how it is drawn, the figure it is drawn for, and whether it is a line no other card of Lending writes. |
+| 2639 | 11 | `Boolean drawn(boolean wide)` _(in MoneyPagesCheck.Say)_ | Whether the card draws it in this form: null where the figure is too near nothing to say which. |
+| 2653 | 9 | `static List<Say> cardSays(HousingView.Credit k)` | The card's lines as the view's figures give them. |
+| 2664 | 17 | `static List<Say> mortgageSays(HousingView.Credit k, HousingView.Owning o)` | ...and the mortgage book's. |
+| 2683 | 9 | `static void mortgageLinesSaid(String state, String form, List<String> card, HousingView.Homes h)` | The mortgage card's two lines of words with no label of their own: a new loan's two rates, and under the loan to value what it divides, the debt on the homes standing over what they are worth. |
+| 2694 | 9 | `static List<String> cardWords(List<String> page, String title, String...until)` | The words of a card: from its title to the next card's (or the page's end). |
+| 2705 | 19 | `static void cardSaid(String what, String state, String form, boolean wide, List<String> page, List<String> card, String caption...` | One card against the view: the big figure under its caption, then each line it draws as the view's figure is written, and each it leaves out. |
+| 2726 | 11 | `static void booksSaid(String state, String form, boolean wide) throws Exception` | What Lending's two cards of the families say now, against the view's figures at this moment. |
+| 2746 | 5 | `static java.util.Map<String, Double> marketFlows() throws Exception` | HomeMarket's month flows, which the market adds to as it closes a sale and claims a loss: private, so reached here by reflection, for a state and back. |
+| 2752 | 58 | `static void familiesBooks() throws Exception` |  |
+
+### 18. the loans the bank sold, on Lending (LP1) (lines 2811-2978)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2817 | 1 | `static String away(String loans)` | What the card's line of words says of a kind of loan whose buyers stay away (appetite nothing), or take less (BankScreen.buyersSay()). |
+| 2819 | 1 | `static String less(String loans)` |  |
+| 2825 | 16 | `static List<Say> soldSays(Bank bank)` | The card's lines as the bank's figures give them (the packages' book, and the bank's four lines of the month). |
+| 2843 | 6 | `static double[] withSold(double[] lines, double gain, double servicing, double passed, double losses)` | The bank's month lines with LP1's four set: they are the last four of Bank.monthLinesToSave(), and a fixture line below says so if a later line moves them. |
+| 2851 | 7 | `static void buyersSeen(LoanPackage.Book s, LoanPackage.Kind kind, double ratio)` | What the buyers of a kind have seen: its yearly default rate at `recent` for the last LEARN months and lower before them, so that what they expect is `ratio` times what they are used to. |
+| 2860 | 39 | `static void soldSaid(String state, String form, boolean wide) throws Exception` | What Lending says of the loans the bank sold now, against the bank's figures at this moment. |
+| 2900 | 78 | `static void soldLoans() throws Exception` |  |
+
+### 8. Trade's figures and its doors (lines 2979-3173)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2995 | 178 | `static void trade() throws Exception` |  |
+
+### 15. Trade's overview and the vault and the $ (UX22) (lines 3174-3323)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3177 | 1 | `static boolean floor(String starts) throws Exception` | A button of the floor card pressed where the form has it: docked beside the panel, or in the wide page's column. |
+| 3180 | 8 | `static void shockLimits(List<String> words, String page)` | The labels on each shock card, independent of the explanatory tooltip and the other gauges on the vault page. |
+| 3189 | 125 | `static void tradeOverviewAndVault() throws Exception` |  |
+| 3316 | 7 | `static boolean figuresAre(List<String[]> four, boolean wide) throws Exception` | The vault page's four figures stand on it, each the model's. |
+
+### 16. what we trade, by partner (UX22) (lines 3324-3447)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3333 | 8 | `static boolean sameFlow(Sankey got, Sankey want)` | Two Sankeys are the same flow: the same nodes in the same places with the same figures and doors, and the same bands (the drawn one's labels may be shortened). |
+| 3342 | 75 | `static void tradeByPartner() throws Exception` |  |
+| 3419 | 8 | `static int repeats(String line)` | How many of a line's parts "a (b)" have b the same as a: a figure said twice. |
+| 3429 | 5 | `static void vault(double local)` | The vault put at this much of the city's money. |
+| 3436 | 9 | `static String owe(String code) throws Exception` | The city owing in a money, by the desk abroad, and the proceeds not kept: what it said. |
+| 3446 | 1 | `static String name(int nation)` |  |
 

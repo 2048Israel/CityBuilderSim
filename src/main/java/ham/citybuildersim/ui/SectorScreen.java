@@ -6420,8 +6420,9 @@ final class SectorScreen {
         int across = stripAcross(grid, cells.size());
         for (int i = 0; i < cells.size(); i++) {
             IndustryPicture.Cell cell = cells.get(i);
-            // Kept (KP4): a scope a cell, by its name, so one that comes or goes shifts no other cell's nodes.
-            grid.add(Kept.scope("cell:" + cell.name(), () -> industryCell(cell)), i % across, i / across);
+            // Kept (KP4): a scope a cell, by its lasting name (GDV2: without the month's figure), so one that comes or goes shifts no
+            // other cell's nodes, and one whose figure moves is the same cell.
+            grid.add(Kept.scope("cell:" + cell.key(), () -> industryCell(cell)), i % across, i / across);
         }
         return Kept.column(6, top, grid);
     }

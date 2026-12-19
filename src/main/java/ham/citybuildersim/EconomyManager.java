@@ -2873,6 +2873,19 @@ public class EconomyManager {
     }
 
     public double getMonthGdp() { return nationalAccounts.getGdp(); }
+
+    /**
+     * A month of output over the last twelve (GDV2): NationalAccounts.getAnnualisedGdp() over twelve - the year the strip
+     * shows and the city's debt is set against, a younger city's scaled up to a year. What every model reader of GDP
+     * takes: the debt's price (Game.priceTheDebtMarket(), Borrowing), the bond buyers (Auction, BondMarket, Buyback,
+     * through the readings), the hot money (CapitalFlows) and the foreign accounts (ForeignAccounts.takeMonth()).
+     * WHY (GDV1, docs/studies/GDV1.md): they read the one month, getMonthGdp(), times twelve, and a grown city's GDP
+     * swings 19% a month on its builders' bursts, so a burst that put 40% on a month made the city look 40% richer to
+     * all of them that month. A debt ratio is set against a year of output: a calendar year's GDP for the EU's deficit
+     * and debt (Eurostat, EDP), the sum of the last four quarters for a quarterly ratio (Eurostat, quarterly government
+     * debt). The cost, accepted: a trailing year lags a fast-growing city (10% a month reads about 38% under its pace).
+     */
+    public double getMonthGdpOverYear() { return nationalAccounts.getAnnualisedGdp() / 12; }
     public double getYearGdp()  { return yearGDP; }
     public double getGDP()      { return GDP; }
     /** The income rate - the three income taxes together, TaxPolicy.getIncomeTaxRate(): the profit rate once they have parted (0.7.4). */
@@ -2946,7 +2959,8 @@ public class EconomyManager {
         System.out.printf("\nTOTAL WAGE TAX INCOME: %s%n", Currency.writing().write(formatter.format(totalWageTax)));
     }
 
-    public void printCityStats() {
+    /** The financial report the Reports setting prints each month; its GDP lines read what the screens show (GDV2, REV-GDV2 10): the month, the year (NationalAccounts.getAnnualisedGdp()) and per person over the year's people (Game.getGdpPerPerson(), handed in). */
+    public void printCityStats(double gdpPerPerson) {
         System.out.println("\n====================== CITY FINANCIAL REPORT ======================");
         double totalRev = getBusinessTax() + getIndustrialTax() + salesTax + totalWageTax;
         System.out.println("\n--------------------------- REVENUES ---------------------------");
@@ -2973,12 +2987,13 @@ public class EconomyManager {
         System.out.println("\n----------------------- BUDGET BALANCE ------------------------");
         System.out.printf("Monthly Budget Balance:      %s%n", Currency.writing().write(formatter.format(totalRev - totalExp) + " Thousand"));
         System.out.println("\n--------------------- ECONOMIC INDICATORS ---------------------");
-        System.out.printf("Monthly GDP:                 %s%n", Currency.writing().write(formatter.format(GDP / 12) + " Thousand"));
-        System.out.printf("Annualized GDP:              %s%n", Currency.writing().write(formatter.format(yearGDP) + " Thousand"));
-        if (population > 0) {
-            System.out.printf("GDP per Capita:              %s%n", Currency.writing().write(formatter.format(((yearGDP) / population) * 1000)));
+        double year = nationalAccounts.getAnnualisedGdp();
+        System.out.printf("Monthly GDP:                 %s%n", Currency.writing().write(formatter.format(getMonthGdp()) + " Thousand"));
+        System.out.printf("Annualized GDP:              %s%n", Currency.writing().write(formatter.format(year) + " Thousand"));
+        if (gdpPerPerson > 0) {
+            System.out.printf("GDP per Capita:              %s%n", Currency.writing().write(formatter.format(gdpPerPerson * 1000)));
         }
-        System.out.println(debtToGdpLine(debt, yearGDP));
+        System.out.println(debtToGdpLine(debt, year));
         System.out.println("================================================================\n");
     }
 

@@ -5735,8 +5735,8 @@ public final class DistrictPlan {
                                 int s = sy * FRAME + sx;
                                 if (s == u || !(str[s] || under[s])) continue;
                                 if (stub[s] || streetNeighbours(s) > 2 || hit >= 0) bad = true;
-                                // The T it would make, a + to be, keeps the + floor (PX2).
-                                else if (floorOnJoins && streetNeighbours(s) == 2 && joinBreaks(s)) { bad = true; refused = true; }
+                                // The T it would make, a + to be, keeps the + floor (PX2), and is none inside an estate cell (GDV2).
+                                else if (floorOnJoins && streetNeighbours(s) == 2 && (joinBreaks(s) || estatePlusToBe(s, a))) { bad = true; refused = true; }
                                 else hit = s;
                             }
                             if (bad) continue;
@@ -5788,6 +5788,29 @@ public final class DistrictPlan {
                     if (q < 0 || !road(q)) break;
                     if (plusAt(q)) return true;
                 }
+            }
+            return false;
+        }
+
+        /**
+         * Whether street plot s, made a T by a join from plot a (shore()), stands inside an estate cell's interior with its open side
+         * on the cut (cutAt()): a + to be where ESTATE LINES allow none (GDV2). Only ground just bought takes a new street
+         * (cellsOnGrown(): lay() lays only those plots), so it is the open side's plot, not owned when the join was laid, that a line
+         * runs on to; and no later join can meet a T (streetNeighbours(s) > 2 in shore()). So a join's T inside an estate cell with
+         * its open side on owned ground stays a T, and one with it on the cut is never made: the dead end waits for the ground.
+         * WHY: on GDV2's path MapCheck 1's city at m121, district (0, 0), estate cell 18: two joins along x 79 met the end of the
+         * line at y 72 from north and south, a T; the city bought the strip past it (x 80-94, y 72-79), the line ran on through it,
+         * a + at (79, 72), and floorBought() kept it, the line on the new ground joined to the rest only through that +.
+         */
+        boolean estatePlusToBe(int s, int a) {
+            int x = s % FRAME, y = s / FRAME;
+            if (x % CELL == 0 || y % CELL == 0 || x >= SIDE || y >= SIDE || bOut.cellKind[x / CELL + (y / CELL) * CELLS_A_SIDE] != ESTATE) return false;
+            for (int d = 0; d < 4; d++) {
+                int ax = x + TilePainter.DX[d], ay = y + TilePainter.DY[d];
+                if (ax < 0 || ay < 0 || ax >= FRAME || ay >= FRAME) continue;
+                int q = ay * FRAME + ax;
+                if (q == a || str[q] || under[q]) continue;
+                if (cutAt(ax, ay)) return true;
             }
             return false;
         }

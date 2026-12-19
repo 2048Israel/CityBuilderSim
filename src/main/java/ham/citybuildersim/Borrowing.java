@@ -368,8 +368,8 @@ public final class Borrowing {
         double cashAfter = cash + received;
         if (ask.abroad() && ask.hold()) cashAfter -= Math.max(0, Math.min(received, cashAfter));
         double soldAtHome = ask.abroad() ? 0 : face;
-        // Booking publishes the city's current GDP and tax take after selling at the quoted terms.
-        double rateAfter = ledger.rateOwing(after, soldAtHome, economy.getMonthGdp(), economy.getTaxIncomeNow());
+        // Booking publishes the city's current GDP and tax take after selling at the quoted terms: its GDP a month over the last twelve, as Game.priceTheDebtMarket() publishes it (GDV2).
+        double rateAfter = ledger.rateOwing(after, soldAtHome, economy.getMonthGdpOverYear(), economy.getTaxIncomeNow());
         return new Effect(before, after, gdp, game.debtToGdp(before), game.debtToGdp(after), rate, rateAfter, rating,
                 Game.ratingOf(rateAfter, ledger.floorOwing(soldAtHome), ceiling), cash, cashAfter);
     }

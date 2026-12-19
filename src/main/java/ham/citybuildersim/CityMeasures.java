@@ -188,17 +188,19 @@ public final class CityMeasures {
         String per = r.window < YEAR ? " (" + r.window + " months, scaled to a year)" : "";
 
         // ---- economy ----
-        double gdp = r.flow("gdp"), gdpReal = r.flowDeflated("gdp"), pop = r.last("population");
+        // A year's flow per person is over the people on average across the same months (GDV2, REV-GDV2 3; Eurostat, the UN's SNA),
+        // short years too; the people's own measure is the latest count.
+        double gdp = r.flow("gdp"), gdpReal = r.flowDeflated("gdp"), pop = r.last("population"), heads = r.mean("population");
         put(out, "gdp", gdp * THOUSANDS, gdpReal * THOUSANDS, "a year of output, C+I+G+NX, in the city's money" + per);
-        put(out, "gdp_pp", gdp * THOUSANDS / pop, gdpReal * THOUSANDS / pop, "a year of output over the people now" + per);
+        put(out, "gdp_pp", gdp * THOUSANDS / heads, gdpReal * THOUSANDS / heads, "a year of output over the people on average across it" + per);
         double a = r.sumReal("gdp", GROWTH_MONTHS, 0, YEAR), b = r.sumReal("gdp", GROWTH_MONTHS, YEAR, GROWTH_MONTHS);
         put(out, "growth_real", positive(a, b) ? 100 * (b / a - 1) : Double.NaN, Double.NaN, "the last 12 months of output at founding's prices over the 12 before");
         a = r.sumReal("gdp", DECADE_MONTHS, 0, YEAR);
         b = r.sumReal("gdp", DECADE_MONTHS, DECADE_MONTHS - YEAR, DECADE_MONTHS);
         put(out, "growth_10y", positive(a, b) ? 100 * (Math.pow(b / a, 1.0 / DECADE) - 1) : Double.NaN, Double.NaN,
                 "a year of output at founding's prices over the year ten years back, a rate a year");
-        put(out, "hh_spend_pp", r.flow("consumption") * THOUSANDS / pop, r.flowDeflated("consumption") * THOUSANDS / pop,
-                "a year of households' purchases over the people now" + per);
+        put(out, "hh_spend_pp", r.flow("consumption") * THOUSANDS / heads, r.flowDeflated("consumption") * THOUSANDS / heads,
+                "a year of households' purchases over the people on average across it" + per);
         put(out, "investment", share(r.flow("investment"), gdp), Double.NaN, "a year of investment over a year of output" + per);
         put(out, "gov_spend", share(r.flow("government"), gdp), Double.NaN, "a year of what the city's own services cost to provide, over output" + per);
         put(out, "exports", share(r.flow("exportsAbroad"), gdp), Double.NaN, "a year sold abroad over output, the city's money" + per);
@@ -456,7 +458,7 @@ public final class CityMeasures {
             return t == null ? Double.NaN : t[0];
         }
 
-        /** The mean of the window, for a series that is already a rate a year. */
+        /** The mean of the window, for a series that is already a rate a year, or a stock a year's flow is per (the people, GDV2). */
         double mean(String series) {
             double[] t = tail(series, window);
             if (t == null) return Double.NaN;

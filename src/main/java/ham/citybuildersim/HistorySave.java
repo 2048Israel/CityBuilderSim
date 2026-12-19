@@ -1328,7 +1328,7 @@ public class HistorySave {
     }
 
     private static double round2(double v) { return Math.round(v * 100.0) / 100.0; }
-    private static double round4(double v) { return Math.round(v * 10000.0) / 10000.0; }
+    static double round4(double v) { return Math.round(v * 10000.0) / 10000.0; }
 
     /**
      * The city's money is rounded in the founding money's cents (REV-CUR1 3): the grid redenominate() leaves the months

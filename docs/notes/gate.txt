@@ -1,10 +1,10 @@
-# gate of Merge batch/RW2: research dates and work, play unchanged, RW1's first proposed row (Jerus, 2026-12-18 ~18:35, desk chat: "Ya rw2, then rw3 after luanch or before maybe but for now after"), his own, no place taken: the research preview tells invention, adoption and waiting apart (ResearchCatalog, Research, ResearchPreview, ResearchView); the dates derived from the existing codes, no rule switched on, LongPlaytest's trace byte-identical. RW3 waits in the parked list with his "maybe"., 0.9.362
+# gate of Merge batch/GDV2: gDP priced right and read over twelve months (Jerus, 2026-12-18, desk chat, on GDV1's finding: "i agree 12 month figure, but thiink about calculation more", then "Yes, queue it"; his own, no place taken, last in line): the crews' work abroad priced steadily on tapered contracts, GDP on screens and in every model reader over 12 months, GDP per person over the average population, measured before and after with the exchange rate's swing, 0.9.363
 # date: 2026-12-19
 # earth-2.bin: named
-# selection: the whole suite - the simulation: Research.java, ResearchCatalog.java, ResearchPreview.java, +1 more
+# selection: the whole suite - the simulation: BondMarket.java, Borrowing.java, BuildingManager.java, +13 more
 # nightly: 2026-12-18 03:18 0.9.354 1c0ecd9af 4,000 months: OK in 1092 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 0 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-18-1c0ecd9af-1njo9310
-# suite: 317 harnesses run in 2415s: 308 passed, 9 failed
-# cost: on box: month 13.71 yardsticks (main 14.00, -2.1%), -1.5% at matched load (main scaled to 13.92, the yardstick 5.96 ms against 6.06), 81.7 ms (main 84.9, -3.8%), at 3849646 people, 25 sectors, 449 home-market rows; 315 harnesses, 32.2 s a harness (main 32.4, -0.5%), 10153 s summed, 2415 s wall
+# suite: 328 harnesses run in 2755s: 320 passed, 8 failed
+# cost: on box: month 15.92 yardsticks (main 13.71, +16.1%), +14.5% at matched load (main scaled to 13.90, the yardstick 6.22 ms against 5.96), 99.0 ms (main 81.7, +21.2%), at 4704645 people, 25 sectors, 608 home-market rows; 316 harnesses, 32.5 s a harness (main 32.2, +0.8%), 10266 s summed, 2755 s wall; over the margin, explained under ## cost (rise 2.29 yardsticks, content 3.37 yardsticks)
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -19,32 +19,20 @@ RoadCheck | the move follows the card's paving or new-build action and records t
 RoadCheck | the test player orders exactly the count on its whole-plan card                                  FAIL
 RoadCheck | 2 FAILED
 DenominationCheck | exit 1
-DenominationCheck | the desk's room in Retail is shares, so it is untouched        FAIL  15,454.75935905 != 0.00000000
-DenominationCheck | the desk's room in Real Estate is shares, so it is untouched   FAIL  7,603.90608397 != 0.00000000
-DenominationCheck | the desk's room in Industry is shares, so it is untouched      FAIL  100,246.41429239 != 0.00000000
-DenominationCheck | the desk's room in Manufacturing is shares, so it is untouched FAIL  65.60037411 != 0.00000000
-DenominationCheck | the desk's room in Freight is shares, so it is untouched       FAIL  21.41638731 != 0.00000000
-DenominationCheck | the desk's room in Luxury Retail is shares, so it is untouched FAIL  4,048.53004174 != 0.00000000
-DenominationCheck | the desk's room in Restaurants is shares, so it is untouched   FAIL  54,759.04627969 != 0.00000000
-DenominationCheck | a decade on, as many people live there, to the person          FAIL
-DenominationCheck | a decade on, output is the same                                FAIL  3.9699585451 != 4.1028960377  (0.0324 apart)
-DenominationCheck | a decade on, and so is its year's                              FAIL  48.8064883377 != 50.4020864674  (0.0317 apart)
-DenominationCheck | a decade on, rent is the same                                  FAIL  0.0000713856 != 0.0000716748  (0.00403 apart)
-DenominationCheck | a decade on, the price level is the same                       FAIL  0.8010583641 != 0.8162905778  (0.0187 apart)
-DenominationCheck | a decade on, the currency is the same                          FAIL  0.0058060230 != 0.0059385913  (0.0223 apart)
-DenominationCheck | a decade on, the treasury is the same                          FAIL  295.0630065073 != 294.3016055505  (0.00259 apart)
-DenominationCheck | a decade on, the shops' till is the same                       FAIL  0.0000000000 != 1.3175987962  (1.00 apart)
-DenominationCheck | a decade on, the bank is the same                              FAIL  185.0008013333 != 186.8407734263  (0.00985 apart)
-DenominationCheck | 16 FAILED
+DenominationCheck | a decade on, output is the same                                FAIL  3.8778887112 != 3.8778879562  (1.95e-07 apart)
+DenominationCheck | a decade on, and so is its year's                              FAIL  47.7821815929 != 47.7821730061  (1.80e-07 apart)
+DenominationCheck | a decade on, rent is the same                                  FAIL  0.0000801836 != 0.0000801835  (1.07e-07 apart)
+DenominationCheck | a decade on, the price level is the same                       FAIL  0.8936818973 != 0.8936817832  (1.28e-07 apart)
+DenominationCheck | a decade on, the currency is the same                          FAIL  0.0064518647 != 0.0064518599  (7.38e-07 apart)
+DenominationCheck | a decade on, the treasury is the same                          FAIL  257.8654810473 != 257.8653851939  (3.72e-07 apart)
+DenominationCheck | a decade on, the bank is the same                              FAIL  156.0892896554 != 156.0890803778  (1.34e-06 apart)
+DenominationCheck | 7 FAILED
 KeptCheck | exit 1
-KeptCheck | Services in the panel, Health, General care: ...each part on the page both months is the same node after every month (25 of 26; made new [Row: (after the top)]) FAIL
+KeptCheck | Services in the panel, Health, General care: ...each part on the page both months is the same node after every month (26 of 27; made new [Row: (after the top)]) FAIL
 KeptCheck | 1 FAILED
 SectorStatementCheck | exit 1
 SectorStatementCheck | Retail's resale to the households, booked with no fill in the record, was counted off the market in 0 sector-months (SalesFoot.Side.offTheMarket) FAIL
 SectorStatementCheck | 1 FAILED
-Village1900Check | exit 1
-Village1900Check | ...and today's twin's, with its students counted, ask more of theirs, and less than the 1900 village's                 FAIL  0.413 with 34 students, against 0.421 and 0.752
-Village1900Check | 1 FAILED
 GroundSkipCheck | exit 1
-GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 57 month(s) FAIL
+GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 50 month(s) FAIL
 GroundSkipCheck | 1 FAILED

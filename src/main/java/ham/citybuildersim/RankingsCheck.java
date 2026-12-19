@@ -151,6 +151,9 @@ public class RankingsCheck {
     /** How near two figures that should be one are: relative to the larger, with 1e-9 a floor. */
     static final double TOLERANCE = 1e-9;
 
+    /** The short year section 10 reads the city's measures at: the history's sixth month, half a year scaled to one. */
+    static final int SHORT_YEAR = 6;
+
     /** The years Your world is read at: one inside the world file's history, one the game's rule makes. */
     static final int YEAR_HISTORY = 2012, YEAR_RULE = 2050;
 
@@ -814,12 +817,28 @@ public class RankingsCheck {
         double real = 0;
         for (int i = 0; i < gdp.length; i++) real += gdp[i] / index[i];
         long people = h.getPopulation().get(h.getPopulation().size() - 1);
+        // GDV2 (REV-GDV2 3): a year's flow per person is over the people on average across the same months (Eurostat, the UN's SNA), not today's.
+        double heads = Arrays.stream(h.alignedTail("population", CityMeasures.YEAR)).average().orElse(Double.NaN);
+        check("fixture: the city's people moved over the year (" + String.format("%.2f", heads) + " on average, " + people + " now), so today's count for the year shows",
+                Math.abs(heads / people - 1) > TOLERANCE);
         check("gdp is the history's last 12 months times THOUSANDS (" + CityMeasures.THOUSANDS + "): " + f.get("gdp").value(), near(f.get("gdp").value(), year * CityMeasures.THOUSANDS));
         check("...and at founding's prices the same months each over that month's price index", near(f.get("gdp").real(), real * CityMeasures.THOUSANDS));
-        check("gdp per person is that over the people now (" + people + "): " + f.get("gdp_pp").value(), near(f.get("gdp_pp").value(), year * CityMeasures.THOUSANDS / people));
+        check("gdp per person is that over the people on average across the same months: " + f.get("gdp_pp").value(), near(f.get("gdp_pp").value(), year * CityMeasures.THOUSANDS / heads));
+        check("...and at founding's prices the real year over the same people", near(f.get("gdp_pp").real(), real * CityMeasures.THOUSANDS / heads));
         check("people are the history's last population", f.get("people").value() == people);
         double consumption = h.recentTotal("consumption", CityMeasures.YEAR);
-        check("household spending per person is a year of consumption times THOUSANDS over the people", near(f.get("hh_spend_pp").value(), consumption * CityMeasures.THOUSANDS / people));
+        check("household spending per person is a year of consumption times THOUSANDS over the same people", near(f.get("hh_spend_pp").value(), consumption * CityMeasures.THOUSANDS / heads));
+        // ...and a short year, read at the history's sixth month: its months scaled to a year, over the people of those months.
+        int first = h.yearlyPoints(), shortYear = SHORT_YEAR;
+        double[] gdpAll = h.aligned("gdp"), peopleAll = h.aligned("population");
+        double shortSum = 0, shortHeads = 0;
+        for (int k = first; k < first + shortYear; k++) { shortSum += gdpAll[k]; shortHeads += peopleAll[k]; }
+        shortHeads /= shortYear;
+        Map<String, CityMeasures.Figure> early = CityMeasures.at(h, CityMeasures.Extras.UNKNOWN, h.getMonth().get(first + shortYear - 1));
+        check("fixture: the history holds its first " + shortYear + " months as months, and the people moved across them",
+                first == 0 && early.containsKey("gdp_pp") && Math.abs(shortHeads / peopleAll[first + shortYear - 1] - 1) > TOLERANCE);
+        check("a short year's gdp per person is its " + shortYear + " months scaled to a year, over the people on average across them",
+                early.containsKey("gdp_pp") && near(early.get("gdp_pp").value(), shortSum * CityMeasures.YEAR / shortYear * CityMeasures.THOUSANDS / shortHeads));
         double fx = h.alignedTail("fxRate", 1)[0], parity = h.alignedTail("fxParity", 1)[0];
         check("price level is parity over fx, and fx against parity its inverse (" + f.get("price_level").value() + ")", near(f.get("price_level").value(), parity / fx) && near(f.get("fx_vs_parity").value(), fx / parity));
         check("the investment share is a year of investment over a year of output: " + f.get("investment").value(), near(f.get("investment").value(), 100 * h.recentTotal("investment", 12) / year));

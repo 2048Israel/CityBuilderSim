@@ -564,7 +564,7 @@ final class KeptPaperFixture {
         double hotIn = g.getBank().getHotMoneyIn(), hotOut = g.getBank().getHotMoneyOut();
         double before = world.getStock();
         double base = g.getDebtManager().worldRate();
-        world.takeMonth(base, base, base, 0, g.getEconomyManager().getMonthGdp(), 0, 0, false, false, g.getMonth());
+        world.takeMonth(base, base, base, 0, g.getEconomyManager().getMonthGdpOverYear(), 0, 0, false, false, g.getMonth());
         double moved = world.getStock() - before;
         if (moved > 0) g.getBank().receiveHotMoney(moved);
         else if (moved < 0) g.getBank().returnHotMoney(-moved);

@@ -284,6 +284,16 @@ public final class AlertsBench {
     /** Whether the row is drawn compact now: the reds' figures alone, where the marks whole would not fit. */
     public boolean compact() throws Exception { return frame.read(() -> frame.ui.frame.alerts.compact()); }
 
+    /** The row's shrink past its room (AlertRow.shrinkToFit()), across and down: 1 and 1 while its marks fit. */
+    public double[] rowShrink() throws Exception {
+        return frame.read(() -> {
+            double x = 1, y = 1;
+            for (javafx.scene.transform.Transform t : frame.ui.frame.alerts.row.getTransforms())
+                if (t instanceof javafx.scene.transform.Scale s) { x *= s.getX(); y *= s.getY(); }
+            return new double[] {x, y};
+        });
+    }
+
     /** Everything one unchanged window redraw does to the settled alert row, including intermediate draws. */
     public record RowRedraw(long made, long draws, int children, KeptBench.Sets sets) { }
 

@@ -1,4 +1,4 @@
-# NationalAccounts.java - 1,742 lines · 151 methods · 6 constants · model
+# NationalAccounts.java - 1,762 lines · 152 methods · 6 constants · model
 
 `ham/citybuildersim/NationalAccounts.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
@@ -66,7 +66,7 @@
 
 **Uses:** [Good](Good.md) (28), [EstateCustody](EstateCustody.md) (1)
 
-**Used by (68):** [AutoBuildCheck](AutoBuildCheck.md), [AutoBuilder](AutoBuilder.md), [BankScreen](BankScreen.md), [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [BorrowCheck](BorrowCheck.md), [BudgetLines](BudgetLines.md), [CarCheck](CarCheck.md), [CityNeeds](CityNeeds.md), [CopperBufferCheck](CopperBufferCheck.md), [CopperMiningCheck](CopperMiningCheck.md), [CopperRefiningCheck](CopperRefiningCheck.md), [DebtExchangeCheck](DebtExchangeCheck.md), [DebtManager](DebtManager.md), [DebtMoneysCheck](DebtMoneysCheck.md), [DenominationCheck](DenominationCheck.md), [DeskCheck](DeskCheck.md), [DiscoveryCheck](DiscoveryCheck.md), [EconomyManager](EconomyManager.md), [EconomyPage](EconomyPage.md), [EducationCheck](EducationCheck.md), [FinanceFigures](FinanceFigures.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [FloatLinkCheck](FloatLinkCheck.md), [ForeignChoiceCheck](ForeignChoiceCheck.md), [FuelSplit](FuelSplit.md), [FundCheck](FundCheck.md), [Game](Game.md), [GdpCheck](GdpCheck.md), [GoldMiningCheck](GoldMiningCheck.md), [GovernmentFlow](GovernmentFlow.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [GovernmentView](GovernmentView.md), [GovernmentViewCheck](GovernmentViewCheck.md), [GroundInputCheck](GroundInputCheck.md), [HealthCheck](HealthCheck.md), [HistoryCheck](HistoryCheck.md), [HistorySave](HistorySave.md), [HomeMarketCheck](HomeMarketCheck.md), [HomePowerCheck](HomePowerCheck.md), [HouseholdCheck](HouseholdCheck.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [MortgageCheck](MortgageCheck.md), [NewGameCheck](NewGameCheck.md), [OilCheck](OilCheck.md), [Pieces](Pieces.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyScreen](PolicyScreen.md), [PublicLicenceCheck](PublicLicenceCheck.md), [QuarryingCheck](QuarryingCheck.md), [ReadPathCheck](ReadPathCheck.md), [RealDollarCheck](RealDollarCheck.md), [ReformFields](ReformFields.md), [ReformFlowTwin](ReformFlowTwin.md), [ReformTwin](ReformTwin.md), [SankeyCheck](SankeyCheck.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md), [SlopeCheck](SlopeCheck.md), [TreasuryCheck](TreasuryCheck.md), [UndemandedFeedCheck](UndemandedFeedCheck.md), [UserInterface](UserInterface.md), [WoodProductsCheck](WoodProductsCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md)
+**Used by (69):** [AutoBuildCheck](AutoBuildCheck.md), [AutoBuilder](AutoBuilder.md), [BankScreen](BankScreen.md), [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [BorrowCheck](BorrowCheck.md), [BudgetLines](BudgetLines.md), [CarCheck](CarCheck.md), [CityNeeds](CityNeeds.md), [CopperBufferCheck](CopperBufferCheck.md), [CopperMiningCheck](CopperMiningCheck.md), [CopperRefiningCheck](CopperRefiningCheck.md), [DebtExchangeCheck](DebtExchangeCheck.md), [DebtManager](DebtManager.md), [DebtMoneysCheck](DebtMoneysCheck.md), [DenominationCheck](DenominationCheck.md), [DeskCheck](DeskCheck.md), [DiscoveryCheck](DiscoveryCheck.md), [EconomyManager](EconomyManager.md), [EconomyPage](EconomyPage.md), [EducationCheck](EducationCheck.md), [FinanceFigures](FinanceFigures.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [FloatLinkCheck](FloatLinkCheck.md), [ForeignChoiceCheck](ForeignChoiceCheck.md), [FuelSplit](FuelSplit.md), [FundCheck](FundCheck.md), [Game](Game.md), [GdpCheck](GdpCheck.md), [GdpOverYearCheck](GdpOverYearCheck.md), [GoldMiningCheck](GoldMiningCheck.md), [GovernmentFlow](GovernmentFlow.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [GovernmentView](GovernmentView.md), [GovernmentViewCheck](GovernmentViewCheck.md), [GroundInputCheck](GroundInputCheck.md), [HealthCheck](HealthCheck.md), [HistoryCheck](HistoryCheck.md), [HistorySave](HistorySave.md), [HomeMarketCheck](HomeMarketCheck.md), [HomePowerCheck](HomePowerCheck.md), [HouseholdCheck](HouseholdCheck.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [MortgageCheck](MortgageCheck.md), [NewGameCheck](NewGameCheck.md), [OilCheck](OilCheck.md), [Pieces](Pieces.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyScreen](PolicyScreen.md), [PublicLicenceCheck](PublicLicenceCheck.md), [QuarryingCheck](QuarryingCheck.md), [ReadPathCheck](ReadPathCheck.md), [RealDollarCheck](RealDollarCheck.md), [ReformFields](ReformFields.md), [ReformFlowTwin](ReformFlowTwin.md), [ReformTwin](ReformTwin.md), [SankeyCheck](SankeyCheck.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md), [SlopeCheck](SlopeCheck.md), [TreasuryCheck](TreasuryCheck.md), [UndemandedFeedCheck](UndemandedFeedCheck.md), [UserInterface](UserInterface.md), [WoodProductsCheck](WoodProductsCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md)
 
 ## Sections
 
@@ -83,8 +83,8 @@
 | 1156 | · THE EXCHANGE ON FOREIGN DEBT (CD7) |
 | 1274 | THE MONTH THE GOVERNMENT ACTUALLY HAD |
 | 1423 | · GDP |
-| 1482 | · growth |
-| 1553 | · government |
+| 1488 | · growth |
+| 1573 | · government |
 
 ## Constants
 
@@ -173,7 +173,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 80 | 1663 | **type** `public class NationalAccounts` | The city's GDP, measured properly, plus the government's own books. |
+| 80 | 1683 | **type** `public class NationalAccounts` | The city's GDP, measured properly, plus the government's own books. |
 
 ### GDP components (lines 85-125)
 
@@ -312,7 +312,7 @@
 | 1420 | 1 | `public double getEducationFees()` |  |
 | 1421 | 1 | `public double getEducationSpending()` |  |
 
-### GDP (lines 1423-1481)
+### GDP (lines 1423-1487)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -337,39 +337,40 @@
 | 1454 | 1 | `public double getGdp()` |  |
 | 1457 | 8 | `public double getAnnualGdp()` | The last twelve months, or as many as there are - not gdp * 12. |
 | 1471 | 6 | `public double getAnnualisedGdp()` | A year of output as every screen reads it (UX15; ui/Pieces.annualGdp() until then, which now hands this on): the last twelve months', a shorter history scaled up to a year, 0 with none recorded - the GDP the strip sho... |
-| 1478 | 3 | `public double getGdpPerCapita(long population)` |  |
+| 1484 | 3 | `public double getGdpPerCapita(double averagePopulation)` | A year of output a person (GDV2): getAnnualisedGdp(), the year the strip shows, over the people on average across the same months (Game.averagePopulationOverYear() hands it); 0 with nobody. |
 
-### growth (lines 1482-1552)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1490 | 9 | `public double getMonthlyGrowthAnnualised()` | Month on month, as an annual rate. |
-| 1501 | 8 | `public double getYearOnYearGrowth()` | This month against the same month a year ago. |
-| 1511 | 5 | `public double getTrendGdp()` | Average monthly GDP over the last twelve, to smooth a lumpy month. |
-| 1517 | 1 | `public int getMonthsRecorded()` |  |
-| 1519 | 1 | `public List<Double> getHistory()` |  |
-| 1543 | 9 | `public void seedHistory(List<Double> monthly)` | The rolling history put back after a load (0.7.31, the Government spec's B1): the last HISTORY_MONTHS of the graph history's GDP series (HistorySave.getGdp(), a month's GDP kept every month and saved), in place of the... |
-
-### government (lines 1553-1742)
+### growth (lines 1488-1572)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1555 | 1 | `public double getTaxBusiness()` |  |
-| 1556 | 1 | `public double getTaxIndustrial()` |  |
-| 1557 | 1 | `public double getTaxSales()` |  |
-| 1558 | 1 | `public double getTaxWage()` |  |
-| 1559 | 1 | `public double getUtilityIncome()` |  |
-| 1560 | 1 | `public double getLandSales()` |  |
-| 1562 | 1 | `public double getPropertyTax()` | The landlords' and the owners' property tax, and the buyers' closing tax (HO1). |
-| 1564 | 24 | `public double getTotalRevenue()` |  |
-| 1595 | 1 | `public double getInterestExpense()` | The budget's "Interest on the city's paper" (CD3): the effective interest - the cash coupons the month paid (interestExpense) and the discount it amortised (interestNotCash) together. |
-| 1598 | 1 | `public double getInterestPaidInCash()` | The cash part of it: the coupons the month paid, every holder's, the dollar paper's at the month's rate. |
-| 1599 | 1 | `public double getCapitalSpending()` |  |
-| 1600 | 1 | `public double getLandPurchases()` |  |
-| 1602 | 24 | `public double getTotalExpenses()` |  |
-| 1636 | 4 | `public double getBalance()` | Surplus or deficit - the month's result. |
-| 1642 | 4 | `public double getRevenueToGdp()` | Revenue as a share of output. |
-| 1648 | 4 | `public double debtToRecordedYear(double debt)` | A debt over the output recorded in the last twelve months, unscaled: a first year's is over the months it has. |
-| 1653 | 17 | `public void reset()` |  |
-| 1691 | 50 | `public void redenominate(double scale)` | The month's national accounts, in the new unit. |
+| 1496 | 9 | `public double getMonthlyGrowthAnnualised()` | Month on month, as an annual rate. |
+| 1507 | 8 | `public double getYearOnYearGrowth()` | This month against the same month a year ago. |
+| 1521 | 8 | `public double getAnnualGrowth()` | The last twelve months' output against the twelve before them, as a fraction, before prices (GDV2): the year's own growth, which a builders' burst moves by a twelfth of what it moves a month's; NaN with fewer than 24 ... |
+| 1531 | 5 | `public double getTrendGdp()` | Average monthly GDP over the last twelve, to smooth a lumpy month. |
+| 1537 | 1 | `public int getMonthsRecorded()` |  |
+| 1539 | 1 | `public List<Double> getHistory()` |  |
+| 1563 | 9 | `public void seedHistory(List<Double> monthly)` | The rolling history put back after a load (0.7.31, the Government spec's B1): the last HISTORY_MONTHS of the graph history's GDP series (HistorySave.getGdp(), a month's GDP kept every month and saved), in place of the... |
+
+### government (lines 1573-1762)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1575 | 1 | `public double getTaxBusiness()` |  |
+| 1576 | 1 | `public double getTaxIndustrial()` |  |
+| 1577 | 1 | `public double getTaxSales()` |  |
+| 1578 | 1 | `public double getTaxWage()` |  |
+| 1579 | 1 | `public double getUtilityIncome()` |  |
+| 1580 | 1 | `public double getLandSales()` |  |
+| 1582 | 1 | `public double getPropertyTax()` | The landlords' and the owners' property tax, and the buyers' closing tax (HO1). |
+| 1584 | 24 | `public double getTotalRevenue()` |  |
+| 1615 | 1 | `public double getInterestExpense()` | The budget's "Interest on the city's paper" (CD3): the effective interest - the cash coupons the month paid (interestExpense) and the discount it amortised (interestNotCash) together. |
+| 1618 | 1 | `public double getInterestPaidInCash()` | The cash part of it: the coupons the month paid, every holder's, the dollar paper's at the month's rate. |
+| 1619 | 1 | `public double getCapitalSpending()` |  |
+| 1620 | 1 | `public double getLandPurchases()` |  |
+| 1622 | 24 | `public double getTotalExpenses()` |  |
+| 1656 | 4 | `public double getBalance()` | Surplus or deficit - the month's result. |
+| 1662 | 4 | `public double getRevenueToGdp()` | Revenue as a share of output. |
+| 1668 | 4 | `public double debtToRecordedYear(double debt)` | A debt over the output recorded in the last twelve months, unscaled: a first year's is over the months it has. |
+| 1673 | 17 | `public void reset()` |  |
+| 1711 | 50 | `public void redenominate(double scale)` | The month's national accounts, in the new unit. |
 

@@ -80,8 +80,10 @@ import static ham.citybuildersim.ConstructionTrapCheck.template;
  *      material (his points' value added nil, not minus their material), his bill and the points owed are the twin's, and what the sites earned past the twin's their contracts hold less, the plant's alone: earned sooner out
  *      of what its payer paid, never more.
  *  10. THE AUDIT: every month played here balanced to the cent and left nothing moving after it.
+ *  11. THE PRICE ABROAD (GDV2): what is on the sites at home changed and nothing else, a point sold abroad fetches the
+ *      same money to the bit - the standing city's mix in founding dollars at the month's rate, not the sites' mix.
  *
- * Every fixture causes its condition.
+ * Every fixture causes its condition. (Section 11 is printed inside 5, whose played city it reads; 10 is last.)
  */
 public class ForeignCrewsCheck {
 
@@ -425,7 +427,35 @@ public class ForeignCrewsCheck {
         out.printf("  a month played at %.3f months queued: %,.1f points sold for %,.4f%n", kb.monthsQueued(), ck.getExportPointsThisMonth(), ck.getExportReceiptsThisMonth());
         exact("a month played past the knee sold no points", ck.getExportPointsThisMonth(), 0);
         exact("...and took nothing for them", ck.getExportReceiptsThisMonth(), 0);
+        // Section 11 reads this section's city: played, so the builders' month is known and the foreign trade on, the queue under a month.
+        thePriceAbroad(g);
     }
+
+    /* ============================ 11. THE PRICE ABROAD (GDV2) ============================ */
+
+    /**
+     * GDV2, step 1 (docs/queue/GDV2.md): a point sold abroad was priced on the mix of buildings on the sites at home, so one
+     * dear order at home moved the price of work abroad tenfold (GDV1). Now it is the standing city's mix in founding dollars
+     * at the month's rate (BuildingManager.exportPriceAtFounding()). The fixture changes what is on the sites - a Middle
+     * School ordered on section 5's played city, its queue under a month - and nothing else.
+     */
+    static void thePriceAbroad(Game g) {
+        out.println("\n--- 11. the price abroad: the same points fetch the same money abroad whatever is on the sites at home (GDV2) ---");
+        BuildingManager bm = g.getBuildingManager();
+        double abroad = bm.exportPricePerPoint(), founding = bm.exportPriceAtFounding(), sites = bm.basePricePerPointAtFounding();
+        ok("fixture: the foreign trade is on, the queue at home within the knee, and a point sold abroad fetches something",
+                bm.foreignTradeOn() && bm.monthsQueued() <= BuildersShort.KNEE_MONTHS && abroad > 0);
+        near("a point abroad is its price in founding dollars at the month's rate", abroad, bm.getExchangeRate() * founding, 1e-12);
+        ok("fixture: a Middle School ordered on the sites", cityOrders(g, template(g, SCHOOL), 1));
+        double sitesAfter = bm.basePricePerPointAtFounding();
+        out.printf("  the sites' own mix: %,.6f a point in founding dollars before the school, %,.6f with it (%.3f months queued); a point abroad %,.6f, then %,.6f%n",
+                sites, sitesAfter, bm.monthsQueued(), abroad, bm.exportPricePerPoint());
+        ok("fixture: what is on the sites prices a point differently with the school on site, the queue still within the knee",
+                Math.abs(sitesAfter / sites - 1) > 1e-6 && bm.monthsQueued() <= BuildersShort.KNEE_MONTHS);
+        exact("...and a point abroad fetches the same money, to the bit", bm.exportPricePerPoint(), abroad);
+        exact("...the same founding dollars too", bm.exportPriceAtFounding(), founding);
+    }
+
 
     /* ============================ 6. A 240-MONTH BACKLOG ============================ */
 

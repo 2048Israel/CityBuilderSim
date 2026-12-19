@@ -608,7 +608,8 @@ public final class BorrowCheck {
     /** The five closing figures in marketToSave() order, read live without repricing. */
     static double[] liveMarket(Game g) {
         EconomyManager economy = g.getEconomyManager();
-        return new double[] { economy.getMonthGdp(), economy.getTaxIncomeNow(), g.cashShortfall(),
+        // GDV2: the debt market reads the month of GDP over the last twelve, not the one month (Jerus, 2026-12-18).
+        return new double[] { economy.getMonthGdpOverYear(), economy.getTaxIncomeNow(), g.cashShortfall(),
                 g.getCentralBank().getAdvancesToTreasury(), g.getDebtManager().rateOwing(g.getCityDebt(), 0) };
     }
 
@@ -642,7 +643,7 @@ public final class BorrowCheck {
                 && ledger.getDebt().stream().anyMatch(d -> d instanceof ShortTermTBill && !d.isForeign() && !before.contains(d)));
         check(String.format("fixture: the month ended with cash moved from %,.2f to %,.2f and advances of %,.2f", cash, g.getCash(), live[3]),
                 g.getMonth() == month + 1 && g.getCash() != cash && live[2] > 0 && live[3] > 0);
-        bit("closing market uses the month's GDP", posted[0], live[0]);
+        bit("closing market uses the month of GDP over the year", posted[0], live[0]);
         bit("closing market uses the month's tax", posted[1], live[1]);
         bit("closing market uses the closing overdraft", posted[2], live[2]);
         bit("closing market uses the closing advances", posted[3], live[3]);

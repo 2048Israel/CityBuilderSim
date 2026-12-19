@@ -1092,8 +1092,13 @@ public class BooksPanelCheck {
                         && tileText.contains("construction " + BooksBench.money(a.getInvestmentConstruction()) + ", stock " + BooksBench.signed(a.getInvestmentInventories()))
                         && tileText.contains("exports " + BooksBench.money(a.getExports()) + ", imports " + BooksBench.money(a.getTotalImports())), tileText);
         String figures = String.valueOf(b.at("sectors.economy.figures")), year = String.valueOf(b.at("sectors.economy.year"));
-        check("the page's figure is GDP: this month's, in the year's line and the figures", figures.contains("THIS MONTH | " + BooksBench.money(a.getGdp()))
-                && year.contains(BooksBench.money(a.getGdp()) + " this month"), figures + " / " + year);
+        // GDV2: GDP shown over twelve months on screens (Jerus, 2026-12-18).
+        check("the page's figure is GDP: the year's, in the year's line, and the figures give it a person", figures.contains("PER PERSON | " + ham.citybuildersim.ui.Money.moneyFull(g.getGdpPerPerson()))
+                && year.contains(BooksBench.money(b.year()[0]) + " | Annual |"), figures + " / " + year);
+        double onYear = a.getAnnualGrowth();
+        check("...and the figures' year on the year before is the accounts' (a dash while fewer than twenty-four months are recorded)",
+                Double.isNaN(onYear) ? figures.contains("NOMINAL, A YEAR | —") : figures.contains("NOMINAL, A YEAR | ") && !figures.contains("NOMINAL, A YEAR | —"),
+                onYear + " in " + figures);
         check("...and the year it makes is a year of output", year.contains(BooksBench.money(b.year()[0]) + " | Annual |"), year + " for " + BooksBench.money(b.year()[0]));
         String[] called = {"consumption", "investment", "government", "net exports"};
         String bar = String.valueOf(b.at("sectors.economy.bar"));
@@ -1283,8 +1288,9 @@ public class BooksPanelCheck {
         check("a click on the top strip's GDP opens Sectors' The economy", "showSectorMenu|The economy".equals(b.showing()), b.showing());
         check("...beside the map", b.inPanel());
         String figures = String.valueOf(b.at("sectors.economy.figures")), year = String.valueOf(b.at("sectors.economy.year"));
-        check("...which says the month's GDP", figures.contains("THIS MONTH | " + BooksBench.money(na().getGdp()))
-                && year.contains(BooksBench.money(na().getGdp()) + " this month"), figures + " / " + year);
+        // GDV2: GDP shown over twelve months on screens (Jerus, 2026-12-18).
+        check("...which says the year's GDP and the year's a person", figures.contains("PER PERSON | " + ham.citybuildersim.ui.Money.moneyFull(g.getGdpPerPerson()))
+                && year.contains(BooksBench.money(b.year()[0]) + " | Annual |"), figures + " / " + year);
         b.sectors();
         b.government("Overview");
         b.tile("GDP");

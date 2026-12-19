@@ -45,7 +45,7 @@ import java.util.List;
  *  9. Through a save: the signed discount crosses the save to the bit, and the reloaded city's month is the live one's.
  * 10. The held pair: the bank's unearned discount as it carries it against the book's sum of its own on every line, after each of the
  *     writers BPM1 adds or changes, with nothing re-struck between them (BD1's re-strike would hide a writer that forgot the bank).
- * 11. The played finding: the ensemble's ZERO_HOT seed 4 (CBK3's solvency replay: m176's re-strike of -1,730.02), played past it on
+ * 11. The played finding: the ensemble's ZERO_HOT seed 1 (seed 4 was CBK3's solvency replay, m176's re-strike of -1,730.02), played past m176 on
  *     the ensemble's own founding, every month's audit, equity bridge and re-strike held; its m176 and m200 printed as the ensemble's
  *     columns, so the replay is matched to the runner's CSV and the box's.
  * 12. The Bank tab's balance sheet (REV-BPM1's P2): a net premium where the sheet has it, on the discount line against what the bank
@@ -1232,11 +1232,15 @@ public class BondPremiumCheck {
     }
 
     /* =====================================================================
-       11. THE PLAYED FINDING: THE ENSEMBLE'S ZERO_HOT SEED 4
+       11. THE PLAYED FINDING: THE ENSEMBLE'S ZERO_HOT SEED 1
        ===================================================================== */
 
-    /** The finding's seed, and the month CBK3's replay crossed (docs/queue/BPM1.md: m176, a re-strike of -1,730.02 on equity of 1,684.62). */
-    static final int REPLAY_SEED = 4, REPLAY_CROSSING = 176;
+    /**
+     * The seed played, and the month CBK3's replay crossed (docs/queue/BPM1.md: seed 4, m176, a re-strike of -1,730.02 on equity of 1,684.62).
+     * GDV2 (2026-12-18): on the batch's path (the crews' price abroad, the debt priced on a year of output) seed 4's town struck its term lines at 1.42% and 1.55% and its bank's
+     * discount fell to 0.179 by m163 with nothing sold to m224, so it never carried a premium; seed 1's carries one in 119 months.
+     */
+    static final int REPLAY_SEED = 1, REPLAY_CROSSING = 176;
     /** Played to here: past the crossing by two years. */
     static final int REPLAY_END = REPLAY_CROSSING + 24;
     /** The ensemble's ZERO_HOT (the runner in tools/ensemble/): the autopilot at TARGET, held at 0% from HOT_START for HOT_ZERO_MONTHS. */
@@ -1297,7 +1301,7 @@ public class BondPremiumCheck {
             LongPlaytest.runPlayer(g, 1);
             if (g.getMonth() == was) stuck = true;
             held(g);
-            // The ensemble's own columns, as its CSV prints them (%.9g), so the replay is matched to the run: the runner's ZERO_HOT-4.csv
+            // The ensemble's own columns, as its CSV prints them (%.9g), so the replay is matched to the run: the runner's ZERO_HOT-<seed>.csv
             // on these classes, and the box's in the batch's ensemble.
             if (g.getMonth() == REPLAY_CROSSING || g.getMonth() == REPLAY_END)
                 out.println(String.format(java.util.Locale.ROOT, "   m%d as the ensemble's columns: pop %.9g fx %.9g m2 %.9g bank_capital_ratio %.9g"
