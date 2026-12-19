@@ -395,3 +395,22 @@ untouched by every mend; no dial, gate or hold for planet size.
    none of four purchases). For a player: the city map catches up with a
    purchase when it is next drawn, not at the month's end; the model reads no
    map.
+
+### The measures again, on the mends' classes (`c3866c199`)
+
+- **Equivalence** (the same driver, cities and purchases as above): the same
+  1,245 lines as main's, no line different.
+- **The trace**, LongPlaytest's 2,400 months with `-Dplaytest.trace`: all
+  eight files byte for byte main's. Purchases unchanged.
+- **The c1e2 probe** (the same driver and seed, the laptop, 2026-12-19
+  16:06-16:27 UTC, alone): the c1e2 step **1,051.7 s** (1,052.1 before the
+  mends): draft 209.4 s, buy 232.6, the three months 297.4 / 4.6 / 4.9 s, save
+  11.4, load 260.7, first map 25.2; heap after 0.863 GB (0.895). Every figure
+  the probe prints (each step's parcel, its sellers and their prices, what was
+  bought, population, cash, the history's largest, the save's three files to
+  the byte) the same as the run before the mends, 175 lines: at c1e2 the city
+  owns about 1.6 million tiles, past the 65,536 shares kept, so the shares'
+  letting go and reading back ran at scale and bought the same. A first run
+  beside the trace took 1,141.8 s, every phase 7-20% longer; its recording
+  puts the difference in the listing's coast search and tile drawing
+  (`LandSellers`), which no mend touches, and the same work otherwise.
