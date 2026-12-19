@@ -2,9 +2,9 @@
 
 Generated 2026-12-19 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**9,676 constants in 892 files.**
+**9,678 constants in 892 files.**
 
-## model (3830 constants)
+## model (3832 constants)
 
 ### AgeBand.java ([map](map/AgeBand.md))
 
@@ -2086,37 +2086,37 @@ Generated 2026-12-19 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 4488 | `Game.FOUNDING_MONTH` | `1` | The month a city is founded in, which its first press runs. |
 | 4727 | `Game.STATIONS_SLOT` | `"Filling stations"` | Where the forecourts' word is filed among the month's investment lines (0.7.83): apart from the shops', as the bank's is. |
 | 4730 | `Game.LABS_SLOT` | `"Research labs"` | Where the Research Labs' word is filed among the month's investment lines (R4): apart from Business Services' own, as the forecourts' is. |
-| 8702 | `Game.COUNTDOWN_SLICES` | `16` | The counted range used to measure a deep trim in OrderSearchCheck. |
-| 10075 | `Game.ForeignOffer.NONE` | `new ForeignOffer(0, 0, 0, 0)` | No trade at all: every figure nothing. |
-| 11123 | `Game.NO_GROUND_AHEAD` | `new GroundAhead(0, 0, 0, 0)` |  |
-| 11455 | `Game.BITUMEN_BINDER_SHARE` | `.05` | The share of an asphalt surface's weight that is bitumen: five per cent [R18]. |
-| 12006 | `Game.HOMES_FAMILIES_OWN` | `"families own homes in them"` | Why homes that stand are not the landlords' to sell to the city (HO1). |
-| 12099 | `Game.LAST_DEPOT_WORDS` | `"the last one builds"` | The words for the builders' last depot that demolishable() keeps (PT1-M4): what Construction's Pull down and the lit card say beside "17 of 18 can go". |
-| 12812 | `Game.LICENCE_COVER_TO_OPEN` | `.5` |  |
-| 13434 | `Game.BRIDGE_FOR_GOOD` | `"A bridge stands for good: taking one down is not built yet"` | Why a bridge cannot be demolished (ET6-C): one that stands is for good until the demolition of a bridge is built. |
-| 14574 | `Game.CENTS_PER_UNIT` | `100 / PriceLevel.FACTOR` | How many of the model's proceeds granules go to a unit of money: a hundred at today's prices, and a hundred over the founding's price level (PriceLevel.FACTOR) at the founding's, so a proceeds figu... |
-| 15241 | `Game.DEFAULT_OVERDRAFT_YEARS` | `1.0` | How deep the city may go before its foreign creditors are not paid. |
-| 15411 | `Game.NO_DOLLAR_FLOAT_OR_LINKED` | `"Floating-rate notes and inflation-linked bonds are issued at home only."` | What the treasury is told when it asks for a dollar floater or linker. |
-| 15455 | `Game.FOREIGN_QUOTE_ITERATIONS` | `50` | The most times the dollar quote's fixed point is walked; it settles to 1e-13 in a handful. |
-| 15616 | `Game.BUILD_NOTE_GRANULE` | `1000 * PriceLevel.FACTOR` | A founding-price bill granule retained for explicit quote fixtures; live funding and rollover use fundingLot() (SZ1). |
-| 17660 | `Game.BUILD_NOTE_MONTHS` | `6` | The term of the note the build screen offers when the treasury cannot pay for an order - the player's choice, and the only note sized to a gap since 0.7.0. |
-| 17672 | `Game.BUILD_BOND_YEARS` | `20` | The term of the bond the build screen offers beside the note (0.7.10): a long-lived asset financed with long-lived debt, the matching principle, so a plant is paid for over the years the city uses it. |
-| 17675 | `Game.BUILD_BOND_GRANULE` | `100 * PriceLevel.FACTOR` | A founding-price bond granule retained for explicit quote fixtures; live funding and rollover use fundingLot() (SZ1). |
-| 17703 | `Game.FIXED_ISSUE_COST` | `12 * PriceLevel.FACTOR` | Bond counsel, rating and printing. |
-| 17714 | `Game.UNDERWRITING_SPREAD` | `.0075` | Underwriter's spread, as a fraction of face: 0.75%, inside the 0.5-1% gross spread investment-grade issues pay (Melnik & Nissim, 2003). |
-| 17754 | `Game.MINIMUM_ISSUE_FLOOR` | `50 * PriceLevel.FACTOR` | The floor under minimumIssueSize(), in thousands: $50k, so a brand new city can still borrow. |
-| 19810 | `Game.SHORTFALL_DUST` | `1e-9` | Monetary rounding, as a share of the amount or of one founding thousand, whichever is larger. |
-| 20301 | `Game.AUTOSAVE_MONTHS` | `12` | How many months between autosaves. |
-| 21111 | `Game.RECORD_BACKLOG` | `6` | The most recorded months the writer may be behind by (a month's file and its history count as one, not yet all on disk): the clock then records nothing that month, and a skip waits. |
-| 21114 | `Game.RECORDING_NAME` | `"Recording"` | The name a recorded month's save carries in its header (the slot name a save has): the same whether the month was filled for the recording or shared with the autosave's. |
-| 21117 | `Game.RECORD_WAIT_MS` | `30_000` | The longest a skip waits for the writer to get inside RECORD_BACKLOG, in milliseconds, before it records nothing that month: a writer that cannot write must not hold the skip for ever. |
-| 21505 | `Game.AUTOSAVE_HOLDS_ANOTHER` | `"The autosave holds another city, put there outside this game, so this city was not sav...` | What an autosave's write says when slot 0 holds another city, put there outside this game (REV-SVS1 #3). |
-| 21508 | `Game.AUTOSAVE_UNREADABLE_NOW` | `"The autosave could not be read just now, so it was not written over.The next autosave ...` | What an autosave's write says when slot 0 holds a file this game cannot read at that moment (REV-SVS1 #3). |
-| 22419 | `Game.HoldingsPlan.NONE` | `new HoldingsPlan(0, 0, 0, 0, 0, java.util.List.of(), new double [ 0 ], new double [ 0 ]...` | A step that moves nothing. |
-| 22454 | `Game.HoldingsPlan.PRICE_WORDS` | `"the price is set at the press"` | Why every move of the press is quoted as an estimate (saleWords(), buyWords()). |
-| 22457 | `Game.HoldingsPlan.ESTIMATE_WORDS` | `"the month's repayments to the central bank come first, and " + PRICE_WORDS` | ...and a sale's, which the reserves may cut (saleWords()). |
-| 23721 | `Game.CENTRAL_BANK_LENT_BACK` | `"Advanced by the central bank to pay it(printed)"` | The treasury journal's line for what the central bank lent the treasury back of a payment to it past its reserves (centralBankLentBack()). |
-| 27090 | `Game.REFORMED_SINCE` | `"Not done: the money was reformed"` | What a page shows beside a call the gate refused; the inbox's line says why. |
+| 8713 | `Game.COUNTDOWN_SLICES` | `16` | The counted range used to measure a deep trim in OrderSearchCheck. |
+| 10086 | `Game.ForeignOffer.NONE` | `new ForeignOffer(0, 0, 0, 0)` | No trade at all: every figure nothing. |
+| 11134 | `Game.NO_GROUND_AHEAD` | `new GroundAhead(0, 0, 0, 0)` |  |
+| 11466 | `Game.BITUMEN_BINDER_SHARE` | `.05` | The share of an asphalt surface's weight that is bitumen: five per cent [R18]. |
+| 12017 | `Game.HOMES_FAMILIES_OWN` | `"families own homes in them"` | Why homes that stand are not the landlords' to sell to the city (HO1). |
+| 12110 | `Game.LAST_DEPOT_WORDS` | `"the last one builds"` | The words for the builders' last depot that demolishable() keeps (PT1-M4): what Construction's Pull down and the lit card say beside "17 of 18 can go". |
+| 12823 | `Game.LICENCE_COVER_TO_OPEN` | `.5` |  |
+| 13445 | `Game.BRIDGE_FOR_GOOD` | `"A bridge stands for good: taking one down is not built yet"` | Why a bridge cannot be demolished (ET6-C): one that stands is for good until the demolition of a bridge is built. |
+| 14585 | `Game.CENTS_PER_UNIT` | `100 / PriceLevel.FACTOR` | How many of the model's proceeds granules go to a unit of money: a hundred at today's prices, and a hundred over the founding's price level (PriceLevel.FACTOR) at the founding's, so a proceeds figu... |
+| 15252 | `Game.DEFAULT_OVERDRAFT_YEARS` | `1.0` | How deep the city may go before its foreign creditors are not paid. |
+| 15422 | `Game.NO_DOLLAR_FLOAT_OR_LINKED` | `"Floating-rate notes and inflation-linked bonds are issued at home only."` | What the treasury is told when it asks for a dollar floater or linker. |
+| 15466 | `Game.FOREIGN_QUOTE_ITERATIONS` | `50` | The most times the dollar quote's fixed point is walked; it settles to 1e-13 in a handful. |
+| 15627 | `Game.BUILD_NOTE_GRANULE` | `1000 * PriceLevel.FACTOR` | A founding-price bill granule retained for explicit quote fixtures; live funding and rollover use fundingLot() (SZ1). |
+| 17671 | `Game.BUILD_NOTE_MONTHS` | `6` | The term of the note the build screen offers when the treasury cannot pay for an order - the player's choice, and the only note sized to a gap since 0.7.0. |
+| 17683 | `Game.BUILD_BOND_YEARS` | `20` | The term of the bond the build screen offers beside the note (0.7.10): a long-lived asset financed with long-lived debt, the matching principle, so a plant is paid for over the years the city uses it. |
+| 17686 | `Game.BUILD_BOND_GRANULE` | `100 * PriceLevel.FACTOR` | A founding-price bond granule retained for explicit quote fixtures; live funding and rollover use fundingLot() (SZ1). |
+| 17714 | `Game.FIXED_ISSUE_COST` | `12 * PriceLevel.FACTOR` | Bond counsel, rating and printing. |
+| 17725 | `Game.UNDERWRITING_SPREAD` | `.0075` | Underwriter's spread, as a fraction of face: 0.75%, inside the 0.5-1% gross spread investment-grade issues pay (Melnik & Nissim, 2003). |
+| 17765 | `Game.MINIMUM_ISSUE_FLOOR` | `50 * PriceLevel.FACTOR` | The floor under minimumIssueSize(), in thousands: $50k, so a brand new city can still borrow. |
+| 19829 | `Game.SHORTFALL_DUST` | `1e-9` | Monetary rounding, as a share of the amount or of one founding thousand, whichever is larger. |
+| 20320 | `Game.AUTOSAVE_MONTHS` | `12` | How many months between autosaves. |
+| 21130 | `Game.RECORD_BACKLOG` | `6` | The most recorded months the writer may be behind by (a month's file and its history count as one, not yet all on disk): the clock then records nothing that month, and a skip waits. |
+| 21133 | `Game.RECORDING_NAME` | `"Recording"` | The name a recorded month's save carries in its header (the slot name a save has): the same whether the month was filled for the recording or shared with the autosave's. |
+| 21136 | `Game.RECORD_WAIT_MS` | `30_000` | The longest a skip waits for the writer to get inside RECORD_BACKLOG, in milliseconds, before it records nothing that month: a writer that cannot write must not hold the skip for ever. |
+| 21524 | `Game.AUTOSAVE_HOLDS_ANOTHER` | `"The autosave holds another city, put there outside this game, so this city was not sav...` | What an autosave's write says when slot 0 holds another city, put there outside this game (REV-SVS1 #3). |
+| 21527 | `Game.AUTOSAVE_UNREADABLE_NOW` | `"The autosave could not be read just now, so it was not written over.The next autosave ...` | What an autosave's write says when slot 0 holds a file this game cannot read at that moment (REV-SVS1 #3). |
+| 22438 | `Game.HoldingsPlan.NONE` | `new HoldingsPlan(0, 0, 0, 0, 0, java.util.List.of(), new double [ 0 ], new double [ 0 ]...` | A step that moves nothing. |
+| 22473 | `Game.HoldingsPlan.PRICE_WORDS` | `"the price is set at the press"` | Why every move of the press is quoted as an estimate (saleWords(), buyWords()). |
+| 22476 | `Game.HoldingsPlan.ESTIMATE_WORDS` | `"the month's repayments to the central bank come first, and " + PRICE_WORDS` | ...and a sale's, which the reserves may cut (saleWords()). |
+| 23740 | `Game.CENTRAL_BANK_LENT_BACK` | `"Advanced by the central bank to pay it(printed)"` | The treasury journal's line for what the central bank lent the treasury back of a payment to it past its reserves (centralBankLentBack()). |
+| 27109 | `Game.REFORMED_SINCE` | `"Not done: the money was reformed"` | What a page shows beside a call the gate refused; the inbox's line says why. |
 
 ### GameFiles.java ([map](map/GameFiles.md))
 
@@ -2172,7 +2172,7 @@ Generated 2026-12-19 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 7351 | `GameVersion.VERSION` | `"0.9.360"` | Bump on release. |
+| 7351 | `GameVersion.VERSION` | `"0.9.361"` | Bump on release. |
 | 8392 | `GameVersion.SAVE_FORMAT` | `70` | WD1: world-2 changes base flows and each seller's unit value. |
 | 8395 | `GameVersion.LAUNCH_SAVE_FORMAT` | `0` | The distributed final demo's format, pinned at launch forever; zero keeps prelaunch floor bumps. |
 | 8403 | `GameVersion.OLDEST_LOADABLE_FORMAT` | `70` | The oldest save format this build loads. |
@@ -2438,11 +2438,12 @@ Generated 2026-12-19 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 344 | `Healthcare.SENIOR_SWING` | `1.35` | Seniors, and it stays gentle. |
 | 360 | `Healthcare.ELDER_SWING` | `1.80` | And what it is worth to the over-85s, which is more. |
 | 371 | `Healthcare.CHILDCARE_BIRTH_BONUS` | `1.0` | How much more a city with childcare gives birth. |
-| 834 | `Healthcare.STRAINED` | `.90` | Past this share of the ovens' throughput, say so. |
-| 837 | `Healthcare.PLOT_WARNING_MONTHS` | `60` | Warn once the ground will not last this long at the current rate. |
-| 924 | `Healthcare.STATE_BEFORE_FULL_BILL` | `12` | How many figures the state carried before the full-service bill was appended (2026-09-19). |
-| 927 | `Healthcare.STATE_BEFORE_COVERAGE` | `13` | ...and before the three coverages were, the same day. |
-| 930 | `Healthcare.STATE_BEFORE_SERVED` | `16` | ...and before the three kinds' served counts were (A3, 2026-10). |
+| 865 | `Healthcare.STRAINED` | `.90` | Past this share of the ovens' throughput, say so. |
+| 868 | `Healthcare.PLOT_WARNING_MONTHS` | `60` | Warn once the ground will not last this long at the current rate. |
+| 959 | `Healthcare.STATE_BEFORE_FULL_BILL` | `12` | How many figures the state carried before the full-service bill was appended (2026-09-19). |
+| 962 | `Healthcare.STATE_BEFORE_COVERAGE` | `13` | ...and before the three coverages were, the same day. |
+| 965 | `Healthcare.STATE_BEFORE_SERVED` | `16` | ...and before the three kinds' served counts were (A3, 2026-10). |
+| 968 | `Healthcare.STATE_BEFORE_WAIVER` | `STATE_BEFORE_SERVED + 3` | Before CFW1 the last entry was the number served in senior care. |
 
 ### HistorySave.java ([map](map/HistorySave.md))
 
@@ -2569,13 +2570,13 @@ Generated 2026-12-19 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 640 | `HouseholdAccounts.OWNERS` | `Household.OWNER_ROW` | ...and the owner families, one two-adult household a company that has listed (BO1). |
 | 641 | `HouseholdAccounts.ROWS` | `Household.ROWS` |  |
 | 644 | `HouseholdAccounts.ROWS_BEFORE_OUTSIDE` | `RETIRED + 1` | The rows a save from before 2026-09-11 carries: the tiers and the retired. |
-| 1108 | `HouseholdAccounts.Deductions.NONE` | `new Deductions(0, 0, 0, 0)` |  |
-| 1455 | `HouseholdAccounts.FeeParts.NONE` | `new FeeParts(0, 0, 0, 0, 0, 0, 0, 0)` |  |
-| 1543 | `HouseholdAccounts.STATE_SCALARS` | `19, STATE_ROWS = 20` | Scalars and row arrays in the statement's state since 0.7.49. |
-| 1546 | `HouseholdAccounts.SCALARS_BEFORE_FUEL` | `18, ROWS_BEFORE_FUEL = 19` | ...and the shape before the households' fuel was a line on it (0.7.7 to 0.7.48). |
-| 1549 | `HouseholdAccounts.SCALARS_BEFORE_ACCOUNT_FEES` | `17, ROWS_BEFORE_ACCOUNT_FEES = 18` | ...and the shape before the bank's account fee was a line on it (0.7.7). |
-| 1552 | `HouseholdAccounts.SCALARS_BEFORE_HEALTH` | `16, ROWS_BEFORE_HEALTH = 15` | ...and the shape before the health premium was a line on it (2026-09-19). |
-| 1555 | `HouseholdAccounts.SCALARS_BEFORE_FARES` | `15, ROWS_BEFORE_FARES = 14` | ...and the shape before the transit fare was a line on it (2026-09-16). |
+| 1127 | `HouseholdAccounts.Deductions.NONE` | `new Deductions(0, 0, 0, 0)` |  |
+| 1474 | `HouseholdAccounts.FeeParts.NONE` | `new FeeParts(0, 0, 0, 0, 0, 0, 0, 0)` |  |
+| 1562 | `HouseholdAccounts.STATE_SCALARS` | `19, STATE_ROWS = 20` | Scalars and row arrays in the statement's state since 0.7.49. |
+| 1565 | `HouseholdAccounts.SCALARS_BEFORE_FUEL` | `18, ROWS_BEFORE_FUEL = 19` | ...and the shape before the households' fuel was a line on it (0.7.7 to 0.7.48). |
+| 1568 | `HouseholdAccounts.SCALARS_BEFORE_ACCOUNT_FEES` | `17, ROWS_BEFORE_ACCOUNT_FEES = 18` | ...and the shape before the bank's account fee was a line on it (0.7.7). |
+| 1571 | `HouseholdAccounts.SCALARS_BEFORE_HEALTH` | `16, ROWS_BEFORE_HEALTH = 15` | ...and the shape before the health premium was a line on it (2026-09-19). |
+| 1574 | `HouseholdAccounts.SCALARS_BEFORE_FARES` | `15, ROWS_BEFORE_FARES = 14` | ...and the shape before the transit fare was a line on it (2026-09-16). |
 
 ### HouseholdBalance.java ([map](map/HouseholdBalance.md))
 
@@ -2601,46 +2602,46 @@ Generated 2026-12-19 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 434 | `HouseholdBalance.TAX_FLOW_SLOTS` | `9` | Fixed tax-book slots: two receipts, two call counts, domestic/foreign gains receipts, assessment, loss, consolidation. |
 | 435 | `HouseholdBalance.CG` | `0, DIV = 1, GAINS_CALLS = 2, DIV_CALLS = 3, DOMESTIC_CG = 4, FOREIGN_CG = 5, ASSESSED =...` |  |
 | 709 | `HouseholdBalance.BoardStrike.NONE` | `new BoardStrike(java.util.Map.of(), java.util.Map.of(), 0)` |  |
-| 822 | `HouseholdBalance.EVERY_HOME` | `new Household.HomeKey(0, null, false), EVERY_HOME_LOST = EVERY_HOME.destroyed()` | The kinds a census quote's homes are: those that stand, and those lost. |
-| 864 | `HouseholdBalance.HousingRoute.NONE` | `new HousingRoute(java.util.Map.of(), java.util.Map.of())` |  |
-| 2665 | `HouseholdBalance.EMPTY_CELL` | `.5` | Minimum cohort for the existing optional eligibility paths; actual positive financial recipients still settle. |
-| 2847 | `HouseholdBalance.FLOW_RETIRE` | `0, FLOW_AGE_ON = 1, FLOW_DIE_ADULT = 2, FLOW_DIE_SENIOR = 3, FLOW_DIE_ELDER = 4, FLOW_L...` | Slots of the month's flows, as setFlows() strikes them and flowsToSave() writes them: the shares of a band, and the evicted who left, a share of the out of work off benefits: every slot a share, so... |
-| 2855 | `HouseholdBalance.RETIRING` | `0, AGEING_ON = 1, PARTNER_DIES = 2, DYING_ALONE = 3, LEAVING = 4, MOVING_UP = 5, FLOW_K...` | The kinds of flow, for the month's record (getFlowHouseholds(), getFlowSavings()); MOVING_UP is the young turning 35 (HS2). |
-| 2985 | `HouseholdBalance.OUT_OF_THE_CITY` | `- 1, AN_ESTATE = - 2` | A Move's destination when it leaves the city, or is an estate. |
-| 3820 | `HouseholdBalance.CAR_LIFE_MONTHS` | `180` | How long a car lasts. |
-| 3832 | `HouseholdBalance.CAR_ADOPTION` | `.02` | What share of the households who have never owned a car buy one in a month, before they are asked whether they can afford it. |
-| 3860 | `HouseholdBalance.TRANSIT_DETERRENT` | `.5` | How much of the wanting a fully-served transit system takes away. |
-| 3919 | `HouseholdBalance.CAR_DEPOSIT` | `.20` | The least of a car's price a household must find in cash before a lender will put up the rest. |
-| 3945 | `HouseholdBalance.CAR_CREDIT_SHARE` | `.5` | How much of what a household could still borrow a lender will actually advance against a car. |
-| 4004 | `HouseholdBalance.USED_CAR_FLOOR` | `.15` | What a scrapper pays, as a share of a new car. |
-| 4013 | `HouseholdBalance.USED_CAR_CEILING` | `.70` | ...and what one fetches when buyers are queueing, on the same terms. |
-| 4363 | `HouseholdBalance.CAR_SALE_HORIZON_MONTHS` | `CREDIT_LIMIT_MONTHS` | How far ahead a household looks before it decides the car has to go. |
-| 4445 | `HouseholdBalance.FOOD_ASSISTANCE_MEANS_SHARE` | `.5` | A household is eligible for food assistance when a basket a head would take more than this share of what it has after its fixed bills and its investment income over the year: half. |
-| 4459 | `HouseholdBalance.MEANS_INCOME_MONTHS` | `12` | Months the means test's investment income is smoothed over, as an exponential average - a twelfth of the gap a month, the year Expectations smooths inflation over (0.7.45; the UI spec's B16). |
-| 5166 | `HouseholdBalance.MIN_MOVE` | `PriceLevel.atFounding(1e-12)` |  |
-| 5378 | `HouseholdBalance.HOUSEHOLD_PAPER_APPETITE` | `20` | The share of an issue the households take, per unit of spread between its yield and the deposit rate: 20 - a fifth of an issue for each point. |
-| 5381 | `HouseholdBalance.MAX_HOUSEHOLD_PAPER_SHARE` | `.5` | ...and, for a BUSINESS issue, never more than this share of one: half, because a bond market with no bank in it is no longer the bank's market (BondMarket). |
-| 6558 | `HouseholdBalance.SHARE_CUSHION_MONTHS` | `3` | Months of take-home, or of the month's outgoings where they are more (cushion()), a household keeps in the bank before it buys a share; months of take-home its spending budgets leave there (spendin... |
-| 6610 | `HouseholdBalance.SHARE_OF_EXCESS` | `.30` | The share of what is past the cushion it puts into one offering. |
-| 6967 | `HouseholdBalance.CELL_SLOTS_BEFORE_SHARES` | `8` | Figures carried per cell before the shares were appended (2026-09-10, evening). |
-| 6970 | `HouseholdBalance.CELL_SLOTS_BEFORE_ABROAD` | `CELL_SLOTS_BEFORE_SHARES + Equity.COMPANIES.length` | ...and before the dollars abroad were (2026-09-11). |
-| 6973 | `HouseholdBalance.CELL_SLOTS_BEFORE_STUDENT_DEBT` | `CELL_SLOTS_BEFORE_ABROAD + 1` | ...and before the student loans were (2026-09-11, afternoon). |
-| 6976 | `HouseholdBalance.CELL_SLOTS_BEFORE_CARS` | `CELL_SLOTS_BEFORE_STUDENT_DEBT + 1` | ...and before the cars were (2026-09-16). |
-| 6979 | `HouseholdBalance.CELL_SLOTS_BEFORE_INVESTMENT_INCOME` | `CELL_SLOTS_BEFORE_CARS + 1` | ...and before the month's investment income was (2026-09-17). |
-| 6989 | `HouseholdBalance.CELL_SLOTS_BEFORE_MEALS` | `CELL_SLOTS_BEFORE_INVESTMENT_INCOME + 1` | ...and the dinners, appended 2026-09-18. |
-| 6999 | `HouseholdBalance.CELL_SLOTS_BEFORE_CARE` | `CELL_SLOTS_BEFORE_MEALS + 1` | ...and the share of the cell's people who paid for care, appended 2026-09-19. |
-| 7008 | `HouseholdBalance.CELL_SLOTS_BEFORE_PAPER` | `CELL_SLOTS_BEFORE_CARE + 1` | ...and the city's paper, appended 2026-09-22 (0.7.1). |
-| 7020 | `HouseholdBalance.CELL_SLOTS_BEFORE_BONDS` | `CELL_SLOTS_BEFORE_PAPER + 1` | ...and the cell's bonds at face, all together, appended 0.7.12: since round 2 the sum of what it holds bond by bond (saved under its own key, householdBondsByCell), and in a round-1 save its claim ... |
-| 7034 | `HouseholdBalance.CELL_SLOTS_BEFORE_GROCERIES` | `CELL_SLOTS_BEFORE_BONDS + 1` | ...and the last sale's groceries, appended 0.7.43: the baskets each household got, the baskets it asked for at the price, the baskets it needed, and the food assistance paid on them - written at th... |
-| 7042 | `HouseholdBalance.CELL_SLOTS_BEFORE_MEANS_INCOME` | `CELL_SLOTS_BEFORE_GROCERIES + 4` | ...and the investment income the food assistance means test reads, smoothed over MEANS_INCOME_MONTHS, appended 0.7.45. |
-| 7052 | `HouseholdBalance.CELL_SLOTS_BEFORE_AFTER_FIXED` | `CELL_SLOTS_BEFORE_MEANS_INCOME + 1` | ...and before each cell's income after its fixed bills was carried (A4). |
-| 7055 | `HouseholdBalance.CELL_SLOTS_BEFORE_BASIS` | `CELL_SLOTS_BEFORE_AFTER_FIXED + 1` | Figures carried per cell, in the order toCellSaveArray() writes them: the eight, a share count per company, the dollars abroad, the student loan, the cars, the month's investment income, the month'... |
-| 7057 | `HouseholdBalance.CELL_SLOTS_BEFORE_SECURED_TAX` | `CELL_SLOTS_BEFORE_BASIS + Equity.COMPANIES.length + 2` | Basis by company, loss carry and the current month's taxable gains appended by HT1. |
-| 7059 | `HouseholdBalance.CELL_SLOTS_BEFORE_CARDS` | `CELL_SLOTS_BEFORE_SECURED_TAX + 2 * Equity.COMPANIES.length` | The tagged units and limited claims, appended after the basis checkpoint. |
-| 7061 | `HouseholdBalance.CELL_SLOTS_BEFORE_EVERYDAY` | `CELL_SLOTS_BEFORE_CARDS + 16` | Four card stocks, ten settled figures and two pending departure positions (HC1). |
-| 7063 | `HouseholdBalance.CELL_SLOTS` | `CELL_SLOTS_BEFORE_EVERYDAY + 1` | The plan's everyday spending, the cushion's measure of spending (ASH4); an older save reads it as nothing until the month plans. |
-| 7628 | `HouseholdBalance.MONEY_DUST` | `1e-9` | Founding-money slack for spending and amounts recovered from a save. |
-| 7636 | `HouseholdBalance.HOME_DUST` | `1e-9` | How far, relative to the figure, a total taken apart into households and put back may differ before addHomes() or a restore calls it more than there is. |
+| 823 | `HouseholdBalance.EVERY_HOME` | `new Household.HomeKey(0, null, false), EVERY_HOME_LOST = EVERY_HOME.destroyed()` | The kinds a census quote's homes are: those that stand, and those lost. |
+| 865 | `HouseholdBalance.HousingRoute.NONE` | `new HousingRoute(java.util.Map.of(), java.util.Map.of())` |  |
+| 2693 | `HouseholdBalance.EMPTY_CELL` | `.5` | Minimum cohort for the existing optional eligibility paths; actual positive financial recipients still settle. |
+| 2875 | `HouseholdBalance.FLOW_RETIRE` | `0, FLOW_AGE_ON = 1, FLOW_DIE_ADULT = 2, FLOW_DIE_SENIOR = 3, FLOW_DIE_ELDER = 4, FLOW_L...` | Slots of the month's flows, as setFlows() strikes them and flowsToSave() writes them: the shares of a band, and the evicted who left, a share of the out of work off benefits: every slot a share, so... |
+| 2883 | `HouseholdBalance.RETIRING` | `0, AGEING_ON = 1, PARTNER_DIES = 2, DYING_ALONE = 3, LEAVING = 4, MOVING_UP = 5, FLOW_K...` | The kinds of flow, for the month's record (getFlowHouseholds(), getFlowSavings()); MOVING_UP is the young turning 35 (HS2). |
+| 3013 | `HouseholdBalance.OUT_OF_THE_CITY` | `- 1, AN_ESTATE = - 2` | A Move's destination when it leaves the city, or is an estate. |
+| 3848 | `HouseholdBalance.CAR_LIFE_MONTHS` | `180` | How long a car lasts. |
+| 3860 | `HouseholdBalance.CAR_ADOPTION` | `.02` | What share of the households who have never owned a car buy one in a month, before they are asked whether they can afford it. |
+| 3888 | `HouseholdBalance.TRANSIT_DETERRENT` | `.5` | How much of the wanting a fully-served transit system takes away. |
+| 3947 | `HouseholdBalance.CAR_DEPOSIT` | `.20` | The least of a car's price a household must find in cash before a lender will put up the rest. |
+| 3973 | `HouseholdBalance.CAR_CREDIT_SHARE` | `.5` | How much of what a household could still borrow a lender will actually advance against a car. |
+| 4032 | `HouseholdBalance.USED_CAR_FLOOR` | `.15` | What a scrapper pays, as a share of a new car. |
+| 4041 | `HouseholdBalance.USED_CAR_CEILING` | `.70` | ...and what one fetches when buyers are queueing, on the same terms. |
+| 4391 | `HouseholdBalance.CAR_SALE_HORIZON_MONTHS` | `CREDIT_LIMIT_MONTHS` | How far ahead a household looks before it decides the car has to go. |
+| 4473 | `HouseholdBalance.FOOD_ASSISTANCE_MEANS_SHARE` | `.5` | A household is eligible for food assistance when a basket a head would take more than this share of what it has after its fixed bills and its investment income over the year: half. |
+| 4487 | `HouseholdBalance.MEANS_INCOME_MONTHS` | `12` | Months the means test's investment income is smoothed over, as an exponential average - a twelfth of the gap a month, the year Expectations smooths inflation over (0.7.45; the UI spec's B16). |
+| 5194 | `HouseholdBalance.MIN_MOVE` | `PriceLevel.atFounding(1e-12)` |  |
+| 5406 | `HouseholdBalance.HOUSEHOLD_PAPER_APPETITE` | `20` | The share of an issue the households take, per unit of spread between its yield and the deposit rate: 20 - a fifth of an issue for each point. |
+| 5409 | `HouseholdBalance.MAX_HOUSEHOLD_PAPER_SHARE` | `.5` | ...and, for a BUSINESS issue, never more than this share of one: half, because a bond market with no bank in it is no longer the bank's market (BondMarket). |
+| 6590 | `HouseholdBalance.SHARE_CUSHION_MONTHS` | `3` | Months of take-home, or of the month's outgoings where they are more (cushion()), a household keeps in the bank before it buys a share; months of take-home its spending budgets leave there (spendin... |
+| 6642 | `HouseholdBalance.SHARE_OF_EXCESS` | `.30` | The share of what is past the cushion it puts into one offering. |
+| 6999 | `HouseholdBalance.CELL_SLOTS_BEFORE_SHARES` | `8` | Figures carried per cell before the shares were appended (2026-09-10, evening). |
+| 7002 | `HouseholdBalance.CELL_SLOTS_BEFORE_ABROAD` | `CELL_SLOTS_BEFORE_SHARES + Equity.COMPANIES.length` | ...and before the dollars abroad were (2026-09-11). |
+| 7005 | `HouseholdBalance.CELL_SLOTS_BEFORE_STUDENT_DEBT` | `CELL_SLOTS_BEFORE_ABROAD + 1` | ...and before the student loans were (2026-09-11, afternoon). |
+| 7008 | `HouseholdBalance.CELL_SLOTS_BEFORE_CARS` | `CELL_SLOTS_BEFORE_STUDENT_DEBT + 1` | ...and before the cars were (2026-09-16). |
+| 7011 | `HouseholdBalance.CELL_SLOTS_BEFORE_INVESTMENT_INCOME` | `CELL_SLOTS_BEFORE_CARS + 1` | ...and before the month's investment income was (2026-09-17). |
+| 7021 | `HouseholdBalance.CELL_SLOTS_BEFORE_MEALS` | `CELL_SLOTS_BEFORE_INVESTMENT_INCOME + 1` | ...and the dinners, appended 2026-09-18. |
+| 7031 | `HouseholdBalance.CELL_SLOTS_BEFORE_CARE` | `CELL_SLOTS_BEFORE_MEALS + 1` | ...and the share of the cell's people who paid for care, appended 2026-09-19. |
+| 7040 | `HouseholdBalance.CELL_SLOTS_BEFORE_PAPER` | `CELL_SLOTS_BEFORE_CARE + 1` | ...and the city's paper, appended 2026-09-22 (0.7.1). |
+| 7052 | `HouseholdBalance.CELL_SLOTS_BEFORE_BONDS` | `CELL_SLOTS_BEFORE_PAPER + 1` | ...and the cell's bonds at face, all together, appended 0.7.12: since round 2 the sum of what it holds bond by bond (saved under its own key, householdBondsByCell), and in a round-1 save its claim ... |
+| 7066 | `HouseholdBalance.CELL_SLOTS_BEFORE_GROCERIES` | `CELL_SLOTS_BEFORE_BONDS + 1` | ...and the last sale's groceries, appended 0.7.43: the baskets each household got, the baskets it asked for at the price, the baskets it needed, and the food assistance paid on them - written at th... |
+| 7074 | `HouseholdBalance.CELL_SLOTS_BEFORE_MEANS_INCOME` | `CELL_SLOTS_BEFORE_GROCERIES + 4` | ...and the investment income the food assistance means test reads, smoothed over MEANS_INCOME_MONTHS, appended 0.7.45. |
+| 7084 | `HouseholdBalance.CELL_SLOTS_BEFORE_AFTER_FIXED` | `CELL_SLOTS_BEFORE_MEANS_INCOME + 1` | ...and before each cell's income after its fixed bills was carried (A4). |
+| 7087 | `HouseholdBalance.CELL_SLOTS_BEFORE_BASIS` | `CELL_SLOTS_BEFORE_AFTER_FIXED + 1` | Figures carried per cell, in the order toCellSaveArray() writes them: the eight, a share count per company, the dollars abroad, the student loan, the cars, the month's investment income, the month'... |
+| 7089 | `HouseholdBalance.CELL_SLOTS_BEFORE_SECURED_TAX` | `CELL_SLOTS_BEFORE_BASIS + Equity.COMPANIES.length + 2` | Basis by company, loss carry and the current month's taxable gains appended by HT1. |
+| 7091 | `HouseholdBalance.CELL_SLOTS_BEFORE_CARDS` | `CELL_SLOTS_BEFORE_SECURED_TAX + 2 * Equity.COMPANIES.length` | The tagged units and limited claims, appended after the basis checkpoint. |
+| 7093 | `HouseholdBalance.CELL_SLOTS_BEFORE_EVERYDAY` | `CELL_SLOTS_BEFORE_CARDS + 16` | Four card stocks, ten settled figures and two pending departure positions (HC1). |
+| 7095 | `HouseholdBalance.CELL_SLOTS` | `CELL_SLOTS_BEFORE_EVERYDAY + 1` | The plan's everyday spending, the cushion's measure of spending (ASH4); an older save reads it as nothing until the month plans. |
+| 7662 | `HouseholdBalance.MONEY_DUST` | `1e-9` | Founding-money slack for spending and amounts recovered from a save. |
+| 7670 | `HouseholdBalance.HOME_DUST` | `1e-9` | How far, relative to the figure, a total taken apart into households and put back may differ before addHomes() or a restore calls it more than there is. |
 
 ### HouseholdBooks.java ([map](map/HouseholdBooks.md))
 
@@ -3717,18 +3718,18 @@ Generated 2026-12-19 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 145 | `PolicyDates.SOURCES` | `"[P4] 3.1: [BURNS], [CYB25], [H1], [H113], [LOP], [SC-UI], [ILO63], [BOC-W], [BOC-BR], ...` | The sources the table's rows rest on, as the study lists them under it: P4 section 3.1 and the keys in its brackets. |
-| 149 | `PolicyDates.OPEN_SOURCES` | `"research-1900.md 7.1 and [P4] 3.2: in 1900 a Canadian city set only its property tax, ...` | The source for the levers no table row dates: the study's rule for 1900, that a city set its property tax, schools, services and bylaws. |
-| 165 | `PolicyDates.GOLD_SUSPENDED` | `monthOf(1914, 8)` | Canada's suspension of gold, August 1914, when the Finance Act let the government lend to the banks (research-1900.md 7.2). |
-| 168 | `PolicyDates.GOLD_RETURN` | `monthOf(1926, 7)` | Canada's return to gold, July 1926 (research-1900.md 7.2). |
-| 171 | `PolicyDates.GOLD_END` | `monthOf(1931, 9)` | Canada's final departure, September 1931, following Britain; the study's 1929-31 interval ends here. |
+| 146 | `PolicyDates.SOURCES` | `"[P4] 3.1: [BURNS], [CYB25], [H1], [H113], [LOP], [SC-UI], [ILO63], [BOC-W], [BOC-BR], ...` | The sources the table's rows rest on, as the study lists them under it: P4 section 3.1 and the keys in its brackets. |
+| 150 | `PolicyDates.OPEN_SOURCES` | `"research-1900.md 7.1 and [P4] 3.2: in 1900 a Canadian city set only its property tax, ...` | The source for the levers no table row dates: the study's rule for 1900, that a city set its property tax, schools, services and bylaws. |
+| 166 | `PolicyDates.GOLD_SUSPENDED` | `monthOf(1914, 8)` | Canada's suspension of gold, August 1914, when the Finance Act let the government lend to the banks (research-1900.md 7.2). |
+| 169 | `PolicyDates.GOLD_RETURN` | `monthOf(1926, 7)` | Canada's return to gold, July 1926 (research-1900.md 7.2). |
+| 172 | `PolicyDates.GOLD_END` | `monthOf(1931, 9)` | Canada's final departure, September 1931, following Britain; the study's 1929-31 interval ends here. |
 
 ### PolicyPreview.java ([map](map/PolicyPreview.md))
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 823 | `PolicyPreview.UNIT_BUYER` | `new HomeLoan.Buyer(1, 1, 0, 0, 1, 0, 0)` | A buyer with a gross and a take-home of 1 a month and nothing else to pay, and a home of price 1 that costs nothing to keep: the kernel's terms per unit. |
-| 824 | `PolicyPreview.UNIT_HOME` | `new HomeLoan.Offer(1, new HomeLoan.Carry(0, 0, 0, 0, 0))` |  |
+| 836 | `PolicyPreview.UNIT_BUYER` | `new HomeLoan.Buyer(1, 1, 0, 0, 1, 0, 0)` | A buyer with a gross and a take-home of 1 a month and nothing else to pay, and a home of price 1 that costs nothing to keep: the kernel's terms per unit. |
+| 837 | `PolicyPreview.UNIT_HOME` | `new HomeLoan.Offer(1, new HomeLoan.Carry(0, 0, 0, 0, 0))` |  |
 
 ### PolicyRates.java ([map](map/PolicyRates.md))
 
@@ -4578,26 +4579,27 @@ Generated 2026-12-19 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 804 | `TaxPolicy.MAX_HEALTH_FEE_SCALE` | `15.0` | Fifteen times the founding fees: past every played city's break-even (x7 to x13 at today's wages), so the business corner is reachable; a ceiling, not a default. |
 | 807 | `TaxPolicy.DEFAULT_HEALTH_PREMIUM` | `0` | Where the health premium starts: nobody pays one until the player says so. |
 | 810 | `TaxPolicy.MAX_HEALTH_PREMIUM` | `.10` | A health premium past a tenth of a wage is a second income tax, as the EI premium's ceiling says. |
-| 956 | `TaxPolicy.DEFAULT_TRANSIT_FARE` | `.0025 * PriceLevel.FACTOR` | What a single journey costs a rider, in thousands. |
-| 959 | `TaxPolicy.MAX_TRANSIT_FARE` | `.05 * PriceLevel.FACTOR` | The dial's cap, $50 a ride, twenty times the default, in founding money: past it no car owner rides while a journey's fuel costs under half of it, and the commuters with no car of their own still d... |
-| 1000 | `TaxPolicy.JOURNEYS_A_MONTH` | `40` | Journeys one commuter makes in a month: out and back, twenty days. |
-| 1121 | `TaxPolicy.DEFAULT_FUEL_DUTY` | `0` | No duty: the city it was (Jerus's A7: default 0). |
-| 1124 | `TaxPolicy.MAX_FUEL_DUTY` | `.001 * PriceLevel.FACTOR` | The dial's top, a dollar a litre at founding prices, in thousands: past the dearest duty the research found, the Netherlands' EUR 0.789 a litre of petrol (2024; runs/research-pump.md 6 [30]) - a ce... |
-| 1162 | `TaxPolicy.DEFAULT_PORT_DUES` | `1.0` | The default due: the berths' cost recovered over their life at the city's rate (D9). |
-| 1165 | `TaxPolicy.MAX_PORT_DUES` | `2.0` | The dial's top: twice the default. |
-| 1168 | `TaxPolicy.DEFAULT_CAPITAL_GAINS_INCLUSION` | `.5` | The share of a net realised gain taxed at the holder's wage rate (HT1, accepted call 4). |
-| 1557 | `TaxPolicy.STATE_BEFORE_EI` | `4 + WageBand.values().length` | The slots a save from before the EI and grant dials carried: the four rates and the wage-band offsets. |
-| 1560 | `TaxPolicy.STATE_BEFORE_HEALTH` | `STATE_BEFORE_EI + 3 + 1 + 1` | ...and one from before the health dials of 2026-09-19: EI's three, the farmland relief and the fare on top. |
-| 1563 | `TaxPolicy.STATE_BEFORE_EDUCATION` | `STATE_BEFORE_HEALTH + 2` | ...and one from before the education dials of 2026-09-21: the two health dials on top. |
-| 1566 | `TaxPolicy.STATE_BEFORE_SPLIT` | `STATE_BEFORE_EDUCATION + 4` | ...and one from before the income rate split in three (0.7.4): the grant's basis and amount, the loan rate and the tuition scale on top. |
-| 1569 | `TaxPolicy.STATE_BEFORE_SCHOOLS` | `STATE_BEFORE_SPLIT + 3` | ...and one from before the tuition scale split by school (0.7.6): the profit, sales and wage bases on top, each its own slot since 0.7.4. |
-| 1572 | `TaxPolicy.STATE_BEFORE_REAL_GRANT` | `STATE_BEFORE_SCHOOLS + EducationType.values().length - 1` | ...and one from before the real FIXED grant (0.7.19): a tuition scale per school kind on top, the nine in EducationType order bar NONE, since 0.7.6. |
-| 1575 | `TaxPolicy.STATE_BEFORE_REAL_FARE` | `STATE_BEFORE_REAL_GRANT + 1` | ...and one from before the real fare (0.7.42): one slot on top saying the FIXED amount is real, in founding money (0.7.19) - see realiseFixedGrant(). |
-| 1578 | `TaxPolicy.STATE_BEFORE_FOOD_ASSISTANCE` | `STATE_BEFORE_REAL_FARE + 1` | ...and one from before food assistance (0.7.43): one slot on top saying the fare is real, in founding money (0.7.42) - see realiseFare(). |
-| 1581 | `TaxPolicy.STATE_BEFORE_FUEL_DUTY` | `STATE_BEFORE_FOOD_ASSISTANCE + 1` | ...and one from before the fuel duty (0.7.103): the food assistance dial on top (0.7.43). |
-| 1584 | `TaxPolicy.STATE_BEFORE_PORT_DUES` | `STATE_BEFORE_FUEL_DUTY + 1` | ...and one from before the port dues dial (FR3): the fuel duty on top (0.7.103). |
-| 1587 | `TaxPolicy.STATE_BEFORE_CAPITAL_GAINS` | `STATE_BEFORE_PORT_DUES + 1` | This build's array: the port dues dial on top (FR3). |
-| 1589 | `TaxPolicy.STATE_SLOTS` | `STATE_BEFORE_CAPITAL_GAINS + 1` | The inclusion dial appended by HT1. |
+| 966 | `TaxPolicy.DEFAULT_TRANSIT_FARE` | `.0025 * PriceLevel.FACTOR` | What a single journey costs a rider, in thousands. |
+| 969 | `TaxPolicy.MAX_TRANSIT_FARE` | `.05 * PriceLevel.FACTOR` | The dial's cap, $50 a ride, twenty times the default, in founding money: past it no car owner rides while a journey's fuel costs under half of it, and the commuters with no car of their own still d... |
+| 1010 | `TaxPolicy.JOURNEYS_A_MONTH` | `40` | Journeys one commuter makes in a month: out and back, twenty days. |
+| 1131 | `TaxPolicy.DEFAULT_FUEL_DUTY` | `0` | No duty: the city it was (Jerus's A7: default 0). |
+| 1134 | `TaxPolicy.MAX_FUEL_DUTY` | `.001 * PriceLevel.FACTOR` | The dial's top, a dollar a litre at founding prices, in thousands: past the dearest duty the research found, the Netherlands' EUR 0.789 a litre of petrol (2024; runs/research-pump.md 6 [30]) - a ce... |
+| 1172 | `TaxPolicy.DEFAULT_PORT_DUES` | `1.0` | The default due: the berths' cost recovered over their life at the city's rate (D9). |
+| 1175 | `TaxPolicy.MAX_PORT_DUES` | `2.0` | The dial's top: twice the default. |
+| 1178 | `TaxPolicy.DEFAULT_CAPITAL_GAINS_INCLUSION` | `.5` | The share of a net realised gain taxed at the holder's wage rate (HT1, accepted call 4). |
+| 1568 | `TaxPolicy.STATE_BEFORE_EI` | `4 + WageBand.values().length` | The slots a save from before the EI and grant dials carried: the four rates and the wage-band offsets. |
+| 1571 | `TaxPolicy.STATE_BEFORE_HEALTH` | `STATE_BEFORE_EI + 3 + 1 + 1` | ...and one from before the health dials of 2026-09-19: EI's three, the farmland relief and the fare on top. |
+| 1574 | `TaxPolicy.STATE_BEFORE_EDUCATION` | `STATE_BEFORE_HEALTH + 2` | ...and one from before the education dials of 2026-09-21: the two health dials on top. |
+| 1577 | `TaxPolicy.STATE_BEFORE_SPLIT` | `STATE_BEFORE_EDUCATION + 4` | ...and one from before the income rate split in three (0.7.4): the grant's basis and amount, the loan rate and the tuition scale on top. |
+| 1580 | `TaxPolicy.STATE_BEFORE_SCHOOLS` | `STATE_BEFORE_SPLIT + 3` | ...and one from before the tuition scale split by school (0.7.6): the profit, sales and wage bases on top, each its own slot since 0.7.4. |
+| 1583 | `TaxPolicy.STATE_BEFORE_REAL_GRANT` | `STATE_BEFORE_SCHOOLS + EducationType.values().length - 1` | ...and one from before the real FIXED grant (0.7.19): a tuition scale per school kind on top, the nine in EducationType order bar NONE, since 0.7.6. |
+| 1586 | `TaxPolicy.STATE_BEFORE_REAL_FARE` | `STATE_BEFORE_REAL_GRANT + 1` | ...and one from before the real fare (0.7.42): one slot on top saying the FIXED amount is real, in founding money (0.7.19) - see realiseFixedGrant(). |
+| 1589 | `TaxPolicy.STATE_BEFORE_FOOD_ASSISTANCE` | `STATE_BEFORE_REAL_FARE + 1` | ...and one from before food assistance (0.7.43): one slot on top saying the fare is real, in founding money (0.7.42) - see realiseFare(). |
+| 1592 | `TaxPolicy.STATE_BEFORE_FUEL_DUTY` | `STATE_BEFORE_FOOD_ASSISTANCE + 1` | ...and one from before the fuel duty (0.7.103): the food assistance dial on top (0.7.43). |
+| 1595 | `TaxPolicy.STATE_BEFORE_PORT_DUES` | `STATE_BEFORE_FUEL_DUTY + 1` | ...and one from before the port dues dial (FR3): the fuel duty on top (0.7.103). |
+| 1598 | `TaxPolicy.STATE_BEFORE_CAPITAL_GAINS` | `STATE_BEFORE_PORT_DUES + 1` | This build's array: the port dues dial on top (FR3). |
+| 1600 | `TaxPolicy.STATE_BEFORE_CARE_WAIVER` | `STATE_BEFORE_CAPITAL_GAINS + 1` | Policies saved before the care fee waiver ended with capital gains. |
+| 1601 | `TaxPolicy.STATE_SLOTS` | `STATE_BEFORE_CARE_WAIVER + 1` |  |
 
 ### TempDirs.java ([map](map/TempDirs.md))
 
@@ -7668,131 +7670,131 @@ Generated 2026-12-19 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 818 | `PolicyScreen.STEP_INCOME` | `.0025` | A quarter of a point - every rate that moves off the income tax. |
 | 821 | `PolicyScreen.STEP_PROPERTY` | `.0005` | A twentieth of a point - property, where a quarter is a quarter of the tax. |
 | 824 | `PolicyScreen.EVERY_TAX` | `"income"` | The staged key of "Every tax at once" on the Everything page - the one city rate's key, which is what that rate became in 0.7.4. |
-| 1044 | `PolicyScreen.BUDGET_INFO` | `"Last month's surplus or deficit, and what it would be with this change: every " + "lin...` | THE BUDGET's (i). |
-| 1049 | `PolicyScreen.BUDGET_ESTIMATE` | `"Last month's balance plus the estimated change at current activity." + " Bank profits ...` |  |
-| 1055 | `PolicyScreen.SUBSIDY` | `"subsidy:"` |  |
-| 1076 | `PolicyScreen.TRAY_INFO` | `"Apply all changes together.Estimates hold activity constant.Leaving discards changes."` | P20, the tray's (i). |
-| 1404 | `PolicyScreen.SPLIT_OF` | `"policy.split"` | The key in a node's properties for the box and share its width is bound to (split()). |
-| 1485 | `PolicyScreen.BANK` | `"Bank", BUILD = "Build"` | The doors that are not Policy's: the central bank's dials (Bank › Central bank › The dials), and a category of Build. |
-| 1511 | `PolicyScreen.DIALS_WORDS` | `"The dials · Bank"` | The rule's and trust's one row's button: the central bank's page, said to be another tab in its words. |
-| 1903 | `PolicyScreen.MOVED_RATE` | `new Door(BANK, CentralDials.RATE), MOVED_ZONING = new Door(ZONING, ZoningScreen.PAGES [...` | The hub's two links for the line that says where Money and Zoning went: The dials on Bank (UX22), and the Land office's Zoning (UX21; open() sends Zoning's names there). |
-| 2045 | `PolicyScreen.RECENT_DECISIONS` | `3` | How many of the latest decisions the hub lists. |
-| 2111 | `PolicyScreen.ON_THE_BANK` | `{ BankRules.Dial.CAPITAL_MINIMUM, BankRules.Dial.COUNTERCYCLICAL, BankRules.Dial.LEVERA...` | The bank rules drawn on a track, in the order the page shows them: the bank's own (LE1's large-exposure limit among them: the most one borrower group may owe against the bank's capital), then the w... |
-| 2113 | `PolicyScreen.THE_WINDOW` | `{ BankRules.Dial.WINDOW_SPREAD, BankRules.Dial.WINDOW_LIMIT }` |  |
-| 2115 | `PolicyScreen.ON_BORROWERS` | `{ BankRules.Dial.MORTGAGE_DTI, BankRules.Dial.MORTGAGE_LTC, BankRules.Dial.BUSINESS_LTA }` | ...and the rules that bear on borrowers, which are BankRules' too: the mortgage's debt to income and loan to cost, and business credit. |
-| 2118 | `PolicyScreen.TICK_BANK` | `Palette.GOOD, TICK_TARGET = Palette.TEXT_MUTED` | The colours of a track's ticks: the bank today, and its own target. |
-| 2265 | `PolicyScreen.NOTHING_BINDING_INFO` | `"Review current settings below.Alerts appear here when a policy needs attention."` | P2: what the hub says when nothing is binding. |
-| 2297 | `PolicyScreen.TAX_RAMP` | `{ Palette.MONEY_DARK, Palette.MONEY, Palette.MONEY_LIGHT, Palette.RAMP_REST }` | The money ramp the four taxes are drawn in, profit to property (the spec's 3.1): darker to lighter, then the rest. |
-| 2306 | `PolicyScreen.TAX_NAMES` | `{ "Profit", "Sales", "Wage", "Property" }` | The four taxes by name, profit to property: their cards, the bar's parts and their pages. |
-| 2569 | `PolicyScreen.CAVEAT` | `"Nothing here knows that the new rate changes what anybody does next month - a " + "bus...` | What every preview on the tab owes the player, in one sentence (P21, the one every preview ended with until 0.7.36): behind each card's (i), once. |
-| 2573 | `PolicyScreen.CAVEAT_LINE` | `"Struck on this month's books; behaviour is not projected."` | The caveat's line on a card. |
-| 2585 | `PolicyScreen.WHO_PAYS_PAGE` | `"Who pays", FUEL_PAGE = "Fuel duty", GAINS_PAGE = "Capital gains"` | The Taxes area's sub-pages, each a door from the page: who pays, the fuel duty and the capital gains (the port dues' is PORT_DUES_PAGE). |
-| 2588 | `PolicyScreen.TOGETHER` | `"taxes:together"` | What is kept open on Taxes while the game runs (openLines): the optional single-rate control under All three. |
-| 2591 | `PolicyScreen.TAX_ROW_OF` | `"policy.tax.row", TAX_ROW_OPEN = "policy.tax.row.open", TAX_ROW_WORDS = "policy.tax.wor...` | The bench reads the tax, open mark, words, reading and door to Who pays. |
-| 2595 | `PolicyScreen.TOGETHER_ROW` | `"together"` | The together row's name in those properties and in the bench. |
-| 2598 | `PolicyScreen.MIN_BAR_SHARE` | `.02` | The smallest share of its scale a bar is drawn at: a part under it would be a stub the eye takes for a fault, so it is not drawn and its figure says what it is. |
-| 2601 | `PolicyScreen.PANEL_DIAL` | `400` | How wide a dial is drawn in the panel, its effects stacked under it (the panel is Frame.PANEL_WIDTH wide, less the frame's room and a card's). |
-| 2728 | `PolicyScreen.OTHER_TAXES` | `"taxes:other", OTHER_LABEL = "Fuel duty, port dues, capital gains and farmland"` | Which other taxes and which rate estimates the player left open. |
-| 2731 | `PolicyScreen.TAX_DIAL` | `252, TAX_DOOR = 90` | Width of the rate control and of its link, so all four tracks line up. |
-| 2734 | `PolicyScreen.PAYER_DIAL` | `282` | One row in the narrower dock. |
-| 3087 | `PolicyScreen.EVERY_TAX_INFO` | `"The plus and minus buttons on All three change each rate by one step." + "Use this sli...` | P5: every tax at once, its (i). |
-| 3094 | `PolicyScreen.FUEL_DUTY` | `"fuelDuty"` | The staged key of the fuel duty dial (0.7.103, batch P4; Jerus's A7). |
-| 3097 | `PolicyScreen.FUEL_DUTY_STEPS` | `100` | The number of steps across the fuel duty's range. |
-| 3100 | `PolicyScreen.FUEL_INFO` | `"A duty a litre on the petrol the drivers buy at the pump, paid to the treasury as a li...` | The fuel duty's (i). |
-| 3107 | `PolicyScreen.FUEL_CAVEAT` | `"Uses last month's litres sold.Drivers may switch to transit."` | The fuel duty's caveat, whole. |
-| 3153 | `PolicyScreen.PORT_DUES_PAGE` | `"Port dues"` | The Taxes area's page of the port dues dial (FR4; the dial and its collection are FR3's, TaxPolicy.getPortDues() and sectors.PortDivision). |
-| 3156 | `PolicyScreen.PORT_DUES` | `"portDues"` | The staged key of the port dues dial (FR4). |
-| 3159 | `PolicyScreen.PORT_DUES_STEP` | `TaxPolicy.MAX_PORT_DUES / 40` | One step of the port dues' ladder: a fortieth of the dial's top, so the default (1) and the top are both on a step. |
-| 3173 | `PolicyScreen.PORT_DUES_CAVEAT` | `"Uses last month's tonnage.Higher handling charges can reduce shippers' profit tax."` | The port dues' caveat, whole. |
-| 3237 | `PolicyScreen.PROFIT_INFO` | `"Sectors pay tax on profits.A sector that makes a loss pays no profit tax, " + "so reve...` |  |
-| 3240 | `PolicyScreen.SALES_INFO` | `"Sectors charge sales tax on what they sell and deduct the tax they paid on purchases."...` |  |
-| 3243 | `PolicyScreen.WAGE_INFO` | `"Employers deduct wage tax from pay.Jobs are grouped into pay bands by the education th...` |  |
-| 3245 | `PolicyScreen.PROPERTY_INFO` | `"Owners pay annual property tax on the assessed value of land and buildings " + "even w...` |  |
-| 3248 | `PolicyScreen.PROPERTY_STEP_INFO` | `"One step is 0.05 percentage points.The other taxes use 0.25 points." + "Raising a rate...` |  |
-| 3251 | `PolicyScreen.REFUND_INFO` | `"The city refunds the difference when tax credits on purchases exceed tax on sales." + ...` |  |
-| 3254 | `PolicyScreen.ROLL_INFO` | `"City power and water plants are exempt.Higher land prices can raise assessments " + "a...` |  |
-| 3257 | `PolicyScreen.SALES_SCALED` | `"For a sector with a positive current rate, the estimate scales last month’s " + "net p...` |  |
-| 3262 | `PolicyScreen.BASE_INFO` | `"The city rate is the base rate for this tax.Sectors and pay bands keep " + "their indi...` |  |
-| 3280 | `PolicyScreen.OFFSET_INFO` | `"The dial shows the rate paid.The city keeps the difference in percentage points " + "w...` | P9, the offsets' note. |
-| 3347 | `PolicyScreen.BANK_INFO` | `"Set the bank’s profit tax rate under Retail.Tax on this month’s profit is due next mon...` | The bank's line (B5, D12). |
-| 3470 | `PolicyScreen.WHO_DOCK` | `"policy-who-pays", PROMISE_DOCK = "policy-promise-"` | The dock's page keys (PageDock.show: the Kept scopes of its cards are keyed by it): Who pays', and a promise's by its name. |
-| 3473 | `PolicyScreen.DOCK_DIAL` | `PageDock.WIDTH - 72` | The dock's usable width for a dial: the dock less a card's padding and the room beside it (PANEL_DIAL's is the panel's). |
-| 3476 | `PolicyScreen.DOCK_GROUND` | `"-fx-padding: 12; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 1...` | The ground of a docked page's cards (PanelPieces.dockCard's look): a page's loose heads and lines stand inside it, not at the dock's edge over the map. |
-| 3748 | `PolicyScreen.OPENED_CARD_ROOM` | `new javafx.geometry.Insets(2, 0, 8, 34)` | The room round a card opened in place under its row (a kind of school's price): one object (KP2b), set where it is not that already (Pieces.vMargin), since setMargin asks the box for a layout whate... |
-| 3751 | `PolicyScreen.OPENED_CARD_ROOM_DOCKED` | `new javafx.geometry.Insets(2, 0, 8, 0)` | ...docked beside the panel (slice 18) it has no indent: the dock is no wider than the panel's card, and the dial is laid for the room inside the list's card. |
-| 3783 | `PolicyScreen.FARMLAND_INFO` | `"Relief reduces the share of farmland value subject to property tax." + "As land prices...` |  |
-| 3786 | `PolicyScreen.FARMLAND_CAVEAT` | `"The estimate uses today’s land price.It excludes future changes in farming."` |  |
-| 3882 | `PolicyScreen.FLOOR_INFO` | `"The monthly minimum wage applies to public and private jobs." + "Expenses are for one ...` | P22, the floor's (i). |
-| 3887 | `PolicyScreen.PINNED_WORDS` | `"At least one skill level is oversupplied AND cannot get any cheaper, so " + "those wor...` | P23, three forms (WG1): a band pinned with people spare AND paid the floor itself - the binding minimum wage. |
-| 3892 | `PolicyScreen.PINNED_ABOVE_WORDS` | `"At least one skill level is oversupplied and paid as little as the market " + "goes, s...` | ...a band pinned with people spare at the market's own bottom, above the floor: the floor is under them. |
-| 3896 | `PolicyScreen.FREE_WORDS` | `"No skill level is pinned against the floor, so the labour market is " + "clearing on p...` | ...no band pinned and nobody paid the floor. |
-| 3933 | `PolicyScreen.FLOOR_CAVEAT_SHORT` | `"No migration · Wage adjustment ≈ 1 year"` | The line under the floor's effects (WGB1: it said only the year's, and the year's alone was counted). |
-| 3936 | `PolicyScreen.FLOOR_CAVEAT` | `"Next month, each job pays at least the minimum wage in effect then." + "If you raise i...` | P24; WGB1 the next month's hold. |
-| 3942 | `PolicyScreen.FLOOR_DIAL_SHARE` | `.45` | The dial's column takes this share of the page beside the gauges' column. |
-| 3945 | `PolicyScreen.FLOOR_DIAL_LEAST` | `450` | The dial's column is not let shrink under this: its 380 px dial, or its Apply bar (240 px and 170 and the gap between), and the card's padding. |
-| 3948 | `PolicyScreen.ABOVE_GOING_NOTE` | `"What a floor above the going rate cost, measured: raising it 20% at month 240 held une...` | What the study measured of a floor over the going rate, said under the dial while the floor it shows is over it. |
-| 3953 | `PolicyScreen.GOING_INFO` | `"Base pay is the unskilled wage when labour supply matches demand." + "The minimum wage...` | The gauge against the going rate, behind its (i): what the three zones are, from FloorView's constants. |
-| 3957 | `PolicyScreen.ZONE_NEVER_WORDS` | `"Below " + pct0(FloorView.NEVER_UNDER) + " of base pay, the market minimum is higher."` | The first zone of the gauge against the going rate, named under it. |
-| 3960 | `PolicyScreen.ZONE_GLUT_WORDS` | `"At " + pct0(FloorView.NEVER_UNDER) + "–" + pct0(FloorView.ALWAYS_OVER) + " of base pay...` | ...the second. |
-| 3963 | `PolicyScreen.ZONE_ALWAYS_WORDS` | `"Above " + pct0(FloorView.ALWAYS_OVER) + " of base pay, the minimum wage can affect pay...` | ...the third. |
-| 3966 | `PolicyScreen.AVERAGE_INFO` | `"The Kaitz index compares the minimum wage with average pay." + "The shaded range runs ...` | The gauge against the average wage, behind its (i). |
-| 3970 | `PolicyScreen.JOB_PAYS_INFO` | `"Take-home pay uses the set minimum wage and the lowest wage band’s deductions." + "One...` | The card of what a full-time floor job pays for, behind its (i). |
-| 3974 | `PolicyScreen.COVER_WORDS` | `"Below 100%, take-home pay falls short of living costs."` | ...the sentence under the cover figure. |
-| 3977 | `PolicyScreen.NEAR_INFO` | `"These shares use filled jobs.Both groups compare current pay with the set minimum wage."` | The card of who is near the floor, behind its (i). |
-| 3980 | `PolicyScreen.TIE_INFO` | `"Price indexation adjusts the minimum wage with the cost of living." + "Wage indexation...` | The card that ties the floor, behind its (i). |
-| 3985 | `PolicyScreen.FLOOR_TIE` | `"floor:tie"` | The key a staged choice of the floor's tie is kept under until its Apply. |
-| 3988 | `PolicyScreen.GAUGE_PX` | `400` | The width a gauge is taken to be when its tick names are kept apart: the narrowest it is in a page of a laptop's width. |
-| 3991 | `PolicyScreen.NAME_CHAR_PX` | `5.5` | The width of a tick's name per letter at the caption size. |
-| 3994 | `PolicyScreen.NAME_GAP_PX` | `8` | The room left between two tick names under a gauge. |
-| 3997 | `PolicyScreen.WALK_SHOWN` | `.01` | A wage's walk is marked on the ladder only when its target is this share of the wage away: nearer is the width of the bar's own end. |
-| 4000 | `PolicyScreen.FORMAT` | `Formats.INSTANCE` | The formats that write a number that may not be one as a dash. |
-| 4007 | `PolicyScreen.LINE_ROOM` | `1.12` | How much room the wage line keeps past its furthest mark, as a multiple of it: the marks stay in the line whatever floor is staged, and a floor past it is held at its end. |
-| 4013 | `PolicyScreen.LINE_NAME_GAP` | `6` | How far a line's names sit from each other along the line before one goes a row down, in pixels, and how many rows of names a line holds at most (WGB1: four, from three, so the wage line's four wag... |
-| 4014 | `PolicyScreen.LINE_ROWS` | `4` |  |
-| 4033 | `PolicyScreen.Line.INSET` | `Ladder.Marks.INSET` | Half the slider's thumb, as Ladder's marks take it: the scale starts and ends this far in. |
-| 4034 | `PolicyScreen.Line.ROW` | `13, BAND = 12, KNOB = 18` |  |
-| 4264 | `PolicyScreen.LINE_NEVER` | `"Below " + pct0(FloorView.NEVER_UNDER), LINE_GLUT = "Can bind in a labour surplus", LIN...` | The three zones' names on the wage line, as the going-rate gauge named them. |
-| 4379 | `PolicyScreen.SET` | `" set", FROM_NEXT_MONTH = " from next month"` | A date on a floor figure: the setting, and the floor the month strikes from it. |
-| 4382 | `PolicyScreen.PAID_TITLE` | `FloorView.PAID_LIMIT.toUpperCase(java.util.Locale.ROOT)` | The title over the count (REV-WGB1: it said PAID THE FLOOR, and counts those paid under it): FloorView.PAID_LIMIT, as the sentence under the knob says it. |
-| 4742 | `PolicyScreen.TARGET_STEP` | `.005` | One step of the target's ladder (0.7.4): half a point. |
-| 4745 | `PolicyScreen.HOLDINGS_STEP` | `.10` | One step of the holdings' ladder (0.7.6): ten points of the term paper, the chips' own spacing. |
-| 4748 | `PolicyScreen.CEILING_STEP` | `1` | One step of the ceiling's ladder (0.7.6): a month of revenue, the unit the chips are in. |
-| 4774 | `PolicyScreen.REAL_INFO` | `"The currency follows this one: a dial under the inflation people expect is a " + "real...` | P28's second half: the real differential - against the inflation people expect since 0.7.42 (the UI spec's B9). |
-| 4780 | `PolicyScreen.REAL_DIAL_INFO` | `"The dial less the inflation people expect: what saving at the dial earns " + "in what ...` | The dial's own real rate (0.7.45): REAL_INFO's first half, for the dial alone. |
-| 4847 | `PolicyScreen.HAND_INFO` | `"Jerus's autopilot: the rule can hold the dial.Every month, before anything is " + "pri...` | P32. |
-| 4851 | `PolicyScreen.REPRICE_INFO` | `"This does not reprice a single bond the city has already sold - every " + "coupon on t...` | P34: the dial card's caveat. |
-| 4954 | `PolicyScreen.QE_LINE` | `"Buys term paper only: it reaches prices through what people own and through the " + "c...` | How QE reaches prices, in one plain line on the holdings card (0.7.45; the UI spec's D20). |
-| 5026 | `PolicyScreen.CEILING_INFO` | `String.format("When the treasury runs dry the central bank advances the gap in money it...` | P36. |
-| 5053 | `PolicyScreen.ANCHOR_INFO` | `"What people expect prices to do decides what they do next.Wages are asked " + "for hal...` | THE ANCHOR's (i): Expectations, in a player's words. |
-| 5169 | `PolicyScreen.XR_REGIME` | `"xr:regime", XR_PAYER = "xr:payer", XR_AIM = "xr:aim", XR_PEG = "xr:peg", XR_CENTRE = "...` | The staged keys of the currency page: the regime, who pays at the strong edge and what the dial aims at by ordinal; the peg; the band's centre, slope and width; the spread over the anchor's rate un... |
-| 5174 | `PolicyScreen.PEG_STEP` | `.01` | One step of the peg's chips: a hundredth of the peg, up to devalue and down to revalue. |
-| 5177 | `PolicyScreen.MINT_STEP` | `.01` | One step of the mint price, D$ an ounce: a hundredth of it, up to devalue and down to revalue. |
-| 5180 | `PolicyScreen.CENTRE_STEP` | `.01` | One step of the band's centre: a hundredth of it. |
-| 5183 | `PolicyScreen.SLOPE_STEP` | `.005, WIDTH_STEP =.005` | One step of the band's slope and of its width: half a point. |
-| 5186 | `PolicyScreen.SPREAD_STEP` | `.0025` | One step of the spread over the US's rate: a quarter of a point. |
-| 5189 | `PolicyScreen.CURRENCY_CHART_MONTHS` | `60` | The months the currency page's charts show: five years. |
-| 5192 | `PolicyScreen.COVER_CHART_TOP` | `12` | The most months of import cover the vault's chart draws: a year. |
-| 5195 | `PolicyScreen.DEAL_SHARE` | `.01` | The size of a deal the BUY OR SELL card weighs, a share of a year's output. |
-| 6422 | `PolicyScreen.BY_WHOM` | `"By whom", THE_MONEY = "The money"` | The switch's two views, and their icons. |
-| 6423 | `PolicyScreen.PROMISE_VIEWS` | `{ BY_WHOM, THE_MONEY }` |  |
-| 6424 | `PolicyScreen.PROMISE_VIEW_ICONS` | `{ Icons.POPULATION, Icons.COIN }` |  |
-| 6430 | `PolicyScreen.WHOM_OF` | `"policy.whom"` | The key in a row's properties for the promise it is, in PromisesFlow's words (the bench reads the order drawn). |
-| 6433 | `PolicyScreen.WHOM_OPEN` | `"policy.whom.open"` | ...and on the row whose page is open beside the panel (slice 18), true. |
-| 6681 | `PolicyScreen.PAYSLIP_INFO` | `"The base wage tax excludes wage band adjustments.The other deductions are the pension ...` | The payslip card's (i). |
-| 6725 | `PolicyScreen.MONEY_FLOW_INFO` | `"Each band shows how much a source on the left funds a programme on the right." + "The ...` | The flow's (i). |
-| 6784 | `PolicyScreen.COVER_INFO` | `"The rest is general revenue - the same pot the schools and the hospitals " + "come out...` | P41 and P47. |
-| 6866 | `PolicyScreen.ESTIMATE_LIMITS` | `"Estimates exclude changes in behaviour."` |  |
-| 6966 | `PolicyScreen.EI_INFO` | `"EI only pays the first twelve months, so a long bust costs less in EI than " + "a shor...` | P57. |
-| 7214 | `PolicyScreen.EI_NOW_INFO` | `"This estimate uses current claimants and benefits.The summary above and the Transfers ...` | The EI dial's "now", said whole: against the books the cover and the list print. |
-| 7467 | `PolicyScreen.EVERY_SCHOOL` | `"tuitionScale"` | The staged key of "Every school at once" on the Schools page - the one tuition scale's key, which is what that scale became in 0.7.6. |
-| 7470 | `PolicyScreen.TUITION_STEP` | `.05` | One step of every price-of-a-place ladder: a twentieth of the founding table. |
-| 7510 | `PolicyScreen.SHARE_INFO` | `"The city's share of every course fee.Households pay the rest out of a " + "month's wag...` | P48. |
-| 7517 | `PolicyScreen.BURDEN_INFO` | `String.format("At %.0f%% of a month's wage nobody enrols at all: a red bar is a " + "co...` | P49. |
-| 7523 | `PolicyScreen.PRICE_INFO` | `"The founding tuition table times this, before the city's share comes off." + "The tabl...` | P50. |
-| 7531 | `PolicyScreen.SCHOOL_CAVEAT` | `"Uses current enrolment and course prices.Lower tuition can raise enrolment and costs."` | P51/P52: the schools' preview caveat. |
-| 7923 | `PolicyScreen.LOAN_INFO` | `"Charged on a graduate's balance while they repay it, and on nothing while " + "they st...` | P55. |
-| 7929 | `PolicyScreen.LOAN_CAVEAT` | `"Uses current balances.Monthly principal stays at 1/114 of the balance.Interest is extra."` | P56. |
-| 7972 | `PolicyScreen.SUBSIDY_INFO` | `"The city covers monthly losses, even in default, so the sector keeps its capacity." + ...` | P69. |
+| 1045 | `PolicyScreen.BUDGET_INFO` | `"Last month's surplus or deficit, and what it would be with this change: every " + "lin...` | THE BUDGET's (i). |
+| 1050 | `PolicyScreen.BUDGET_ESTIMATE` | `"Last month's balance plus the estimated change at current activity." + " Bank profits ...` |  |
+| 1056 | `PolicyScreen.SUBSIDY` | `"subsidy:"` |  |
+| 1077 | `PolicyScreen.TRAY_INFO` | `"Apply all changes together.Estimates hold activity constant.Leaving discards changes."` | P20, the tray's (i). |
+| 1405 | `PolicyScreen.SPLIT_OF` | `"policy.split"` | The key in a node's properties for the box and share its width is bound to (split()). |
+| 1486 | `PolicyScreen.BANK` | `"Bank", BUILD = "Build"` | The doors that are not Policy's: the central bank's dials (Bank › Central bank › The dials), and a category of Build. |
+| 1512 | `PolicyScreen.DIALS_WORDS` | `"The dials · Bank"` | The rule's and trust's one row's button: the central bank's page, said to be another tab in its words. |
+| 1904 | `PolicyScreen.MOVED_RATE` | `new Door(BANK, CentralDials.RATE), MOVED_ZONING = new Door(ZONING, ZoningScreen.PAGES [...` | The hub's two links for the line that says where Money and Zoning went: The dials on Bank (UX22), and the Land office's Zoning (UX21; open() sends Zoning's names there). |
+| 2046 | `PolicyScreen.RECENT_DECISIONS` | `3` | How many of the latest decisions the hub lists. |
+| 2112 | `PolicyScreen.ON_THE_BANK` | `{ BankRules.Dial.CAPITAL_MINIMUM, BankRules.Dial.COUNTERCYCLICAL, BankRules.Dial.LEVERA...` | The bank rules drawn on a track, in the order the page shows them: the bank's own (LE1's large-exposure limit among them: the most one borrower group may owe against the bank's capital), then the w... |
+| 2114 | `PolicyScreen.THE_WINDOW` | `{ BankRules.Dial.WINDOW_SPREAD, BankRules.Dial.WINDOW_LIMIT }` |  |
+| 2116 | `PolicyScreen.ON_BORROWERS` | `{ BankRules.Dial.MORTGAGE_DTI, BankRules.Dial.MORTGAGE_LTC, BankRules.Dial.BUSINESS_LTA }` | ...and the rules that bear on borrowers, which are BankRules' too: the mortgage's debt to income and loan to cost, and business credit. |
+| 2119 | `PolicyScreen.TICK_BANK` | `Palette.GOOD, TICK_TARGET = Palette.TEXT_MUTED` | The colours of a track's ticks: the bank today, and its own target. |
+| 2266 | `PolicyScreen.NOTHING_BINDING_INFO` | `"Review current settings below.Alerts appear here when a policy needs attention."` | P2: what the hub says when nothing is binding. |
+| 2298 | `PolicyScreen.TAX_RAMP` | `{ Palette.MONEY_DARK, Palette.MONEY, Palette.MONEY_LIGHT, Palette.RAMP_REST }` | The money ramp the four taxes are drawn in, profit to property (the spec's 3.1): darker to lighter, then the rest. |
+| 2307 | `PolicyScreen.TAX_NAMES` | `{ "Profit", "Sales", "Wage", "Property" }` | The four taxes by name, profit to property: their cards, the bar's parts and their pages. |
+| 2570 | `PolicyScreen.CAVEAT` | `"Nothing here knows that the new rate changes what anybody does next month - a " + "bus...` | What every preview on the tab owes the player, in one sentence (P21, the one every preview ended with until 0.7.36): behind each card's (i), once. |
+| 2574 | `PolicyScreen.CAVEAT_LINE` | `"Struck on this month's books; behaviour is not projected."` | The caveat's line on a card. |
+| 2586 | `PolicyScreen.WHO_PAYS_PAGE` | `"Who pays", FUEL_PAGE = "Fuel duty", GAINS_PAGE = "Capital gains"` | The Taxes area's sub-pages, each a door from the page: who pays, the fuel duty and the capital gains (the port dues' is PORT_DUES_PAGE). |
+| 2589 | `PolicyScreen.TOGETHER` | `"taxes:together"` | What is kept open on Taxes while the game runs (openLines): the optional single-rate control under All three. |
+| 2592 | `PolicyScreen.TAX_ROW_OF` | `"policy.tax.row", TAX_ROW_OPEN = "policy.tax.row.open", TAX_ROW_WORDS = "policy.tax.wor...` | The bench reads the tax, open mark, words, reading and door to Who pays. |
+| 2596 | `PolicyScreen.TOGETHER_ROW` | `"together"` | The together row's name in those properties and in the bench. |
+| 2599 | `PolicyScreen.MIN_BAR_SHARE` | `.02` | The smallest share of its scale a bar is drawn at: a part under it would be a stub the eye takes for a fault, so it is not drawn and its figure says what it is. |
+| 2602 | `PolicyScreen.PANEL_DIAL` | `400` | How wide a dial is drawn in the panel, its effects stacked under it (the panel is Frame.PANEL_WIDTH wide, less the frame's room and a card's). |
+| 2729 | `PolicyScreen.OTHER_TAXES` | `"taxes:other", OTHER_LABEL = "Fuel duty, port dues, capital gains and farmland"` | Which other taxes and which rate estimates the player left open. |
+| 2732 | `PolicyScreen.TAX_DIAL` | `252, TAX_DOOR = 90` | Width of the rate control and of its link, so all four tracks line up. |
+| 2735 | `PolicyScreen.PAYER_DIAL` | `282` | One row in the narrower dock. |
+| 3088 | `PolicyScreen.EVERY_TAX_INFO` | `"The plus and minus buttons on All three change each rate by one step." + "Use this sli...` | P5: every tax at once, its (i). |
+| 3095 | `PolicyScreen.FUEL_DUTY` | `"fuelDuty"` | The staged key of the fuel duty dial (0.7.103, batch P4; Jerus's A7). |
+| 3098 | `PolicyScreen.FUEL_DUTY_STEPS` | `100` | The number of steps across the fuel duty's range. |
+| 3101 | `PolicyScreen.FUEL_INFO` | `"A duty a litre on the petrol the drivers buy at the pump, paid to the treasury as a li...` | The fuel duty's (i). |
+| 3108 | `PolicyScreen.FUEL_CAVEAT` | `"Uses last month's litres sold.Drivers may switch to transit."` | The fuel duty's caveat, whole. |
+| 3154 | `PolicyScreen.PORT_DUES_PAGE` | `"Port dues"` | The Taxes area's page of the port dues dial (FR4; the dial and its collection are FR3's, TaxPolicy.getPortDues() and sectors.PortDivision). |
+| 3157 | `PolicyScreen.PORT_DUES` | `"portDues"` | The staged key of the port dues dial (FR4). |
+| 3160 | `PolicyScreen.PORT_DUES_STEP` | `TaxPolicy.MAX_PORT_DUES / 40` | One step of the port dues' ladder: a fortieth of the dial's top, so the default (1) and the top are both on a step. |
+| 3174 | `PolicyScreen.PORT_DUES_CAVEAT` | `"Uses last month's tonnage.Higher handling charges can reduce shippers' profit tax."` | The port dues' caveat, whole. |
+| 3238 | `PolicyScreen.PROFIT_INFO` | `"Sectors pay tax on profits.A sector that makes a loss pays no profit tax, " + "so reve...` |  |
+| 3241 | `PolicyScreen.SALES_INFO` | `"Sectors charge sales tax on what they sell and deduct the tax they paid on purchases."...` |  |
+| 3244 | `PolicyScreen.WAGE_INFO` | `"Employers deduct wage tax from pay.Jobs are grouped into pay bands by the education th...` |  |
+| 3246 | `PolicyScreen.PROPERTY_INFO` | `"Owners pay annual property tax on the assessed value of land and buildings " + "even w...` |  |
+| 3249 | `PolicyScreen.PROPERTY_STEP_INFO` | `"One step is 0.05 percentage points.The other taxes use 0.25 points." + "Raising a rate...` |  |
+| 3252 | `PolicyScreen.REFUND_INFO` | `"The city refunds the difference when tax credits on purchases exceed tax on sales." + ...` |  |
+| 3255 | `PolicyScreen.ROLL_INFO` | `"City power and water plants are exempt.Higher land prices can raise assessments " + "a...` |  |
+| 3258 | `PolicyScreen.SALES_SCALED` | `"For a sector with a positive current rate, the estimate scales last month’s " + "net p...` |  |
+| 3263 | `PolicyScreen.BASE_INFO` | `"The city rate is the base rate for this tax.Sectors and pay bands keep " + "their indi...` |  |
+| 3281 | `PolicyScreen.OFFSET_INFO` | `"The dial shows the rate paid.The city keeps the difference in percentage points " + "w...` | P9, the offsets' note. |
+| 3348 | `PolicyScreen.BANK_INFO` | `"Set the bank’s profit tax rate under Retail.Tax on this month’s profit is due next mon...` | The bank's line (B5, D12). |
+| 3471 | `PolicyScreen.WHO_DOCK` | `"policy-who-pays", PROMISE_DOCK = "policy-promise-"` | The dock's page keys (PageDock.show: the Kept scopes of its cards are keyed by it): Who pays', and a promise's by its name. |
+| 3474 | `PolicyScreen.DOCK_DIAL` | `PageDock.WIDTH - 72` | The dock's usable width for a dial: the dock less a card's padding and the room beside it (PANEL_DIAL's is the panel's). |
+| 3477 | `PolicyScreen.DOCK_GROUND` | `"-fx-padding: 12; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 1...` | The ground of a docked page's cards (PanelPieces.dockCard's look): a page's loose heads and lines stand inside it, not at the dock's edge over the map. |
+| 3749 | `PolicyScreen.OPENED_CARD_ROOM` | `new javafx.geometry.Insets(2, 0, 8, 34)` | The room round a card opened in place under its row (a kind of school's price): one object (KP2b), set where it is not that already (Pieces.vMargin), since setMargin asks the box for a layout whate... |
+| 3752 | `PolicyScreen.OPENED_CARD_ROOM_DOCKED` | `new javafx.geometry.Insets(2, 0, 8, 0)` | ...docked beside the panel (slice 18) it has no indent: the dock is no wider than the panel's card, and the dial is laid for the room inside the list's card. |
+| 3784 | `PolicyScreen.FARMLAND_INFO` | `"Relief reduces the share of farmland value subject to property tax." + "As land prices...` |  |
+| 3787 | `PolicyScreen.FARMLAND_CAVEAT` | `"The estimate uses today’s land price.It excludes future changes in farming."` |  |
+| 3883 | `PolicyScreen.FLOOR_INFO` | `"The monthly minimum wage applies to public and private jobs." + "Expenses are for one ...` | P22, the floor's (i). |
+| 3888 | `PolicyScreen.PINNED_WORDS` | `"At least one skill level is oversupplied AND cannot get any cheaper, so " + "those wor...` | P23, three forms (WG1): a band pinned with people spare AND paid the floor itself - the binding minimum wage. |
+| 3893 | `PolicyScreen.PINNED_ABOVE_WORDS` | `"At least one skill level is oversupplied and paid as little as the market " + "goes, s...` | ...a band pinned with people spare at the market's own bottom, above the floor: the floor is under them. |
+| 3897 | `PolicyScreen.FREE_WORDS` | `"No skill level is pinned against the floor, so the labour market is " + "clearing on p...` | ...no band pinned and nobody paid the floor. |
+| 3934 | `PolicyScreen.FLOOR_CAVEAT_SHORT` | `"No migration · Wage adjustment ≈ 1 year"` | The line under the floor's effects (WGB1: it said only the year's, and the year's alone was counted). |
+| 3937 | `PolicyScreen.FLOOR_CAVEAT` | `"Next month, each job pays at least the minimum wage in effect then." + "If you raise i...` | P24; WGB1 the next month's hold. |
+| 3943 | `PolicyScreen.FLOOR_DIAL_SHARE` | `.45` | The dial's column takes this share of the page beside the gauges' column. |
+| 3946 | `PolicyScreen.FLOOR_DIAL_LEAST` | `450` | The dial's column is not let shrink under this: its 380 px dial, or its Apply bar (240 px and 170 and the gap between), and the card's padding. |
+| 3949 | `PolicyScreen.ABOVE_GOING_NOTE` | `"What a floor above the going rate cost, measured: raising it 20% at month 240 held une...` | What the study measured of a floor over the going rate, said under the dial while the floor it shows is over it. |
+| 3954 | `PolicyScreen.GOING_INFO` | `"Base pay is the unskilled wage when labour supply matches demand." + "The minimum wage...` | The gauge against the going rate, behind its (i): what the three zones are, from FloorView's constants. |
+| 3958 | `PolicyScreen.ZONE_NEVER_WORDS` | `"Below " + pct0(FloorView.NEVER_UNDER) + " of base pay, the market minimum is higher."` | The first zone of the gauge against the going rate, named under it. |
+| 3961 | `PolicyScreen.ZONE_GLUT_WORDS` | `"At " + pct0(FloorView.NEVER_UNDER) + "–" + pct0(FloorView.ALWAYS_OVER) + " of base pay...` | ...the second. |
+| 3964 | `PolicyScreen.ZONE_ALWAYS_WORDS` | `"Above " + pct0(FloorView.ALWAYS_OVER) + " of base pay, the minimum wage can affect pay...` | ...the third. |
+| 3967 | `PolicyScreen.AVERAGE_INFO` | `"The Kaitz index compares the minimum wage with average pay." + "The shaded range runs ...` | The gauge against the average wage, behind its (i). |
+| 3971 | `PolicyScreen.JOB_PAYS_INFO` | `"Take-home pay uses the set minimum wage and the lowest wage band’s deductions." + "One...` | The card of what a full-time floor job pays for, behind its (i). |
+| 3975 | `PolicyScreen.COVER_WORDS` | `"Below 100%, take-home pay falls short of living costs."` | ...the sentence under the cover figure. |
+| 3978 | `PolicyScreen.NEAR_INFO` | `"These shares use filled jobs.Both groups compare current pay with the set minimum wage."` | The card of who is near the floor, behind its (i). |
+| 3981 | `PolicyScreen.TIE_INFO` | `"Price indexation adjusts the minimum wage with the cost of living." + "Wage indexation...` | The card that ties the floor, behind its (i). |
+| 3986 | `PolicyScreen.FLOOR_TIE` | `"floor:tie"` | The key a staged choice of the floor's tie is kept under until its Apply. |
+| 3989 | `PolicyScreen.GAUGE_PX` | `400` | The width a gauge is taken to be when its tick names are kept apart: the narrowest it is in a page of a laptop's width. |
+| 3992 | `PolicyScreen.NAME_CHAR_PX` | `5.5` | The width of a tick's name per letter at the caption size. |
+| 3995 | `PolicyScreen.NAME_GAP_PX` | `8` | The room left between two tick names under a gauge. |
+| 3998 | `PolicyScreen.WALK_SHOWN` | `.01` | A wage's walk is marked on the ladder only when its target is this share of the wage away: nearer is the width of the bar's own end. |
+| 4001 | `PolicyScreen.FORMAT` | `Formats.INSTANCE` | The formats that write a number that may not be one as a dash. |
+| 4008 | `PolicyScreen.LINE_ROOM` | `1.12` | How much room the wage line keeps past its furthest mark, as a multiple of it: the marks stay in the line whatever floor is staged, and a floor past it is held at its end. |
+| 4014 | `PolicyScreen.LINE_NAME_GAP` | `6` | How far a line's names sit from each other along the line before one goes a row down, in pixels, and how many rows of names a line holds at most (WGB1: four, from three, so the wage line's four wag... |
+| 4015 | `PolicyScreen.LINE_ROWS` | `4` |  |
+| 4034 | `PolicyScreen.Line.INSET` | `Ladder.Marks.INSET` | Half the slider's thumb, as Ladder's marks take it: the scale starts and ends this far in. |
+| 4035 | `PolicyScreen.Line.ROW` | `13, BAND = 12, KNOB = 18` |  |
+| 4265 | `PolicyScreen.LINE_NEVER` | `"Below " + pct0(FloorView.NEVER_UNDER), LINE_GLUT = "Can bind in a labour surplus", LIN...` | The three zones' names on the wage line, as the going-rate gauge named them. |
+| 4380 | `PolicyScreen.SET` | `" set", FROM_NEXT_MONTH = " from next month"` | A date on a floor figure: the setting, and the floor the month strikes from it. |
+| 4383 | `PolicyScreen.PAID_TITLE` | `FloorView.PAID_LIMIT.toUpperCase(java.util.Locale.ROOT)` | The title over the count (REV-WGB1: it said PAID THE FLOOR, and counts those paid under it): FloorView.PAID_LIMIT, as the sentence under the knob says it. |
+| 4743 | `PolicyScreen.TARGET_STEP` | `.005` | One step of the target's ladder (0.7.4): half a point. |
+| 4746 | `PolicyScreen.HOLDINGS_STEP` | `.10` | One step of the holdings' ladder (0.7.6): ten points of the term paper, the chips' own spacing. |
+| 4749 | `PolicyScreen.CEILING_STEP` | `1` | One step of the ceiling's ladder (0.7.6): a month of revenue, the unit the chips are in. |
+| 4775 | `PolicyScreen.REAL_INFO` | `"The currency follows this one: a dial under the inflation people expect is a " + "real...` | P28's second half: the real differential - against the inflation people expect since 0.7.42 (the UI spec's B9). |
+| 4781 | `PolicyScreen.REAL_DIAL_INFO` | `"The dial less the inflation people expect: what saving at the dial earns " + "in what ...` | The dial's own real rate (0.7.45): REAL_INFO's first half, for the dial alone. |
+| 4848 | `PolicyScreen.HAND_INFO` | `"Jerus's autopilot: the rule can hold the dial.Every month, before anything is " + "pri...` | P32. |
+| 4852 | `PolicyScreen.REPRICE_INFO` | `"This does not reprice a single bond the city has already sold - every " + "coupon on t...` | P34: the dial card's caveat. |
+| 4955 | `PolicyScreen.QE_LINE` | `"Buys term paper only: it reaches prices through what people own and through the " + "c...` | How QE reaches prices, in one plain line on the holdings card (0.7.45; the UI spec's D20). |
+| 5027 | `PolicyScreen.CEILING_INFO` | `String.format("When the treasury runs dry the central bank advances the gap in money it...` | P36. |
+| 5054 | `PolicyScreen.ANCHOR_INFO` | `"What people expect prices to do decides what they do next.Wages are asked " + "for hal...` | THE ANCHOR's (i): Expectations, in a player's words. |
+| 5170 | `PolicyScreen.XR_REGIME` | `"xr:regime", XR_PAYER = "xr:payer", XR_AIM = "xr:aim", XR_PEG = "xr:peg", XR_CENTRE = "...` | The staged keys of the currency page: the regime, who pays at the strong edge and what the dial aims at by ordinal; the peg; the band's centre, slope and width; the spread over the anchor's rate un... |
+| 5175 | `PolicyScreen.PEG_STEP` | `.01` | One step of the peg's chips: a hundredth of the peg, up to devalue and down to revalue. |
+| 5178 | `PolicyScreen.MINT_STEP` | `.01` | One step of the mint price, D$ an ounce: a hundredth of it, up to devalue and down to revalue. |
+| 5181 | `PolicyScreen.CENTRE_STEP` | `.01` | One step of the band's centre: a hundredth of it. |
+| 5184 | `PolicyScreen.SLOPE_STEP` | `.005, WIDTH_STEP =.005` | One step of the band's slope and of its width: half a point. |
+| 5187 | `PolicyScreen.SPREAD_STEP` | `.0025` | One step of the spread over the US's rate: a quarter of a point. |
+| 5190 | `PolicyScreen.CURRENCY_CHART_MONTHS` | `60` | The months the currency page's charts show: five years. |
+| 5193 | `PolicyScreen.COVER_CHART_TOP` | `12` | The most months of import cover the vault's chart draws: a year. |
+| 5196 | `PolicyScreen.DEAL_SHARE` | `.01` | The size of a deal the BUY OR SELL card weighs, a share of a year's output. |
+| 6423 | `PolicyScreen.BY_WHOM` | `"By whom", THE_MONEY = "The money"` | The switch's two views, and their icons. |
+| 6424 | `PolicyScreen.PROMISE_VIEWS` | `{ BY_WHOM, THE_MONEY }` |  |
+| 6425 | `PolicyScreen.PROMISE_VIEW_ICONS` | `{ Icons.POPULATION, Icons.COIN }` |  |
+| 6431 | `PolicyScreen.WHOM_OF` | `"policy.whom"` | The key in a row's properties for the promise it is, in PromisesFlow's words (the bench reads the order drawn). |
+| 6434 | `PolicyScreen.WHOM_OPEN` | `"policy.whom.open"` | ...and on the row whose page is open beside the panel (slice 18), true. |
+| 6682 | `PolicyScreen.PAYSLIP_INFO` | `"The base wage tax excludes wage band adjustments.The other deductions are the pension ...` | The payslip card's (i). |
+| 6726 | `PolicyScreen.MONEY_FLOW_INFO` | `"Each band shows how much a source on the left funds a programme on the right." + "The ...` | The flow's (i). |
+| 6785 | `PolicyScreen.COVER_INFO` | `"The rest is general revenue - the same pot the schools and the hospitals " + "come out...` | P41 and P47. |
+| 6867 | `PolicyScreen.ESTIMATE_LIMITS` | `"Estimates exclude changes in behaviour."` |  |
+| 6967 | `PolicyScreen.EI_INFO` | `"EI only pays the first twelve months, so a long bust costs less in EI than " + "a shor...` | P57. |
+| 7215 | `PolicyScreen.EI_NOW_INFO` | `"This estimate uses current claimants and benefits.The summary above and the Transfers ...` | The EI dial's "now", said whole: against the books the cover and the list print. |
+| 7490 | `PolicyScreen.EVERY_SCHOOL` | `"tuitionScale"` | The staged key of "Every school at once" on the Schools page - the one tuition scale's key, which is what that scale became in 0.7.6. |
+| 7493 | `PolicyScreen.TUITION_STEP` | `.05` | One step of every price-of-a-place ladder: a twentieth of the founding table. |
+| 7533 | `PolicyScreen.SHARE_INFO` | `"The city's share of every course fee.Households pay the rest out of a " + "month's wag...` | P48. |
+| 7540 | `PolicyScreen.BURDEN_INFO` | `String.format("At %.0f%% of a month's wage nobody enrols at all: a red bar is a " + "co...` | P49. |
+| 7546 | `PolicyScreen.PRICE_INFO` | `"The founding tuition table times this, before the city's share comes off." + "The tabl...` | P50. |
+| 7554 | `PolicyScreen.SCHOOL_CAVEAT` | `"Uses current enrolment and course prices.Lower tuition can raise enrolment and costs."` | P51/P52: the schools' preview caveat. |
+| 7946 | `PolicyScreen.LOAN_INFO` | `"Charged on a graduate's balance while they repay it, and on nothing while " + "they st...` | P55. |
+| 7952 | `PolicyScreen.LOAN_CAVEAT` | `"Uses current balances.Monthly principal stays at 1/114 of the balance.Interest is extra."` | P56. |
+| 7995 | `PolicyScreen.SUBSIDY_INFO` | `"The city covers monthly losses, even in default, so the sector keeps its capacity." + ...` | P69. |
 
 ### RankingsScreen.java ([map](map/RankingsScreen.md))
 
@@ -10309,13 +10311,13 @@ Generated 2026-12-19 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 1878 | `HealthCheck.BETWEEN_THE_BILLS` | `Math.sqrt(TaxPolicy.MAX_HEALTH_FEE_SCALE / TaxPolicy.DEFAULT_HEALTH_FEE_SCALE)` | Where a poor household's money is left, in bills: the geometric middle of the span from the founding fee's bill to the dial's top (HX1, RN1-F). |
-| 1885 | `HealthCheck.MATERIAL_TURNED_AWAY` | `.05` | HX1: how much more of the care offered the dear twin must turn away than the founding fee's, a fraction: five points. |
-| 1888 | `HealthCheck.FEE_PRICED_OUT` | `1e-4` | The most share of the heads a standard fee may leave unpaid in section 15b's town beyond the out of work with no income, whose every other cell of half a household pays whole (the .026 that cannot ... |
-| 1891 | `HealthCheck.HEADS_DRIFT` | `.01` | The most a month's deaths, births and migration after the clinics' reading move a care's heads, as a share: what the clinics were handed is the no-income's share at the heads now within it (MED2: .... |
-| 1914 | `HealthCheck.CHARGED` | `new java.util.IdentityHashMap<>()` | What each cell was charged for care in the month just run (the bill its last plan struck), by cell: betweenTheBills() reads the month's money before that bill. |
-| 1916 | `HealthCheck.LIFTED` | `new java.util.IdentityHashMap<>()` |  |
-| 1980 | `HealthCheck.BEDS_AHEAD` | `1.2` | HX1: how many places the clinics keep ahead of the people: a fifth over. |
+| 2032 | `HealthCheck.BETWEEN_THE_BILLS` | `Math.sqrt(TaxPolicy.MAX_HEALTH_FEE_SCALE / TaxPolicy.DEFAULT_HEALTH_FEE_SCALE)` | Where a poor household's money is left, in bills: the geometric middle of the span from the founding fee's bill to the dial's top (HX1, RN1-F). |
+| 2039 | `HealthCheck.MATERIAL_TURNED_AWAY` | `.05` | HX1: how much more of the care offered the dear twin must turn away than the founding fee's, a fraction: five points. |
+| 2042 | `HealthCheck.FEE_PRICED_OUT` | `1e-4` | The most share of the heads a standard fee may leave unpaid in section 15b's town beyond the out of work with no income, whose every other cell of half a household pays whole (the .026 that cannot ... |
+| 2045 | `HealthCheck.HEADS_DRIFT` | `.01` | The most a month's deaths, births and migration after the clinics' reading move a care's heads, as a share: what the clinics were handed is the no-income's share at the heads now within it (MED2: .... |
+| 2117 | `HealthCheck.CHARGED` | `new java.util.IdentityHashMap<>()` | What each cell was charged for care in the month just run (the bill its last plan struck), by cell: betweenTheBills() reads the month's money before that bill. |
+| 2119 | `HealthCheck.LIFTED` | `new java.util.IdentityHashMap<>()` |  |
+| 2183 | `HealthCheck.BEDS_AHEAD` | `1.2` | HX1: how many places the clinics keep ahead of the people: a fifth over. |
 
 ### HeldQuotesCheck.java ([map](map/HeldQuotesCheck.md))
 
@@ -12004,13 +12006,13 @@ Generated 2026-12-19 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 2310 | `PolicyPagesCheck.SUB_PAGES` | `{ { "Pensions", "PENSION COVERAGE", "PENSION CONTRIBUTION" }, { "Out of work", "EI COVE...` | Transfers' six sub-pages by the names today's pages have, each with the heading of its outcome card and of the first card after it: the outcome comes first. |
 | 2319 | `PolicyPagesCheck.ROW_ICONS` | `Map.of(PromisesFlow.HUNGRY, Icons.FOOD, PromisesFlow.SENIORS, Icons.CANE, PromisesFlow....` | The icon each promise's row wears. |
 | 2324 | `PolicyPagesCheck.CODE` | `java.util.regex.Pattern.compile("\\(\\p{Upper}\\)\|\\bQ\\d+\\b")` | What a code looks like in player text: a letter in brackets, or a question number. |
-| 2896 | `PolicyPagesCheck.FIELD_ICONS` | `Map.of(ResearchCatalog.Field.ENGINEERING, Icons.GEAR, ResearchCatalog.Field.MEDICINE, I...` | The icon each field wears on its card: the icons that exist (none is new). |
-| 2900 | `PolicyPagesCheck.ANY_CODE` | `java.util.regex.Pattern.compile("\\b[A-Z]{1,2}\\d{1,3}\\b\|\\(\\p{Upper}\\)")` | What a study's code looks like anywhere in the page's words: letters and a number ("M4", "PE12", "Q16") or a letter in brackets. |
-| 2903 | `PolicyPagesCheck.CODE_NOTE` | `java.util.regex.Pattern.compile("\\s*\\([^()]*\\b[A-Z]{1,2}\\d+\\b[^()]*\\)")` | A parenthesis of research.json's notes that names a study's code: the words the page shows have it left out. |
-| 2906 | `PolicyPagesCheck.SHUT_WHY` | `"Grant unavailable.No school offers this field."` | What a shut grant says under its dial, in the brief's words. |
-| 2909 | `PolicyPagesCheck.MEDICINE_FIND` | `"PM2"` | The month's find the lane is caused by: insulin, a medicine entry that history dates in 1922 (the young town has no medicine find). |
-| 2912 | `PolicyPagesCheck.YOUNG` | `"the young town", MILLIONS = "a city of millions", T1900 = "the town founded the 1900 way"` | The town of one name for each city the page is drawn in: the young town is founded the default way, the 1900 town the way research is for. |
-| 3132 | `PolicyPagesCheck.NARROW_TRAY` | `800` | The width a wide sheet narrower than the tray's row gives it (REV-TXS1-T: an 800 px sheet left 208 px for a 245 px chip). |
+| 2912 | `PolicyPagesCheck.FIELD_ICONS` | `Map.of(ResearchCatalog.Field.ENGINEERING, Icons.GEAR, ResearchCatalog.Field.MEDICINE, I...` | The icon each field wears on its card: the icons that exist (none is new). |
+| 2916 | `PolicyPagesCheck.ANY_CODE` | `java.util.regex.Pattern.compile("\\b[A-Z]{1,2}\\d{1,3}\\b\|\\(\\p{Upper}\\)")` | What a study's code looks like anywhere in the page's words: letters and a number ("M4", "PE12", "Q16") or a letter in brackets. |
+| 2919 | `PolicyPagesCheck.CODE_NOTE` | `java.util.regex.Pattern.compile("\\s*\\([^()]*\\b[A-Z]{1,2}\\d+\\b[^()]*\\)")` | A parenthesis of research.json's notes that names a study's code: the words the page shows have it left out. |
+| 2922 | `PolicyPagesCheck.SHUT_WHY` | `"Grant unavailable.No school offers this field."` | What a shut grant says under its dial, in the brief's words. |
+| 2925 | `PolicyPagesCheck.MEDICINE_FIND` | `"PM2"` | The month's find the lane is caused by: insulin, a medicine entry that history dates in 1922 (the young town has no medicine find). |
+| 2928 | `PolicyPagesCheck.YOUNG` | `"the young town", MILLIONS = "a city of millions", T1900 = "the town founded the 1900 way"` | The town of one name for each city the page is drawn in: the young town is founded the default way, the 1900 town the way research is for. |
+| 3148 | `PolicyPagesCheck.NARROW_TRAY` | `800` | The width a wide sheet narrower than the tray's row gives it (REV-TXS1-T: an 800 px sheet left 208 px for a 245 px chip). |
 
 ### PolicyPreviewCheck.java ([map](map/PolicyPreviewCheck.md))
 
@@ -12558,18 +12560,18 @@ Generated 2026-12-19 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | line | constant | value | says |
 |---:|---|---|---|
 | 42 | `SaveFileCheck.OTHER_PATH` | `Nations.DEFAULT_PATH = = Nations.Path.RANDOM ? Nations.Path.HISTORICAL : Nations.Path.R...` | The path a fixture founds on to be off the default, whichever Nations.DEFAULT_PATH is (WN3: the default became Random, Jerus 2026-10-29). |
-| 5108 | `SaveFileCheck.HAND_SLOT` | `10` |  |
-| 5378 | `SaveFileCheck.branchSources` | `new java.util.WeakHashMap<>()` |  |
-| 5547 | `SaveFileCheck.WholeState.NAMED` | `new java.util.LinkedHashMap<>()` | What may differ at a founding's load, each with its reason; a name ending in a star covers all that starts with it. |
-| 5585 | `SaveFileCheck.WholeState.RESEEDED` | `java.util.Set.of("bank.paidInPerBranch", "buildingManager.templates[].cashCost", "build...` | The founding constants a load divides by the unit (seedConstants()) where the reform multiplied the live city's by its scale: a rounding step apart in a reformed city, at any month. |
-| 6435 | `SaveFileCheck.REAL_OUT` | `System.out` | The console, as the harness found it: where quietly() puts the narration back. |
-| 6930 | `SaveFileCheck.HOME_POWER_GAP` | `MoneyAudit.CENT` | The most one figure of the loaded city's power may differ from the live city's: a cent (MoneyAudit's), the unit the money is kept to. |
-| 6974 | `SaveFileCheck.FRW1_DUST_MONTHS` | `12` | The most months FRW1's village plays on past its four billings for one whose rent halves carry subtraction dust (MED2: m23 carried none on its path). |
-| 7244 | `SaveFileCheck.BY_KIND` | `{ 3, 5, 7 }` | LP4: the orders of each kind the city that saves has standing (thousands), insured, uninsured and cards: each more than a month of its kind sells here. |
-| 7443 | `SaveFileCheck.CITY_WEIGHT_SEED` | `22` | The seed of the city the weight is caused in (WholesaleFundingCheck's), on the Random path. |
-| 7448 | `SaveFileCheck.CITY_WEIGHT_BORROW` | `400` | Each auction's requested face in thousands. |
-| 7450 | `SaveFileCheck.CITY_WEIGHT_YEARS` | `{ 30, 5, 2 }, CITY_WEIGHT_MONTHS = { 12, 20, 28 }` | ...their terms in years, and the month each is sold in: pieces of three maturities in the bank's book. |
-| 7452 | `SaveFileCheck.CITY_WEIGHT_LAST_MONTH` | `60` | ...and the last month the city plays looking for a month the desk bought onto that book. |
+| 5111 | `SaveFileCheck.HAND_SLOT` | `10` |  |
+| 5381 | `SaveFileCheck.branchSources` | `new java.util.WeakHashMap<>()` |  |
+| 5550 | `SaveFileCheck.WholeState.NAMED` | `new java.util.LinkedHashMap<>()` | What may differ at a founding's load, each with its reason; a name ending in a star covers all that starts with it. |
+| 5588 | `SaveFileCheck.WholeState.RESEEDED` | `java.util.Set.of("bank.paidInPerBranch", "buildingManager.templates[].cashCost", "build...` | The founding constants a load divides by the unit (seedConstants()) where the reform multiplied the live city's by its scale: a rounding step apart in a reformed city, at any month. |
+| 6438 | `SaveFileCheck.REAL_OUT` | `System.out` | The console, as the harness found it: where quietly() puts the narration back. |
+| 6933 | `SaveFileCheck.HOME_POWER_GAP` | `MoneyAudit.CENT` | The most one figure of the loaded city's power may differ from the live city's: a cent (MoneyAudit's), the unit the money is kept to. |
+| 6977 | `SaveFileCheck.FRW1_DUST_MONTHS` | `12` | The most months FRW1's village plays on past its four billings for one whose rent halves carry subtraction dust (MED2: m23 carried none on its path). |
+| 7247 | `SaveFileCheck.BY_KIND` | `{ 3, 5, 7 }` | LP4: the orders of each kind the city that saves has standing (thousands), insured, uninsured and cards: each more than a month of its kind sells here. |
+| 7446 | `SaveFileCheck.CITY_WEIGHT_SEED` | `22` | The seed of the city the weight is caused in (WholesaleFundingCheck's), on the Random path. |
+| 7451 | `SaveFileCheck.CITY_WEIGHT_BORROW` | `400` | Each auction's requested face in thousands. |
+| 7453 | `SaveFileCheck.CITY_WEIGHT_YEARS` | `{ 30, 5, 2 }, CITY_WEIGHT_MONTHS = { 12, 20, 28 }` | ...their terms in years, and the month each is sold in: pieces of three maturities in the bank's book. |
+| 7455 | `SaveFileCheck.CITY_WEIGHT_LAST_MONTH` | `60` | ...and the last month the city plays looking for a month the desk bought onto that book. |
 
 ### SaveSafetyCheck.java ([map](map/SaveSafetyCheck.md))
 
@@ -12626,14 +12628,14 @@ Generated 2026-12-19 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 228 | `ScaleCheck.REGISTER_WITHIN` | `1e-9` | The most a register may stand from what its holders hold of it, as a share of the larger: the shares, the corporate bonds and the city's paper against the households' own (section 9). |
 | 261 | `ScaleCheck.OWN_PROPERTY_TAX` | `.04` | The property tax rate, a year, that section 6's town sets in place of the founding's .015 (ST3). |
 | 264 | `ScaleCheck.OWN_PRESSURE` | `1.0` | The landlords' family pressure past which section 6's town builds Low-Rise Apartments (ST3). |
-| 1395 | `ScaleCheck.Figures.NAMES` | `{ "people", "cash", "savings", "gdp", "deposits", "prices", "unemployment", "policy" }` |  |
-| 1397 | `ScaleCheck.Figures.EXTENSIVE` | `{ true, true, true, true, true, false, false, false }` | Whether each figure is a quantity (K times the city's) or a level (the city's own). |
-| 1398 | `ScaleCheck.Figures.WITHIN` | `{ TRACK_PEOPLE, TRACK_CASH, TRACK_SAVINGS, TRACK_GDP, TRACK_DEPOSITS, TRACK_PRICES, TRA...` |  |
-| 1459 | `ScaleCheck.AFFORDABILITY_WITHIN` | `.01` | How far a free copy's affordability pull may stand from the city's in any month (0.7.55): the rents' multiplier on the migrants' target (Migration.affordabilityPull()). |
-| 1864 | `ScaleCheck.INTENSIVE` | `Pattern.compile("(price\|Price\|rate\|Rate\|month\|Month\|Months\|share\|Share\|ratio\|Ratio\|targ...` | A name the scaler leaves alone wherever it meets one, unless EXTENSIVE names it: a price, a rate, a month, an id, a share, a ratio or a target, as scale_save.py's SKIP read them, and since 0.7.54 t... |
-| 1904 | `ScaleCheck.EXTENSIVE` | `java.util.Set.of("recognisedThisMonth", "escalationThisMonth", "repairsThisMonth", "las...` | THE NAMES THE PATTERN READ WRONG (0.7.54). |
-| 1916 | `ScaleCheck.TOP` | `{ "cash", "householdSavings", "landOwned", "insurancePremiums", "propertyTaxCharged", "...` | The save's top-level keys scaled: scale_save.py's list, less the works yard. |
-| 1943 | `ScaleCheck.NAMED` | `java.util.Set.of("sectors", "markets", "businessDebts", "sectorBooks", "sectorBooksBefo...` | The five TOP keys scale_save.py handed sc() under a name of their own: the sectors, the markets, the business debts and the books, this month's and last's. |
+| 1420 | `ScaleCheck.Figures.NAMES` | `{ "people", "cash", "savings", "gdp", "deposits", "prices", "unemployment", "policy" }` |  |
+| 1422 | `ScaleCheck.Figures.EXTENSIVE` | `{ true, true, true, true, true, false, false, false }` | Whether each figure is a quantity (K times the city's) or a level (the city's own). |
+| 1423 | `ScaleCheck.Figures.WITHIN` | `{ TRACK_PEOPLE, TRACK_CASH, TRACK_SAVINGS, TRACK_GDP, TRACK_DEPOSITS, TRACK_PRICES, TRA...` |  |
+| 1484 | `ScaleCheck.AFFORDABILITY_WITHIN` | `.01` | How far a free copy's affordability pull may stand from the city's in any month (0.7.55): the rents' multiplier on the migrants' target (Migration.affordabilityPull()). |
+| 1889 | `ScaleCheck.INTENSIVE` | `Pattern.compile("(price\|Price\|rate\|Rate\|month\|Month\|Months\|share\|Share\|ratio\|Ratio\|targ...` | A name the scaler leaves alone wherever it meets one, unless EXTENSIVE names it: a price, a rate, a month, an id, a share, a ratio or a target, as scale_save.py's SKIP read them, and since 0.7.54 t... |
+| 1929 | `ScaleCheck.EXTENSIVE` | `java.util.Set.of("recognisedThisMonth", "escalationThisMonth", "repairsThisMonth", "las...` | THE NAMES THE PATTERN READ WRONG (0.7.54). |
+| 1941 | `ScaleCheck.TOP` | `{ "cash", "householdSavings", "landOwned", "insurancePremiums", "propertyTaxCharged", "...` | The save's top-level keys scaled: scale_save.py's list, less the works yard. |
+| 1968 | `ScaleCheck.NAMED` | `java.util.Set.of("sectors", "markets", "businessDebts", "sectorBooks", "sectorBooksBefo...` | The five TOP keys scale_save.py handed sc() under a name of their own: the sectors, the markets, the business debts and the books, this month's and last's. |
 
 ### SchoolAttendanceCheck.java ([map](map/SchoolAttendanceCheck.md))
 

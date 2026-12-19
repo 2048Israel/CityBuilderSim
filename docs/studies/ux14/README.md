@@ -111,6 +111,10 @@ The scales of C's gauges are the mockup's, not figures: inflation its target ± 
 budget's balance −100% to +100% of what it took in, the policy rate 0-15%. The lens button's icon is Lucide's
 "layers", which `ui/Icons.java` does not have yet.
 
+## Later, from the players
+
+Not queued (Jerus, 2026-12-19, "Ya"). The player remullian's second itch.io comment asks for **map highlights by building type**: a key beside the map where clicking a type lights or unlights its buildings, with several types lit at once. It would sit with the lenses by the zoom. Still open: whether it is a new lens or a filter on every lens.
+
 ## What is here
 
 - `mockups/`: the six mockups, each PNG beside its HTML. `lib/` holds UX1's `frame.css`, `frame.js`,

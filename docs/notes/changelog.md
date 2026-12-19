@@ -18,6 +18,16 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.361 — CFW1, Care fee waiver — 2026-12-19, ready, see docs/queue/CFW1-notes.md
+Policy > Transfers > Health now lets the city pay care fees for
+unemployed households without EI, whatever their savings. This
+includes households that lost their home.
+The monthly estimate uses current fees and available care. The waiver
+starts off in new and existing cities. It covers treatment only.
+Changing it leaves the previous month's bill intact. Save format 69
+and the default playtest are unchanged.
+Cost at the gate: on box: month 14.00 yardsticks (main 14.57, -3.9%), -1.0% at matched load (main scaled to 14.14, the yardstick 6.06 ms against 6.66), 84.9 ms (main 97.0, -12.5%), at 3849646 people, 25 sectors, 449 home-market rows; 315 harnesses, 32.4 s a harness (main 32.5, -0.2%), 10200 s summed, 2468 s wall. The month counts eligible heads in the existing access pass. No new harness. The waiver checks reuse HealthCheck's month 67 twins and dial save, the reloaded fee city in SaveFileCheck and both existing Policy page visits in place of separate city setups.
+
 ### 0.9.360 — WRD1-C, few words on Sectors, Trade, Services, People and Government — 2026-12-19, ready, see docs/queue/WRD1-C-notes.md
 The five opening panels went from 486 words in view to 343 at 1280 × 720.
 Figures, prices and warnings stay with their controls in the panel and in Wide.

@@ -168,6 +168,7 @@ final class PolicySaveInventory {
         tax.replay(FUEL_DUTY);
         tax.replay(PORT_DUES);
         tax.replay(CAPITAL_GAINS_INCLUSION);
+        tax.replay(CARE_FEE_WAIVER);
 
         Slots labour = slots("labour", saved.getLabour()); // LabourMarket.state()
         labour.exclude(1 + jobs); // Legacy floor mirror and the wage path by job.

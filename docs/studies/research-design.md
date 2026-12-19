@@ -391,6 +391,7 @@ Two things order discoveries, both real:
 - **What to expect**: each dial card's preview, as a chance or a number of finds over ten years, using the size's distribution and never its draw (mockup 1).
 - **Every discovery on a timeline**: found here (with how far ahead of the world) or from abroad (mockup 3).
 - **The inbox** says when one arrives, here or from abroad (mockup 2).
+- **From the players, for later** (not queued; Jerus, 2026-12-19, "Ya"): the player remullian's second itch.io comment asks for **a view of the full tech tree**. This study chose randomness without a tree (§6: "There is no tech tree you can click"), but the catalogue's needs already form one. A read-only view of every discovery, with its needs and its date, could show the tree without turning research into a menu. Not RW2's scope: RW2 reworks the dates only.
 
 ### 6.3 Reproducible
 - **A problem's size** is drawn once from the city's seed and the discovery's id, with `World.mix()`, the SplitMix64 finaliser the world already uses. It is a fact about the city, so a reload draws the same size and nothing about it needs saving.

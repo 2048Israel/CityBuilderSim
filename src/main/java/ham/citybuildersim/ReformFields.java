@@ -453,7 +453,7 @@ final class ReformFields {
             case "HouseholdAccounts" -> {
                 // Number of people, households and doors, and shares used to apportion bills.
                 names(result, Unit.UNCHANGED, "rowPeople rowHouseholds rowDoors eiAtTableShare "
-                        + "atTableByTier riderWeight driverWeight carePaid");
+                        + "atTableByTier riderWeight driverWeight carePaid onEiPayers");
             }
             case "ForeignAccounts" -> {
                 // USD, units of other currencies, and all prices quoted in those units.

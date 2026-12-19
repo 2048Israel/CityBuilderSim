@@ -518,6 +518,10 @@ Jerus: "Forestry's". Then, for B: "in policy zoning will now exist".
 - **What one plantation does.** It grows 20 m³ a ha a year, 1,667 m³ a month on its 1,000 ha [W4].
 - **In mockup 4** the cut (87,000 m³ a month) is 52,400 m³ above regrowth (34,600), so about 32 more plantations would close the gap. The mockup was drawn before B: its line points at the land office, and now it points at Policy › Zoning, where the player decides how much ground Forestry gets and at what price.
 
+### 5.8 Charcoal, from the players, for later
+
+Not queued (Jerus, 2026-12-19). The player remullian's second itch.io comment asked for "coal" beside wood early on; Jerus says remullian meant charcoal. Charcoal is made from wood in kilns, and before coke it was the early fuel for heat, for smithing and for iron. In Britain coke replaced it in the blast furnaces through the 1700s, and charcoal iron lasted much longer in North America (check the dates against sources before any batch). The game has no charcoal today: no sector, building or good. It would be a wood product beside the pellet mill: burned for heat, in the smithy, and in an early iron chain before coke.
+
 ---
 
 ## 6. Stone

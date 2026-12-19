@@ -156,6 +156,7 @@ public final class PolicyPreview {
 
         Healthcare care = g.getHealthcare();
         moved += care.treatmentFeesAtOne() * (after.getHealthFeeScale() - live.getHealthFeeScale());
+        moved -= careWaiverCost(g, after) - careWaiverCost(g, live);
 
         moved += tuitionPaid(g, after, shareThen) - tuitionPaid(g, live, shareNow);
 
@@ -561,14 +562,26 @@ public final class PolicyPreview {
                 - g.getEconomyManager().getHealthPremiums();
     }
 
-    /**
-     * ...at a fee scale and a premium of the caller's, with every patient
-     * paying (the spec's B13: the fees at full on both sides of a move, so
-     * the move is the dial's and not who was priced out this month).
-     */
+    /** Cost of covering eligible patients at the proposed fee, on this month's places. */
+    public static double careWaiverCost(Game g, TaxPolicy policy) {
+        return careWaiverCost(g, policy.getHealthFeeScale(), policy.isCareFeeWaiver());
+    }
+
+    public static double careWaiverCost(Game g, double feeScale, boolean waive) {
+        return waive ? g.getHealthcare().waiverCostAt(feeScale) : 0;
+    }
+
+    /** Patient fees at full service, with the city paying the waived portion (B13). */
+    public static double patientFeesAt(Game g, double feeScale) {
+        Healthcare care = g.getHealthcare();
+        return care.treatmentFeesAtOne() * Math.max(0, feeScale)
+                - careWaiverCost(g, feeScale, g.getEconomyManager().getTaxPolicy().isCareFeeWaiver());
+    }
+
+    /** The treasury's share at full service on both sides of a fee or premium change. */
     public static double careTreasuryShareAt(Game g, double feeScale, double premiumRate) {
         Healthcare care = g.getHealthcare();
-        return care.getGrossCost() - care.treatmentFeesAtOne() * Math.max(0, feeScale) - care.getFuneralFees()
+        return care.getGrossCost() - patientFeesAt(g, feeScale) - care.getFuneralFees()
                 - g.getEconomyManager().premiumAt(premiumRate);
     }
 

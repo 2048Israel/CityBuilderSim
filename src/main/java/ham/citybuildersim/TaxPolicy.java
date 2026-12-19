@@ -811,6 +811,16 @@ public class TaxPolicy {
 
     private double healthFeeScale = DEFAULT_HEALTH_FEE_SCALE;
     private double healthPremiumRate = DEFAULT_HEALTH_PREMIUM;
+    private boolean careFeeWaiver;
+
+    /** The city covers treatment for households out of work without EI. */
+    public boolean isCareFeeWaiver() { return careFeeWaiver; }
+
+    public void setCareFeeWaiver(boolean waive) {
+        if (careFeeWaiver == waive) return;
+        careFeeWaiver = waive;
+        decided(DecisionLog.PROMISE, "Care fee waiver " + (waive ? "on" : "off"));
+    }
 
     /** The multiplier on the three care fees; 1 is the founding fee, 0 is free at the point of use. */
     public double getHealthFeeScale()   { return healthFeeScale; }
@@ -822,7 +832,7 @@ public class TaxPolicy {
         double was = healthFeeScale;
         healthFeeScale = clamp(scale, MAX_HEALTH_FEE_SCALE);
         if (DecisionLog.moved(was, healthFeeScale)) {
-            decided(DecisionLog.PROMISE, "Clinic fees to " + DecisionLog.times(healthFeeScale));
+            decided(DecisionLog.PROMISE, "Care fees to " + DecisionLog.times(healthFeeScale));
         }
     }
 
@@ -1532,6 +1542,7 @@ public class TaxPolicy {
         c.studentLoanRate = studentLoanRate;
         System.arraycopy(tuitionScales, 0, c.tuitionScales, 0, tuitionScales.length);
         c.healthFeeScale = healthFeeScale;
+        c.careFeeWaiver = careFeeWaiver;
         c.healthPremiumRate = healthPremiumRate;
         c.pensionWageBase = pensionWageBase;
         c.wageAnchor = wageAnchor;
@@ -1585,8 +1596,9 @@ public class TaxPolicy {
 
     /** This build's array: the port dues dial on top (FR3). */
     public static final int STATE_BEFORE_CAPITAL_GAINS = STATE_BEFORE_PORT_DUES + 1;
-    /** The inclusion dial appended by HT1. */
-    public static final int STATE_SLOTS = STATE_BEFORE_CAPITAL_GAINS + 1;
+    /** Policies saved before the care fee waiver ended with capital gains. */
+    static final int STATE_BEFORE_CARE_WAIVER = STATE_BEFORE_CAPITAL_GAINS + 1;
+    public static final int STATE_SLOTS = STATE_BEFORE_CARE_WAIVER + 1;
 
     /**
      * The city rates and the wage-band offsets as one array, city rates
@@ -1679,6 +1691,7 @@ public class TaxPolicy {
         // shorter and reads 1.0, the default due, which is the city it was.
         state[i++] = portDues;
         state[i++] = capitalGainsInclusion;
+        state[i++] = careFeeWaiver ? 1 : 0;
         return state;
     }
 
@@ -1778,6 +1791,7 @@ public class TaxPolicy {
         if (i < state.length) setFuelDuty(state[i++]);
         if (i < state.length) setPortDues(state[i++]);
         if (i < state.length) setCapitalGainsInclusion(state[i++]);
+        careFeeWaiver = i < state.length && state[i] > 0;
     }
 
     /**
@@ -1839,6 +1853,7 @@ public class TaxPolicy {
      */
     public void reset() {
         capitalGainsInclusion = DEFAULT_CAPITAL_GAINS_INCLUSION;
+        careFeeWaiver = false;
         setIncomeTaxRates(DEFAULT_INCOME_TAX);
         propertyTaxRate = DEFAULT_PROPERTY_TAX;
         transitFare = DEFAULT_TRANSIT_FARE;

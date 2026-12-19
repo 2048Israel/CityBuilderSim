@@ -25,7 +25,7 @@
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 7351 | `GameVersion.VERSION` | `"0.9.360"` | Bump on release. |
+| 7351 | `GameVersion.VERSION` | `"0.9.361"` | Bump on release. |
 | 8392 | `GameVersion.SAVE_FORMAT` | `70` | WD1: world-2 changes base flows and each seller's unit value. |
 | 8395 | `GameVersion.LAUNCH_SAVE_FORMAT` | `0` | The distributed final demo's format, pinned at launch forever; zero keeps prelaunch floor bumps. |
 | 8403 | `GameVersion.OLDEST_LOADABLE_FORMAT` | `70` | The oldest save format this build loads. |

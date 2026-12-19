@@ -56,6 +56,17 @@ Source: the first itch.io comment thread, 2026-12-18. The player remullian wrote
 - **The rich as a power.** The wealthiest households and families as actors: they hold land, bonds and firms, so they can back or sink a government by where they put their money. That ties into the existing bond market and capital flows.
 - In the lobby, a family or interest group could outlive any single governor, giving players a stake in a city between their terms.
 
+## Government business, markets and a ruling class
+
+From the same player's second itch.io comment (filed 2026-12-19; Jerus: "Ya", for later, DLC-sized):
+
+- **Government corporations and government property:** firms and land the government owns and runs, beside the city's private sectors.
+- **Player-set districts:** districts the player draws, not only the planner's.
+- **Trade deals** with other cities and countries.
+- **Stock markets and co-ownership:** shares in firms, held by households, families, the government and other players.
+- **Chaebol-style firms:** large family-run groups that the player deals with, or whose heads the player appoints.
+- **A defined ruling class:** who holds power, written down, tying the families and interest groups above to the political system.
+
 ## Open design decisions
 
 - How to schedule overlapping live campaigns, handle multiple wins, and resume matchmaking after a deadline expires mid-term.
