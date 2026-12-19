@@ -1,6 +1,6 @@
 # Landmasses.java - 1,507 lines · 109 methods · 20 constants · model
 
-`ham/citybuildersim/Landmasses.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Landmasses.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The city's ground counted by landmass, and which landmasses the city's buildings may stand on: its books by landmass
 > (each landmass's owned dry ground by relief and forest, its shore, the holding it was first owned by), the linked set

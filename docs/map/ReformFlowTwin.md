@@ -1,6 +1,6 @@
 # ReformFlowTwin.java - 207 lines · 17 methods · 2 constants · model
 
-`ham/citybuildersim/ReformFlowTwin.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ReformFlowTwin.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The needs and the money diagrams use the same amounts after repeated reforms.
 

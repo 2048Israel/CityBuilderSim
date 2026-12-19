@@ -4934,7 +4934,7 @@ public final class KeptBench {
 
     /** The river's chip on the Month page picked, as the pointer would (it fits the river, and the screen is shown again). */
     public void tradeRiverChip() {
-        javafx.scene.control.Button chip = find(column, javafx.scene.control.Button.class, b -> "river".equals(b.getText()));
+        javafx.scene.control.Button chip = find(column, javafx.scene.control.Button.class, b -> "Flow".equals(b.getText()));
         if (chip != null) chip.fire();
     }
 
@@ -5068,7 +5068,7 @@ public final class KeptBench {
 
     /** Whether a label says KEPT, or "KEPT  ›" (the cell that is a door says its name and a chevron). */
     private static boolean isKept(Label l) {
-        return l.getText() != null && (l.getText().equals("KEPT") || l.getText().startsWith("KEPT  "));
+        return l.getText() != null && (l.getText().equals("NET INCOME") || l.getText().startsWith("NET INCOME  "));
     }
 
     /** Whether a cell's first node is its "KEPT" label, or the row that holds it beside an (i). */
@@ -5303,6 +5303,11 @@ public final class KeptBench {
             for (int i = 0; i < Math.min(a.size(), b.size()); i++) if (!a.get(i).equals(b.get(i))) out.add(a.get(i) + " / new: " + b.get(i));
         }
         return out;
+    }
+
+    /** A single building's equipment row, isolated from other users of the same piece. */
+    public List<String> equipmentCard(ham.citybuildersim.ResearchView.PieceRow row) {
+        return signatureOf(ui.sectorScreen.equipmentCards(List.of(row)));
     }
 
     /** Any node's signature as signature() writes a page's, a line a node, the node first (KMW1's pages, KeptSizesBench). */
@@ -6870,7 +6875,7 @@ public final class KeptBench {
        ===================================================================== */
 
     /** People's six groups, each by the title its head carries (PanelPieces.groupHead upper-cases it): the month's is the year's too while the year view is on. */
-    public static final List<String> PEOPLE_GROUPS = List.of("WHO LIVES HERE", "THIS MONTH", "WHY THEY COME", "HOMES AND HOUSEHOLDS", "WORK",
+    public static final List<String> PEOPLE_GROUPS = List.of("POPULATION BY AGE", "THIS MONTH", "MIGRATION", "HOMES AND HOUSEHOLDS", "WORK",
             "OUTSIDE THE FAMILIES");
 
     /**

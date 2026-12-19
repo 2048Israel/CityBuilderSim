@@ -1,6 +1,6 @@
 # OpeningPoliciesCheck.java - 1,475 lines · 55 methods · 7 constants · harnesses
 
-`ham/citybuildersim/OpeningPoliciesCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/OpeningPoliciesCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The founding page's second step, "Starting policies": three questions - pensions, EI, food assistance, each None, Lean or Generous - a figure
 > for what comes off every wage, and a Fine-tune of five dials, asked before the city is founded and put on it as it is (ui/OpeningPolicies,

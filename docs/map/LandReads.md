@@ -1,6 +1,6 @@
 # LandReads.java - 274 lines · 22 methods · 6 constants · model
 
-`ham/citybuildersim/LandReads.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LandReads.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The Earth's answers for a pointer, an offer card and the island hatch, read away from the screen (MWT2).
 > 

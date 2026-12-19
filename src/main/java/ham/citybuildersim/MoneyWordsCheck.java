@@ -1,6 +1,7 @@
 package ham.citybuildersim;
 
 import ham.citybuildersim.ui.KeptBench;
+import ham.citybuildersim.ui.Money;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
@@ -780,8 +781,9 @@ public class MoneyWordsCheck {
         bench.passes();
         check("the real redraw keeps the same scroller and its position", scroll == bench.householdScroller() && scroll.getVvalue() == .43);
         boolean named = false;
-        for (String w : pageWords(bench)) named |= w.startsWith("Nothing this month: ") && w.contains("estate cash passed to heirs");
-        check("the redraw updates the estate line to the new month's model: with nothing in it, out of the rows and named in the one line",
+        String under = "Under " + Money.unitPrice(g.getDenomination().money(HouseholdBooks.HALF_DOLLAR)) + " · ";
+        for (String w : pageWords(bench)) named |= w.startsWith(under) && w.contains("estate cash passed to heirs");
+        check("WRD1-C 8 The redraw moves the zero estate transfer from the rows to the line under the cutoff",
                 bal.getEstatePassed() == 0 && named && !pageWords(bench).contains(labels[0]));
         amounts = new double[] {bal.getEstatePassed(), bal.getEstateRepaid(), bal.getEstateWrittenOff(), bal.getCapitalGainsTax(), bal.getDividendTax()};
         Set<Node> gone = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
@@ -820,6 +822,13 @@ public class MoneyWordsCheck {
         students.unfunded = 0;
         students.abroad = .003;
 
+        // A small gain after carried losses leaves a real tax below the display cutoff in both units.
+        HouseholdBalance balance = g.getHouseholdBalance();
+        g.getEconomyManager().getTaxPolicy().setWageTaxRate(.30);
+        balance.closeTaxMonth();
+        balance.beginTaxMonth();
+        balance.realizeGain(students, students.lossCarried + HouseholdBooks.HALF_DOLLAR / students.households());
+
         ForeignAccounts accounts = g.getForeignAccounts();
         double localMove = .006;
         if (accounts.getReservesUsd() <= 0) accounts.buyReserves(1, "USD");
@@ -843,10 +852,16 @@ public class MoneyWordsCheck {
                 bench.householdBooksHalf(KeptBench.statementHalf());
                 bench.drawKept(books);
                 Set<String> household = pageWords(bench);
+                double cutoff = g.getDenomination().money(HouseholdBooks.HALF_DOLLAR);
+                String under = "Under " + Money.unitPrice(cutoff) + " · ";
+                check("WRD1-C 8 " + stage + " names a positive tax under the local cutoff",
+                        balance.getCapitalGainsTax() > 0 && balance.getCapitalGainsTax() < cutoff
+                                && under.contains(" kr") && !household.contains("Tax on realised gains")
+                                && household.stream().anyMatch(w -> w.startsWith(under) && w.contains("tax on realised gains")),
+                        under + "tax on realised gains, actual tax " + balance.getCapitalGainsTax());
                 check(stage + ": a plan of 75 founding cents still shows its capped row and savings draw",
                         household.contains("Drawn from savings")
-                                && (household.contains("Planned, capped")
-                                    || household.contains("What they planned to spend, capped at what they could pay for")));
+                                && household.contains("Planned, capped"));
 
                 bench.home(trade);
                 bench.tradeLine("month:ledger", true);

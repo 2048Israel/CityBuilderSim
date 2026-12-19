@@ -1,6 +1,6 @@
 # DemoEndScreen.java - 145 lines · 7 methods · 3 constants · interface
 
-`ham/citybuildersim/ui/DemoEndScreen.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/DemoEndScreen.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The demo's closing screen (CAP1): what the demo build shows when its clock reaches January 1950, and
 > again at each press of play there. The city's fifty years, the save carrying over to the full game,

@@ -1,6 +1,6 @@
 # SaveFolderClaim.java - 173 lines · 8 methods · 5 constants · model
 
-`ham/citybuildersim/SaveFolderClaim.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SaveFolderClaim.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The one game that may write a save folder: an operating-system lock on small files in the game's folder, taken by the
 > launcher before anything else opens a file there (CityBuilderSim.main, SVS1 REV #20) and held until the program ends, so a
