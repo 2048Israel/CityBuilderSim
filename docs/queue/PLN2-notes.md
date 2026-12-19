@@ -196,3 +196,16 @@ Not this batch's to write; what a page on land would say, in plain words:
   about the speed of a small one; the price is the same as before, to the cent.
 - A draft whose square would reach past the edge of the world's map, where
   the map's square leaves the planet, is not offered.
+
+## Threading, for the review
+
+The pick asks for a review on threading; what each addition guards:
+`TileGround` writes a tile's figures, then sets its bit in an
+`AtomicLongArray`, so a reader that sees the bit sees the figures; a region
+is made under `KEPT`'s lock, and one let go while a thread fills it costs only
+that draw. `LandSellers`' coast blocks are read and kept under the map's own
+lock (an access-ordered map changes on a read); two threads may draw the same
+tile once each, the same blocks. `EarthTerrain`'s region ids sit in a
+`ConcurrentHashMap` cleared at its most, as its tile ids already were.
+`BridgeSurvey.everySeedForTest` is a check's switch, volatile for the check
+that sets it on one thread and surveys on another; the game never sets it.
