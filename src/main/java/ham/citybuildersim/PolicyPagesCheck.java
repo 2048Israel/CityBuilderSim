@@ -105,7 +105,8 @@ import java.util.Set;
  *      (nobody at work on a problem: ResearchView.overview().working() under a half, the hub's research row's own test) and offers both ways
  *      in - "Education" (Build > Education, the door the hub's row has beside it) and "Post a prize" - CAUSED from both sides: the young town
  *      with nobody at research, then a Medical School, a medicine grant and months played. Field by field, each with its icon: the problems in
- *      reach are the model's (Research.openProblems(), ResearchView's count), each named for what it touches with no code in the words, then
+ *      reach are the model's (Research.openProblems(), ResearchView's count), each named for what it touches with no code in the words and
+ *      ending in its arrival (ResearchView.ARRIVAL_LABEL, arrivalWords(), and an (i) with datesInfo(), the world's date on today's rule), then
  *      the prize and the grant ONE line each with the model's dial; the grant is shut, with "Grant unavailable. No school offers this field." under it, for a
  *      field no school hosts (ResearchView.Funding.roomPosts() the test) and open for one a school hosts; the timeline's lanes are exactly the
  *      fields with finds - CAUSED: a find in a field that had none.
@@ -3041,13 +3042,21 @@ public class PolicyPagesCheck {
             check(at + "its problems in reach are ResearchView's (" + r.inReach() + "): the model's open problems in order, no others",
                     r.inReach() == open.size() && card.problems().stream().map(PolicyBench.ProblemView::code).toList().equals(codes), card.problems().stream().map(PolicyBench.ProblemView::code).toList() + " against " + codes);
             boolean named = true;
+            boolean arrived = true;
             for (Entry e : open) {
                 PolicyBench.ProblemView row = card.problems().stream().filter(p -> p.code().equals(e.code())).findFirst().orElse(null);
                 String touched = touchesShown(e);
                 named &= row != null && row.words().contains(e.name()) && (touched.isEmpty() || row.words().contains(touched));
+                ResearchView.Dates d = ResearchView.dates(g, e);
+                arrived &= row != null && d.arrival() == e.worldMonth()
+                        && row.words().contains(ResearchView.ARRIVAL_LABEL)
+                        && row.words().contains(ResearchView.arrivalWords(d))
+                        && row.tips().contains(ResearchView.datesInfo(d));
             }
             for (String t : r.touches()) named &= card.words().contains(CODE_NOTE.matcher(t).replaceAll("").trim());
             check(at + "each problem is named, and for what it touches (research.json's words), in its own row", named, card.problems().toString());
+            check(at + "each problem shows its arrival (" + ResearchView.ARRIVAL_LABEL + " and its date on today's rule, the world's) and its (i) carries the three dates",
+                    arrived, card.problems().toString());
             if (!levers) {
                 check(at + "nothing in reach and nothing set: one row, no problem and no lever", card.levers().isEmpty() && card.problems().isEmpty());
                 continue;
