@@ -78,7 +78,88 @@ showed as abroad at 210). The cause is as the brief says; built to it.
 
 ## Checks
 
-(to come)
+Each new section sets RW1's rule beside today's (`HISTORY`) as the control,
+and takes its months from the dials and the catalogue (PE14: world 210, RW1
+opening 90, today's 126, RW1 arrival 450; PE17 needs it).
+
+- **ResearchCheck 14** (13 assertions): today's rule gives history's months
+  for all 113 entries; RW1's moves them (a parsed January 1900 row never
+  waits); parents first on the packaged file (37 links, 31 entries, none
+  binds) and on a parsed misdated row; a parsed loop of needs reported once;
+  `DateRule` refuses its out-of-range values; `arrivalFrom`/`knownFrom` move
+  codes and never a year, a blank or an unknown code.
+- **DiscoveryCheck 21** (22): PE14 opens at W-120 (W-121 shut) under RW1, at
+  the field's lag under today's; the city's and the labs' piles survive W-1,
+  W and A-1 and go at A, listed once (today's: at W); a tie at A goes to the
+  arrival, a find at A-1 is the city's with one purse; PE17 opens on PE14's
+  find or arrival; whole runs on both rules, every code found or arrived
+  once, purses only on finds, none found at or after its arrival (adoptions:
+  0 today, 14 under RW1); a save at W-1, W, W+90, A-1 and A continues
+  identically.
+- **PrizeCheck 21** (14): the deadline is the arrival (today's equals the
+  world's); the chase, `labThreshold`, `labsWanted` and `labTarget` read it;
+  the labs' pile at W and A; a find in [W, A) pays one purse to labs and
+  schools; a tie at A pays nothing.
+- **ResearchPreviewCheck 10** (10): `path()` matches `Research.month()`
+  under RW1 inside [W, A), at the founding and before PE14's W, 30 cities
+  each, labs and prizes on; the plan keeps exactly the unknown codes open
+  within ten years; PE14 past W and before A is in RW1's plan, not today's.
+- **ResearchViewCheck 21** (15): the timeline and origin on the city's dates
+  (RW1's late find HERE and `adopted()`, today's ABROAD on W, as RW1
+  measured); `Dates` for all 113 entries under both rules; the (i)'s words.
+- **PolicyPagesCheck 8**: each project row in reach shows `From abroad` and
+  its date (the world's, on today's rule) and its (i) carries the three
+  dates (24 field cards). `PolicyBench.ProblemView` gains `tips`: the bench
+  clicks each (i) and reads its popover, since an (i) keeps its text in its
+  click and has no tooltip.
+
+**Red first, one site at a time.** 28 one-line mutations of the batch's
+code, each copied, changed by perl, compiled apart onto a snapshot of the
+classes and run alone, the tree and `target/` untouched
+(`cbs/scratch/rw2-mut`); the controls green first (277, 292, 307, 104, 234).
+Every one went red in the harness meant for it: the wait ignored (M01:
+ResearchCheck 3, DiscoveryCheck 3), the opening on today's lag (M02, also
+the preview), parents first dropped (M03), the loop report gone (M04), the
+month's arrivals on the world's date (M05: 6), the chase or `beforeArrival`
+on the world's date (M06: 6, M25: 8), the preview's arrival, opening,
+window or deadline (M07, M08, M08b, M09), `labThreshold` (M12),
+`arrivalFrom` not moving codes or moving years (M13, M16), an arrival a
+month late (M17: 17, old sections too), the founding exemption (M18),
+`knownFrom` (M19), `isOpen` (M20), the rule's refusals (M22), the view's
+source, month, research-from clamp, wait words, found-here, years words,
+short date and `adopted()` (M10, M11, M14, M15, M23, M26, M27, M28), and
+the row's arrival taken off the screen (M21: PolicyPagesCheck). M02 first
+passed DiscoveryCheck, whose opening months came from the function it
+checks; they come from the dials now and M02 goes red there too. Not
+mutable alone: the instance's parents-first lookup (the packaged file has
+no misdated row, so it equals the own date by construction; the parsed
+catalogue proves the rule).
+
+**Seconds.** The four model sections timed alone on the laptop: 2.8 s cold,
+0.9 s warm; the view section and the rows' clicks add little. Nothing was
+replaced (the suite's 60 minutes: about 3 s added).
+
+**Play unchanged.** The default LongPlaytest, traced (`-Dplaytest.trace`),
+ran on the base (`ec6a128c6`) through `batch-check.sh --here LongPlaytest`:
+exit 0. The branch's run waits for the gate box (the orchestrator's hold,
+23:40: the box away, the laptop at 91%).
+
+## Slices
+
+The model, the view and the screen are mine; the checks went to three
+Gemini helper slices (`helper-slice.sh --helper gemini`, briefs in
+`cbs/scratch/RW2-slice-*.md`), each reviewed as a stranger's and run here.
+
+- **1, ResearchCheck and DiscoveryCheck** (1,000 s): clean, kept whole. The
+  mutations later found DiscoveryCheck's opening months read from the
+  function under test; I took them from the dials.
+- **2, PrizeCheck and ResearchPreviewCheck** (2,671 s): clean, kept whole;
+  it added the founding month as a case, since founding + 120 is past the
+  catalogue's first world date (PE2, month 6).
+- **3, ResearchViewCheck and PolicyPagesCheck** (1,120 s): clean, kept
+  whole; it found `tractor` is equipment, not a template (so a specimen
+  template dated PE14), and that the (i) has no tooltip (so the bench
+  clicks it).
 
 ## For the manual
 
