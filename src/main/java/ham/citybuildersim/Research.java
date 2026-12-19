@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The city's research (R3): the grants the player sets, the posts they buy, the researchers who fill them, the work piled on each open problem, the
@@ -510,9 +509,6 @@ public final class Research {
     /** Every catalogue code's arrival under a rule, and whether any differs from history's month (so HISTORY's readers take history's month as it is). */
     record Arrivals(Map<String, Integer> byCode, boolean shifted) { }
 
-    /** arrivalsOf() of the packaged catalogue, once a rule: the catalogue is read once and never changes. */
-    private static final Map<DateRule, Arrivals> ARRIVALS = new ConcurrentHashMap<>();
-
     /**
      * Every code's arrival under a rule against a catalogue, PARENTS FIRST (RW1.md: "If two dates coincide, release parents first"): its own
      * arrival (ownArrival()), never before a code it needs arrives, so that no rule and no misdated row confers a discovery before what it needs.
@@ -596,7 +592,10 @@ public final class Research {
     /** The rule this city's dates follow (THE DATES): HISTORY in every city until RW3. Never saved, and kept by reset(): every date is derived from it. */
     private final DateRule rule;
 
-    /** arrivalsOf() the packaged catalogue under the rule, read on first use (the catalogue is not read when a city is made). */
+    /**
+     * arrivalsOf() the packaged catalogue under the rule, worked out on first use (the catalogue is not read when a city is made). Two threads that
+     * both find it unset both work out the same answer, an immutable one, and either may keep it.
+     */
     private Arrivals arrivals;
 
     /** A city's research on today's dates (DateRule.HISTORY): every city's. */
@@ -716,7 +715,7 @@ public final class Research {
 
     private Arrivals arrivals() {
         Arrivals a = arrivals;
-        if (a == null) arrivals = a = ARRIVALS.computeIfAbsent(rule, r -> arrivalsOf(r, ResearchCatalog.get()));
+        if (a == null) arrivals = a = arrivalsOf(rule, ResearchCatalog.get());
         return a;
     }
 
