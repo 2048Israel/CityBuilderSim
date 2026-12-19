@@ -94,7 +94,7 @@ public class PolicyOpenCheck {
 
     /** The levers the study leaves open from the first day (7.1: "open"). */
     static final List<Lever> OPEN = List.of(Lever.PROPERTY_TAX, Lever.FARMLAND_RELIEF, Lever.FOOD_ASSISTANCE, Lever.TRANSIT_FARE,
-            Lever.TUITION_SCALES, Lever.HEALTH_FEE_SCALE, Lever.FUEL_DUTY, Lever.PORT_DUES, Lever.SECTOR_SUBSIDIES);
+            Lever.TUITION_SCALES, Lever.HEALTH_FEE_SCALE, Lever.CARE_FEE_WAIVER, Lever.FUEL_DUTY, Lever.PORT_DUES, Lever.SECTOR_SUBSIDIES);
 
     /** The three income taxes, typed here as the specification of PolicyDates.opensAtFoundingRate() (call 16): the levers that fund the city. */
     static final Set<Lever> INCOME_TAXES = EnumSet.of(Lever.PROFIT_TAX, Lever.WAGE_TAX, Lever.SALES_TAX);

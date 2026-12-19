@@ -985,6 +985,7 @@ final class PolicyScreen {
             case PORT_DUES       -> p.setPortDues(v);
             case "gainsInclusion" -> p.setCapitalGainsInclusion(v);
             case "healthFee"     -> p.setHealthFeeScale(v);
+            case "careWaiver"    -> p.setCareFeeWaiver(v > 0);
             case "healthPremium" -> p.setHealthPremiumRate(v);
             default -> { }
         }
@@ -7255,7 +7256,7 @@ final class PolicyScreen {
     Corner corner() {
         TaxPolicy policy = policy();
         double scale = policy.getHealthFeeScale(), premium = policy.getHealthPremiumRate();
-        double breakEven = ui.game.getHealthcare().breakEvenScale();
+        double breakEven = ui.game.getHealthcare().breakEvenScale(policy.isCareFeeWaiver());
         if (scale <= 0 && premium <= 0) {
             return new Corner("free at the point of use", "Free at the point of use, paid from taxes: nobody pays at the door and "
                     + "nobody pays a premium, so the whole cost of the service is the treasury's.");
@@ -7294,7 +7295,7 @@ final class PolicyScreen {
         double raised = em.getHealthPremiums(), treasury = PolicyPreview.careTreasuryShare(ui.game);
 
         List<Slice> parts = List.of(
-                new Slice("Treatment fees", fees, Palette.MONEY),
+                new Slice("Care fees", fees, Palette.MONEY),
                 new Slice("Funeral fees", funerals, Palette.MONEY_LIGHT),
                 new Slice("The health premium", raised, Palette.MONEY_DARK),
                 new Slice("The treasury", Math.max(0, treasury), Palette.RAMP_REST));
@@ -7323,8 +7324,30 @@ final class PolicyScreen {
                 sliceBar(parts), key,
                 cardLine("Treasury share", cost(treasury), null),
                 noteLine(coverWords(), whole, ui.narrowNow() ? (docking ? DOCK_DIAL : 470) : 1100))));
+        page.getChildren().add(Kept.scope("waiver", () -> careWaiverCard(policy)));
         page.getChildren().add(side(Kept.scope("fee", () -> feeCard(care, policy)),
                 Kept.scope("premium", () -> healthPremiumCard(em, care, policy))));
+    }
+
+    /** The fee waiver has its own Apply, at the fee currently in force. */
+    private VBox careWaiverCard(TaxPolicy policy) {
+        String key = "careWaiver";
+        boolean live = policy.isCareFeeWaiver(), want = staged(key, live ? 1 : 0) > 0;
+        java.util.function.Consumer<Boolean> pick = on -> {
+            if (on == live) unstage(key); else stage(key, on ? 1 : 0);
+            ui.redraw();
+        };
+        HBox options = Kept.row(Palette.GAP_TIGHT, choiceChip("Off", !want, () -> pick.accept(false)),
+                choiceChip("On", want, () -> pick.accept(true)));
+        String costLabel = want ? "Monthly cost" : live ? "Current monthly cost" : "Monthly cost if enabled";
+        double cost = PolicyPreview.careWaiverCost(ui.game, policy.getHealthFeeScale(), true);
+        VBox box = card(cardHead(Icons.HEALTH, Palette.MONEY, "CARE FEE WAIVER",
+                "The city pays care fees for unemployed households without EI, including those who lost their home, whatever their savings. "
+                + "The estimate uses this month's available care and current fees. Funeral fees stay the same.", options),
+                cardLine(costLabel, moneyFull(cost), null));
+        box.getChildren().addAll(applyFoot(key, want ? "Enable fee waiver" : "Disable fee waiver",
+                () -> policy.setCareFeeWaiver(want)));
+        return box;
     }
 
     /** P64, both layers. */
@@ -7348,7 +7371,7 @@ final class PolicyScreen {
     /** WHAT A PATIENT PAYS (S-4), its own Apply: the break-even marked on the dial, the three fees, the fees at full and the treasury's share - at full service both sides (B13). */
     VBox feeCard(Healthcare care, TaxPolicy policy) {
         double scale = policy.getHealthFeeScale(), premium = policy.getHealthPremiumRate();
-        double breakEven = care.breakEvenScale();
+        double breakEven = care.breakEvenScale(policy.isCareFeeWaiver());
         // A tenth of the founding fee a step: 150 steps from 0 to 15, few enough for the keys to walk, fine
         // enough to land on a break-even quoted to a tenth.
         Ladder ladder = ownLadder("healthFee", scale, Ladder.dimensionless(0, TaxPolicy.MAX_HEALTH_FEE_SCALE, .1), PolicyScreen::times).compact();
@@ -7362,7 +7385,7 @@ final class PolicyScreen {
         String caveat = (breakEven > 0 && want >= breakEven ? "Fees cover operating costs. "
                 : want <= 0 ? "Free at the point of use. " : "")
                 + "Uses this month's patient count. Higher fees can prevent treatment.";
-        return dialCard(new DialCard(Icons.HEALTH, Palette.MONEY, "PATIENT FEES",
+        return dialCard(new DialCard(Icons.HEALTH, Palette.MONEY, "CARE FEES",
                 "The multiplier covers general, child and senior care. Funeral fees stay fixed."
                 + struckWords("fee"),
                 times(scale) + " the founding fee", status, null, ladder, want, effects,
@@ -7379,13 +7402,13 @@ final class PolicyScreen {
             for (CareType kind : new CareType[] {CareType.GENERAL, CareType.CHILDCARE, CareType.SENIOR}) {
                 out.add(Effect.of(kind.getLabel() + " per person/month", care.feeNow(kind), care.feeAtOne(kind) * v, Money::moneyFull));
             }
-            out.add(Effect.of("Monthly fees at full payment", care.fullTreatmentFees(), care.treatmentFeesAtOne() * v, PolicyScreen::amount)
+            out.add(Effect.of("Monthly fees at full payment", PolicyPreview.patientFeesAt(ui.game, scale),
+                    PolicyPreview.patientFeesAt(ui.game, v), PolicyScreen::amount)
                     .delta(PolicyScreen::moneyMove));
             out.add(Effect.of("Treasury share", PolicyPreview.careTreasuryShareAt(ui.game, scale, premium),
                     PolicyPreview.careTreasuryShareAt(ui.game, v, premium), PolicyScreen::cost).delta(PolicyScreen::moneyMove)
-                    .info("What the treasury would pay towards care a month with every patient paying the fee, at the city's "
-                            + "scale and at this one: struck at full service on both sides, so the move is the dial's and "
-                            + "not who was priced out this month."));
+                    .info("The city pays the service cost less care fees, funeral fees and premiums. "
+                            + "Both estimates assume full use of available care and include any fee waiver."));
             return out;
         };
     }

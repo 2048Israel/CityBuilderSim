@@ -1,10 +1,10 @@
-# gate of Merge batch/WRD1-C: few words on Sectors, Trade, Services, People and Government, 0.9.360
+# gate of Merge batch/CFW1: from parked 2026-12-18, a free lane (Jerus 12-18 ~15:40: "Then expand the queue"), his: The care-fee waiver as a policy (Jerus, 12-04: "yes a policy"): a Policy lever (on or off, or a means-tested coverage) so households with no income (EI run out, or lost their home) get ordinary care, the city paying the waived fees with its cost in the lever's preview; saved; HealthCheck asserts both settings in place of MED2's carve-out, 0.9.361
 # date: 2026-12-19
 # earth-2.bin: named
-# selection: the whole suite - the simulation: ReformDials.java
+# selection: the whole suite - the simulation: Game.java, Healthcare.java, HouseholdAccounts.java, +7 more
 # nightly: 2026-12-18 03:18 0.9.354 1c0ecd9af 4,000 months: OK in 1092 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 0 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-18-1c0ecd9af-1njo9310
-# suite: 318 harnesses run in 2402s: 309 passed, 9 failed
-# cost: on box: month 14.57 yardsticks (main 13.98, +4.2%), +1.1% at matched load (main scaled to 14.41, the yardstick 6.66 ms against 6.06), 97.0 ms (main 84.7, +14.5%), at 3849646 people, 25 sectors, 449 home-market rows; 315 harnesses, 32.5 s a harness (main 32.6, -0.3%), 10223 s summed, 2402 s wall; ## cost says the model is untouched, and it is not (src/main/java/ham/citybuildersim/ReformDials.java)
+# suite: 319 harnesses run in 2468s: 310 passed, 9 failed
+# cost: on box: month 14.00 yardsticks (main 14.57, -3.9%), -1.0% at matched load (main scaled to 14.14, the yardstick 6.06 ms against 6.66), 84.9 ms (main 97.0, -12.5%), at 3849646 people, 25 sectors, 449 home-market rows; 315 harnesses, 32.4 s a harness (main 32.5, -0.2%), 10200 s summed, 2468 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED

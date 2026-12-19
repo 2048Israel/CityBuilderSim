@@ -2536,6 +2536,22 @@ public class PolicyPagesCheck {
                     sub[1] + " at " + outcome + ", " + sub[2] + " at " + next);
             check(city + ", Transfers > " + sub[0] + ": no code in its player text", words.stream().noneMatch(w -> CODE.matcher(w).find()),
                     words.stream().filter(w -> CODE.matcher(w).find()).toList().toString());
+            if ("Health".equals(sub[0])) {
+                String quote = Money.moneyFull(PolicyPreview.careWaiverCost(g, policy().getHealthFeeScale(), true));
+                check(city + ": Health quotes the monthly waiver cost before a decision",
+                        words.contains("CARE FEE WAIVER") && words.contains("Monthly cost if enabled") && words.contains(quote));
+                b.press("On");
+                check("selecting the waiver previews it without committing", !policy().isCareFeeWaiver()
+                        && b.words().contains("Monthly cost") && b.words().contains(quote));
+                b.pressAction("Enable fee waiver");
+                check("Apply waives the fees", policy().isCareFeeWaiver());
+                b.press("Off");
+                List<String> offWords = b.words();
+                check("staging waiver off keeps it on and shows the current monthly cost", policy().isCareFeeWaiver()
+                        && offWords.contains("Current monthly cost") && offWords.contains(quote));
+                b.pressAction("Disable fee waiver");
+                check("Apply restores the standard fees", !policy().isCareFeeWaiver());
+            }
         }
         b.open("Transfers", "Transfers");
     }

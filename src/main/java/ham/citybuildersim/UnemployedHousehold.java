@@ -50,6 +50,11 @@ public class UnemployedHousehold extends Household {
 
     public Status status() { return status; }
 
+    /** The two out-of-work cells with no income. Savings do not affect eligibility. */
+    static boolean eligibleForCareWaiver(Household c) {
+        return c instanceof UnemployedHousehold u && u.status != Status.ON_EI;
+    }
+
     @Override public PayTier tier()      { return null; }
     @Override public int row()           { return UNEMPLOYED_ROW; }
     @Override public boolean isRetired() { return false; }
