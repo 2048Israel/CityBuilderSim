@@ -116,34 +116,37 @@ price or warning can still occupy a second line. Help now explains only
 the calculation or consequence that needs it.
 
 The tables count 156 views in each pass. Across the five January openings
-486 words in view became 324, and 899 including the scroll became 577.
-In March 519 became 343 in view. These are sums of the five distinct
+486 words in view became 343, and 899 including the scroll became 600.
+In March 519 became 353 in view. These are sums of the five distinct
 openings only. Some tables bring more numbers into view after the cut.
 
 | March, month 3, Wide | Before | After |
 |---|---:|---:|
-| Construction, The books | 145 / 222 | 89 / 146 |
+| Construction, The books | 145 / 222 | 87 / 144 |
 | The chain | 111 / 168 | 103 / 149 |
-| Trade, The vault | 158 / 1454 | 111 / 836 |
+| Trade, The vault | 158 / 1454 | 113 / 844 |
 | Education, After school | 117 / 940 | 81 / 442 |
-| Household money | 127 / 781 | 108 / 534 |
-| Government overview | 131 / 281 | 82 / 198 |
+| Household money | 127 / 781 | 108 / 539 |
+| Government overview | 131 / 281 | 88 / 204 |
 
 The final January table is in the ship file. In both tables Trade river
 is the same route, now labelled Flow. Full captures are local under
-`target/WRD1-C-pictures`. Pair `before` with `after` or `mar-before`
-with `mar-after`, by filename. Each has 81 PNGs at 1280 × 720 and
+`target/WRD1-C-pictures`. Pair `before` with `r1-after` or `mar-before`
+with `r1-mar-after`, by filename. Each has 81 PNGs at 1280 × 720 and
 75 additional business views counted from text. The capture is the top
 of the report. The corresponding .txt includes the scroll and .top
 records the visible words. `target/Gather.java` and `target/table.py`
 are the scratch replay and counter. The first replay needed a fix for
 null varargs in the probe. No game save was used.
 
-★ Main stayed fixed for the pictures. The final display sources through
+★ Main stayed fixed for the pictures. The first review sources through
 `b59b6ed21` ran with the same 0.9.352 CityRuns and GameVersion first on
 the scratch classpath, before merging GLB1-B. Only MainLineCheck also
 differed in upstream Java at that point. The January counts matched the
-earlier pass on that main. Subsequent changes are in checks and indexes.
+earlier pass on that main. For the mends I overlaid the five screen
+diffs since `4cc2b8005` on that same scratch source tree, restoring
+CityRuns, GameVersion and MainLineCheck from `c98b6f1b9` for the
+capture. The original `after` and `mar-after` are the first review.
 I sent desk-chat the first comparison and the five March openings.
 The quick start cannot show every state. In particular these first three
 months give no trading partner to open. MoneyPagesCheck exercises the
@@ -175,8 +178,8 @@ partner table and the country page with trade present.
   orders and reserve controls keep quantities, dates, rates and costs.
 - ★ Trade. Balance and Exchange rate identify the figures. The local
   currency and US dollar unit stay with the rate. The shock card shows
-  the distance from parity once. Its information button gives all
-  three sets of thresholds on hover and on click. Active warnings
+  the distance from parity once and all three sets of limits.
+  Its information button also gives the thresholds on hover and on click. Active warnings
   stay beside the gauge readings. Steps and Flow show the same accounts.
   The steps list amounts below the display threshold by that threshold
   in today's unit. The payment statement distinguishes a foreign
@@ -198,8 +201,8 @@ partner table and the country page with trade present.
   follows the limiting measurement. Dispatch, tariffs, dates and
   internal transfers stay explicit. Safety separates arrests without
   detention from releases of prisoners.
-- ★ People. The migration gap names population potential. Applicants
-  and unskilled openings sit together. The vacancy count appears once
+- ★ People. The migration gap names population potential. Eligible workers
+  and unskilled posts sit together. The vacancy count appears once
   and the education requirements remain in the jobs detail. People,
   housing and household money distinguish a household without its own
   home from a homeless person. The HHS2 counts, payment burdens,
@@ -208,7 +211,7 @@ partner table and the country page with trade present.
   retain their own rows or totals. The shopping average and aid refer
   to different sales. The spending cap is named in both layouts.
   Left over, Net worth and Months of cover keep the tier, stage and
-  family breakdowns. Zero estate flows are grouped by name.
+  family breakdowns. Small estate flows are grouped under the local cutoff.
 
 ### Boundaries and review of the work
 
@@ -232,7 +235,7 @@ partner table and the country page with trade present.
   units, preserved debt categories, and checked the service alarms
   against staffing and delivery. Desk-chat's March review led to the
   attached Sectors help, Ready, Flow, explicit rate and balance labels,
-  the shock thresholds in help, the care and fee labels and the shorter
+  the original shock thresholds in help, the care and fee labels and the shorter
   vacancy and migration lines.
 
 ## Checks and merges
@@ -295,7 +298,7 @@ partner table and the country page with trade present.
   offer after 16 purchases. Both forms kept the funding nodes for
   25 redraws and opened both bond and bill terms.
 
-### Final tree and result
+### First review tree and result
 
 - Merged RLY1, GLB1-B, LND1-B, SCH1 and LST1 as they shipped. The
   new equipment offers and replacement confirmations stay in Sectors.
@@ -307,7 +310,7 @@ partner table and the country page with trade present.
   bond destinations. The other five shared files merged cleanly.
 - Code `8025545de` on `7c48f9c4d` includes WRD1-B `1e51c346b`.
   The later merge of `6ed91a2b4` at `db35d3997` changed queue
-  documents only. No build, source or test change since the pick.
+  documents only. The first review used that code.
   The maps, dials and harness index are generated.
 - `./batch-check.sh --fast` passed. Stale found 0 firm and 295 soft.
   `./batch-check.sh --pick` on the box exited 3. The 51 names out of
@@ -345,16 +348,139 @@ partner table and the country page with trade present.
   `target/checks`. No new queue rows or decision for Jerus.
   UI-wide review requested at mends.
 
+## Round 1 mends
+
+The review of `4cc2b8005` found 26 places where removing words changed
+the meaning or let the wrong reading pass. I kept these changes in the
+five screens and their benches and checks. No simulation, save, shared
+widget or other screen changed in the mends.
+
+★ I kept the limits visible on the shock cards even though the first
+desk review favoured help alone. A player needs each limit to read the
+warning. The two lines now show the name with its warning and the
+thresholds. Detail stays in the same hover and click help. This and
+the other restored qualifications take the January openings from
+324 words at the first review to 343. The starting count was 486.
+
+1. People checks unmet housing need before sharing. March shows 8 homes needed, 0 built, 15 homeless and a housing shortage.
+2. The percentage is the housing multiplier for arrivals. Tests cover 0%, 65% and 100%.
+3. Childcare and senior care count weighted places. March senior care shows 84 built, 84 staffed and 1 needed.
+4. Investors shows the borrowing ban and its duration. A bank can refuse a loan even with no ban.
+5. Both shock cards show 3 and 6 months, run risk below 25%, and 25% and 50% parity limits alongside warnings. Help still carries the limits.
+6. Foreign investors bid below target and offer excess holdings. Runs or inadequate yields after losses relative to the world rate plus country risk set the target to zero.
+7. Empty trade rows describe imports and exports only. Pending months say no imports or exports recorded yet.
+8. Omitted amounts use the local cutoff, including positive tax below 0.50 kr and below 0.005 kr after reform.
+9. Household amounts and monetary flows use the city unit. Sector margins show profit or loss as a percentage of revenue.
+10. Heavy industry and mining alone avoid distribution charges. Other businesses, including light industry, pay them.
+11. An empty securities book means no debt eligible for buyback. Central bank advances can remain.
+12. The budget includes debt gains and losses. Zero reads Balanced. Both sign reversals are tested.
+13. Posts and eligible workers include filled jobs and employed workers. March shows 7 eligible workers at 0% unemployment.
+14. Wage premiums include unskilled pay. Arrival counts no longer imply a wage level.
+15. January coverage and enrolment are pending. A loaded shortage survives missing diploma data.
+16. Mixed Farm tractor savings and cost are checked on its own card and on the page. Unavailable savings have a separate case.
+17. Each eligible course has one complete unbuilt notice. A duplicate fails in panel, Wide and after the college opens.
+18. The wealth band states the 12-month wait. Debt service explicitly shows zero principal repayments.
+19. Interest cover below 1× flags a shortfall on both ratios. Thin cover from 1× to 1.5× stays distinct.
+20. March Construction labels 30% of plant capacity and 0% of available work points used.
+21. The household shopping estimate names the previous sale and citywide per-person basis beside the latest voucher.
+22. Migration names housing capacity and population potential. The homes verdict names the shortage.
+23. Wide has short sector descriptions. The flows link shows its unit and keeps the explanation in help.
+24. Trade uses city debt abroad, deposits and default. Net reserves deduct wholesale bank debt too.
+25. Transfer caps can prevent an increase even with recipients. The action says no increase is available.
+26. Retail shows no orders at this price when all 15 baskets are unaffordable. Only fulfilled orders read All orders filled.
+
+### Evidence for the mends
+
+- ★ I used the same model readings as the pages. Housing follows the
+  Homes need and unplaced families. The work ladder uses staffable posts
+  and worker supply. Migration.reach uses the wage premium for each
+  non-diploma band. A city can have premium pay and no room for arrivals.
+  A missing current diploma count after load still permits a measured
+  school shortage when HistorySave has schoolCoverage.
+- ★ NationalAccounts includes gains from retirements, exchange and
+  custody. The new check turns a shortfall of 1 into a surplus with
+  a gain of 2 and reverses a positive balance with an exchange loss of 4.
+  GovernmentView separates the securities principal from advances.
+  BondMarket.postWorld places orders against a target, with no guarantee
+  they trade. City debt abroad includes francs valued in US dollars.
+  Game.getOwnReserves deducts all three kinds of claim.
+- Every numbered item has a regression check. I compiled single-site
+  reversions outside the tree and ran the affected assertions against
+  those class files. Restoring the wrong reading failed for every
+  number. The unmutated assertions passed. Logs under
+  `target/mutants/<number>/test.txt` include additional mutations for
+  6, 7, 9, 10, 12, 14, 16, 18 and 24. The checks run in
+  PanelPagesCheck, MoneyWordsCheck, BooksPanelCheck, MoneyPagesCheck
+  and KeptCheck. No new harness.
+- For 10 an initial mutant survived because javac inlined the original
+  string in the bench. Recompiling both classes failed separately on
+  the tariff explanation and the rate labels. I rebuilt the Trade
+  mutants after the final gauge labels changed so each failed only
+  its intended checks.
+- For 16 the live card showed $10.5k saved and $209.26 cost.
+  Replacing those figures with “Savings unavailable” failed. Replacing
+  cost with savings failed too, as did a priced label on an unpriced
+  verdict. For 17 adding “Unbuilt · Requires diploma” to the same rung
+  failed in all three views. The correct counts were 5, 5 and 4.
+- MoneyWordsCheck caused a positive tax of 0.000075 in thousands
+  before the 100 to 1 reform. The folded line showed “Under 0.50 kr”
+  before and “Under 0.005 kr” after. Its zero estate case stays too.
+- PanelPagesCheck caught a longer sales note moving the household
+  columns. I shortened the note to keep both periods and the city
+  average in two lines. The original position and retention checks
+  passed on the box. BooksPanelCheck, MoneyPagesCheck and MoneyWordsCheck
+  passed in the same group before that correction. The laptop pick
+  passed all four on the corrected tree.
+- Codex slices covered People, Sectors and Trade. Read-only helpers
+  traced the tractor and school notices, constant inlining and the
+  household column placement. I reviewed the diffs and ran the checks.
+- Claude helper trial `1219-010338-2278085` traced the two laptop
+  failures against past laptop and box runs. Read-only, clean, 0 new
+  reds from the helper.
+
+### Checks after review
+
+- Code `cb2cf871e` plus the PLN1 study at `3e7dc58e5` on
+  `4fe89162a` passed `./batch-check.sh --fast`, with 0 firm and
+  295 soft stale findings and a clean tree. FEED1 and PLN1 had
+  no Java delta. RW1 and queue updates merged at `63ec4b8b4`
+  also changed only documents.
+- `./batch-check.sh --pick` selected 51 of 330 and ran 58.
+  The RW1 gate displaced it to the laptop. 56 passed in the set,
+  with 14 soft MapCheck timings. The run took 23,775 seconds.
+  It exited 4 for KeptCheck and SankeyCheck. All WRD1-C assertions
+  passed. See `target/revpick.txt`, `target/revpick.log` and
+  `target/revpick1`. I discarded the date-only index rewrites after
+  midnight, after checking every changed line.
+- The three registered UIW1 picture failures had equal signatures.
+  KeptCheck also reached month 6,800 with 22 offers but no dry best
+  plot and a price of zero, as in the earlier laptop run. There is
+  no funding row to unfold there. SankeyCheck's synthetic refund
+  pane differed in pixels only, with the attachment, detachment and
+  signature checks intact. No change to that fixture, the renderers
+  or land. Both failures cleared on the earlier box pick and the
+  WRD1-B gate. The gate box went offline during the rerun.
+- The **default LongPlaytest trace is byte-identical** to the
+  previous laptop run with the same model. The same comparison
+  script on `target/wrd-pick4/LongPlaytest.log` and
+  `target/revpick1/LongPlaytest.log` found 152,536 identical bytes,
+  SHA-256 `391eead9816df6511444dbd6c4f5ef426d1f3eb331aaf3cf99491fc6c20d097d`.
+  The box reference above is for the box city. No 80 or ensemble.
+
 ## For the manual
 
-- Government › Overview separates Net income, Surplus or Deficit,
+- Government › Overview separates Net income, the budget balance,
   Cash change and Revenue / GDP. The revenue share uses twelve
   months where available. Look for Annualised before a year exists.
 - Trade › Steps and Flow show the same balance of payments. Use
-  the shock card's information button for thresholds. Exchange rate
+  the limits beside each shock reading and the information button for detail. Exchange rate
   opens the reserve page. Check the monthly total on a second order.
 - Sectors › Net income carries the monthly after-tax basis and list
   help. Ready means no building requirement is blocking that sector.
+  Borrowing ban shows any remaining months. Interest cover below 1×
+  signals a shortfall even though the warning colour begins earlier.
 - Services › Health shows Fees recovered and the amount. Founding
   care details are under the information button. People › Household
   money still offers Left over, Net worth and Months of cover.
+  The shopping estimate uses the citywide average per person at
+  the previous sale. The food voucher is from the latest sale.
