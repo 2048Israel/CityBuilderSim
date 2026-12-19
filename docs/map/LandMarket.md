@@ -1,4 +1,4 @@
-# LandMarket.java - 1,903 lines · 118 methods · 14 constants · model
+# LandMarket.java - 1,905 lines · 118 methods · 14 constants · model
 
 `ham/citybuildersim/LandMarket.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
@@ -83,7 +83,7 @@
 | 1024 | THE LISTING |
 | 1309 | THE PLAYER'S GROUND, DRAFTED INTO THE OFFICE (BL1, 2026-10-26) |
 | 1571 | A QUOTE AWAY FROM THE SCREEN'S THREAD (WN5b, 2026-11-02) |
-| 1686 | SAVE AND RESTORE |
+| 1688 | SAVE AND RESTORE |
 
 ## Constants
 
@@ -145,15 +145,15 @@
 | 1634 | `private final LandGrid grid` |  |
 | 1635 | `private final long owned` |  |
 | 1636 | `private final int level` |  |
-| 1668 | `private final Quoter source` |  |
-| 1669 | `private final DraftGround ground` |  |
-| 1779 | `private boolean groundFromLocal` | True when the price state came back without a dollar ground price (an older save). |
+| 1670 | `private final Quoter source` |  |
+| 1671 | `private final DraftGround ground` |  |
+| 1781 | `private boolean groundFromLocal` | True when the price state came back without a dollar ground price (an older save). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 88 | 1816 | **type** `public class LandMarket` | The land office's window: twenty-four offers standing, six on each side of the city - in each place a rectangle of whole blocks against the city's edge, or none while that side has no room - and what the ground costs. |
+| 88 | 1818 | **type** `public class LandMarket` | The land office's window: twenty-four offers standing, six on each side of the city - in each place a rectangle of whole blocks against the city's edge, or none while that side has no room - and what the ground costs. |
 
 ### what the city pays (lines 101-148)
 
@@ -295,38 +295,38 @@
 | 1532 | 13 | `public boolean acceptDrafts(DraftRequest request)` | Owner (FX) thread only: rejects changed ground, then prices the returned geometry in the CURRENT month. |
 | 1552 | 18 | `private LandParcel takeDraft(int id)` | A draft bought: it leaves its shelf, and every standing offer whose free ground its rectangle meets leaves the office's, unbought - its place emptied as take() empties one - because an offer keeps its listed price and... |
 
-### A QUOTE AWAY FROM THE SCREEN'S THREAD (WN5b, 2026-11-02) (lines 1571-1685)
+### A QUOTE AWAY FROM THE SCREEN'S THREAD (WN5b, 2026-11-02) (lines 1571-1687)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1590 | 12 | `public Quoter quoter()` | A copy of this office for quoting on another thread, or null on a bare office (no land) and where the land cannot be copied. |
 | 1611 | 14 | `LandMarket rehearsal()` | A copy of this office on a copy of its land, to buy offers on one after another with nothing of the city's moved (PW3, REV-PW3 #1, #2): the offers standing (as DataSave carries them, getOffersState() and its two compa... |
-| 1631 | 34 | **type** `public static final class Quoter` | The office as it stood when quoter() was called, for quoting blocks on any thread: its answer is the office's quote() of that moment, to the bit (the same code, on a copy of the land). |
+| 1631 | 36 | **type** `public static final class Quoter` | The office as it stood when quoter() was called, for quoting blocks on any thread: its answer is the office's quote() of that moment, to the bit (the same code, on a copy of the land). |
 | 1638 | 7 | `private Quoter(LandMarket frozen, CityLand original)` _(in LandMarket.Quoter)_ |  |
-| 1647 | 9 | `public synchronized MeasuredQuote measure(long[] rect)` _(in LandMarket.Quoter)_ | Immutable measured ground for an FX-thread price, using only this quoter's private office. |
-| 1658 | 3 | `public synchronized LandParcel quote(long x0, long y0, long x1, long y1)` _(in LandMarket.Quoter)_ | LandMarket.quote() of the office as it stood: any thread, one call at a time (the copy's land is not made for two readers at once). |
-| 1663 | 1 | `public int month()` _(in LandMarket.Quoter)_ | The month the office priced in when it was copied. |
-| 1667 | 9 | **type** `public static final class MeasuredQuote` | A worker's immutable geometry and its source, published through the screen's owner dispatcher. |
-| 1671 | 4 | `private MeasuredQuote(Quoter source, DraftGround ground)` _(in LandMarket.MeasuredQuote)_ |  |
-| 1678 | 7 | `public LandParcel priceQuote(MeasuredQuote quote)` | FX thread only. |
+| 1647 | 11 | `public synchronized MeasuredQuote measure(long[] rect)` _(in LandMarket.Quoter)_ | Immutable measured ground for an FX-thread price, using only this quoter's private office. |
+| 1660 | 3 | `public synchronized LandParcel quote(long x0, long y0, long x1, long y1)` _(in LandMarket.Quoter)_ | LandMarket.quote() of the office as it stood: any thread, one call at a time (the copy's land is not made for two readers at once). |
+| 1665 | 1 | `public int month()` _(in LandMarket.Quoter)_ | The month the office priced in when it was copied. |
+| 1669 | 9 | **type** `public static final class MeasuredQuote` | A worker's immutable geometry and its source, published through the screen's owner dispatcher. |
+| 1673 | 4 | `private MeasuredQuote(Quoter source, DraftGround ground)` _(in LandMarket.MeasuredQuote)_ |  |
+| 1680 | 7 | `public LandParcel priceQuote(MeasuredQuote quote)` | FX thread only. |
 
-### SAVE AND RESTORE (lines 1686-1903)
+### SAVE AND RESTORE (lines 1688-1905)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1700 | 6 | `public double[][] getOffersState()` | The offers standing, one record each (LandParcel.offerRow()), side by side and place by place. |
-| 1708 | 6 | `public double[][] getOffersReliefState()` | The offers' ground by relief (ET1), a record each in getOffersState()'s order (LandParcel.reliefRow()): DataSave's landOffersRelief. |
-| 1719 | 10 | `public double[][] getOffersSellersState()` | The offers' sellers (WN5), a record each in getOffersState()'s order (LandParcel.sellersRow()): DataSave's landOffersSellers. |
-| 1731 | 1 | `public int getNextOfferId()` | The id the next offer listed will take: DataSave's nextOfferId. |
-| 1738 | 3 | `public void restoreOffers(double[][] rows, int nextOfferId)` | Saved offers back on the shelf, each in its own place, and the next id; a record of the wrong width, or a second one for a place, is dropped, and update() lists that place's next. |
-| 1743 | 3 | `public void restoreOffers(double[][] rows, double[][] relief, int nextOfferId)` | ...with their ground by relief (ET1; getOffersReliefState(), a row for each of `rows` by its place): a key a save has not, or a row of the wrong width, reads the offer all flat. |
-| 1748 | 10 | `public void restoreOffers(double[][] rows, double[][] relief, double[][] sellerRows, int nextOfferId)` | ...and their sellers (WN5; getOffersSellersState(), a row for each of `rows` by its place): none for a key a save has not, a row missing or not a record of sellers - an older save's offers were listed with no factor, ... |
-| 1760 | 17 | `public void putOffers(List<LandParcel> list)` | These offers on the shelf in place of whatever stood there, each in its own place (a second for a place is dropped), their rectangles stood on the land's grid; the next id past the largest. |
-| 1792 | 7 | `public int settleLocalPrices(double rate)` | AN OLDER SAVE'S QUOTE WAS LOCAL MONEY, and this reads it as US dollars at the rate of the day the save is loaded (0.7.6), when the price state came back without a dollar ground price - so the local quote the player sa... |
-| 1801 | 1 | `public long getBlockPlots()` | The side of the city's blocks now, in plots: 2^getLevel() (four plots, 120 m, for a new city); 0 on a bare office. |
-| 1831 | 4 | `public double[] getPriceState()` | THE OFFICE'S PRICES ARE STATE, and the listing above did not carry them. |
-| 1836 | 20 | `public void restorePriceState(double[] state)` |  |
-| 1857 | 14 | `public void reset()` |  |
-| 1886 | 5 | `public void redenominate(double scale)` | The office's LOCAL prices in the new unit - the inside price and the anchor it is struck from - and nothing else. |
-| 1899 | 3 | `public void seedConstants(double unit)` | Re-seeds the money CONSTANTS at a given unit - since 0.7.42 the unit over the expected price level they are struck at, every month (Game.restrikeMoneyConstants()). |
+| 1702 | 6 | `public double[][] getOffersState()` | The offers standing, one record each (LandParcel.offerRow()), side by side and place by place. |
+| 1710 | 6 | `public double[][] getOffersReliefState()` | The offers' ground by relief (ET1), a record each in getOffersState()'s order (LandParcel.reliefRow()): DataSave's landOffersRelief. |
+| 1721 | 10 | `public double[][] getOffersSellersState()` | The offers' sellers (WN5), a record each in getOffersState()'s order (LandParcel.sellersRow()): DataSave's landOffersSellers. |
+| 1733 | 1 | `public int getNextOfferId()` | The id the next offer listed will take: DataSave's nextOfferId. |
+| 1740 | 3 | `public void restoreOffers(double[][] rows, int nextOfferId)` | Saved offers back on the shelf, each in its own place, and the next id; a record of the wrong width, or a second one for a place, is dropped, and update() lists that place's next. |
+| 1745 | 3 | `public void restoreOffers(double[][] rows, double[][] relief, int nextOfferId)` | ...with their ground by relief (ET1; getOffersReliefState(), a row for each of `rows` by its place): a key a save has not, or a row of the wrong width, reads the offer all flat. |
+| 1750 | 10 | `public void restoreOffers(double[][] rows, double[][] relief, double[][] sellerRows, int nextOfferId)` | ...and their sellers (WN5; getOffersSellersState(), a row for each of `rows` by its place): none for a key a save has not, a row missing or not a record of sellers - an older save's offers were listed with no factor, ... |
+| 1762 | 17 | `public void putOffers(List<LandParcel> list)` | These offers on the shelf in place of whatever stood there, each in its own place (a second for a place is dropped), their rectangles stood on the land's grid; the next id past the largest. |
+| 1794 | 7 | `public int settleLocalPrices(double rate)` | AN OLDER SAVE'S QUOTE WAS LOCAL MONEY, and this reads it as US dollars at the rate of the day the save is loaded (0.7.6), when the price state came back without a dollar ground price - so the local quote the player sa... |
+| 1803 | 1 | `public long getBlockPlots()` | The side of the city's blocks now, in plots: 2^getLevel() (four plots, 120 m, for a new city); 0 on a bare office. |
+| 1833 | 4 | `public double[] getPriceState()` | THE OFFICE'S PRICES ARE STATE, and the listing above did not carry them. |
+| 1838 | 20 | `public void restorePriceState(double[] state)` |  |
+| 1859 | 14 | `public void reset()` |  |
+| 1888 | 5 | `public void redenominate(double scale)` | The office's LOCAL prices in the new unit - the inside price and the anchor it is struck from - and nothing else. |
+| 1901 | 3 | `public void seedConstants(double unit)` | Re-seeds the money CONSTANTS at a given unit - since 0.7.42 the unit over the expected price level they are struck at, every month (Game.restrikeMoneyConstants()). |
 

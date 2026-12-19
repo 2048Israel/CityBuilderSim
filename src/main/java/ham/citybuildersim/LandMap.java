@@ -2484,13 +2484,18 @@ public final class LandMap {
             this.grid = land.grid();
             this.level = level;
             this.b = 1L << level;
+            this.earth = land.key().earth();
             for (LandParcel o : offerPicks) free.addAll(freeCells(land, o));
         }
 
-        /** Whether the block is on the world and not wholly the city's. */
+        /** Whether the land is on the real Earth, whose square reaches off the planet at its corners (LandMarket.onThePlanet()). */
+        final boolean earth;
+
+        /** Whether the block is on the world, on the planet (PLN2: the quote's rule, LandMarket.onThePlanet()) and not wholly the city's. */
         boolean free(long bx, long by) {
             long n = World.SIDE >> level;
-            return bx >= 0 && by >= 0 && bx < n && by < n && grid.cover(level, bx, by) != LandGrid.ALL;
+            return bx >= 0 && by >= 0 && bx < n && by < n && grid.cover(level, bx, by) != LandGrid.ALL
+                    && (!earth || EarthProj.wholeOnPlanet(bx * b, by * b, bx * b + b, by * b + b));
         }
 
         /** Whether the block shares a plot with a picked offer's free ground. */

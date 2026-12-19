@@ -79,6 +79,7 @@ import java.util.stream.Stream;
  *      RuntimeException and Error release their requests for retry, and low-priority counts stay off the common pool.
  *  15. WHERE THE GROUND CAN REACH (PLN2). A rectangle past the square is clipped to it; one reaching the square's corner, off the planet, is not
  *      drafted, quoted or listed, while one at the square's edge on the planet is; and a draft's sellers' parts still add up to its price.
+ *      (PLN2 review) Nor is the corner measured for the hover's price or pickable as a block, while the edge block is.
  *
  * Every premise is asserted before what rests on it. Without the world file (-Dcbs.world) nothing here runs; without the Earth's data (-Dcbs.earth)
  * sections 1 to 4 run and 5 to 15 say so and are skipped. Sections 12 to 14 hold frame budgets through Timing.within (TimingCheck owns the mechanism).
@@ -1610,6 +1611,14 @@ public class LandNationsCheck {
                 b > 0 && !EarthProj.wholeOnPlanet(corner[0], corner[1], corner[2], corner[3]) && EarthProj.wholeOnPlanet(edge[0], edge[1], edge[2], edge[3]));
         check("a draft of the square's corner, off the planet, is left out", office.draft(List.<long[]>of(corner)).isEmpty());
         check("...and the corner is not quoted", office.quote(corner[0], corner[1], corner[2], corner[3]) == null);
+        // (PLN2 review) The hover measures a block on a worker and prices it after; the block picks choose what the hover shows.
+        check("...nor measured for the hover's price: the quoter's measure leaves it out as the quote does",
+                office.quoter().measure(corner) == null && office.priceQuote(office.quoter().measure(corner)) == null);
+        int level = office.getLevel();
+        long edgeBx = edge[0] / b;
+        check("...nor pickable as a block, even beside a picked block, while the edge block beside a picked one is",
+                b == 1L << level && !LandMap.pickable(office.getLand(), level, LandMap.blockKey(0, 0), java.util.Set.of(LandMap.blockKey(1, 0)), List.of())
+                        && LandMap.pickable(office.getLand(), level, LandMap.blockKey(edgeBx, 0), java.util.Set.of(LandMap.blockKey(edgeBx + 1, 0)), List.of()));
         List<LandParcel> drafted = office.draft(List.of(edge, past));
         LandParcel d = drafted.size() == 1 ? drafted.get(0) : null;
         report("a draft at the square's edge stands, and one reaching past the square is clipped to it (the same rectangle, drafted once)",

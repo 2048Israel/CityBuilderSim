@@ -1648,6 +1648,8 @@ public class LandMarket {
             long x0 = Math.max(0, Math.min(rect[0], rect[2])), y0 = Math.max(0, Math.min(rect[1], rect[3]));
             long x1 = Math.min(World.SIDE, Math.max(rect[0], rect[2])), y1 = Math.min(World.SIDE, Math.max(rect[1], rect[3]));
             if (x0 >= x1 || y0 >= y1) return null;
+            // (PLN2 review) The quote's own rule (onThePlanet()): ground reaching off the planet is no ground, so the hover prices none.
+            if (!frozen.onThePlanet(x0, y0, x1, y1)) return null;
             double dx = (x0 + x1) / 2.0 - (frozen.land.siteX() + 0.5), dy = (y0 + y1) / 2.0 - (frozen.land.siteY() + 0.5);
             int at = GridOffers.sidePlace(dx, dy);
             GridOffers.Rect r = new GridOffers.Rect(at / OFFERS_A_SIDE, at % OFFERS_A_SIDE, level, x0, y0, x1, y1);

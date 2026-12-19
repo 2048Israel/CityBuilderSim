@@ -1,4 +1,4 @@
-# LandMap.java - 2,756 lines · 169 methods · 60 constants · model
+# LandMap.java - 2,761 lines · 169 methods · 60 constants · model
 
 `ham/citybuildersim/LandMap.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
@@ -36,7 +36,7 @@
 > COORDINATES: the world's plots. A plot x covers x to x + 1, so a rectangle
 > [x0, x1) is drawn from x0 to x1 and the outlines lie on plot edges.
 
-**Uses:** [World](World.md) (80), [CityLand](CityLand.md) (69), [LandParcel](LandParcel.md) (44), [LandMarket](LandMarket.md) (39), [TilePainter](TilePainter.md) (30), [BuildingVisual](BuildingVisual.md) (27), [Game](Game.md) (23), [Resource](Resource.md) (22), [Deposit](Deposit.md) (20), [TileRaster](TileRaster.md) (19), [LandManager](LandManager.md) (15), [LandGrid](LandGrid.md) (14), [EarthData](EarthData.md) (9), [Landmasses](Landmasses.md) (6), [GridOffers](GridOffers.md) (5), [MapFrame](MapFrame.md) (5), [CityMap](CityMap.md) (5), [ShipShapes](ShipShapes.md) (4), [EarthTerrain](EarthTerrain.md) (3), [GlobeFrame](GlobeFrame.md) (3), [DebtQuote](DebtQuote.md) (3), [GlobePicture](GlobePicture.md) (2), [Geology](Geology.md) (2), [Sectors](Sectors.md) (2), [LandmassView](LandmassView.md) (2), [EarthProj](EarthProj.md) (2), [BondMarket](BondMarket.md) (2), [Formats](Formats.md) (1), [Currency](Currency.md) (1), [MoneyReform](MoneyReform.md) (1)... and 4 more
+**Uses:** [World](World.md) (80), [CityLand](CityLand.md) (69), [LandParcel](LandParcel.md) (44), [LandMarket](LandMarket.md) (39), [TilePainter](TilePainter.md) (30), [BuildingVisual](BuildingVisual.md) (27), [Game](Game.md) (23), [Resource](Resource.md) (22), [Deposit](Deposit.md) (20), [TileRaster](TileRaster.md) (19), [LandManager](LandManager.md) (15), [LandGrid](LandGrid.md) (14), [EarthData](EarthData.md) (9), [Landmasses](Landmasses.md) (6), [GridOffers](GridOffers.md) (5), [MapFrame](MapFrame.md) (5), [CityMap](CityMap.md) (5), [ShipShapes](ShipShapes.md) (4), [EarthTerrain](EarthTerrain.md) (3), [GlobeFrame](GlobeFrame.md) (3), [EarthProj](EarthProj.md) (3), [DebtQuote](DebtQuote.md) (3), [GlobePicture](GlobePicture.md) (2), [Geology](Geology.md) (2), [Sectors](Sectors.md) (2), [LandmassView](LandmassView.md) (2), [BondMarket](BondMarket.md) (2), [Formats](Formats.md) (1), [Currency](Currency.md) (1), [MoneyReform](MoneyReform.md) (1)... and 4 more
 
 **Used by (32):** [BuildScreen](BuildScreen.md), [DepositMarks](DepositMarks.md), [EarthSite](EarthSite.md), [EarthTerrainCheck](EarthTerrainCheck.md), [FB13Check](FB13Check.md), [FirstHourBench](FirstHourBench.md), [FundingPageCheck](FundingPageCheck.md), [GatewayCheck](GatewayCheck.md), [Gateways](Gateways.md), [HydroCheck](HydroCheck.md), [LandCheck](LandCheck.md), [LandNationsCheck](LandNationsCheck.md), [LandQuickPicks](LandQuickPicks.md), [LandReads](LandReads.md), [LandScreen](LandScreen.md), [LandmassCheck](LandmassCheck.md), [LandmassView](LandmassView.md), [MainLineCheck](MainLineCheck.md), [MapBench](MapBench.md), [MapCheck](MapCheck.md), [MapHooksCheck](MapHooksCheck.md), [MapView](MapView.md), [MapWaitBench](MapWaitBench.md), [MapWaitCheck](MapWaitCheck.md), [PanelBench](PanelBench.md), [RailDrawCheck](RailDrawCheck.md), [ReadPathCheck](ReadPathCheck.md), [RunWorksCheck](RunWorksCheck.md), [SingleEdgesBench](SingleEdgesBench.md), [SlopeCheck](SlopeCheck.md), [ZoningScreen](ZoningScreen.md), [ZoningViewCheck](ZoningViewCheck.md)
 
@@ -170,12 +170,13 @@
 | 2478 | `final int level` |  |
 | 2479 | `final long b` |  |
 | 2481 | `final List<double[]> free` | The free ground of the offers picked, as rectangles {x0, y0, x1, y1} in plots (freeCells()). |
+| 2492 | `final boolean earth` | Whether the land is on the real Earth, whose square reaches off the planet at its corners (LandMarket.onThePlanet()). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 42 | 2715 | **type** `public final class LandMap` | The city's land as the map view sees it: the outlines it draws - the centre's blocks, the city's edge as runs along block lines, an offer's rectangle - what lies under a plot (its ground, whose it is, the fields there... |
+| 42 | 2720 | **type** `public final class LandMap` | The city's land as the map view sees it: the outlines it draws - the centre's blocks, the city's edge as runs along block lines, an offer's rectangle - what lies under a plot (its ground, whose it is, the fields there... |
 | 44 | 1 | `private LandMap()` |  |
 | 50 | 1 | **type** `public record Pick(long x, long y, byte ground, int owner, int side, int place, int purchase, LandParcel of...` | What lies under a plot: its ground (a World class), whose it is, its side and place, the purchase (from 0, in the order bought) or the offer. |
 | 53 | 3 | `public static Pick pick(CityLand land, LandMarket market, long x, long y)` | The plot (x, y) on this land, against these offers: its holding on the grid, else the offer whose rectangle holds it. |
@@ -339,7 +340,7 @@
 
 ### buying from the map (0.7.137, batch M6) (lines 1578-1598)
 
-### the hover's asynchronous quotes (WN5d) (lines 1599-2756)
+### the hover's asynchronous quotes (WN5d) (lines 1599-2761)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -399,24 +400,24 @@
 | 2396 | 6 | `private void neighbours(Joins j, java.util.ArrayDeque<Long> queue, java.util.HashSet<Long> seen, long bx, long by, long bx0, lo...` _(in LandMap.Picks)_ | The four blocks across a block's edges, queued as seed() does. |
 | 2450 | 9 | `public static boolean pickable(CityLand land, int level, long block, java.util.Set<Long> picked, List<LandParcel> offerPicks)` | Whether block `block` of `level` (blockKey()) may be picked on top of the blocks and offers already picked (BL1): on the world, not wholly the city's, not already picked, not on ground a picked offer's free ground has... |
 | 2461 | 13 | `private static java.util.LinkedHashSet<Long> joined(Joins j, java.util.Set<Long> blocks)` | The blocks of a set that join the city, in the set's order: those touching its ground or a picked offer's free ground, and those joined to them across an edge, block by block. |
-| 2476 | 38 | **type** `private static final class Joins` | What the block picks ask of the city's ground at a level: whether a block is free, whether an offer picked has its ground, whether it joins the city. |
-| 2483 | 6 | `Joins(CityLand land, int level, List<LandParcel> offerPicks)` _(in LandMap.Joins)_ |  |
-| 2491 | 4 | `boolean free(long bx, long by)` _(in LandMap.Joins)_ | Whether the block is on the world and not wholly the city's. |
-| 2497 | 3 | `boolean claimed(long bx, long by)` _(in LandMap.Joins)_ | Whether the block shares a plot with a picked offer's free ground. |
-| 2502 | 6 | `boolean seed(long bx, long by)` _(in LandMap.Joins)_ | Whether the block joins the city by itself: on its frontier, or beside a picked offer's free ground. |
-| 2509 | 4 | `private boolean meets(long x0, long y0, long x1, long y1)` _(in LandMap.Joins)_ |  |
-| 2516 | 1 | **type** `public interface ToScreen` | A point of the city's plane on a screen, {x, y} in pixels, or null where it is not seen: the plane's MapFrame (onScreen()), the globe's camera (GlobeFrame.screenOfPlot()). |
-| 2516 | 1 | `double[] at(double x, double y)` _(in LandMap.ToScreen)_ |  |
-| 2519 | 3 | `public static ToScreen onScreen(MapFrame f)` | ...the plane's: a MapFrame's. |
-| 2529 | 3 | `public static List<double[]> freeCells(CityLand land, LandParcel o)` | An offer's free ground as rectangles {x0, y0, x1, y1} in plots: its rectangle cut on the lines of the city's own ground in it (ownedIn()), the cuts the city owns left out - its whole rectangle when it takes in none. |
-| 2534 | 29 | `public static List<double[]> freeCells(CityLand land, long x0, long y0, long x1, long y1)` | ...for any rectangle of plots [x0, x1) x [y0, y1) (BL1: a picked block's, which the city's own ground may bite into as it bites into an offer's). |
-| 2570 | 30 | `public static boolean meets(double[] xs, double[] ys, double x0, double y0, double x1, double y1)` | Whether a convex polygon - its corners xs, ys in order, either way round - and the box [x0, x1] x [y0, y1] share some area: no axis of the box's or of the polygon's edges parts them (the separating axis theorem). |
-| 2611 | 16 | `public static List<Integer> boxPicks(CityLand land, List<LandParcel> offers, ToScreen screen, double sx0, double sy0, double sx...` | The offers a box on the screen takes (B1b and B7: "every offer whose free ground it touches"), in the order given: each whose free ground (freeCells()) shares some area with the box between (sx0, sy0) and (sx1, sy1) o... |
-| 2649 | 3 | `public static boolean pressBoxes(CityLand land, LandMarket market, long px, long py, boolean shift)` | What a left press on the expanded map starts, a box or a pan (MS1, Jerus 2026-10-26: "i should be able to not only click and shift click, but also drag and select"): a box when the press is on an offer's free ground -... |
-| 2654 | 8 | `public static boolean pressBoxes(CityLand land, LandMarket market, long px, long py, boolean shift, java.util.Set<Long> picked,...` | ...against the blocks and the offers picked now (Picks.pressBoxes()): a picked block boxes as a pickable one does. |
-| 2670 | 9 | `public static List<Deposit> offerFields(CityLand land, LandParcel o)` | The fields an offer holds whole (board 7: the card rings their sites wherever they lie): those of every resource in fields centred on its free ground - a field goes whole with the ground holding its centre plot (field... |
-| 2681 | 12 | `public static List<double[]> siteSquares(Deposit f)` | A field's sites as the map draws them (fieldsAt(), CityMap's site squares): each a square of plots, {x0, y0, x1, y1}. |
-| 2711 | 7 | **type** `public record Card(List<Integer> ids, double km2, double dryKm2, double freshKm2, double seaKm2, double dry...` | The card's figures for some picked offers (spec-earth 3.1, boards 5, 7 and 8): those still listed, in the order given, once each, and what the land office's rows and "Buy the best N" read from the model for them, summ... |
-| 2716 | 1 | `public double price()` _(in LandMap.Card)_ | The price in the money the toggle pays in: US dollars from the vault, local money converting. |
-| 2720 | 36 | `public static Card card(Game g, List<Integer> picks)` | The card's figures for these picks, as the city stands. |
+| 2476 | 43 | **type** `private static final class Joins` | What the block picks ask of the city's ground at a level: whether a block is free, whether an offer picked has its ground, whether it joins the city. |
+| 2483 | 7 | `Joins(CityLand land, int level, List<LandParcel> offerPicks)` _(in LandMap.Joins)_ |  |
+| 2495 | 5 | `boolean free(long bx, long by)` _(in LandMap.Joins)_ | Whether the block is on the world, on the planet (PLN2: the quote's rule, LandMarket.onThePlanet()) and not wholly the city's. |
+| 2502 | 3 | `boolean claimed(long bx, long by)` _(in LandMap.Joins)_ | Whether the block shares a plot with a picked offer's free ground. |
+| 2507 | 6 | `boolean seed(long bx, long by)` _(in LandMap.Joins)_ | Whether the block joins the city by itself: on its frontier, or beside a picked offer's free ground. |
+| 2514 | 4 | `private boolean meets(long x0, long y0, long x1, long y1)` _(in LandMap.Joins)_ |  |
+| 2521 | 1 | **type** `public interface ToScreen` | A point of the city's plane on a screen, {x, y} in pixels, or null where it is not seen: the plane's MapFrame (onScreen()), the globe's camera (GlobeFrame.screenOfPlot()). |
+| 2521 | 1 | `double[] at(double x, double y)` _(in LandMap.ToScreen)_ |  |
+| 2524 | 3 | `public static ToScreen onScreen(MapFrame f)` | ...the plane's: a MapFrame's. |
+| 2534 | 3 | `public static List<double[]> freeCells(CityLand land, LandParcel o)` | An offer's free ground as rectangles {x0, y0, x1, y1} in plots: its rectangle cut on the lines of the city's own ground in it (ownedIn()), the cuts the city owns left out - its whole rectangle when it takes in none. |
+| 2539 | 29 | `public static List<double[]> freeCells(CityLand land, long x0, long y0, long x1, long y1)` | ...for any rectangle of plots [x0, x1) x [y0, y1) (BL1: a picked block's, which the city's own ground may bite into as it bites into an offer's). |
+| 2575 | 30 | `public static boolean meets(double[] xs, double[] ys, double x0, double y0, double x1, double y1)` | Whether a convex polygon - its corners xs, ys in order, either way round - and the box [x0, x1] x [y0, y1] share some area: no axis of the box's or of the polygon's edges parts them (the separating axis theorem). |
+| 2616 | 16 | `public static List<Integer> boxPicks(CityLand land, List<LandParcel> offers, ToScreen screen, double sx0, double sy0, double sx...` | The offers a box on the screen takes (B1b and B7: "every offer whose free ground it touches"), in the order given: each whose free ground (freeCells()) shares some area with the box between (sx0, sy0) and (sx1, sy1) o... |
+| 2654 | 3 | `public static boolean pressBoxes(CityLand land, LandMarket market, long px, long py, boolean shift)` | What a left press on the expanded map starts, a box or a pan (MS1, Jerus 2026-10-26: "i should be able to not only click and shift click, but also drag and select"): a box when the press is on an offer's free ground -... |
+| 2659 | 8 | `public static boolean pressBoxes(CityLand land, LandMarket market, long px, long py, boolean shift, java.util.Set<Long> picked,...` | ...against the blocks and the offers picked now (Picks.pressBoxes()): a picked block boxes as a pickable one does. |
+| 2675 | 9 | `public static List<Deposit> offerFields(CityLand land, LandParcel o)` | The fields an offer holds whole (board 7: the card rings their sites wherever they lie): those of every resource in fields centred on its free ground - a field goes whole with the ground holding its centre plot (field... |
+| 2686 | 12 | `public static List<double[]> siteSquares(Deposit f)` | A field's sites as the map draws them (fieldsAt(), CityMap's site squares): each a square of plots, {x0, y0, x1, y1}. |
+| 2716 | 7 | **type** `public record Card(List<Integer> ids, double km2, double dryKm2, double freshKm2, double seaKm2, double dry...` | The card's figures for some picked offers (spec-earth 3.1, boards 5, 7 and 8): those still listed, in the order given, once each, and what the land office's rows and "Buy the best N" read from the model for them, summ... |
+| 2721 | 1 | `public double price()` _(in LandMap.Card)_ | The price in the money the toggle pays in: US dollars from the vault, local money converting. |
+| 2725 | 36 | `public static Card card(Game g, List<Integer> picks)` | The card's figures for these picks, as the city stands. |
 
