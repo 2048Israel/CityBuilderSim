@@ -1183,6 +1183,26 @@ public class ResearchCheck {
                 histTie.equals(tieOrder) && rw1Tie.equals(tieOrder), "HISTORY " + histTie + ", RW1 " + rw1Tie);
         check("...and one the city found is not announced (A found: B, X, Y)",
                 Research.arrivingIn(tHist, tieMonth, Set.of("A")).equals(List.of("B", "X", "Y")), Research.arrivingIn(tHist, tieMonth, Set.of("A")).toString());
+        // 4c. Only a month's own codes are ordered (REV-RW2 round 2): B, needing A, is dated a year after it, so the tie of X and A, linked to
+        // nothing within their month, keeps the file's order.
+        Read apart = read(file(entryJson("B", "ENGINEERING", "building", "building", 1961, 6, 100, "A"),
+                entryJson("X", "ENGINEERING", "building", "building", 1960, 6, 100),
+                entryJson("A", "ENGINEERING", "building", "building", 1960, 6, 100)));
+        Research.Arrivals pHist = Research.arrivalsOf(history, apart.catalogue()), pRw1 = Research.arrivalsOf(rw1, apart.catalogue());
+        int apartMonth = apart.catalogue().entry("A").worldMonth();
+        List<String> pHistTie = Research.arrivingIn(pHist, apartMonth, Set.of());
+        List<String> pRw1Tie = Research.arrivingIn(pRw1, apartMonth + Research.RW1_WAIT_MONTHS, Set.of());
+        check("file order B (1961, needs A), X (1960), A (1960): B arrives a year after A, and the 1960 tie is announced X, A under HISTORY and RW1,"
+                        + " the file's order (a code needed by a later month's moves nothing in its own)",
+                pHistTie.equals(List.of("X", "A")) && pRw1Tie.equals(List.of("X", "A"))
+                        && pHist.byCode().get("B") == apartMonth + 12 && pRw1.byCode().get("B") == apartMonth + 12 + Research.RW1_WAIT_MONTHS,
+                "HISTORY " + pHistTie + ", RW1 " + pRw1Tie + ", B at " + pHist.byCode().get("B") + " and " + pRw1.byCode().get("B"));
+        Read through = read(file(entryJson("D", "ENGINEERING", "building", "building", 1960, 6, 100, "F"),
+                entryJson("F", "ENGINEERING", "building", "building", 1960, 6, 100, "G"),
+                entryJson("G", "ENGINEERING", "building", "building", 1960, 6, 100)));
+        List<String> walked = Research.arrivingIn(Research.arrivalsOf(history, through.catalogue()), through.catalogue().entry("G").worldMonth(), Set.of("F"));
+        check("...and a found code still orders the month: D needs F needs G, all of one month in that order, F found: G, then D",
+                walked.equals(List.of("G", "D")), walked.toString());
 
         // 5. A loop, parsed: A needs B and B needs A, same month.
         Read loop = read(file(entryJson("LA", "ENGINEERING", "building", "building", 1960, 6, 100, "LB"),

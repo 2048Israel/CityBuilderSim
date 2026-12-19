@@ -508,7 +508,7 @@ public final class Research {
 
     /**
      * Every catalogue code's arrival under a rule, whether any differs from history's month (so HISTORY's readers take history's month as it is),
-     * and the order the month announces arrivals in (parentsFirst()).
+     * and the catalogue's entries in the file's order, which a month's arrivals are announced in, parents first (arrivingIn()).
      */
     record Arrivals(Map<String, Integer> byCode, boolean shifted, List<Entry> order) { }
 
@@ -534,37 +534,35 @@ public final class Research {
         }
         boolean shifted = false;
         for (Entry e : catalogue.entries()) shifted |= at.get(e.code()) != e.worldMonth();
-        return new Arrivals(Map.copyOf(at), shifted, parentsFirst(catalogue));
+        return new Arrivals(Map.copyOf(at), shifted, List.copyOf(catalogue.entries()));
     }
 
     /**
-     * The catalogue's entries PARENTS FIRST: the catalogue's order, with each code's needs pulled in just ahead of it where the file lists them after
-     * it, so that two codes arriving in one month are announced a parent before what needs it, and codes not linked keep the file's order. A need
-     * on a loop of needs is placed where the walk meets it again; a need the catalogue lacks is passed over.
+     * The codes that reach a city from abroad in a month: every code of the arrivals arriving that month that the city has not found, PARENTS FIRST
+     * among that month's codes alone: the file's order, with a code's needs of the same month pulled in just ahead of it where the file lists them
+     * after it, so a parent is announced before what needs it and codes not linked within the month keep the file's order, whatever links they have
+     * to other months'. A path of needs between two codes of one month stays inside the month (an arrival is never before a need's), so the walk
+     * needs no other; a found code is walked through but not announced. A need on a loop of needs is placed where the walk meets it again.
      */
-    static List<Entry> parentsFirst(ResearchCatalog catalogue) {
-        List<Entry> order = new ArrayList<>();
+    static List<String> arrivingIn(Arrivals arrivals, int month, Set<String> found) {
+        Map<String, Entry> tied = new LinkedHashMap<>();
+        for (Entry e : arrivals.order()) if (arrivals.byCode().get(e.code()) == month) tied.put(e.code(), e);
+        if (tied.isEmpty()) return List.of();
+        List<String> out = new ArrayList<>();
         Set<String> placed = new HashSet<>();
-        for (Entry e : catalogue.entries()) place(catalogue, e, placed, new HashSet<>(), order);
-        return List.copyOf(order);
+        for (Entry e : tied.values()) place(tied, e, placed, new HashSet<>(), found, out);
+        return out;
     }
 
-    private static void place(ResearchCatalog catalogue, Entry e, Set<String> placed, Set<String> path, List<Entry> order) {
+    private static void place(Map<String, Entry> tied, Entry e, Set<String> placed, Set<String> path, Set<String> found, List<String> out) {
         if (placed.contains(e.code()) || !path.add(e.code())) return;
         for (String need : e.needs()) {
-            Entry n = catalogue.entry(need);
-            if (n != null) place(catalogue, n, placed, path, order);
+            Entry n = tied.get(need);
+            if (n != null) place(tied, n, placed, path, found, out);
         }
         path.remove(e.code());
         placed.add(e.code());
-        order.add(e);
-    }
-
-    /** The codes that reach a city from abroad in a month: every code of the arrivals arriving that month that the city has not found, PARENTS FIRST (Arrivals.order()). */
-    static List<String> arrivingIn(Arrivals arrivals, int month, Set<String> found) {
-        List<String> out = new ArrayList<>();
-        for (Entry e : arrivals.order()) if (arrivals.byCode().get(e.code()) == month && !found.contains(e.code())) out.add(e.code());
-        return out;
+        if (!found.contains(e.code())) out.add(e.code());
     }
 
     /* =====================================================================
