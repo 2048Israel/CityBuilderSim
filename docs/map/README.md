@@ -4,7 +4,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 891 files, 976,294 lines, 46,447 methods, 9,662 constants. `GameVersion.VERSION` is "0.9.359", `SAVE_FORMAT` 69.
+**The tree:** 891 files, 976,587 lines, 46,475 methods, 9,670 constants. `GameVersion.VERSION` is "0.9.359", `SAVE_FORMAT` 69.
 
 ## model (370 files)
 
@@ -285,10 +285,10 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [ReformTwin.java](ReformTwin.md) | 293 | 16 | Domestic debt and the month's history agree across currency reforms. | 1 |
 | [ReplayCity.java](ReplayCity.md) | 224 | 21 | The throwaway copy of a recorded city that replay shows (TR1, 2026-10-31): a Game of its own, in a scratch folder, that loads any recorded month an... | 7 |
 | [ReplayGraphs.java](ReplayGraphs.md) | 92 | 6 | The faint lines behind the city in a replay (TR1, 2026-10-31), without the toolkit: a recorded series read once from the recording's own history, e... | 3 |
-| [Research.java](Research.md) | 1,168 | 98 | The city's research (R3): the grants the player sets, the posts they buy, the researchers who fill them, the work piled on each open problem, the d... | 39 |
-| [ResearchCatalog.java](ResearchCatalog.md) | 408 | 27 | The research catalogue (R2): every discovery the city's schools can make, read out of research.json: its code, the field that researches it, what i... | 65 |
-| [ResearchPreview.java](ResearchPreview.md) | 450 | 26 | What a set of research dials would find in this city over the next YEARS years, from the DISTRIBUTION of the hidden sizes and never from the city's... | 4 |
-| [ResearchView.java](ResearchView.md) | 1,186 | 98 | What the research screens draw (R5): every discovery on a timeline by field (found here, or from abroad on history's date), the equipment each sect... | 23 |
+| [Research.java](Research.md) | 1,341 | 115 | The city's research (R3): the grants the player sets, the posts they buy, the researchers who fill them, the work piled on each open problem, the d... | 39 |
+| [ResearchCatalog.java](ResearchCatalog.md) | 431 | 28 | The research catalogue (R2): every discovery the city's schools can make, read out of research.json: its code, the field that researches it, what i... | 65 |
+| [ResearchPreview.java](ResearchPreview.md) | 451 | 26 | What a set of research dials would find in this city over the next YEARS years, from the DISTRIBUTION of the hidden sizes and never from the city's... | 4 |
+| [ResearchView.java](ResearchView.md) | 1,270 | 108 | What the research screens draw (R5): every discovery on a timeline by field (found here, or from abroad on history's date), the equipment each sect... | 23 |
 | [Resource.java](Resource.md) | 227 | 13 | The eight things that lie in the world's ground: iron ore, oil, stone, coal, copper, uranium and standing timber, each with how thickly its fields ... | 92 |
 | [RetiredHousehold.java](RetiredHousehold.md) | 78 | 11 | A household with nobody of working age in it: a senior or an elder, alone or as a couple, at the pay tier its people retired from. | 11 |
 | [Rollover.java](Rollover.md) | 380 | 33 | What falls due next month, refinanced: the treasury's rollover setting and the ledger of the surplus it has netted (0.7.13). | 31 |
@@ -531,7 +531,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [ReplayGraphLayer.java](ReplayGraphLayer.md) | 225 | 10 | The faint GDP and population lines behind the city in a replay (TR1, 2026-10-31): one mouse-transparent canvas laid over the window's content and u... | 1 |
 | [ReplayMode.java](ReplayMode.md) | 1,712 | 89 | Replay mode (TR1, 2026-10-31): a recorded city (Recording) shown on a throwaway copy of it (ReplayCity) in the game's own window, with a time bar a... | 6 |
 | [ReplayMoveProbe.java](ReplayMoveProbe.md) | 1,162 | 39 | What a replay's camera moves show unpainted, measured: it opens the real window full screen on a recorded city in replay mode, runs the seven moves... | 1 |
-| [ResearchScreen.java](ResearchScreen.md) | 877 | 54 | Policy > Research (R5; redrawn for the panel by UX23, mockup 7): the fifth Policy area, ONE page where there were three (Overview, Funding and Found). | 6 |
+| [ResearchScreen.java](ResearchScreen.md) | 889 | 54 | Policy > Research (R5; redrawn for the panel by UX23, mockup 7): the fifth Policy area, ONE page where there were three (Overview, Funding and Found). | 6 |
 | [SankeyPane.java](SankeyPane.md) | 879 | 56 | The one Sankey drawer (UX24, docs/queue/UX24.md 2): a laid-out {@link Sankey} drawn through Kept, with a camera that zooms and pans. | 18 |
 | [SavedPlaces.java](SavedPlaces.md) | 39 | 3 | The Earth's saved cities, one pin per city, the latest save first. | 3 |
 | [SchoolingProbe.java](SchoolingProbe.md) | 63 | 2 | Reads the qualification ladder's actual drawing inputs without starting a JavaFX window. | 1 |

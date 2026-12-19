@@ -31,12 +31,19 @@ import java.util.Map;
  *
  * TWO LAYERS, as EquipmentFit and Recipes are: the cores that take a catalogue, a research and a month (package-private) let a harness put the city at
  * any month and the catalogue at any shape; the public reads take the game and pass its own.
+ *
+ * THE THREE DATES (RW2; docs/studies/RW1.md, "What the player sees"). Every month here is the city's (Research.adoptionMonth(), arrivalMonth()),
+ * never history's alone, so that the day RW3 parts invention from arrival, the timeline, the origins and the project rows already say when the city
+ * came to know a discovery, and whether it found it before the world, after it, or waited for it from abroad.
  */
 public final class ResearchView {
 
     private ResearchView() { }
 
-    /** How a discovery reached the city: found here by its own researchers before history's date, or from abroad on history's date. */
+    /**
+     * How a discovery reached the city: found here by its own researchers before it would have arrived from abroad, or from abroad on its arrival
+     * (Research.arrivalMonth(); under today's dates, history's month, and a find here is always before it).
+     */
     public enum Source { HERE, ABROAD }
 
     /** The month every city is founded in. An entry the city knew at or before it was known at the founding, and is no discovery of the city's life. */
@@ -64,9 +71,14 @@ public final class ResearchView {
             return entry.worldMonth();
         }
 
-        /** How many years before history's date the city found it: (worldMonth - month) / 12 for one found here, 0 for one from abroad. */
+        /** How many years before history's date the city found it: (worldMonth - month) / 12 for one found here (below nothing for one adopted(), which RW3's words are to say), 0 for one from abroad. */
         public double yearsAhead() {
             return source == Source.HERE ? (worldMonth() - month) / 12.0 : 0;
+        }
+
+        /** Whether the city found it here in or after the month the world has it, before it would have arrived (RW2: none on today's dates). */
+        public boolean adopted() {
+            return source == Source.HERE && month >= worldMonth();
         }
 
         /** The field that researches it. */
@@ -75,14 +87,14 @@ public final class ResearchView {
         }
     }
 
-    /** The month the city knows an entry from: the month it found it, where that is before history's date, else history's. */
+    /** The month the city knows an entry from: its adoption (Research.adoptionMonth()), the month it found it or the month it arrived, whichever is first. */
     private static int monthHere(Research research, Entry e) {
-        return Math.min(e.worldMonth(), research.foundMonth(e.code()));
+        return research.adoptionMonth(e);
     }
 
-    /** How the city came to know an entry: HERE where it found it before history's date, else ABROAD on history's date. */
+    /** How the city came to know an entry: HERE where it found it before it would have arrived (Research.arrivalMonth()), else ABROAD on its arrival. */
     private static Source sourceOf(Research research, Entry e) {
-        return research.foundMonth(e.code()) < e.worldMonth() ? Source.HERE : Source.ABROAD;
+        return research.foundMonth(e.code()) < research.arrivalMonth(e) ? Source.HERE : Source.ABROAD;
     }
 
     /**
@@ -145,6 +157,78 @@ public final class ResearchView {
      */
     public static String marked(Entry entry, String words) {
         return entry == null || entry.mark().isEmpty() ? words : words + " (" + entry.mark() + ")";
+    }
+
+    /* =====================================================================
+       A DISCOVERY'S THREE DATES (RW2, 2026-12-18; docs/studies/RW1.md, "What the player sees": "Gasoline tractor · From abroad Jun 1937", the
+       world's date and the date research could start on demand). Policy > Research's project rows: a label, its figure, the rest in an (i).
+       ===================================================================== */
+
+    /** The label of a project row's figure on Policy > Research: the month the discovery reaches the city from abroad if the city does not find it first. */
+    public static final String ARRIVAL_LABEL = "From abroad";
+
+    /**
+     * A discovery's three dates in a city (Research's THE DATES): INVENTION, the world's month (the catalogue's); when research on it could start
+     * here (Research.openFrom(), never before the founding); its ARRIVAL from abroad if the city does not find it first; ADOPTION, the month the city
+     * may use it (Research.adoptionMonth(): the month it found it, or the arrival); and whether it found it before the arrival (Source.HERE).
+     */
+    public record Dates(Entry entry, int invention, int researchFrom, int arrival, int adoption, boolean foundHere) {
+
+        /** THE WAIT: the months from invention to adoption, never below nothing (Research.waitMonths()). */
+        public int waitMonths() {
+            return Math.max(0, adoption - invention);
+        }
+
+        /** The months a city that finds nothing waits after the invention: the arrival less the invention (none on today's dates). */
+        public int arrivalWaitMonths() {
+            return arrival - invention;
+        }
+
+        /** Whether the city found it before the world had it: invented here. */
+        public boolean inventedHere() {
+            return foundHere && adoption < invention;
+        }
+
+        /** Whether the city found it in or after the month the world had it, before it would have arrived: adopted here (none on today's dates). */
+        public boolean adoptedHere() {
+            return foundHere && adoption >= invention;
+        }
+    }
+
+    /** A discovery's three dates for a research (the core). */
+    static Dates dates(Research research, Entry e) {
+        int arrival = research.arrivalMonth(e);
+        return new Dates(e, research.inventionMonth(e), Math.max(FIRST_MONTH, research.openFrom(e)), arrival, research.adoptionMonth(e),
+                research.foundMonth(e.code()) < arrival);
+    }
+
+    /** A discovery's three dates in the city. */
+    public static Dates dates(Game game, Entry e) {
+        return dates(game.getResearch(), e);
+    }
+
+    /** A project row's figure: the month the discovery arrives from abroad, "Jun 1917", with a projected row's mark ("Jun 2028 (projected, 2027-2030)"). */
+    public static String arrivalWords(Dates d) {
+        return marked(d.entry(), CityCalendar.formatShort(d.arrival()));
+    }
+
+    /**
+     * A project row's (i), for a discovery the city does not know yet: the three dates a line each, under the row's own label for the arrival -
+     * "Invented abroad: June 1917", "Research from: June 1910", "From abroad: June 1917, on the invention date" (or, with a wait, "From abroad:
+     * June 1937, 20 years after the invention"); the world's date with a projected row's mark.
+     */
+    public static String datesInfo(Dates d) {
+        int wait = d.arrivalWaitMonths();
+        return "Invented abroad: " + marked(d.entry(), CityCalendar.format(d.invention()))
+                + "\nResearch from: " + CityCalendar.format(d.researchFrom())
+                + "\n" + ARRIVAL_LABEL + ": " + CityCalendar.format(d.arrival())
+                + (wait > 0 ? ", " + yearsWords(wait) + " after the invention" : ", on the invention date");
+    }
+
+    /** A number of months as years: "20 years", "1 year", "7.5 years". */
+    static String yearsWords(int months) {
+        if (months % 12 != 0) return String.format(Locale.ROOT, "%.1f years", months / 12.0);
+        return months == 12 ? "1 year" : months / 12 + " years";
     }
 
     /** How many of the discoveries came by a source. */
@@ -769,15 +853,15 @@ public final class ResearchView {
 
     /**
      * The least prize that would bring a lab to a field (the core): the least remaining work of an open problem that a team at its limit could finish
-     * before the world, times twelve researcher-years and a post's cost (the purse's rule: Research.purseCovers()); NaN where no open problem could be
-     * finished in time, or a post has no cost.
+     * before it arrives (Research.beforeArrival(); today, before the world), times twelve researcher-years and a post's cost
+     * (the purse's rule: Research.purseCovers()); NaN where no open problem could be finished in time, or a post has no cost.
      */
     static double labThreshold(Research research, int month, Field f, double[] wages) {
         double cost = Research.postCost(f, wages), least = Double.NaN;
         if (!(cost > 0)) return Double.NaN;
         for (Entry e : research.openProblems(f, month)) {
             double pile = research.pile(e.code());
-            if (!Research.beforeTheWorld(e, pile, month)) continue;
+            if (!research.beforeArrival(e, pile, month)) continue;
             double needs = Research.remaining(e, pile) * Research.MONTHS_A_YEAR * cost;
             if (Double.isNaN(least) || needs < least) least = needs;
         }

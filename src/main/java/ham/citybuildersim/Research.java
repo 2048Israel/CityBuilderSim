@@ -8,10 +8,14 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The city's research (R3): the grants the player sets, the posts they buy, the researchers who fill them, the work piled on each open problem, the
@@ -415,9 +419,9 @@ public final class Research {
         return prize >= remaining(e, pile) * MONTHS_A_YEAR * cost;
     }
 
-    /** Whether a team at its limit could finish a problem with that pile before the world does: this month plus monthsToFinish() falls before history's month. */
+    /** Whether a team at its limit could finish a problem with that pile before the world does: this month plus monthsToFinish() falls before history's month (finishesBefore()). */
     public static boolean beforeTheWorld(Entry e, double pile, int month) {
-        return month + monthsToFinish(e, pile) < e.worldMonth();
+        return finishesBefore(e, pile, month, e.worldMonth());
     }
 
     /** What investors put up for a lab on a problem: LAB_POSTS researchers at `cost` a post a month, for the months it takes to finish. */
@@ -442,6 +446,100 @@ public final class Research {
 
     /** What a find here pays out: the labs' part, owed to their owners, and the schools' part, which joins the field's pot. */
     public record Purse(double toLabs, double toSchools) { }
+
+    /* =====================================================================
+       THE DATES (RW2, 2026-12-18; docs/studies/RW1.md, "One catalogue, three dates"): when work on a discovery may start, when the world
+       invents it, and when it reaches a city that did not find it (pure)
+
+       WHY. Until RW2 one date did all three jobs: history's month was when the world had a discovery, when every city had it from abroad and,
+       less each field's lag, when work on it could start. RW1 (Jerus, 2026-11-22: "you can find research 10 years early, but if you dont
+       acquire it, the world would give it to you roughly 20 years after they found it") needs them apart, and RW3 is to switch that on. So the
+       dates are a RULE a city follows, and every reader of a city's knowledge (isOpen(), knownFrom(), the month, the chase, ResearchPreview,
+       ResearchView) asks the city's rule and never history's month. Every city follows HISTORY, which gives back today's dates exactly, so play
+       is unchanged; RW1 is here for RW3 and the harnesses. Nothing is saved: each date is derived from the rule, the catalogue and the finds.
+       ===================================================================== */
+
+    /** The month every city is founded in: a discovery history dates in it or before is known from the founding and never waits (ResearchView.FIRST_MONTH). */
+    public static final int FOUNDING_MONTH = 1;
+
+    /** How many months before the world's date RW1 proposes work on any discovery may start: ten years (Mansfield 1991, table 3, 4 to 10 years from academic research to the first product; RW1.md). No city follows it before RW3. */
+    public static final int RW1_EARLY_MONTHS = 120;
+
+    /** How many months after the world's date RW1 proposes a discovery the city did not find reaches it from abroad: twenty years (Comin and Hobijn 2010; RW1.md, "Keep one published interval"). No city follows it before RW3. */
+    public static final int RW1_WAIT_MONTHS = 240;
+
+    /** DateRule.earlyMonths' value for "each field's own lag" (lagMonths()), today's. */
+    public static final int FIELD_LAGS = -1;
+
+    /**
+     * The rule a city's dates follow: how many months before the world's date work on a discovery may start (FIELD_LAGS: each field's lag,
+     * lagMonths()), and how many months after it a discovery the city has not found reaches the city from abroad (a discovery dated in the
+     * founding month or before never waits). Refused: an early count below FIELD_LAGS, a wait below nothing.
+     */
+    public record DateRule(int earlyMonths, int waitMonths) {
+        /** Today's rule, every city's: work opens each field's lag before the world's date, and a discovery the city has not found reaches it on that date. */
+        public static final DateRule HISTORY = new DateRule(FIELD_LAGS, 0);
+        /** RW1's proposal, ten years early and twenty years late (RW1_EARLY_MONTHS, RW1_WAIT_MONTHS): kept for RW3 to switch on; no city follows it. */
+        public static final DateRule RW1 = new DateRule(RW1_EARLY_MONTHS, RW1_WAIT_MONTHS);
+
+        public DateRule {
+            if (earlyMonths < FIELD_LAGS || waitMonths < 0) throw new IllegalArgumentException("no such date rule: " + earlyMonths + ", " + waitMonths);
+        }
+
+        /** How many months before the world's date work on a discovery of this field may start. */
+        public int earlyMonths(Field f) {
+            return earlyMonths == FIELD_LAGS ? lagMonths(f) : earlyMonths;
+        }
+    }
+
+    /** The first month work on a discovery may start under a rule (its needs aside): the world's date less the rule's early months for its field. */
+    public static int openFrom(DateRule rule, Entry e) {
+        return e.worldMonth() - rule.earlyMonths(e.field());
+    }
+
+    /** The month a discovery would reach a city that has not found it by its own date alone: the world's date, and the rule's wait after it unless history dates it at the founding or before. */
+    public static int ownArrival(DateRule rule, Entry e) {
+        return e.worldMonth() <= FOUNDING_MONTH ? e.worldMonth() : e.worldMonth() + rule.waitMonths();
+    }
+
+    /** Whether a team at its limit could finish a problem with that pile before a month: this month plus monthsToFinish() falls before `deadline`. */
+    public static boolean finishesBefore(Entry e, double pile, int month, int deadline) {
+        return month + monthsToFinish(e, pile) < deadline;
+    }
+
+    /** Every catalogue code's arrival under a rule, and whether any differs from history's month (so HISTORY's readers take history's month as it is). */
+    record Arrivals(Map<String, Integer> byCode, boolean shifted) { }
+
+    /** arrivalsOf() of the packaged catalogue, once a rule: the catalogue is read once and never changes. */
+    private static final Map<DateRule, Arrivals> ARRIVALS = new ConcurrentHashMap<>();
+
+    /**
+     * Every code's arrival under a rule against a catalogue, PARENTS FIRST (RW1.md: "If two dates coincide, release parents first"): its own
+     * arrival (ownArrival()), never before a code it needs arrives, so that no rule and no misdated row confers a discovery before what it needs.
+     * A need the catalogue lacks, and a need on a loop of needs (ResearchCatalog reports both), leave the code's own date as it is.
+     */
+    static Arrivals arrivalsOf(DateRule rule, ResearchCatalog catalogue) {
+        Map<String, Integer> done = new HashMap<>();
+        for (Entry e : catalogue.entries()) arrivalOf(rule, catalogue, e, done, new HashSet<>());
+        boolean shifted = false;
+        for (Entry e : catalogue.entries()) shifted |= done.get(e.code()) != e.worldMonth();
+        return new Arrivals(Map.copyOf(done), shifted);
+    }
+
+    private static int arrivalOf(DateRule rule, ResearchCatalog catalogue, Entry e, Map<String, Integer> done, Set<String> path) {
+        Integer known = done.get(e.code());
+        if (known != null) return known;
+        int arrival = ownArrival(rule, e);
+        path.add(e.code());
+        for (String need : e.needs()) {
+            Entry n = catalogue.entry(need);
+            if (n == null || path.contains(n.code())) continue;
+            arrival = Math.max(arrival, arrivalOf(rule, catalogue, n, done, path));
+        }
+        path.remove(e.code());
+        done.put(e.code(), arrival);
+        return arrival;
+    }
 
     /* =====================================================================
        THE CITY'S RESEARCH: what a city adds to the catalogue
@@ -494,6 +592,22 @@ public final class Research {
     private final EnumMap<Field, Double> labsIdleNow = new EnumMap<>(Field.class);
     private final EnumMap<Field, Double> toLabsNow = new EnumMap<>(Field.class);
     private final Map<String, Purse> purses = new LinkedHashMap<>();
+
+    /** The rule this city's dates follow (THE DATES): HISTORY in every city until RW3. Never saved, and kept by reset(): every date is derived from it. */
+    private final DateRule rule;
+
+    /** arrivalsOf() the packaged catalogue under the rule, read on first use (the catalogue is not read when a city is made). */
+    private Arrivals arrivals;
+
+    /** A city's research on today's dates (DateRule.HISTORY): every city's. */
+    public Research() {
+        this(DateRule.HISTORY);
+    }
+
+    /** A research on a rule's dates: RW1's for the harnesses and for RW3, which switches it on. */
+    Research(DateRule rule) {
+        this.rule = Objects.requireNonNull(rule, "rule");
+    }
 
     /* ----- the grants ----- */
 
@@ -590,27 +704,79 @@ public final class Research {
         return month == null ? Integer.MAX_VALUE : month;
     }
 
-    /** Whether the city found a discovery itself, before history's date. */
+    /** Whether the city found a discovery itself, before it reached the city from abroad (under HISTORY, before history's date). */
     public boolean foundHere(String code) {
         return foundMonth(code) != Integer.MAX_VALUE;
     }
 
-    /**
-     * The game month a "since" is known from in this city: history's (ResearchCatalog.knownFrom(): a year's January, a code's entry's month, never
-     * for a blank or a code the catalogue lacks) lowered to the month the city found the code, where it did.
-     */
-    public int knownFrom(String since) {
-        return Math.min(ResearchCatalog.knownFrom(since), foundMonth(since));
+    /** The rule this city's dates follow (THE DATES). */
+    public DateRule rule() {
+        return rule;
     }
 
-    /** Whether a "since" is known in this city at a game month: from history's month, or from the month it was found here, whichever is first. */
+    private Arrivals arrivals() {
+        Arrivals a = arrivals;
+        if (a == null) arrivals = a = ARRIVALS.computeIfAbsent(rule, r -> arrivalsOf(r, ResearchCatalog.get()));
+        return a;
+    }
+
+    /** INVENTION: the month the world has a discovery, the catalogue's (Entry.worldMonth()), whatever the city's rule. */
+    public int inventionMonth(Entry e) {
+        return e.worldMonth();
+    }
+
+    /** The first month the city's researchers may work on a discovery, its needs aside: openFrom() under the city's rule (today, history's month less the field's lag). */
+    public int openFrom(Entry e) {
+        return openFrom(rule, e);
+    }
+
+    /**
+     * The month a discovery reaches the city from abroad if the city does not find it first: arrivalsOf() the packaged catalogue under its rule
+     * (under HISTORY, history's month); an entry that is not the packaged catalogue's (a harness's) by its own date (ownArrival()).
+     */
+    public int arrivalMonth(Entry e) {
+        Arrivals a = arrivals();
+        if (!a.shifted()) return e.worldMonth();
+        Integer arrival = a.byCode().get(e.code());
+        return arrival == null || ResearchCatalog.get().entry(e.code()) != e ? ownArrival(rule, e) : arrival;
+    }
+
+    /** ADOPTION: the month the city may use a discovery, the month it found it or the month it arrives from abroad, whichever is first. */
+    public int adoptionMonth(Entry e) {
+        return Math.min(arrivalMonth(e), foundMonth(e.code()));
+    }
+
+    /** THE WAIT: the months from invention to adoption, never below nothing (a discovery found here before the world waited none); under HISTORY, none. */
+    public int waitMonths(Entry e) {
+        return Math.max(0, adoptionMonth(e) - inventionMonth(e));
+    }
+
+    /**
+     * The game month a "since" reaches this city without its own research: ResearchCatalog.knownFrom() (a year's January, a code's entry's month,
+     * never for a blank or a code the catalogue lacks), a catalogue code moved to its arrival under the city's rule (arrivalMonth()). A year
+     * and a code the catalogue lacks are never moved; under HISTORY nothing is.
+     */
+    public int arrivalFrom(String since) {
+        int world = ResearchCatalog.knownFrom(since);
+        Arrivals a = arrivals();
+        if (!a.shifted() || world == Integer.MAX_VALUE) return world;
+        Integer arrival = a.byCode().get(since.trim());
+        return arrival == null ? world : arrival;
+    }
+
+    /** The game month a "since" is known from in this city: its arrival (arrivalFrom()) lowered to the month the city found the code, where it did. */
+    public int knownFrom(String since) {
+        return Math.min(arrivalFrom(since), foundMonth(since));
+    }
+
+    /** Whether a "since" is known in this city at a game month: from its arrival, or from the month it was found here, whichever is first. */
     public boolean known(String code, int month) {
         return month >= knownFrom(code);
     }
 
-    /** Whether a discovery is open to its field's researchers in a month: not known, its science exists (history's month less the field's lag) and every code it needs known (here or abroad). */
+    /** Whether a discovery is open to its field's researchers in a month: not known, its science exists (openFrom()) and every code it needs known (here or abroad). */
     public boolean isOpen(Entry e, int month) {
-        if (known(e.code(), month) || month < e.worldMonth() - lagMonths(e.field())) return false;
+        if (known(e.code(), month) || month < openFrom(e)) return false;
         for (String need : e.needs()) if (!known(need, month)) return false;
         return true;
     }
@@ -647,9 +813,9 @@ public final class Research {
     }
 
     /**
-     * The month's step (research_model.py run(), one month). First the world's own dates: a discovery history dates in this month or before that
-     * the city has not found is the city's from abroad, the work on it stops (its pile and the labs' part of it are dropped), and one dated this
-     * month is listed as arrived. Then each field in turn (the enum's order): its open problems, its researchers (`researchers`, a field missing
+     * The month's step (research_model.py run(), one month). First the arrivals: a discovery whose arrival (arrivalMonth(); under HISTORY,
+     * history's month) is this month or before and that the city has not found is the city's from abroad, the work on it stops (its pile and the
+     * labs' part of it are dropped), and one arriving this month is listed as arrived; an arrival wins a tie with a find. Then each field in turn (the enum's order): its open problems, its researchers (`researchers`, a field missing
      * from it has none) spread over them (waterFill() over the team caps; the labs never change it) and the city's share of each kept
      * (cityShare()). Then the field's labs: `labResearchers` of them are poured onto the chase list (chase(), at `wagePerType`; no wages, no chase),
      * cheapest first, each problem taking at most what its team cap leaves of the city's share; what is left over is the labs' idle (labsIdle()).
@@ -670,10 +836,11 @@ public final class Research {
         cityShares.clear();
 
         for (Entry e : ResearchCatalog.get().entries()) {
-            if (e.worldMonth() > month || found.containsKey(e.code())) continue;
+            int arrival = arrivalMonth(e);
+            if (arrival > month || found.containsKey(e.code())) continue;
             piles.remove(e.code());
             labPiles.remove(e.code());
-            if (e.worldMonth() == month) arrivedThisMonth.add(e.code());
+            if (arrival == month) arrivedThisMonth.add(e.code());
         }
 
         for (Field f : Field.values()) {
@@ -781,8 +948,9 @@ public final class Research {
 
     /**
      * A field's chase in a month: its open problems that the field's prize pays for (purseCovers(), at the post's cost at these wages) and that a
-     * team at its limit could finish before the world (beforeTheWorld()), with today's piles, least remaining work first, ties in the catalogue's
-     * order. A fresh list; empty for a prize of nothing, no wages (a post then costs nothing a number) and no field.
+     * team at its limit could finish before they reach the city from abroad (beforeArrival(); under HISTORY, before the world), with today's
+     * piles, least remaining work first, ties in the catalogue's order. A fresh list; empty for a prize of nothing, no wages (a post then costs
+     * nothing a number) and no field.
      */
     public List<Entry> chase(Field f, int month, double[] wagePerType) {
         if (f == null) return new ArrayList<>();
@@ -791,12 +959,17 @@ public final class Research {
         return chaseOf(openProblems(f, month), month, prize, cost);
     }
 
+    /** Whether a team at its limit could finish a problem with that pile before it reaches the city from abroad (finishesBefore() its arrivalMonth()): the purse's deadline. */
+    public boolean beforeArrival(Entry e, double pile, int month) {
+        return finishesBefore(e, pile, month, arrivalMonth(e));
+    }
+
     /** The chase among problems already open, in the catalogue's order (the sort is stable, so equal remaining work keeps that order). */
     private List<Entry> chaseOf(List<Entry> open, int month, double prize, double cost) {
         List<Entry> out = new ArrayList<>();
         for (Entry e : open) {
             double pile = pile(e.code());
-            if (purseCovers(prize, cost, e, pile) && beforeTheWorld(e, pile, month)) out.add(e);
+            if (purseCovers(prize, cost, e, pile) && beforeArrival(e, pile, month)) out.add(e);
         }
         out.sort(Comparator.comparingDouble(e -> remaining(e, pile(e.code()))));
         return out;
@@ -807,7 +980,7 @@ public final class Research {
         return Collections.unmodifiableList(foundThisMonth);
     }
 
-    /** The codes that reached the city from abroad this month: history dated them this month and the city had not found them. Unmodifiable. */
+    /** The codes that reached the city from abroad this month: their arrival (arrivalMonth()) is this month and the city had not found them. Unmodifiable. */
     public List<String> arrivedThisMonth() {
         return Collections.unmodifiableList(arrivedThisMonth);
     }

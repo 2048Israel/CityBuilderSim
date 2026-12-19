@@ -311,7 +311,11 @@ final class ResearchScreen {
         return touches == null ? "" : CODE_NOTE.matcher(touches.trim()).replaceAll("").trim();
     }
 
-    /** One problem in reach: its icon, its name, and what it touches under it (research.json's words for it; none where it names nothing). */
+    /**
+     * One problem in reach: its icon, its name, and what it touches under it (research.json's words for it; none where it names nothing); at the right
+     * (RW2), when it arrives from abroad if the city does not find it first, a label and its figure, with its three dates in the (i): invented
+     * abroad, research from, from abroad (ResearchView.Dates).
+     */
     HBox problemRow(Entry e) {
         Label name = PolicyScreen.words(e.name(), Palette.SIZE_BODY, Palette.TEXT_HEAD);
         VBox text = Kept.column(0, name);
@@ -319,7 +323,15 @@ final class ResearchScreen {
         if (!touches.isEmpty()) text.getChildren().add(Kept.scope("touches", () -> PolicyScreen.muted(touches)));
         text.setMinWidth(0);
         HBox.setHgrow(text, Priority.ALWAYS);
-        HBox row = Kept.row(8, Kept.scope("icon", () -> iconSquare(Icons.FLASK, Palette.DISCOVERY, 22, 12)), text);
+        ResearchView.Dates dates = ResearchView.dates(ui.game, e);
+        HBox arrival = Kept.scope("arrival", () -> {
+            HBox when = Kept.row(6, PolicyScreen.figure(ResearchView.ARRIVAL_LABEL, Palette.SIZE_LABEL, Palette.TEXT_MUTED),
+                    PolicyScreen.figure(ResearchView.arrivalWords(dates), Palette.SIZE_BODY, Palette.TEXT_HEAD),
+                    infoButton(ResearchView.datesInfo(dates), false));
+            when.setAlignment(Pos.CENTER_RIGHT);
+            return when;
+        });
+        HBox row = Kept.row(8, Kept.scope("icon", () -> iconSquare(Icons.FLASK, Palette.DISCOVERY, 22, 12)), text, arrival);
         row.setAlignment(Pos.CENTER_LEFT);
         row.getProperties().put(PROBLEM_OF, e.code());
         return row;

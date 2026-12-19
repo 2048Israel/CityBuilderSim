@@ -1,4 +1,4 @@
-# ResearchCatalog.java - 408 lines · 27 methods · 13 constants · model
+# ResearchCatalog.java - 431 lines · 28 methods · 13 constants · model
 
 `ham/citybuildersim/ResearchCatalog.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
 
@@ -28,7 +28,7 @@
 | 90 | THE NEAR FUTURE (R6b, 2026-11-16; docs/studies/research-near-future.md 2 rules 5 and 6, its 9's calls 1 and 2) |
 | 166 | · the catalogue |
 | 252 | READING THE FILE |
-| 380 | · the readers |
+| 403 | · the readers |
 
 ## Enum constants
 
@@ -73,7 +73,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 34 | 375 | **type** `public final class ResearchCatalog` | The research catalogue (R2): every discovery the city's schools can make, read out of research.json: its code, the field that researches it, what it unlocks (a building, a piece of equipment, a recipe, a drug), histor... |
+| 34 | 398 | **type** `public final class ResearchCatalog` | The research catalogue (R2): every discovery the city's schools can make, read out of research.json: its code, the field that researches it, what it unlocks (a building, a piece of equipment, a recipe, a drug), histor... |
 
 ### THE WORK RULE (research-design.md 1.8; docs/studies/research-model/research_model.py: E1950, GROWTH) (lines 38-89)
 
@@ -113,22 +113,23 @@
 | 238 | 8 | `public static int workAtRuleYear(Size size)` | The researcher-years a kind of discovery took in WORK_RULE_YEAR. |
 | 248 | 3 | `public static double workByRule(Size size, Field field, int year)` | The work rule: what a kind of discovery took in WORK_RULE_YEAR, grown at its field's rate to the year, in researcher-years. |
 
-### READING THE FILE (lines 252-379)
+### READING THE FILE (lines 252-402)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 256 | 12 | `private static ResearchCatalog load()` |  |
 | 273 | 31 | `static ResearchCatalog parse(String json)` | The catalogue a text of research.json makes. |
 | 306 | 51 | `private static Entry readEntry(JsonObject o, Set<String> seen)` | The entry an object makes, or null (reported) for one that is not usable. |
-| 359 | 15 | `private void reportNeeds()` | Reports each need that is not a code in the catalogue and each that history dates after its entry; the entry stays. |
-| 376 | 3 | `private static void report(String message)` | Every report is a println, like the rest of the game's log. |
+| 359 | 17 | `private void reportNeeds()` | Reports each need that is not a code in the catalogue, each that history dates after its entry, and each loop of needs (reportLoops()); the entry stays. |
+| 382 | 15 | `private void reportLoops(Entry e, Set<String> done, List<String> path)` | Reports each loop of needs once (RW2; RW1.md: "Check that ordering and acyclicity on catalogue load"): a code that needs, through other codes, itself can never be open, and the city's dates release a parent before wha... |
+| 399 | 3 | `private static void report(String message)` | Every report is a println, like the rest of the game's log. |
 
-### the readers (lines 380-408)
+### the readers (lines 403-431)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 382 | 4 | `private static String string(JsonObject o, String key)` |  |
-| 387 | 4 | `private static int integer(JsonObject o, String key)` |  |
-| 392 | 4 | `private static boolean flag(JsonObject o, String key)` |  |
-| 398 | 10 | `private static List<String> strings(JsonObject o, String key)` | A list of strings, blanks left out; an absent key or a value that is not an array is the empty list. |
+| 405 | 4 | `private static String string(JsonObject o, String key)` |  |
+| 410 | 4 | `private static int integer(JsonObject o, String key)` |  |
+| 415 | 4 | `private static boolean flag(JsonObject o, String key)` |  |
+| 421 | 10 | `private static List<String> strings(JsonObject o, String key)` | A list of strings, blanks left out; an absent key or a value that is not an array is the empty list. |
 
