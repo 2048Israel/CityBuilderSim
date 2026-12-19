@@ -1851,10 +1851,17 @@ public class ResearchViewCheck {
                 "rw1=" + yAtRw1 + ", hist=" + yAtHist);
 
         // 3. Dates, every packaged entry, and PE14 with late and early finds.
-        List<String> badHist = new ArrayList<>(), badRw1 = new ArrayList<>();
+        List<String> badHist = new ArrayList<>(), badRw1 = new ArrayList<>(), needBound = new ArrayList<>();
         for (Entry e : CAT.entries()) {
             ResearchView.Dates dh = ResearchView.dates(hist, e);
+            // Research from: the science, never before the founding nor before each need arrives (nothing is found here).
             int expectedFromH = Math.max(ResearchView.FIRST_MONTH, e.worldMonth() - Research.lagMonths(e.field()));
+            int expectedFromR = Math.max(ResearchView.FIRST_MONTH, e.worldMonth() - Research.RW1_EARLY_MONTHS);
+            for (String need : e.needs()) {
+                expectedFromH = Math.max(expectedFromH, CAT.entry(need).worldMonth());
+                expectedFromR = Math.max(expectedFromR, Research.ownArrival(Research.DateRule.RW1, CAT.entry(need)));
+            }
+            if (expectedFromH != Math.max(ResearchView.FIRST_MONTH, e.worldMonth() - Research.lagMonths(e.field()))) needBound.add(e.code());
             if (dh.entry() != e || dh.invention() != e.worldMonth() || dh.arrival() != e.worldMonth() || dh.adoption() != e.worldMonth()
                     || dh.researchFrom() != expectedFromH || dh.waitMonths() != 0 || dh.arrivalWaitMonths() != 0
                     || dh.foundHere() || dh.inventedHere() || dh.adoptedHere()) {
@@ -1862,7 +1869,6 @@ public class ResearchViewCheck {
             }
             ResearchView.Dates dr = ResearchView.dates(rw1, e);
             int expectedArr = Research.ownArrival(Research.DateRule.RW1, e);
-            int expectedFromR = Math.max(ResearchView.FIRST_MONTH, e.worldMonth() - Research.RW1_EARLY_MONTHS);
             if (dr.entry() != e || dr.invention() != e.worldMonth() || dr.arrival() != expectedArr || dr.adoption() != expectedArr
                     || dr.researchFrom() != expectedFromR || dr.arrivalWaitMonths() != dr.arrival() - dr.invention()
                     || dr.waitMonths() != dr.arrival() - dr.invention() || dr.foundHere() || dr.inventedHere() || dr.adoptedHere()) {
@@ -1870,10 +1876,10 @@ public class ResearchViewCheck {
             }
         }
         check("dates() under HISTORY (control) for all " + CAT.entries().size()
-                        + " packaged entries: invention == arrival == adoption == worldMonth, researchFrom == max(FIRST_MONTH, worldMonth - lag), zero wait, not foundHere",
-                badHist.isEmpty(), badHist.toString());
+                        + " packaged entries: invention == arrival == adoption == worldMonth, researchFrom == the latest of FIRST_MONTH, worldMonth - lag and each need's arrival, zero wait, not foundHere (" + needBound.size() + " held back by a need)",
+                badHist.isEmpty() && !needBound.isEmpty(), badHist.toString());
         check("dates() under RW1 for all " + CAT.entries().size()
-                        + " packaged entries: arrival == ownArrival(RW1, e), researchFrom == max(FIRST_MONTH, worldMonth - RW1_EARLY_MONTHS), arrivalWaitMonths() == arrival - invention",
+                        + " packaged entries: arrival == ownArrival(RW1, e), researchFrom == the latest of FIRST_MONTH, worldMonth - RW1_EARLY_MONTHS and each need's RW1 arrival, arrivalWaitMonths() == arrival - invention",
                 badRw1.isEmpty(), badRw1.toString());
 
         ResearchView.Dates dLateRw1 = ResearchView.dates(rw1Late, pe14);
@@ -1891,9 +1897,81 @@ public class ResearchViewCheck {
                         && dEarlyHist.adoption() == earlyFind && dEarlyHist.waitMonths() == 0 && dEarlyHist.inventedHere() && !dEarlyHist.adoptedHere() && dEarlyHist.foundHere(),
                 "rw1=" + dEarlyRw1 + ", hist=" + dEarlyHist);
 
+        // 3b. Research from waits for what a discovery needs: PE17 needs PE14.
+        Entry pe17 = CAT.entry("PE17");
+        int pe17Science = pe17.worldMonth() - Research.lagMonths(pe17.field());
+        int pe17Rw1Late = Math.max(pe17.worldMonth() - Research.RW1_EARLY_MONTHS, lateFind);
+        check("PE17 (" + pe17.name() + ") needs PE14: with nothing found its research from is PE14's arrival, " + CityCalendar.format(w) + " today (its own science "
+                        + CityCalendar.format(pe17Science) + ") and " + CityCalendar.format(a) + " under RW1; with PE14 found at " + lateFind + " under RW1, " + CityCalendar.format(pe17Rw1Late),
+                pe17.needs().contains(pe14.code()) && pe17Science < w
+                        && ResearchView.dates(hist, pe17).researchFrom() == w && ResearchView.dates(rw1, pe17).researchFrom() == a
+                        && ResearchView.dates(rw1Late, pe17).researchFrom() == pe17Rw1Late && !hist.isOpen(pe17, w - 1) && hist.isOpen(pe17, w),
+                "today " + ResearchView.dates(hist, pe17).researchFrom() + ", RW1 " + ResearchView.dates(rw1, pe17).researchFrom() + ", RW1 late " + ResearchView.dates(rw1Late, pe17).researchFrom());
+
+        // 3c. Found the month before the invention and in its month, under RW1: invented here, then adopted here; no wait, one purse, no arrival after.
+        long seed = 7;
+        double nearFinish = Research.hiddenSize(seed, pe14) - Research.teamCap(pe14) / 24.0;
+        double engPrize = Research.postCost(Field.ENGINEERING, DiscoveryCheck.wages(true)) * 12;
+        EnumMap<Field, Double> hugeEng = new EnumMap<>(Field.class);
+        hugeEng.put(Field.ENGINEERING, 1e6);
+        String[] edgeFaults = new String[2];
+        for (int k = 0; k < 2; k++) {
+            int at = w - 1 + k;
+            Research r = new Research(Research.DateRule.RW1);
+            r.restore(Map.of(), Map.of(), Map.of(pe14.code(), nearFinish), Map.of());
+            r.setPrize(Field.ENGINEERING, engPrize);
+            r.month(at, seed, hugeEng);
+            boolean found = r.foundThisMonth().equals(List.of(pe14.code())) && r.foundMonth(pe14.code()) == at;
+            int purses = r.purses().containsKey(pe14.code()) ? r.purses().size() : 0;
+            r.month(a, seed, hugeEng);
+            boolean noArrival = !r.arrivedThisMonth().contains(pe14.code()) && !r.foundThisMonth().contains(pe14.code()) && !r.purses().containsKey(pe14.code());
+            ResearchView.Dates d = ResearchView.dates(r, pe14);
+            Discovery seen = entryIn(ResearchView.timeline(CAT, r, a), pe14);
+            boolean invented = k == 0, adopted = k == 1;
+            boolean ok = found && purses == 1 && noArrival && d.adoption() == at && d.waitMonths() == 0 && d.foundHere()
+                    && d.inventedHere() == invented && d.adoptedHere() == adopted
+                    && seen != null && seen.source() == Source.HERE && seen.month() == at && seen.adopted() == adopted;
+            edgeFaults[k] = ok ? "" : "found " + found + ", purses " + purses + ", no arrival " + noArrival + ", " + d + ", " + seen;
+        }
+        check("under RW1 a find at " + (w - 1) + " (the month before the invention) is invented here, not adopted, with no wait, one purse and no arrival at " + a,
+                edgeFaults[0].isEmpty(), edgeFaults[0]);
+        check("...and a find at " + w + " (the invention's month) is adopted here (adoptedHere(), adopted()), not invented, with no wait, one purse and no arrival at " + a,
+                edgeFaults[1].isEmpty(), edgeFaults[1]);
+
+        // 3d. How far ahead a find came: never below nothing. Before the world, against the world; an adoption, against the arrival.
+        Discovery dLate = entryIn(ResearchView.timeline(CAT, rw1Late, afterLate), pe14), dEarly = entryIn(ResearchView.timeline(CAT, rw1Early, w), pe14);
+        Discovery hEarly = entryIn(ResearchView.timeline(CAT, histEarly, w), pe14);
+        String lateWords = String.format(java.util.Locale.ROOT, "%.1f years before the arrival from abroad", (a - lateFind) / 12.0);
+        String earlyWords = String.format(java.util.Locale.ROOT, "%.1f years before the world", (w - earlyFind) / 12.0);
+        check("an adoption under RW1 (found at " + lateFind + ") reads \"" + lateWords + "\" and gains " + (a - lateFind) / 12.0 + " years on the line, never "
+                        + (w - lateFind) / 12.0 + " before the world; its Origin on Build the same words",
+                dLate.arrival() == a && ResearchView.aheadWords(dLate).equals(lateWords) && dLate.yearsGained() == (a - lateFind) / 12.0
+                        && ResearchView.aheadWords(oRw1Late, "international availability").equals(lateWords) && oRw1Late.arrival() == a,
+                ResearchView.aheadWords(dLate) + ", gained " + dLate.yearsGained());
+        check("a find before the world reads \"" + earlyWords + "\" under both rules; its line gains to the arrival, " + (a - earlyFind) / 12.0
+                        + " years under RW1 and " + (w - earlyFind) / 12.0 + " today (yearsAhead())",
+                ResearchView.aheadWords(dEarly).equals(earlyWords) && ResearchView.aheadWords(hEarly).equals(earlyWords)
+                        && dEarly.yearsGained() == (a - earlyFind) / 12.0 && hEarly.yearsGained() == hEarly.yearsAhead() && hEarly.arrival() == w,
+                ResearchView.aheadWords(dEarly) + " / " + ResearchView.aheadWords(hEarly) + ", gained " + dEarly.yearsGained() + " / " + hEarly.yearsGained());
+
+        // 3e. The invention at the catalogue's precision: the month where history names it, the year alone where it does not.
+        int yearOnly = 0;
+        List<String> badWords = new ArrayList<>();
+        for (Entry e : CAT.entries()) {
+            String expected = ResearchView.marked(e, e.monthKnown() ? CityCalendar.format(e.worldMonth()) : Integer.toString(e.year()));
+            if (!e.monthKnown()) yearOnly++;
+            if (!ResearchView.inventionWords(e).equals(expected)) badWords.add(e.code() + ": " + ResearchView.inventionWords(e));
+        }
+        Entry pe15 = CAT.entry("PE15");
+        check("inventionWords(): PE14 (no month in history) \"" + pe14.year() + "\", PE15 (named month) \"" + CityCalendar.format(pe15.worldMonth()) + "\"; all "
+                        + CAT.entries().size() + " entries at the catalogue's precision, " + yearOnly + " of them the year alone",
+                !pe14.monthKnown() && pe15.monthKnown() && ResearchView.inventionWords(pe14).equals(Integer.toString(pe14.year()))
+                        && ResearchView.inventionWords(pe15).equals(CityCalendar.format(pe15.worldMonth())) && badWords.isEmpty() && yearOnly > 0,
+                badWords.toString());
+
         // 4. The words.
         ResearchView.Dates dPe14Hist = ResearchView.dates(hist, pe14);
-        String expectedHistInfo = "Invented abroad: " + ResearchView.marked(pe14, CityCalendar.format(w))
+        String expectedHistInfo = "Invented abroad: " + pe14.year()
                 + "\nResearch from: " + CityCalendar.format(dPe14Hist.researchFrom())
                 + "\n" + ResearchView.ARRIVAL_LABEL + ": " + CityCalendar.format(w) + ", on the invention date";
         String actualHistInfo = ResearchView.datesInfo(dPe14Hist);
@@ -1901,7 +1979,7 @@ public class ResearchViewCheck {
                 expectedHistInfo.equals(actualHistInfo), actualHistInfo + " against " + expectedHistInfo);
 
         ResearchView.Dates dPe14Rw1 = ResearchView.dates(rw1, pe14);
-        String expectedRw1Info = "Invented abroad: " + ResearchView.marked(pe14, CityCalendar.format(w))
+        String expectedRw1Info = "Invented abroad: " + pe14.year()
                 + "\nResearch from: " + CityCalendar.format(dPe14Rw1.researchFrom())
                 + "\n" + ResearchView.ARRIVAL_LABEL + ": " + CityCalendar.format(a) + ", "
                 + ResearchView.yearsWords(Research.RW1_WAIT_MONTHS) + " after the invention";

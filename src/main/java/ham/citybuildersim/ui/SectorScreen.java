@@ -5227,7 +5227,7 @@ final class SectorScreen {
         ResearchView.Discovery from = row.from();
         if (from != null) {
             return from.source() == ResearchView.Source.HERE
-                    ? String.format(java.util.Locale.ROOT, "found here, %s · %.1f years before the world", CityCalendar.format(from.month()), from.yearsAhead())
+                    ? "found here, " + CityCalendar.format(from.month()) + " · " + ResearchView.aheadWords(from)
                     : "from abroad, " + CityCalendar.format(from.month());
         }
         Equipment piece = row.piece();

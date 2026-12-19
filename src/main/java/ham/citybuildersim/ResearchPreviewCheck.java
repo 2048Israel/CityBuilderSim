@@ -905,5 +905,40 @@ public class ResearchPreviewCheck {
                 rw1AtMid.contains(pe14) && !histAtMid.contains(pe14) && rw1AtW.contains(pe14) && !histAtW.contains(pe14));
         check("...and at RW1 arrival month " + arrival + ", PE14 is known from abroad and no longer in RW1's plan",
                 rw1Mid.known(pe14.code(), arrival) && !rw1AtA.contains(pe14));
+
+        // 4. The view's cache keeps each rule's answer apart: the same piles, finds, shares, dials, draws and seed on HISTORY and RW1, read in both orders.
+        ResearchView.Dials engPrizeDials = new ResearchView.Dials(new double[] { 150, 90, 40, 20 }, new double[] { 140_000_000, 0, 0, 0 }, new double[] { 1, 1, 1, 1 }, studyWages());
+        EnumMap<Field, Double> fill = byField(1, 1, 1, 1);
+        String[] orders = new String[2];
+        for (int k = 0; k < 2; k++) {
+            long seed = 9_100 + k;
+            Research histFirst = new Research(), rw1Then = new Research(Research.DateRule.RW1);
+            ResearchPreview.Result histBare = ResearchPreview.preview(new Research(), midMonth, byField(150, 90, 40, 20), byField(140_000_000, 0, 0, 0), studyWages(), fill, 200, seed);
+            ResearchPreview.Result rw1Bare = ResearchPreview.preview(new Research(Research.DateRule.RW1), midMonth, byField(150, 90, 40, 20), byField(140_000_000, 0, 0, 0), studyWages(), fill, 200, seed);
+            ResearchPreview.Result histCached, rw1Cached;
+            if (k == 0) {
+                histCached = ResearchView.preview(histFirst, midMonth, engPrizeDials, 200, seed);
+                rw1Cached = ResearchView.preview(rw1Then, midMonth, engPrizeDials, 200, seed);
+            } else {
+                rw1Cached = ResearchView.preview(rw1Then, midMonth, engPrizeDials, 200, seed);
+                histCached = ResearchView.preview(histFirst, midMonth, engPrizeDials, 200, seed);
+            }
+            boolean differ = !sameResult(histBare, rw1Bare);
+            orders[k] = differ && sameResult(histCached, histBare) && sameResult(rw1Cached, rw1Bare) ? ""
+                    : "rules differ " + differ + ", HISTORY cached " + histCached.total() + " bare " + histBare.total() + ", RW1 cached " + rw1Cached.total() + " bare " + rw1Bare.total();
+        }
+        check("the view's preview cache at month " + midMonth + ", the same inputs on both rules, HISTORY read first: each rule gets its own answer (the bare preview's), and the two differ",
+                orders[0].isEmpty(), orders[0]);
+        check("...and RW1 read first: the same", orders[1].isEmpty(), orders[1]);
+    }
+
+    /** Whether two previews give the same finds, errors, chances, purses, labs' first months and totals in every field. */
+    static boolean sameResult(ResearchPreview.Result a, ResearchPreview.Result b) {
+        boolean same = a.total() == b.total() && a.totalSe() == b.totalSe();
+        for (Field f : Field.values()) {
+            same &= a.finds(f) == b.finds(f) && a.findsSe(f) == b.findsSe(f) && a.chance(f) == b.chance(f) && a.purse(f) == b.purse(f)
+                    && a.labsFirstMonth(f) == b.labsFirstMonth(f);
+        }
+        return same;
     }
 }

@@ -63,8 +63,18 @@ public final class ResearchView {
        THE TIMELINE
        ===================================================================== */
 
-    /** One discovery of the city's life: its catalogue entry, the month the city came to know it and how. */
-    public record Discovery(Entry entry, int month, Source source) {
+    /** One discovery of the city's life: its catalogue entry, the month the city came to know it and how, and the month it arrives from abroad (Research.arrivalMonth()). */
+    public record Discovery(Entry entry, int month, Source source, int arrival) {
+
+        /** One on today's dates, its arrival history's month (a bench's). */
+        public Discovery(Entry entry, int month, Source source) {
+            this(entry, month, source, entry.worldMonth());
+        }
+
+        /** How many years before its arrival from abroad the city found it: (arrival - month) / 12 for one found here, 0 for one from abroad; on today's dates yearsAhead(). The timeline's line. */
+        public double yearsGained() {
+            return source == Source.HERE ? (arrival - month) / 12.0 : 0;
+        }
 
         /** The month history has it in. */
         public int worldMonth() {
@@ -106,7 +116,7 @@ public final class ResearchView {
         for (Entry e : catalogue.entries()) {
             int m = monthHere(research, e);
             if (m <= FIRST_MONTH || m > month) continue;
-            out.add(new Discovery(e, m, sourceOf(research, e)));
+            out.add(new Discovery(e, m, sourceOf(research, e), research.arrivalMonth(e)));
         }
         // List.sort is stable: the entries of one month keep the catalogue's order.
         out.sort(Comparator.comparingInt(Discovery::month));
@@ -120,6 +130,26 @@ public final class ResearchView {
      */
     public static List<Discovery> timeline(Game game) {
         return game.foundedUnfitted() ? timeline(ResearchCatalog.get(), game.getResearch(), game.getMonth()) : new ArrayList<>();
+    }
+
+    /**
+     * How far ahead a find here came, in words: "4.6 years before the world" for one found before the world had it, and for one found in or after
+     * the world's month (an adoption, on RW1's dates) "12.5 years before the arrival from abroad", so that no screen says a city was "-7.5 years
+     * ahead" (RW1.md). `world` is the screen's own words for the world's date ("the world", "international availability"). One decimal, always "years".
+     */
+    static String aheadWords(int month, int worldMonth, int arrival, String world) {
+        return month < worldMonth ? String.format(Locale.ROOT, "%.1f years before %s", (worldMonth - month) / 12.0, world)
+                : String.format(Locale.ROOT, "%.1f years before the arrival from abroad", (arrival - month) / 12.0);
+    }
+
+    /** How far ahead a discovery found here came (aheadWords()), against "the world". */
+    public static String aheadWords(Discovery d) {
+        return aheadWords(d.month(), d.worldMonth(), d.arrival(), "the world");
+    }
+
+    /** How far ahead a building found here came (aheadWords()), against the screen's words for the world's date. */
+    public static String aheadWords(Origin o, String world) {
+        return o.entry() == null ? String.format(Locale.ROOT, "%.1f years before %s", 0.0, world) : aheadWords(o.month(), o.entry().worldMonth(), o.arrival(), world);
     }
 
     /** How many entries the city knew at the founding (the core): those whose month in this city is FIRST_MONTH or before. */
@@ -169,7 +199,7 @@ public final class ResearchView {
 
     /**
      * A discovery's three dates in a city (Research's THE DATES): INVENTION, the world's month (the catalogue's); when research on it could start
-     * here (Research.openFrom(), never before the founding); its ARRIVAL from abroad if the city does not find it first; ADOPTION, the month the city
+     * here (researchFrom(): its science, never before the founding nor before what it needs is known); its ARRIVAL from abroad if the city does not find it first; ADOPTION, the month the city
      * may use it (Research.adoptionMonth(): the month it found it, or the arrival); and whether it found it before the arrival (Source.HERE).
      */
     public record Dates(Entry entry, int invention, int researchFrom, int arrival, int adoption, boolean foundHere) {
@@ -198,8 +228,31 @@ public final class ResearchView {
     /** A discovery's three dates for a research (the core). */
     static Dates dates(Research research, Entry e) {
         int arrival = research.arrivalMonth(e);
-        return new Dates(e, research.inventionMonth(e), Math.max(FIRST_MONTH, research.openFrom(e)), arrival, research.adoptionMonth(e),
+        return new Dates(e, research.inventionMonth(e), researchFrom(research, e), arrival, research.adoptionMonth(e),
                 research.foundMonth(e.code()) < arrival);
+    }
+
+    /**
+     * The first month the city's researchers may work on a discovery, as far as the city knows today (Research.isOpen()): the latest of the
+     * founding, its science (Research.openFrom()) and the month each code it needs is known here (Research.knownFrom(): found, or its arrival), so
+     * that PE17, whose science is June 1911, reads June 1917 while PE14 waits abroad. A need never known (a code the catalogue lacks, which
+     * ResearchCatalog reports) is passed over.
+     */
+    static int researchFrom(Research research, Entry e) {
+        int from = Math.max(FIRST_MONTH, research.openFrom(e));
+        for (String need : e.needs()) {
+            int known = research.knownFrom(need);
+            if (known != Integer.MAX_VALUE) from = Math.max(from, known);
+        }
+        return from;
+    }
+
+    /**
+     * The world's date of a discovery as the catalogue gives it (RW1.md: "Keep the catalogue's printed precision and projection wording on the world
+     * date"): the month where history names it ("June 1917"), the year alone where it does not ("1917"), with a projected row's mark (marked()).
+     */
+    public static String inventionWords(Entry e) {
+        return marked(e, e.monthKnown() ? CityCalendar.format(e.worldMonth()) : String.valueOf(e.year()));
     }
 
     /** A discovery's three dates in the city. */
@@ -214,12 +267,12 @@ public final class ResearchView {
 
     /**
      * A project row's (i), for a discovery the city does not know yet: the three dates a line each, under the row's own label for the arrival -
-     * "Invented abroad: June 1917", "Research from: June 1910", "From abroad: June 1917, on the invention date" (or, with a wait, "From abroad:
+     * "Invented abroad: 1917" (the catalogue's precision, inventionWords()), "Research from: June 1910", "From abroad: June 1917, on the invention date" (or, with a wait, "From abroad:
      * June 1937, 20 years after the invention"); the world's date with a projected row's mark.
      */
     public static String datesInfo(Dates d) {
         int wait = d.arrivalWaitMonths();
-        return "Invented abroad: " + marked(d.entry(), CityCalendar.format(d.invention()))
+        return "Invented abroad: " + inventionWords(d.entry())
                 + "\nResearch from: " + CityCalendar.format(d.researchFrom())
                 + "\n" + ARRIVAL_LABEL + ": " + CityCalendar.format(d.arrival())
                 + (wait > 0 ? ", " + yearsWords(wait) + " after the invention" : ", on the invention date");
@@ -280,7 +333,7 @@ public final class ResearchView {
         List<DecisionLog.Entry> out = new ArrayList<>();
         for (Discovery d : timeline(game)) {
             String words = marked(d.entry(), d.source() == Source.HERE
-                    ? String.format(Locale.ROOT, "Found here: %s, %.1f years before the world", d.entry().name(), d.yearsAhead())
+                    ? "Found here: " + d.entry().name() + ", " + aheadWords(d)
                     : "From abroad: " + d.entry().name());
             out.add(new DecisionLog.Entry(d.month(), FLAG_KIND, words));
         }
@@ -442,9 +495,9 @@ public final class ResearchView {
 
     /**
      * How a template became known to the city after the founding: the month, whether the city found it or the world did, and the discovery when its
-     * "since" is a catalogue code (null when it is a year).
+     * "since" is a catalogue code (null when it is a year), and the month it arrives from abroad (Research.arrivalMonth(); a year's, its January).
      */
-    public record Origin(BuildingsTemplate template, int month, Source source, Entry entry) {
+    public record Origin(BuildingsTemplate template, int month, Source source, Entry entry, int arrival) {
 
         /** How many years before history's date the city found it: as Discovery's, 0 for one from abroad and for one with no entry. */
         public double yearsAhead() {
@@ -463,12 +516,12 @@ public final class ResearchView {
         Integer year = Equipment.yearOf(since);
         if (year != null) {
             int m = PolicyDates.monthOf(year, 1);
-            return m <= FIRST_MONTH || m > month ? null : new Origin(t, m, Source.ABROAD, null);
+            return m <= FIRST_MONTH || m > month ? null : new Origin(t, m, Source.ABROAD, null, m);
         }
         Entry e = catalogue.entry(since);
         if (e == null) return null;
         int m = monthHere(research, e);
-        return m <= FIRST_MONTH || m > month ? null : new Origin(t, m, sourceOf(research, e), e);
+        return m <= FIRST_MONTH || m > month ? null : new Origin(t, m, sourceOf(research, e), e, research.arrivalMonth(e));
     }
 
     /**
@@ -948,11 +1001,11 @@ public final class ResearchView {
 
     /**
      * The preview at some dials (the core): ResearchPreview.preview() of the research at the month, CACHED. The key is everything the answer turns on,
-     * the month, the work piled, the finds, the city's share of each problem, the dials, the draws and the seed, so the same inputs return the same
+     * the city's date rule (Research.rule(): the same piles open other problems on RW1's dates), the month, the work piled, the finds, the city's share of each problem, the dials, the draws and the seed, so the same inputs return the same
      * Result without running again, and a new month or a changed input runs afresh.
      */
     static ResearchPreview.Result preview(Research research, int month, Dials dials, int draws, long seed) {
-        List<Object> key = List.of(month, research.piles(), research.foundHere(), research.citySharesForSave(),
+        List<Object> key = List.of(research.rule(), month, research.piles(), research.foundHere(), research.citySharesForSave(),
                 boxed(dials.researchers(), dials.prize(), dials.labFill(), dials.wages()), draws, seed);
         synchronized (CACHE) {
             ResearchPreview.Result kept = CACHE.get(key);

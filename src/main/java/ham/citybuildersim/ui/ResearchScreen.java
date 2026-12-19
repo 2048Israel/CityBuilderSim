@@ -526,7 +526,7 @@ final class ResearchScreen {
     /** How the city came to know a discovery: "found here in June 1973, 4.6 years before the world" or "from abroad, June 1955", with the mark after it for a projected row ("from abroad, June 2028 (projected, 2027-2030)"). */
     static String whenWords(Discovery d) {
         return ResearchView.marked(d.entry(), d.source() == Source.HERE
-                ? String.format(Locale.ROOT, "found here in %s, %.1f years before the world", CityCalendar.format(d.month()), d.yearsAhead())
+                ? "found here in " + CityCalendar.format(d.month()) + ", " + ResearchView.aheadWords(d)
                 : "from abroad, " + CityCalendar.format(d.month()));
     }
 
@@ -538,9 +538,9 @@ final class ResearchScreen {
         return b.toString();
     }
 
-    /** "+1.5y": how many years ahead of the world a find was, one decimal. */
+    /** "+1.5y": how many years before its arrival from abroad a find came (Discovery.yearsGained(): on today's dates, before the world), one decimal: the line's label (TIMELINE_INFO). */
     static String aheadWords(Discovery d) {
-        return String.format(Locale.ROOT, "+%.1fy", d.yearsAhead());
+        return String.format(Locale.ROOT, "+%.1fy", d.yearsGained());
     }
 
     /** The sector's verdict on a piece, in words. */
@@ -629,7 +629,7 @@ final class ResearchScreen {
 
     /**
      * Where a timeline child belongs, as the draw says it and layout places it: its row (a field's number); for a dot its month, the month its line
-     * ends at (the world's, held at the city's month), its code, whether it was found here, its colour, the figure over it and whether its line runs
+     * ends at (its arrival from abroad, RW1.md's "end the line at A"; on today's dates the world's; held at the city's month), its code, whether it was found here, its colour, the figure over it and whether its line runs
      * past the city's month.
      */
     private record Place(Kind kind, int row, int month, int to, String code, boolean here, String colour, String ahead, boolean past) { }
@@ -684,14 +684,14 @@ final class ResearchScreen {
         Tooltip tip = Kept.tip(r, dotWords(d), 200);
         tip.setWrapText(true);
         tip.setMaxWidth(420);
-        r.getProperties().put(PLACE, new Place(Kind.DOT, row, d.month(), Math.min(d.worldMonth(), now), d.entry().code(), here, colour,
-                here ? aheadWords(d) : "", here && d.worldMonth() > now));
+        r.getProperties().put(PLACE, new Place(Kind.DOT, row, d.month(), Math.min(d.arrival(), now), d.entry().code(), here, colour,
+                here ? aheadWords(d) : "", here && d.arrival() > now));
         return r;
     }
 
     /**
-     * The timeline's pane: a row a field, its name at the left, a dot a discovery, the year ticks along the foot and each found-here dot's line to the
-     * world's date. A kept box (Kept.Staging) whose children the draw makes through Kept - the names and the dots - and which PLACES them when it is laid
+     * The timeline's pane: a row a field, its name at the left, a dot a discovery, the year ticks along the foot and each found-here dot's line to its
+     * arrival from abroad (the world's date, on today's dates). A kept box (Kept.Staging) whose children the draw makes through Kept - the names and the dots - and which PLACES them when it is laid
      * out, from the Place each carries and the width it has: that is the one width a draw cannot know, and what the stacking, the rows' heights and the
      * ticks depend on. The lines, the ticks and the rules are drawn on a canvas of its own under the children, the way a picture draws its parts.
      * Its height answers the width it is asked at (content bias horizontal), so a narrower page gets taller rows where dots stack.
