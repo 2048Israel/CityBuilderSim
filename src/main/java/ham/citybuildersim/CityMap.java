@@ -1221,18 +1221,24 @@ public final class CityMap {
         return null;
     }
 
-    /** A district's tiles' free plots (a copy), counted if they were not: for a harness and a probe. */
-    public short[] tileFreeOf(District d) { return tileFree(d).clone(); }
-
     /**
-     * A district's tiles' free plots, counted if they were not (after a sidecar is read, for a harness's square city, or after
-     * measureRoom()); its room stands as it was. None of a district a purchase the map has not measured reaches (PLN2 review):
-     * its room is the ground before the purchase, and its tiles counted now would be the ground after, or kept from before.
+     * A district's tiles' free plots (a copy), counted if they were not: for a harness and a probe. None of a district a
+     * purchase the map has not measured reaches (PLN2 review): its room is the ground before the purchase, and its tiles
+     * counted now would be the ground after, or kept from before.
      */
-    short[] tileFree(District d) {
+    public short[] tileFreeOf(District d) {
         if (roomBehind(d))
             throw new IllegalStateException("district " + d.dx + "," + d.dy + "'s room predates a purchase the map has not measured:"
                     + " Game.cityMapCaughtUp() catches it up");
+        return tileFree(d).clone();
+    }
+
+    /**
+     * A district's tiles' free plots, counted if they were not (after a sidecar is read, for a harness's square city, or after
+     * measureRoom()); its room stands as it was. The detail as it lies, behind the land or not, for a check of the map's own
+     * workings (LandmassCheck's measurement twins); a reader of the figures asks tileFreeOf().
+     */
+    short[] tileFree(District d) {
         if (d.tileFree == null || d.tileInner == null || d.tileSiteKey == null) {
             int owned = d.owned, inner = d.inner;
             measure(d, ownership(d.dx, d.dy));

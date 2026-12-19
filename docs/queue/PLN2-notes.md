@@ -412,12 +412,15 @@ untouched by every mend; no dial, gate or hold for planet size.
    found the map saw none of four purchases). For a player: nothing; the
    screen's map catches up at the month's end or the save, as since SAVE1.
 
-### The measures again, on the mends' classes (`c3866c199`)
+### The measures again, on the mends' classes
 
 - **Equivalence** (the same driver, cities and purchases as above): the same
-  1,245 lines as main's, no line different.
+  1,245 lines as main's, no line different, on `c3866c199` and again on the
+  final classes (F7's second mend, main's CFW1 and RW2 merged, `39d9fc6e3`).
 - **The trace**, LongPlaytest's 2,400 months with `-Dplaytest.trace`: all
-  eight files byte for byte main's. Purchases unchanged.
+  eight files byte for byte main's on `c3866c199`, and on `39d9fc6e3` against
+  main's own classes at `296d3d588` (both run at once on the laptop); the
+  purchases' columns the same.
 - **The c1e2 probe** (the same driver and seed, the laptop, 2026-12-19
   16:06-16:27 UTC, alone): the c1e2 step **1,051.7 s** (1,052.1 before the
   mends): draft 209.4 s, buy 232.6, the three months 297.4 / 4.6 / 4.9 s, save
