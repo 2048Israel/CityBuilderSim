@@ -188,6 +188,7 @@ The game's General Hospital has 363 staff. At 1932's 0.74 staff a bed it would r
 - **Banks:** 1,145 branches at the end of 1900 (from scanned text, not yet checked), each keeping its own ledgers by hand. Banks could fail with depositor losses: Farmers Bank (1910) about $1.31 million [NMC-BB].
 - **Shops:** counter service. A clerk fetched every item, delivered the order and kept the family's account; delivery cost about 3% of the bill and credit about 2% [CPL-PW]. Eaton's catalogue (from 1884) reached the farms [EATON].
 - **Housing:** most homes lacked running water, a bathroom, electricity and central heat; half of Americans lived in households of six or more (1900). Canada has no housing census before 1941 [FMC-5.4], [FMC-5.1].
+- **From the players, for later** (not queued; Jerus, 2026-12-19, "Ya"): the player remullian's second itch.io comment asks for **vocational schools before the community college**, because industrialising states built trade and technical schools first. Here the Community College stands in from 1950 as a technical college (§1.2). A smaller trade school open from 1900 would fill the years before it. Canada's federal Technical Education Act of 1919 funded such schools; check the dates against sources before any batch.
 
 ---
 
