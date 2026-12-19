@@ -104,6 +104,12 @@ public class PartnersCheck {
     /** Two figures the same to the bit (NaN is NaN). */
     static boolean same(double a, double b) { return Double.compare(a, b) == 0; }
 
+    /** A year of the city's real GDP in whole 2015 US$, as the check reads it (GDV2): the month over the last twelve at realGdp2015Usd()'s divisors, times 12 and 1,000. */
+    static double yearOfRealGdp(Game city) {
+        return RealDollar.realGdp2015Usd(city.getEconomyManager().getMonthGdpOverYear(), city.getPriceIndex().getIndex(),
+                city.getDenomination().money(ForeignAccounts.OPENING_RATE)) * 12 * 1000;
+    }
+
     /* ----------------------------------------------------------------- 9, the law (section 9 and LongPlaytest keep it) */
 
     /** A cent, in the thousands the city's money is kept in. */
@@ -688,9 +694,9 @@ public class PartnersCheck {
         }
         PartnersView.Row row = PartnersView.table(city, PartnersView.Span.YEAR).rows().get(0);
         assertTrue("...and the table's row of it says the same", row.nation() == top && row.landKm2() == 12.5 && row.landUsd() == 3_400_000 && same(row.landFactor(), page.landFactor()));
-        // the city's GDP beside its output
-        double gdp = city.realGdp2015Usd() * 12 * 1000;
-        assertTrue("the city's GDP in real 2015 US$ a year (the last month's, times 12 and the thousands) is " + String.format("%,.0f", page.cityGdpUsd()) + " beside its output "
+        // the city's GDP beside its output; GDV2: a year of it is the month over the last twelve, not the last month's pace (Jerus, 2026-12-18)
+        double gdp = yearOfRealGdp(city);
+        assertTrue("the city's GDP in real 2015 US$ a year (the month over the last twelve, times 12 and the thousands) is " + String.format("%,.0f", page.cityGdpUsd()) + " beside its output "
                 + String.format("%,.0f", page.output()) + ": the share " + String.format("%.3g", page.gdpShare()),
                 same(page.cityGdpUsd(), gdp) && same(page.gdpShare(), gdp / y.output()) && gdp > 0);
         // the vault's holding of its money and what the city owes in it (CD8), caused
@@ -943,8 +949,9 @@ public class PartnersCheck {
                 goods.sold().size() + goods.others().size() == withCurve && new HashSet<>(goods.sold()).stream().noneMatch(goods.others()::contains));
         assertTrue("...the sold ones those the books sold abroad, largest first", sells && ordered);
         PartnersView.Page page = PartnersView.nation(city, snap.exportValue().length > 1 ? 2 : 1);
-        assertTrue("Game's year of real GDP is the month's times twelve in whole US$, and the nation's page sets that beside its output",
-                same(city.realGdp2015UsdYear(), city.realGdp2015Usd() * 12 * 1000) && same(page.cityGdpUsd(), city.realGdp2015UsdYear()));
+        // GDV2: a year of real GDP is the month over the last twelve at the month's divisors, not the last month's pace (Jerus, 2026-12-18).
+        assertTrue("Game's year of real GDP is the month over the last twelve, times twelve in whole US$, and the nation's page sets that beside its output",
+                yearOfRealGdp(city) > 0 && same(city.realGdp2015UsdYear(), yearOfRealGdp(city)) && same(page.cityGdpUsd(), city.realGdp2015UsdYear()));
     }
 
     /* ----------------------------------------------------------------- 7 */

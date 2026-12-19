@@ -2982,8 +2982,8 @@ public class Game {
     }
 
     /**
-     * The city's GDP in real 2015 US$ a year, in whole US$: the last finished month's (realGdp2015Usd(), thousands) at that month's pace, times 12 and
-     * 1,000. The one figure the screens set beside a nation's output (PartnersView.nation(), the window header's GDP tile; WN6, D29).
+     * The city's GDP in real 2015 US$ a year, in whole US$: the month of GDP over the last twelve (EconomyManager.getMonthGdpOverYear()) at
+     * realGdp2015Usd()'s divisors, times 12 and 1,000. The one figure the screens set beside a nation's output (PartnersView.nation(), the window header's GDP tile; WN6, D29).
      */
     public double realGdp2015UsdYear() {
         // ...a year of it since GDV2: a month over the last twelve (EconomyManager.getMonthGdpOverYear()), not the last month's pace, which a builders' burst moved 40%.
