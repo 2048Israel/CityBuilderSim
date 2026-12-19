@@ -1,7 +1,5 @@
 package ham.citybuildersim;
 
-import java.util.TreeSet;
-
 /**
  * The ground a bridge is surveyed over, read from the World and the city's land: the Earth's terrain, relief and landmass a
  * tile at a time, the city's ownership from the land's grid, and the linked set from the books by landmass.
@@ -31,14 +29,29 @@ final class BridgeGround implements BridgeSurvey.Ground {
 
     /**
      * The seed tiles of every landmass a survey can seed from, found in one pass over ownedTiles() on the first ask and kept:
-     * the owned tiles in order, and for each landmass off home those whose window of cells (World.idsNear()) names it, in
-     * the same order - what mayHold() says of each, so seedTiles() is BridgeSurvey.Ground.seedTilesOf() tile for tile. Empty
-     * until asked; kept by the game for one ground (one key) and dropped when the key moves.
+     * for each landmass off home the owned tiles whose window of cells (World.idsNear()) names it, in order - what mayHold()
+     * says of each, so seedTiles() is BridgeSurvey.Ground.seedTilesOf() tile for tile. Empty until asked; kept by the game for
+     * one ground (one key) and dropped when the key moves.
      */
     static final class Seeds {
-        private long[] owned;
+        /**
+         * Whether the pass was made. (PLN2 review) The owned tiles themselves are not kept: home's seeds, every owned tile, are
+         * asked of the grid's tree when a survey of home's ground asks them (every landmass linked, Game.bridgeLandmass()'s
+         * last choice), a survey that reads every one of those tiles' plots after. WHY: the pass kept a key an owned tile.
+         */
+        private boolean passed;
         private final java.util.HashMap<Integer, long[]> near = new java.util.HashMap<>();
+
+        /** (PLN2 review) The tile keys kept, every list together: a harness's. */
+        int tilesKept() {
+            int n = 0;
+            for (long[] l : near.values()) n += l.length;
+            return n;
+        }
     }
+
+    /** (PLN2 review) The tile keys this ground's kept seeds hold (0 for a ground that keeps none): a harness's. */
+    int seedTilesKept() { return seeds == null ? 0 : seeds.tilesKept(); }
 
     BridgeGround(World world, CityLand land, Landmasses landmasses) {
         this(world, land, landmasses, null);
@@ -56,18 +69,30 @@ final class BridgeGround implements BridgeSurvey.Ground {
 
     @Override public int[] linkedIds() { return landmasses.linkedIds(); }
 
+    /**
+     * Every tile the city owns some of, once each, ascending by key. (PLN2 review) Found down the grid's tree, each tile once,
+     * into one array of keys sorted in place: WHY, a sorted set of boxed keys took some 90 bytes an owned tile, 150 MB for a
+     * continent's 1.6 million tiles, for each pass.
+     */
     @Override public long[] ownedTiles() {
-        TreeSet<Long> tiles = new TreeSet<>();
-        land.grid().leaves((level, x, y, holding) -> {
-            long size = 1L << level;
-            long tx0 = Math.floorDiv(x, World.TILE), tx1 = Math.floorDiv(x + size - 1, World.TILE);
-            long ty0 = Math.floorDiv(y, World.TILE), ty1 = Math.floorDiv(y + size - 1, World.TILE);
-            for (long ty = ty0; ty <= ty1; ty++) for (long tx = tx0; tx <= tx1; tx++) tiles.add(BridgeSurvey.key(tx, ty));
-        });
-        long[] out = new long[tiles.size()];
-        int i = 0;
-        for (long t : tiles) out[i++] = t;
+        LandGrid grid = land.grid();
+        long[] out = new long[64];
+        int[] n = { 0 };
+        long[][] into = { out };
+        if (grid.ownedPlots() > 0) owned(grid, LandGrid.TOP, 0, 0, into, n);
+        out = java.util.Arrays.copyOf(into[0], n[0]);
+        java.util.Arrays.sort(out);
         return out;
+    }
+
+    private static void owned(LandGrid grid, int level, long bx, long by, long[][] into, int[] n) {
+        if (grid.cover(level, bx, by) == LandGrid.NONE) return;
+        if (level == 5) {
+            if (n[0] == into[0].length) into[0] = java.util.Arrays.copyOf(into[0], n[0] * 2);
+            into[0][n[0]++] = BridgeSurvey.key(bx, by);
+            return;
+        }
+        for (int q = 0; q < 4; q++) owned(grid, level - 1, 2 * bx + (q & 1), 2 * by + (q >> 1), into, n);
     }
 
     /** A tile can hold dry ground of a landmass off home only where the landmass layer has a cell of it within the reach of the tile (World.idsNear(): a window of cells, no plot read); home's ground can lie anywhere. */
@@ -81,9 +106,9 @@ final class BridgeGround implements BridgeSurvey.Ground {
     /** The owned tiles that may hold the landmass (mayHold()), in order: from the kept Seeds, found in one pass on the first ask. */
     @Override public long[] seedTiles(int landmass) {
         if (seeds == null) return BridgeSurvey.Ground.seedTilesOf(this, landmass);
-        if (seeds.owned == null) pass(seeds);
+        if (!seeds.passed) pass(seeds);
         int home = landmasses.home();
-        if (landmass == home || landmass == 0 || home == 0) return seeds.owned;
+        if (landmass == home || landmass == 0 || home == 0) return ownedTiles();
         long[] tiles = seeds.near.get(landmass);
         return tiles == null ? new long[0] : tiles;
     }
@@ -107,7 +132,7 @@ final class BridgeGround implements BridgeSurvey.Ground {
             }
         }
         for (java.util.Map.Entry<Integer, long[]> e : lists.entrySet()) into.near.put(e.getKey(), java.util.Arrays.copyOf(e.getValue(), counts.get(e.getKey())));
-        into.owned = owned;
+        into.passed = true;
     }
 
     @Override public void tile(long tx, long ty, BridgeSurvey.Tile out) {

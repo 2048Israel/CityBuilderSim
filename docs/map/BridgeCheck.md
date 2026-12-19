@@ -1,4 +1,4 @@
-# BridgeCheck.java - 1,226 lines · 48 methods · 8 constants · harnesses
+# BridgeCheck.java - 1,249 lines · 49 methods · 8 constants · harnesses
 
 `ham/citybuildersim/BridgeCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
@@ -47,7 +47,8 @@
 >      first after the second's survey runs none, and each kept survey is a fresh survey's field by field; a tile bought, a link
 >      built, the harness's ground handed again or another handed, a city loaded over this one and its centre restated each
 >      make the next ask survey again, one survey an island, a fresh survey's answer; on the real ground every landmass's kept
->      seed tiles are the owned tiles mayHold() keeps, in order, found in one pass, and found again once after a purchase.
+>      seed tiles are the owned tiles mayHold() keeps, in order, found in one pass, and found again once after a purchase. (PLN2)
+>      The seeds keep the islands' lists alone, no list of every owned tile, and the owned tiles are every tile a leaf of the grid reaches.
 >   7. THE FULL FILE, when earth-2.bin is named (-Dcbs.earth=<path>): a city at Borden-Carleton, Prince Edward Island, that buys
 >      Cape Jourimain, New Brunswick, across the Northumberland Strait is surveyed - its length against the real 12.9 km, its
 >      depths, or the refusal and why - and so is the Rotterdam delta's strait to Goeree-Overflakkee; the survey answers inside
@@ -55,7 +56,7 @@
 > 
 > Every premise is asserted before what rests on it.
 
-**Uses:** [BridgeSurvey](BridgeSurvey.md) (128), [World](World.md) (117), [LandmassCheck](LandmassCheck.md) (105), [BridgeWorks](BridgeWorks.md) (99), [Game](Game.md) (40), [Bridges](Bridges.md) (27), [BridgeView](BridgeView.md) (23), [Landmasses](Landmasses.md) (17), [BuildingsTemplate](BuildingsTemplate.md) (13), [BridgeGround](BridgeGround.md) (11), [EarthData](EarthData.md) (9), [BuildCard](BuildCard.md) (9), [PriceLevel](PriceLevel.md) (6), [Founding](Founding.md) (5), [Timing](Timing.md) (5), [LandManager](LandManager.md) (4), [EarthCheck](EarthCheck.md) (3), [GameFiles](GameFiles.md) (3), [BuildAdvice](BuildAdvice.md) (3), [EarthTerrain](EarthTerrain.md) (2), [RunWorks](RunWorks.md) (2), [CityMap](CityMap.md) (2), [ConstructionControl](ConstructionControl.md) (2), [CityLand](CityLand.md) (2), [ReloadCheck](ReloadCheck.md) (2), [EarthSite](EarthSite.md) (2), [BuildingType](BuildingType.md) (1), [GameVersion](GameVersion.md) (1), [SaveFileCheck](SaveFileCheck.md) (1)
+**Uses:** [BridgeSurvey](BridgeSurvey.md) (129), [World](World.md) (121), [LandmassCheck](LandmassCheck.md) (105), [BridgeWorks](BridgeWorks.md) (99), [Game](Game.md) (40), [Bridges](Bridges.md) (27), [BridgeView](BridgeView.md) (23), [Landmasses](Landmasses.md) (17), [BuildingsTemplate](BuildingsTemplate.md) (13), [BridgeGround](BridgeGround.md) (12), [EarthData](EarthData.md) (9), [BuildCard](BuildCard.md) (9), [PriceLevel](PriceLevel.md) (6), [Founding](Founding.md) (5), [Timing](Timing.md) (5), [LandManager](LandManager.md) (4), [EarthCheck](EarthCheck.md) (3), [GameFiles](GameFiles.md) (3), [BuildAdvice](BuildAdvice.md) (3), [EarthTerrain](EarthTerrain.md) (2), [RunWorks](RunWorks.md) (2), [CityMap](CityMap.md) (2), [ConstructionControl](ConstructionControl.md) (2), [CityLand](CityLand.md) (2), [ReloadCheck](ReloadCheck.md) (2), [EarthSite](EarthSite.md) (2), [BuildingType](BuildingType.md) (1), [LandGrid](LandGrid.md) (1), [GameVersion](GameVersion.md) (1), [SaveFileCheck](SaveFileCheck.md) (1)
 
 **Used by (3):** [FB13Check](FB13Check.md), [IslandLinkCheck](IslandLinkCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
@@ -63,153 +64,154 @@
 
 | line | section |
 |---:|---|
-| 106 | THE GROUND - a grid of the harness's own making |
-| 267 | MAIN |
-| 300 | 1. THE SURVEY |
-| 509 | 2. THE PRICE |
-| 578 | THE PLAYED CITY - Rotterdam with Goeree-Overflakkee's square, two landmasses |
-| 619 | 3. THE ORDER |
-| 802 | 8. EACH ISLAND'S SURVEY KEPT (AP13) |
-| 1007 | 4. NO DEMOLITION |
-| 1030 | 5. THE SAVE |
-| 1100 | 6. A GENERATED WORLD |
-| 1162 | 7. THE FULL FILE |
+| 107 | THE GROUND - a grid of the harness's own making |
+| 268 | MAIN |
+| 301 | 1. THE SURVEY |
+| 510 | 2. THE PRICE |
+| 579 | THE PLAYED CITY - Rotterdam with Goeree-Overflakkee's square, two landmasses |
+| 620 | 3. THE ORDER |
+| 803 | 8. EACH ISLAND'S SURVEY KEPT (AP13) |
+| 1030 | 4. NO DEMOLITION |
+| 1053 | 5. THE SAVE |
+| 1123 | 6. A GENERATED WORLD |
+| 1185 | 7. THE FULL FILE |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 70 | `BridgeCheck.out` | `System.out` |  |
-| 71 | `BridgeCheck.QUIET` | `new PrintStream(OutputStream.nullOutputStream())` |  |
-| 74 | `BridgeCheck.SEED` | `Founding.DEFAULT_WORLD_SEED` | The seed every world here is drawn with: the default world's. |
-| 82 | `BridgeCheck.SURVEY_BUDGET_MS` | `10_000` | How long a survey may take on the Earth, milliseconds: 10,000. |
-| 85 | `BridgeCheck.BAY_BUDGET_MS` | `10_000` | The worst case of a synthetic bay a bridge can be as long as, milliseconds: the survey of 1.7 million plots of open shallow water. |
-| 111 | `BridgeCheck.DEEP_M` | `100` | The depth the grid gives a plot nobody set: deep sea. |
-| 209 | `BridgeCheck.ISLAND` | `2, HOME = 1` | The far island's landmass id and home's, in every grid here. |
-| 1167 | `BridgeCheck.SHORE_SQUARE` | `128` | Plots a side of the squares the full-file crossings buy at each shore. |
+| 71 | `BridgeCheck.out` | `System.out` |  |
+| 72 | `BridgeCheck.QUIET` | `new PrintStream(OutputStream.nullOutputStream())` |  |
+| 75 | `BridgeCheck.SEED` | `Founding.DEFAULT_WORLD_SEED` | The seed every world here is drawn with: the default world's. |
+| 83 | `BridgeCheck.SURVEY_BUDGET_MS` | `10_000` | How long a survey may take on the Earth, milliseconds: 10,000. |
+| 86 | `BridgeCheck.BAY_BUDGET_MS` | `10_000` | The worst case of a synthetic bay a bridge can be as long as, milliseconds: the survey of 1.7 million plots of open shallow water. |
+| 112 | `BridgeCheck.DEEP_M` | `100` | The depth the grid gives a plot nobody set: deep sea. |
+| 210 | `BridgeCheck.ISLAND` | `2, HOME = 1` | The far island's landmass id and home's, in every grid here. |
+| 1190 | `BridgeCheck.SHORE_SQUARE` | `128` | Plots a side of the squares the full-file crossings buy at each shore. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 69 | `static int fails` |  |
-| 118 | `final int home` |  |
-| 119 | `int[] linked` |  |
-| 120 | `final Map<Long, BridgeSurvey.Tile> tiles` |  |
-| 121 | `final Map<Long, double[]> depths` |  |
-| 122 | `long tileReads` |  |
-| 226 | `final Landmasses lms` |  |
-| 800 | `static LandmassCheck.City bridgeCityForSection4` | The city section 3 played, for section 4. |
+| 70 | `static int fails` |  |
+| 119 | `final int home` |  |
+| 120 | `int[] linked` |  |
+| 121 | `final Map<Long, BridgeSurvey.Tile> tiles` |  |
+| 122 | `final Map<Long, double[]> depths` |  |
+| 123 | `long tileReads` |  |
+| 227 | `final Landmasses lms` |  |
+| 801 | `static LandmassCheck.City bridgeCityForSection4` | The city section 3 played, for section 4. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 67 | 1160 | **type** `public class BridgeCheck` | The long bridges checked (ET6, 2026-10-26; docs/queue/ET6-notes.md): the survey of a crossing on grids of its own making and on the Earth, what a span costs, the order in a played city on two landmasses, the bridge th... |
-| 87 | 4 | `static void check(String label, boolean ok)` |  |
-| 92 | 4 | `static void report(String label, boolean ok, String detail)` |  |
-| 98 | 1 | `static boolean same(double a, double b)` | Two figures are one within a hundredth of a metre or a part in a billion. |
-| 100 | 5 | `static void quietly(Runnable r)` |  |
+| 68 | 1182 | **type** `public class BridgeCheck` | The long bridges checked (ET6, 2026-10-26; docs/queue/ET6-notes.md): the survey of a crossing on grids of its own making and on the Earth, what a span costs, the order in a played city on two landmasses, the bridge th... |
+| 88 | 4 | `static void check(String label, boolean ok)` |  |
+| 93 | 4 | `static void report(String label, boolean ok, String detail)` |  |
+| 99 | 1 | `static boolean same(double a, double b)` | Two figures are one within a hundredth of a metre or a part in a billion. |
+| 101 | 5 | `static void quietly(Runnable r)` |  |
 
-### THE GROUND - a grid of the harness's own making (lines 106-266)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 117 | 90 | **type** `static class GridGround implements BridgeSurvey.Ground` | A BridgeSurvey.Ground laid out plot by plot: what is not set is deep sea, unowned. |
-| 124 | 4 | `GridGround(int home, int...linked)` _(in BridgeCheck.GridGround)_ |  |
-| 129 | 13 | `private BridgeSurvey.Tile tileOf(long x, long y, boolean make)` _(in BridgeCheck.GridGround)_ |  |
-| 144 | 11 | `GridGround plot(long x, long y, byte cover, byte relief, int landmass, boolean owned, double depth)` _(in BridgeCheck.GridGround)_ | Sets a plot. |
-| 157 | 4 | `GridGround dry(long x0, long y0, long x1, long y1, int landmass, byte relief, boolean owned)` _(in BridgeCheck.GridGround)_ | Owned or unowned dry ground of a landmass and relief over [x0, x1) x [y0, y1). |
-| 163 | 4 | `GridGround water(long x0, long y0, long x1, long y1, byte cover, double depth)` _(in BridgeCheck.GridGround)_ | Water over [x0, x1) x [y0, y1): FRESH (depth 0), SHALLOW or SALT, `depth` metres. |
-| 169 | 4 | `byte coverAt(long x, long y)` _(in BridgeCheck.GridGround)_ | The cover of a plot as set (SALT where nobody did). |
-| 174 | 1 | `public int home()` _(in BridgeCheck.GridGround)_ |  |
-| 176 | 1 | `public int[] linkedIds()` _(in BridgeCheck.GridGround)_ |  |
-| 178 | 10 | `public long[] ownedTiles()` _(in BridgeCheck.GridGround)_ |  |
-| 189 | 11 | `public void tile(long tx, long ty, BridgeSurvey.Tile out)` _(in BridgeCheck.GridGround)_ |  |
-| 201 | 5 | `public double depthM(long x, long y)` _(in BridgeCheck.GridGround)_ |  |
-| 215 | 3 | `static GridGround channel(int w, int rows, byte cover, double depth)` | A straight channel of `w` plots along x between the island (west) and home (east), `rows` rows wide (y from 0), banks of dry unowned ground on its north and south so that the water is the only way across. |
-| 220 | 3 | `static GridGround channelInto(GridGround g, int homeId, int islandId, int w, int rows, byte cover, double depth)` | ...laid on a ground already made, with the landmasses' ids as that ground's game has them. |
-| 225 | 12 | **type** `static final class LiveGround extends GridGround` | The ground the played city's survey is handed (Game.setBridgeGroundForTest()): the harness's terrain and ownership, the game's own home and linked set, read live. |
-| 228 | 4 | `LiveGround(Landmasses lms)` _(in BridgeCheck.LiveGround)_ |  |
-| 233 | 1 | `public int home()` _(in BridgeCheck.LiveGround)_ |  |
-| 235 | 1 | `public int[] linkedIds()` _(in BridgeCheck.LiveGround)_ |  |
-| 239 | 14 | `static List<long[]> replay(long[] corners)` | The chain a result's corner list names, plot by plot: each leg walked in its direction one plot at a time. |
-| 255 | 8 | `static double lengthOf(List<long[]> path)` | The length of a replayed chain in metres: 30 a step along a row or column, 30 x sqrt(2) a diagonal. |
-| 265 | 1 | `static String namer(int id)` | The names a harness sentence calls the landmasses: "Island 2" for the island, home's own words for home. |
-
-### MAIN (lines 267-299)
+### THE GROUND - a grid of the harness's own making (lines 107-267)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 271 | 28 | `public static void main(String[] args) throws Exception` |  |
+| 118 | 90 | **type** `static class GridGround implements BridgeSurvey.Ground` | A BridgeSurvey.Ground laid out plot by plot: what is not set is deep sea, unowned. |
+| 125 | 4 | `GridGround(int home, int...linked)` _(in BridgeCheck.GridGround)_ |  |
+| 130 | 13 | `private BridgeSurvey.Tile tileOf(long x, long y, boolean make)` _(in BridgeCheck.GridGround)_ |  |
+| 145 | 11 | `GridGround plot(long x, long y, byte cover, byte relief, int landmass, boolean owned, double depth)` _(in BridgeCheck.GridGround)_ | Sets a plot. |
+| 158 | 4 | `GridGround dry(long x0, long y0, long x1, long y1, int landmass, byte relief, boolean owned)` _(in BridgeCheck.GridGround)_ | Owned or unowned dry ground of a landmass and relief over [x0, x1) x [y0, y1). |
+| 164 | 4 | `GridGround water(long x0, long y0, long x1, long y1, byte cover, double depth)` _(in BridgeCheck.GridGround)_ | Water over [x0, x1) x [y0, y1): FRESH (depth 0), SHALLOW or SALT, `depth` metres. |
+| 170 | 4 | `byte coverAt(long x, long y)` _(in BridgeCheck.GridGround)_ | The cover of a plot as set (SALT where nobody did). |
+| 175 | 1 | `public int home()` _(in BridgeCheck.GridGround)_ |  |
+| 177 | 1 | `public int[] linkedIds()` _(in BridgeCheck.GridGround)_ |  |
+| 179 | 10 | `public long[] ownedTiles()` _(in BridgeCheck.GridGround)_ |  |
+| 190 | 11 | `public void tile(long tx, long ty, BridgeSurvey.Tile out)` _(in BridgeCheck.GridGround)_ |  |
+| 202 | 5 | `public double depthM(long x, long y)` _(in BridgeCheck.GridGround)_ |  |
+| 216 | 3 | `static GridGround channel(int w, int rows, byte cover, double depth)` | A straight channel of `w` plots along x between the island (west) and home (east), `rows` rows wide (y from 0), banks of dry unowned ground on its north and south so that the water is the only way across. |
+| 221 | 3 | `static GridGround channelInto(GridGround g, int homeId, int islandId, int w, int rows, byte cover, double depth)` | ...laid on a ground already made, with the landmasses' ids as that ground's game has them. |
+| 226 | 12 | **type** `static final class LiveGround extends GridGround` | The ground the played city's survey is handed (Game.setBridgeGroundForTest()): the harness's terrain and ownership, the game's own home and linked set, read live. |
+| 229 | 4 | `LiveGround(Landmasses lms)` _(in BridgeCheck.LiveGround)_ |  |
+| 234 | 1 | `public int home()` _(in BridgeCheck.LiveGround)_ |  |
+| 236 | 1 | `public int[] linkedIds()` _(in BridgeCheck.LiveGround)_ |  |
+| 240 | 14 | `static List<long[]> replay(long[] corners)` | The chain a result's corner list names, plot by plot: each leg walked in its direction one plot at a time. |
+| 256 | 8 | `static double lengthOf(List<long[]> path)` | The length of a replayed chain in metres: 30 a step along a row or column, 30 x sqrt(2) a diagonal. |
+| 266 | 1 | `static String namer(int id)` | The names a harness sentence calls the landmasses: "Island 2" for the island, home's own words for home. |
 
-### 1. THE SURVEY (lines 300-508)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 304 | 177 | `static void theSurvey()` |  |
-| 487 | 21 | `static void seededBothWays(String label, BridgeSurvey.Ground g, int far)` | (PLN2) A survey seeded only from the far ground that can lead anywhere (BridgeSurvey's leads(): the rest would come off the heap first and touch nothing) against the same survey seeded from every owned plot of the far... |
-
-### 2. THE PRICE (lines 509-577)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 513 | 64 | `static void thePrice()` |  |
-
-### THE PLAYED CITY - Rotterdam with Goeree-Overflakkee's square, two landmasses (lines 578-618)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 583 | 3 | **type** `record Island(World.Key key, LandmassCheck.Square square)` | The fixture: the world, and the island square found by search with the model's own reader (LandmassCheck's). |
-| 584 | 1 | `int id()` _(in BridgeCheck.Island)_ |  |
-| 587 | 9 | `static Island islandFor(World.Key key)` |  |
-| 598 | 6 | `static LandmassCheck.City bridgeCity(Island f, String label)` | A city of forty houses and two builders' depots that owns the island square (unlinked, no bridge, nothing placed). |
-| 606 | 6 | `static GridGround seam(LandmassCheck.City c, Island f, int w, byte cover, double depth)` | Hands the city's survey a channel of `w` plots between the island and home (the game's own ids and linked set), `cover` water `depth` metres deep. |
-| 614 | 4 | `static Game.BuildResult orderBridge(LandmassCheck.City c, BuildingsTemplate t, int n, boolean instant, int toward)` | An order of a bridge, quietly, by the card's path: the far landmass picked, then the order. |
-
-### 3. THE ORDER (lines 619-801)
+### MAIN (lines 268-300)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 623 | 162 | `static void theOrder(Island f)` |  |
-| 786 | 5 | `static<T> T quiet(java.util.function.Supplier<T> work)` |  |
-| 793 | 5 | `static Game.BuildResult quietBuild(Game g, BuildingsTemplate t, int n)` | An order of the city's, quietly. |
+| 272 | 28 | `public static void main(String[] args) throws Exception` |  |
 
-### 8. EACH ISLAND'S SURVEY KEPT (AP13) (lines 802-1006)
+### 1. THE SURVEY (lines 301-509)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 807 | 12 | `static String surveyDiff(BridgeSurvey.Result x, BridgeSurvey.Result y)` | The first component two surveys differ in, null when they are the same: every component of the record (the doubles by their bits, the arrays element by element) but millis, the search's own time. |
-| 821 | 9 | `static BridgeSurvey.Result[] ask(Game g, BuildingsTemplate bridge, int...islands)` | The game's survey of each island in turn, as the islands notice asks it (the card's pick set to the island, then cleared): the answers in order. |
-| 836 | 17 | `static void surveysAgain(String path, Game g, BuildingsTemplate bridge, BridgeSurvey.Ground fresh, int...islands)` | After a path that moves the ground the survey reads: each island asked again surveys again, one survey each, and each answer is a fresh survey's of the ground now (`fresh`, a ground that keeps nothing), field by field... |
-| 855 | 7 | `static String seedsDiff(BridgeSurvey.Ground kept, BridgeSurvey.Ground bare, List<Integer> ids)` | Whether a ground's seed tiles are the filter's (BridgeSurvey.Ground.seedTilesOf() on a ground that keeps none) for every landmass named: null when they are, else the first that is not. |
-| 864 | 8 | `static List<Integer> seedIds(Landmasses lms, World w, BridgeSurvey.Ground bare)` | The landmasses a seed check asks: every row, every id an owned tile's window of cells names (World.idsNear()), 0 and an id no world has. |
-| 874 | 8 | `static GridGround channelAt(GridGround g, int homeId, int islandId, long dy, int w, int rows, byte cover, double depth)` | A channel as channelInto() lays it, `dy` plots south. |
-| 884 | 6 | `static LiveGround twoChannels(Landmasses lms, int a, int wa, int b, int wb)` | The harness's ground for section 8: the first island's channel of `wa` plots as section 3's, and the second's of `wb` plots 400 plots south (each island's nearest landing its own channel's). |
-| 891 | 115 | `static void keptByIsland(Island f, EarthData data) throws Exception` |  |
+| 305 | 177 | `static void theSurvey()` |  |
+| 488 | 21 | `static void seededBothWays(String label, BridgeSurvey.Ground g, int far)` | (PLN2) A survey seeded only from the far ground that can lead anywhere (BridgeSurvey's leads(): the rest would come off the heap first and touch nothing) against the same survey seeded from every owned plot of the far... |
 
-### 4. NO DEMOLITION (lines 1007-1029)
+### 2. THE PRICE (lines 510-578)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1011 | 18 | `static void noDemolition(Island f)` |  |
+| 514 | 64 | `static void thePrice()` |  |
 
-### 5. THE SAVE (lines 1030-1099)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1034 | 65 | `static void theSave(Island f) throws Exception` |  |
-
-### 6. A GENERATED WORLD (lines 1100-1161)
+### THE PLAYED CITY - Rotterdam with Goeree-Overflakkee's square, two landmasses (lines 579-619)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1104 | 57 | `static void generatedWorld()` |  |
+| 584 | 3 | **type** `record Island(World.Key key, LandmassCheck.Square square)` | The fixture: the world, and the island square found by search with the model's own reader (LandmassCheck's). |
+| 585 | 1 | `int id()` _(in BridgeCheck.Island)_ |  |
+| 588 | 9 | `static Island islandFor(World.Key key)` |  |
+| 599 | 6 | `static LandmassCheck.City bridgeCity(Island f, String label)` | A city of forty houses and two builders' depots that owns the island square (unlinked, no bridge, nothing placed). |
+| 607 | 6 | `static GridGround seam(LandmassCheck.City c, Island f, int w, byte cover, double depth)` | Hands the city's survey a channel of `w` plots between the island and home (the game's own ids and linked set), `cover` water `depth` metres deep. |
+| 615 | 4 | `static Game.BuildResult orderBridge(LandmassCheck.City c, BuildingsTemplate t, int n, boolean instant, int toward)` | An order of a bridge, quietly, by the card's path: the far landmass picked, then the order. |
 
-### 7. THE FULL FILE (lines 1162-1226)
+### 3. THE ORDER (lines 620-802)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1174 | 28 | `static BridgeSurvey.Result crossing(World.Key key, String label, double[] founding, double[] home, double[] farPoint, double re...` | A city founded at `founding`, owning a square of ground about each of the two points - its own shore (`home`) and the far one - and the survey of a Road Bridge toward the far landmass (the real ground, no seam): print... |
-| 1203 | 23 | `static void theEarth()` |  |
+| 624 | 162 | `static void theOrder(Island f)` |  |
+| 787 | 5 | `static<T> T quiet(java.util.function.Supplier<T> work)` |  |
+| 794 | 5 | `static Game.BuildResult quietBuild(Game g, BuildingsTemplate t, int n)` | An order of the city's, quietly. |
+
+### 8. EACH ISLAND'S SURVEY KEPT (AP13) (lines 803-1029)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 808 | 12 | `static String surveyDiff(BridgeSurvey.Result x, BridgeSurvey.Result y)` | The first component two surveys differ in, null when they are the same: every component of the record (the doubles by their bits, the arrays element by element) but millis, the search's own time. |
+| 822 | 9 | `static BridgeSurvey.Result[] ask(Game g, BuildingsTemplate bridge, int...islands)` | The game's survey of each island in turn, as the islands notice asks it (the card's pick set to the island, then cleared): the answers in order. |
+| 837 | 17 | `static void surveysAgain(String path, Game g, BuildingsTemplate bridge, BridgeSurvey.Ground fresh, int...islands)` | After a path that moves the ground the survey reads: each island asked again surveys again, one survey each, and each answer is a fresh survey's of the ground now (`fresh`, a ground that keeps nothing), field by field... |
+| 856 | 7 | `static String seedsDiff(BridgeSurvey.Ground kept, BridgeSurvey.Ground bare, List<Integer> ids)` | Whether a ground's seed tiles are the filter's (BridgeSurvey.Ground.seedTilesOf() on a ground that keeps none) for every landmass named: null when they are, else the first that is not. |
+| 865 | 12 | `static long[] leafTiles(LandGrid grid)` | (PLN2 review) Every tile a leaf of the grid reaches, once each, ascending, as ownedTiles() keys them: the reference, from the grid's leaves into a sorted set. |
+| 879 | 8 | `static List<Integer> seedIds(Landmasses lms, World w, BridgeSurvey.Ground bare)` | The landmasses a seed check asks: every row, every id an owned tile's window of cells names (World.idsNear()), 0 and an id no world has. |
+| 889 | 8 | `static GridGround channelAt(GridGround g, int homeId, int islandId, long dy, int w, int rows, byte cover, double depth)` | A channel as channelInto() lays it, `dy` plots south. |
+| 899 | 6 | `static LiveGround twoChannels(Landmasses lms, int a, int wa, int b, int wb)` | The harness's ground for section 8: the first island's channel of `wa` plots as section 3's, and the second's of `wb` plots 400 plots south (each island's nearest landing its own channel's). |
+| 906 | 123 | `static void keptByIsland(Island f, EarthData data) throws Exception` |  |
+
+### 4. NO DEMOLITION (lines 1030-1052)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1034 | 18 | `static void noDemolition(Island f)` |  |
+
+### 5. THE SAVE (lines 1053-1122)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1057 | 65 | `static void theSave(Island f) throws Exception` |  |
+
+### 6. A GENERATED WORLD (lines 1123-1184)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1127 | 57 | `static void generatedWorld()` |  |
+
+### 7. THE FULL FILE (lines 1185-1249)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1197 | 28 | `static BridgeSurvey.Result crossing(World.Key key, String label, double[] founding, double[] home, double[] farPoint, double re...` | A city founded at `founding`, owning a square of ground about each of the two points - its own shore (`home`) and the far one - and the survey of a Road Bridge toward the far landmass (the real ground, no seam): print... |
+| 1226 | 23 | `static void theEarth()` |  |
 

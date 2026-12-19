@@ -54,7 +54,8 @@ import java.util.Map;
  *      first after the second's survey runs none, and each kept survey is a fresh survey's field by field; a tile bought, a link
  *      built, the harness's ground handed again or another handed, a city loaded over this one and its centre restated each
  *      make the next ask survey again, one survey an island, a fresh survey's answer; on the real ground every landmass's kept
- *      seed tiles are the owned tiles mayHold() keeps, in order, found in one pass, and found again once after a purchase.
+ *      seed tiles are the owned tiles mayHold() keeps, in order, found in one pass, and found again once after a purchase. (PLN2)
+ *      The seeds keep the islands' lists alone, no list of every owned tile, and the owned tiles are every tile a leaf of the grid reaches.
  *   7. THE FULL FILE, when earth-2.bin is named (-Dcbs.earth=<path>): a city at Borden-Carleton, Prince Edward Island, that buys
  *      Cape Jourimain, New Brunswick, across the Northumberland Strait is surveyed - its length against the real 12.9 km, its
  *      depths, or the refusal and why - and so is the Rotterdam delta's strait to Goeree-Overflakkee; the survey answers inside
@@ -860,6 +861,20 @@ public class BridgeCheck {
         return null;
     }
 
+    /** (PLN2 review) Every tile a leaf of the grid reaches, once each, ascending, as ownedTiles() keys them: the reference, from the grid's leaves into a sorted set. */
+    static long[] leafTiles(LandGrid grid) {
+        java.util.TreeSet<Long> tiles = new java.util.TreeSet<>();
+        grid.leaves((level, x, y, holding) -> {
+            long size = 1L << level;
+            for (long ty = Math.floorDiv(y, World.TILE); ty <= Math.floorDiv(y + size - 1, World.TILE); ty++)
+                for (long tx = Math.floorDiv(x, World.TILE); tx <= Math.floorDiv(x + size - 1, World.TILE); tx++) tiles.add(BridgeSurvey.key(tx, ty));
+        });
+        long[] out = new long[tiles.size()];
+        int i = 0;
+        for (long t : tiles) out[i++] = t;
+        return out;
+    }
+
     /** The landmasses a seed check asks: every row, every id an owned tile's window of cells names (World.idsNear()), 0 and an id no world has. */
     static List<Integer> seedIds(Landmasses lms, World w, BridgeSurvey.Ground bare) {
         java.util.TreeSet<Integer> ids = new java.util.TreeSet<>();
@@ -972,6 +987,14 @@ public class BridgeCheck {
         report("the kept seed tiles of every landmass - home, each island, every id an owned tile's window names, 0 and an id no world has - are the owned tiles mayHold() keeps, in order",
                 sd == null, ids.size() + " landmasses" + (sd == null ? "" : "; " + sd));
         check("...found in one pass over the owned tiles, for every landmass", BridgeGround.seedPasses == passes + 1);
+        // (PLN2 review) What the seeds keep between surveys: each island's list, which its survey reads tile by tile, and no list of every owned tile.
+        int seedsOff = 0;
+        for (int id : ids) if (id != lms.home() && id != 0) seedsOff += kept.seedTiles(id).length;
+        int keptTiles = kept instanceof BridgeGround bg ? bg.seedTilesKept() : -1;
+        report("...and kept between surveys as the islands' seed tiles alone: no list of the city's every owned tile",
+                keptTiles == seedsOff, String.format("%,d tile keys kept against %,d seed tiles off home, of %,d owned tiles", keptTiles, seedsOff, owned));
+        long[] reference = leafTiles(land.grid());
+        check("...and the owned tiles, asked of the ground, are every tile a leaf of the grid reaches, once each, ascending", Arrays.equals(bare.ownedTiles(), reference));
         surveysAgain("the real ground handed back (setBridgeGroundForTest(null))", g, road, bare, a, b);
         check("...its surveys seed from the kept tiles: no second pass", BridgeGround.seedPasses == passes + 1);
         stamp = land.stamp();
