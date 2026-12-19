@@ -7568,6 +7568,8 @@ public class HouseholdBalance {
         plannedSpend *= scale;
         lastDepositInterest *= scale;
         lastCareSkipped *= scale;
+        treatmentOnEi *= scale;
+        unpaidTreatmentOnEi *= scale;
         // The grocer's prices and the vouchers paid are money (0.7.43); the
         // baskets they bought are not.
         satiationPrice *= scale;
