@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — GDV2, GDP priced right and read over twelve months — 2026-12-18, ready, see docs/queue/GDV2-notes.md
 GDP is now read over the last twelve months. The Economy page shows GDP
