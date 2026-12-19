@@ -1,4 +1,4 @@
-# Research.java - 1,340 lines · 115 methods · 30 constants · model
+# Research.java - 1,339 lines · 115 methods · 30 constants · model
 
 `ham/citybuildersim/Research.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
@@ -52,15 +52,15 @@
 | 395 | THE PRIZE: what the purse pays for, and the labs (pure) |
 | 449 | THE DATES (RW2, 2026-12-18; docs/studies/RW1.md, "One catalogue, three dates"): when work on a discovery may start, w... |
 | 540 | THE CITY'S RESEARCH: what a city adds to the catalogue |
-| 611 | · the grants |
-| 625 | · the prizes |
-| 644 | · the posts |
-| 698 | · what is known |
-| 790 | · the month |
-| 1002 | · the labs' month |
-| 1054 | · the investors' questions |
-| 1078 | · what is kept |
-| 1147 | · the month's counts, to save (R3b): a flow cannot be reconstructed from the state a month ended in, and a load would r... |
+| 612 | · the grants |
+| 626 | · the prizes |
+| 645 | · the posts |
+| 699 | · what is known |
+| 789 | · the month |
+| 1001 | · the labs' month |
+| 1053 | · the investors' questions |
+| 1077 | · what is kept |
+| 1146 | · the month's counts, to save (R3b): a flow cannot be reconstructed from the state a month ended in, and a load would r... |
 
 ## Constants
 
@@ -124,13 +124,13 @@
 | 589 | `private final EnumMap<Field, Double> toLabsNow` |  |
 | 590 | `private final Map<String, Purse> purses` |  |
 | 593 | `private final DateRule rule` | The rule this city's dates follow (THE DATES): HISTORY in every city until RW3. |
-| 599 | `private Arrivals arrivals` | arrivalsOf() the packaged catalogue under the rule, worked out on first use (the catalogue is not read when a city is made). |
+| 599 | `private final Arrivals arrivals` | arrivalsOf() the packaged catalogue under the rule, worked out when the research is made: a value of the rule and the catalogue alone, so a city loaded from a save holds the same as the live one (SaveFileCheck compare... |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 54 | 1287 | **type** `public final class Research` | The city's research (R3): the grants the player sets, the posts they buy, the researchers who fill them, the work piled on each open problem, the discoveries found here and the month's pure step that moves the work on... |
+| 54 | 1286 | **type** `public final class Research` | The city's research (R3): the grants the player sets, the posts they buy, the researchers who fill them, the work piled on each open problem, the discoveries found here and the month's pure step that moves the work on... |
 
 ### THE DIALS (research-design 1.8). Each is the study's, and (est.) where the study says so. (lines 56-131)
 
@@ -204,133 +204,133 @@
 | 517 | 7 | `static Arrivals arrivalsOf(DateRule rule, ResearchCatalog catalogue)` | Every code's arrival under a rule against a catalogue, PARENTS FIRST (RW1.md: "If two dates coincide, release parents first"): its own arrival (ownArrival()), never before a code it needs arrives, so that no rule and ... |
 | 525 | 14 | `private static int arrivalOf(DateRule rule, ResearchCatalog catalogue, Entry e, Map<String, Integer> done, Set<String> path)` |  |
 
-### THE CITY'S RESEARCH: what a city adds to the catalogue (lines 540-610)
+### THE CITY'S RESEARCH: what a city adds to the catalogue (lines 540-611)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 602 | 3 | `public Research()` | A city's research on today's dates (DateRule.HISTORY): every city's. |
-| 607 | 3 | `Research(DateRule rule)` | A research on a rule's dates: RW1's for the harnesses and for RW3, which switches it on. |
+| 607 | 4 | `Research(DateRule rule)` | A research on a rule's dates: RW1's for the harnesses and for RW3, which switches it on. |
 
-### the grants (lines 611-624)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 614 | 3 | `public double grant(Field f)` | A field's grant, a month's money: 0 where none is set. |
-| 619 | 5 | `public boolean setGrant(Field f, double amount)` | Sets a field's grant. |
-
-### the prizes (lines 625-643)
+### the grants (lines 612-625)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 628 | 3 | `public double prize(Field f)` | A field's prize, D$ for each discovery made here: 0 where none is set. |
-| 633 | 5 | `public boolean setPrize(Field f, double amount)` | Sets a field's prize. |
-| 640 | 3 | `public double pot(Field f)` | A field's pot: the schools' share of the purses paid out here, not yet spent on posts. |
+| 615 | 3 | `public double grant(Field f)` | A field's grant, a month's money: 0 where none is set. |
+| 620 | 5 | `public boolean setGrant(Field f, double amount)` | Sets a field's grant. |
 
-### the posts (lines 644-697)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 647 | 3 | `public int posts(Field f)` | The posts struck this month for a field (strikePosts()); 0 before any. |
-| 656 | 8 | `public void strikePosts(EnumMap<Field, Double> room, double[] wagePerType)` | Strikes the month's posts: for each field the whole posts its grant and its pot buy at the post's cost (postCost() at these wages) within the room it has (posts()); the posts the grant alone buys are remembered (grant... |
-| 666 | 3 | `public int grantPosts(Field f)` | The posts the grant alone bought at the last strike (strikePosts()); the posts above them are the pot's. |
-| 674 | 13 | `public double drawPots(double[] wagePerType, double[] fillPerType)` | Pays for the pots' posts at the month's bill and lowers the pots by it: each field's draw is the bill of all its posts less the bill of the grant's (bill() at this month's wages and fill, so a post nobody fills draws ... |
-| 689 | 8 | `public long[] jobs()` | The jobs the month's posts are, all fields together, by JobType ordinal (jobs() of each field's posts). |
-
-### what is known (lines 698-789)
+### the prizes (lines 626-644)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 701 | 4 | `public int foundMonth(String code)` | The month a code was found here, or Integer.MAX_VALUE for one that was not (a year, a blank and a code the city has not found are all that). |
-| 707 | 3 | `public boolean foundHere(String code)` | Whether the city found a discovery itself, before it reached the city from abroad (under HISTORY, before history's date). |
-| 712 | 3 | `public DateRule rule()` | The rule this city's dates follow (THE DATES). |
-| 716 | 5 | `private Arrivals arrivals()` |  |
-| 723 | 3 | `public int inventionMonth(Entry e)` | INVENTION: the month the world has a discovery, the catalogue's (Entry.worldMonth()), whatever the city's rule. |
-| 728 | 3 | `public int openFrom(Entry e)` | The first month the city's researchers may work on a discovery, its needs aside: openFrom() under the city's rule (today, history's month less the field's lag). |
-| 736 | 6 | `public int arrivalMonth(Entry e)` | The month a discovery reaches the city from abroad if the city does not find it first: arrivalsOf() the packaged catalogue under its rule (under HISTORY, history's month); an entry that is not the packaged catalogue's... |
-| 744 | 3 | `public int adoptionMonth(Entry e)` | ADOPTION: the month the city may use a discovery, the month it found it or the month it arrives from abroad, whichever is first. |
-| 749 | 3 | `public int waitMonths(Entry e)` | THE WAIT: the months from invention to adoption, never below nothing (a discovery found here before the world waited none); under HISTORY, none. |
-| 758 | 7 | `public int arrivalFrom(String since)` | The game month a "since" reaches this city without its own research: ResearchCatalog.knownFrom() (a year's January, a code's entry's month, never for a blank or a code the catalogue lacks), a catalogue code moved to i... |
-| 767 | 3 | `public int knownFrom(String since)` | The game month a "since" is known from in this city: its arrival (arrivalFrom()) lowered to the month the city found the code, where it did. |
-| 772 | 3 | `public boolean known(String code, int month)` | Whether a "since" is known in this city at a game month: from its arrival, or from the month it was found here, whichever is first. |
-| 777 | 5 | `public boolean isOpen(Entry e, int month)` | Whether a discovery is open to its field's researchers in a month: not known, its science exists (openFrom()) and every code it needs known (here or abroad). |
-| 784 | 5 | `public List<Entry> openProblems(Field f, int month)` | A field's open problems in a month, in the catalogue's order. |
+| 629 | 3 | `public double prize(Field f)` | A field's prize, D$ for each discovery made here: 0 where none is set. |
+| 634 | 5 | `public boolean setPrize(Field f, double amount)` | Sets a field's prize. |
+| 641 | 3 | `public double pot(Field f)` | A field's pot: the schools' share of the purses paid out here, not yet spent on posts. |
 
-### the month (lines 790-1001)
+### the posts (lines 645-698)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 793 | 7 | `private double sizeOf(long seed, Entry e)` | The size of a discovery in this city, drawn once for a seed (hiddenSize()). |
-| 802 | 3 | `private static double sane(Double people)` | A researcher count made safe to add: what is not a number or is below nothing is none. |
-| 810 | 3 | `public void month(int month, long seed, EnumMap<Field, Double> researchers)` | The month's step with no labs: month() with none and no wages, so that nothing is on the chase (the city's own researchers alone; a find with a prize set then pays the whole purse to the schools). |
-| 827 | 69 | `public void month(int month, long seed, EnumMap<Field, Double> researchers, EnumMap<Field, Long> labs, EnumMap<Field, Double> l...` | The month's step (research_model.py run(), one month). |
-| 903 | 3 | `public void idleMonth(EnumMap<Field, Double> researchers)` | The month of a city founded the default way (Game.advanceDemographics()): every discovery is known from the start, so nothing is open and nothing is found or arrives, and the researchers its faculty and posts give hav... |
-| 908 | 17 | `public void idleMonth(EnumMap<Field, Double> researchers, EnumMap<Field, Long> labs, EnumMap<Field, Double> labResearchers)` | The same with labs: every lab researcher is idle too, and a field with labs has a lab too many this month as month() counts it (labIdleMonths()). |
-| 927 | 7 | `private void clearLabMonth()` | Forgets the labs' month: the shares, the researchers, the idle, the purses owed. |
-| 940 | 7 | `private void recordLabs(Field f, Long labCount, double labPeople, double labIdle)` | Records a field's labs for the month: the researchers in them and the idle ones, and the count of consecutive months with a lab too many. |
-| 954 | 6 | `public List<Entry> chase(Field f, int month, double[] wagePerType)` | A field's chase in a month: its open problems that the field's prize pays for (purseCovers(), at the post's cost at these wages) and that a team at its limit could finish before they reach the city from abroad (before... |
-| 962 | 3 | `public boolean beforeArrival(Entry e, double pile, int month)` | Whether a team at its limit could finish a problem with that pile before it reaches the city from abroad (finishesBefore() its arrivalMonth()): the purse's deadline. |
-| 967 | 9 | `private List<Entry> chaseOf(List<Entry> open, int month, double prize, double cost)` | The chase among problems already open, in the catalogue's order (the sort is stable, so equal remaining work keeps that order). |
-| 978 | 3 | `public List<String> foundThisMonth()` | The codes found here this month (month()), in the order found. |
-| 983 | 3 | `public List<String> arrivedThisMonth()` | The codes that reached the city from abroad this month: their arrival (arrivalMonth()) is this month and the city had not found them. |
-| 988 | 3 | `public double researchers(Field f)` | A field's researchers this month, as month() was given them. |
-| 993 | 3 | `public double idle(Field f)` | A field's researchers this month that had no problem to work on: all of them when none was open, else the remainder of the water fill. |
-| 998 | 3 | `public int open(Field f)` | How many problems were open to a field this month. |
+| 648 | 3 | `public int posts(Field f)` | The posts struck this month for a field (strikePosts()); 0 before any. |
+| 657 | 8 | `public void strikePosts(EnumMap<Field, Double> room, double[] wagePerType)` | Strikes the month's posts: for each field the whole posts its grant and its pot buy at the post's cost (postCost() at these wages) within the room it has (posts()); the posts the grant alone buys are remembered (grant... |
+| 667 | 3 | `public int grantPosts(Field f)` | The posts the grant alone bought at the last strike (strikePosts()); the posts above them are the pot's. |
+| 675 | 13 | `public double drawPots(double[] wagePerType, double[] fillPerType)` | Pays for the pots' posts at the month's bill and lowers the pots by it: each field's draw is the bill of all its posts less the bill of the grant's (bill() at this month's wages and fill, so a post nobody fills draws ... |
+| 690 | 8 | `public long[] jobs()` | The jobs the month's posts are, all fields together, by JobType ordinal (jobs() of each field's posts). |
 
-### the labs' month (lines 1002-1053)
+### what is known (lines 699-788)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1005 | 3 | `public double labShare(String code)` | The labs' researchers on a problem this month (month()): 0 where none worked on it. |
-| 1010 | 3 | `public double cityShare(String code)` | The city's own researchers on a problem in the last month() (not the labs'): 0 where none worked on it. |
-| 1015 | 3 | `public double labResearchers(Field f)` | A field's lab researchers this month, as month() was given them. |
-| 1020 | 3 | `public double labsIdle(Field f)` | A field's lab researchers this month that had nothing to chase: all of them when the chase was empty, else what the pour left over. |
-| 1025 | 3 | `public double toLabs(Field f)` | The purse this month's finds in a field owed to the labs, all together (month()): the sum of the field's purses' labs' parts. |
-| 1030 | 3 | `public Map<String, Purse> purses()` | This month's purses by the code found (month()), in the order found: only the finds made with a prize set. |
-| 1035 | 3 | `public double labPile(String code)` | The work the labs' researchers have piled on a problem, in researcher-years: 0 where none is worked on, it is known, or no lab worked on it. |
-| 1040 | 3 | `public int labIdleMonths(Field f)` | The consecutive months a field has had a lab too many (month(), idleMonth()); 0 for a field that has not, and for one with no lab. |
-| 1045 | 3 | `public boolean labTooMany(Field f)` | Whether a field has had a lab too many for LAB_IDLE_MONTHS months running, so that one lab is to be shed. |
-| 1050 | 3 | `public void labShed(Field f)` | A lab of the field has been shed (Game.shedIdleLabs() calls this): the count of months with a lab too many starts again from nothing. |
+| 702 | 4 | `public int foundMonth(String code)` | The month a code was found here, or Integer.MAX_VALUE for one that was not (a year, a blank and a code the city has not found are all that). |
+| 708 | 3 | `public boolean foundHere(String code)` | Whether the city found a discovery itself, before it reached the city from abroad (under HISTORY, before history's date). |
+| 713 | 3 | `public DateRule rule()` | The rule this city's dates follow (THE DATES). |
+| 717 | 3 | `private Arrivals arrivals()` |  |
+| 722 | 3 | `public int inventionMonth(Entry e)` | INVENTION: the month the world has a discovery, the catalogue's (Entry.worldMonth()), whatever the city's rule. |
+| 727 | 3 | `public int openFrom(Entry e)` | The first month the city's researchers may work on a discovery, its needs aside: openFrom() under the city's rule (today, history's month less the field's lag). |
+| 735 | 6 | `public int arrivalMonth(Entry e)` | The month a discovery reaches the city from abroad if the city does not find it first: arrivalsOf() the packaged catalogue under its rule (under HISTORY, history's month); an entry that is not the packaged catalogue's... |
+| 743 | 3 | `public int adoptionMonth(Entry e)` | ADOPTION: the month the city may use a discovery, the month it found it or the month it arrives from abroad, whichever is first. |
+| 748 | 3 | `public int waitMonths(Entry e)` | THE WAIT: the months from invention to adoption, never below nothing (a discovery found here before the world waited none); under HISTORY, none. |
+| 757 | 7 | `public int arrivalFrom(String since)` | The game month a "since" reaches this city without its own research: ResearchCatalog.knownFrom() (a year's January, a code's entry's month, never for a blank or a code the catalogue lacks), a catalogue code moved to i... |
+| 766 | 3 | `public int knownFrom(String since)` | The game month a "since" is known from in this city: its arrival (arrivalFrom()) lowered to the month the city found the code, where it did. |
+| 771 | 3 | `public boolean known(String code, int month)` | Whether a "since" is known in this city at a game month: from its arrival, or from the month it was found here, whichever is first. |
+| 776 | 5 | `public boolean isOpen(Entry e, int month)` | Whether a discovery is open to its field's researchers in a month: not known, its science exists (openFrom()) and every code it needs known (here or abroad). |
+| 783 | 5 | `public List<Entry> openProblems(Field f, int month)` | A field's open problems in a month, in the catalogue's order. |
 
-### the investors' questions (lines 1054-1077)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1060 | 5 | `public int labsWanted(Field f, int month, double[] wagePerType)` | The labs investors want in a field in a month: labsFor() of the room on the chase list, the sum of what each problem on it can still take of its team cap, less the city's share of it in the last month(). |
-| 1067 | 4 | `public Entry labTarget(Field f, int month, double[] wagePerType)` | The problem a new lab would go for: the chase list's first, or null where there is none. |
-| 1073 | 4 | `public double labStake(Field f, int month, double[] wagePerType)` | What investors put up for one lab at the target (stake() of it at the field's post cost and its pile now): NaN where there is no target. |
-
-### what is kept (lines 1078-1146)
+### the month (lines 789-1000)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1081 | 3 | `public double pile(String code)` | The work piled on a problem, in researcher-years: 0 where none is worked on or it is known. |
-| 1086 | 3 | `public Map<String, Double> piles()` | The piles by code: a fresh map. |
-| 1091 | 3 | `public Map<String, Integer> foundHere()` | The discoveries found here by code and the month each was found, in the order found: a fresh map. |
-| 1096 | 5 | `public boolean isEmpty()` | Whether the city has nothing of its own: no grant, no prize, no pot, no post, no work piled (the labs' either), no lab too many and nothing found (a city founded the default way, always). |
-| 1103 | 5 | `public Map<String, Double> grantsForSave()` | The grants to save, by Field.name(); only those above nothing. |
-| 1110 | 5 | `public Map<String, Integer> postsForSave()` | The posts to save, by Field.name(); only those above nothing. |
-| 1117 | 5 | `public Map<String, Double> prizesForSave()` | The prizes to save, by Field.name(); only those above nothing. |
-| 1124 | 5 | `public Map<String, Double> potsForSave()` | The pots to save, by Field.name(); only those above nothing. |
-| 1131 | 3 | `public Map<String, Double> labPilesForSave()` | The labs' part of the piles to save, by code. |
-| 1136 | 3 | `public Map<String, Double> citySharesForSave()` | The city's own researchers on each problem in the last month(), to save, by code (what labsWanted() reads after a reload). |
-| 1141 | 5 | `public Map<String, Integer> labIdleMonthsForSave()` | The months in a row each field has had a lab too many, to save, by Field.name(); only those above nothing. |
+| 792 | 7 | `private double sizeOf(long seed, Entry e)` | The size of a discovery in this city, drawn once for a seed (hiddenSize()). |
+| 801 | 3 | `private static double sane(Double people)` | A researcher count made safe to add: what is not a number or is below nothing is none. |
+| 809 | 3 | `public void month(int month, long seed, EnumMap<Field, Double> researchers)` | The month's step with no labs: month() with none and no wages, so that nothing is on the chase (the city's own researchers alone; a find with a prize set then pays the whole purse to the schools). |
+| 826 | 69 | `public void month(int month, long seed, EnumMap<Field, Double> researchers, EnumMap<Field, Long> labs, EnumMap<Field, Double> l...` | The month's step (research_model.py run(), one month). |
+| 902 | 3 | `public void idleMonth(EnumMap<Field, Double> researchers)` | The month of a city founded the default way (Game.advanceDemographics()): every discovery is known from the start, so nothing is open and nothing is found or arrives, and the researchers its faculty and posts give hav... |
+| 907 | 17 | `public void idleMonth(EnumMap<Field, Double> researchers, EnumMap<Field, Long> labs, EnumMap<Field, Double> labResearchers)` | The same with labs: every lab researcher is idle too, and a field with labs has a lab too many this month as month() counts it (labIdleMonths()). |
+| 926 | 7 | `private void clearLabMonth()` | Forgets the labs' month: the shares, the researchers, the idle, the purses owed. |
+| 939 | 7 | `private void recordLabs(Field f, Long labCount, double labPeople, double labIdle)` | Records a field's labs for the month: the researchers in them and the idle ones, and the count of consecutive months with a lab too many. |
+| 953 | 6 | `public List<Entry> chase(Field f, int month, double[] wagePerType)` | A field's chase in a month: its open problems that the field's prize pays for (purseCovers(), at the post's cost at these wages) and that a team at its limit could finish before they reach the city from abroad (before... |
+| 961 | 3 | `public boolean beforeArrival(Entry e, double pile, int month)` | Whether a team at its limit could finish a problem with that pile before it reaches the city from abroad (finishesBefore() its arrivalMonth()): the purse's deadline. |
+| 966 | 9 | `private List<Entry> chaseOf(List<Entry> open, int month, double prize, double cost)` | The chase among problems already open, in the catalogue's order (the sort is stable, so equal remaining work keeps that order). |
+| 977 | 3 | `public List<String> foundThisMonth()` | The codes found here this month (month()), in the order found. |
+| 982 | 3 | `public List<String> arrivedThisMonth()` | The codes that reached the city from abroad this month: their arrival (arrivalMonth()) is this month and the city had not found them. |
+| 987 | 3 | `public double researchers(Field f)` | A field's researchers this month, as month() was given them. |
+| 992 | 3 | `public double idle(Field f)` | A field's researchers this month that had no problem to work on: all of them when none was open, else the remainder of the water fill. |
+| 997 | 3 | `public int open(Field f)` | How many problems were open to a field this month. |
 
-### the month's counts, to save (R3b): a flow cannot be reconstructed from the state a month ended in, and a load would r... (lines 1147-1340)
+### the labs' month (lines 1001-1052)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1154 | 4 | `public boolean hasMonthCounts()` | Whether the month has any count to show: researchers, idle ones, open problems or the labs' (R3b's review). |
-| 1160 | 1 | `public Map<String, Double> researchersForSave()` | The month's researchers by field, to save, by Field.name(); only those above nothing (researchers() reads 0 for the rest). |
-| 1163 | 1 | `public Map<String, Double> idleForSave()` | The month's idle researchers by field, to save, by Field.name(); only those above nothing. |
-| 1166 | 5 | `public Map<String, Integer> openForSave()` | The month's open problems by field, to save, by Field.name(); only those above nothing. |
-| 1173 | 1 | `public Map<String, Double> labResearchersForSave()` | The month's lab researchers by field, to save, by Field.name(); only those above nothing. |
-| 1176 | 1 | `public Map<String, Double> labsIdleForSave()` | The month's idle lab researchers by field, to save, by Field.name(); only those above nothing. |
-| 1178 | 8 | `private static Map<String, Double> aboveNothing(EnumMap<Field, Double> counts)` |  |
-| 1194 | 42 | `public void restorePrizes(Map<String, Double> prizes, Map<String, Double> pots, Map<String, Double> labPiles, Map<String, Doubl...` | Puts the prizes, the pots, the labs' piles, the city's shares and the counts of months with a lab too many back, replacing what there was (the load path, called AFTER restore(), whose piles the labs' part must sit wit... |
-| 1243 | 18 | `public void restoreMonth(Map<String, Double> researchers, Map<String, Double> idle, Map<String, Integer> open, Map<String, Doub...` | Puts the month's counts back (R3b; the load path, called AFTER restore() and restorePrizes(), neither of which may clear them): each field's researchers, idle researchers, open problems, lab researchers and idle lab r... |
-| 1262 | 7 | `private static void putAmounts(EnumMap<Field, Double> into, Map<String, Double> saved)` |  |
-| 1275 | 28 | `public void restore(Map<String, Double> grants, Map<String, Integer> posts, Map<String, Double> piles, Map<String, Integer> found)` | Puts the city's research back, replacing all (the load path), keyed by Field.name() and by code and never by an ordinal. |
-| 1304 | 7 | `private static Field fieldOf(String name)` |  |
-| 1313 | 5 | `public void redenominate(double scale)` | A reform of the money (Game.redenominate()): every grant, prize and pot times `scale`. |
-| 1320 | 20 | `public void reset()` | A new game: no grant, no prize, no pot, no post, no work piled, nothing found, no lab too many and no event. |
+| 1004 | 3 | `public double labShare(String code)` | The labs' researchers on a problem this month (month()): 0 where none worked on it. |
+| 1009 | 3 | `public double cityShare(String code)` | The city's own researchers on a problem in the last month() (not the labs'): 0 where none worked on it. |
+| 1014 | 3 | `public double labResearchers(Field f)` | A field's lab researchers this month, as month() was given them. |
+| 1019 | 3 | `public double labsIdle(Field f)` | A field's lab researchers this month that had nothing to chase: all of them when the chase was empty, else what the pour left over. |
+| 1024 | 3 | `public double toLabs(Field f)` | The purse this month's finds in a field owed to the labs, all together (month()): the sum of the field's purses' labs' parts. |
+| 1029 | 3 | `public Map<String, Purse> purses()` | This month's purses by the code found (month()), in the order found: only the finds made with a prize set. |
+| 1034 | 3 | `public double labPile(String code)` | The work the labs' researchers have piled on a problem, in researcher-years: 0 where none is worked on, it is known, or no lab worked on it. |
+| 1039 | 3 | `public int labIdleMonths(Field f)` | The consecutive months a field has had a lab too many (month(), idleMonth()); 0 for a field that has not, and for one with no lab. |
+| 1044 | 3 | `public boolean labTooMany(Field f)` | Whether a field has had a lab too many for LAB_IDLE_MONTHS months running, so that one lab is to be shed. |
+| 1049 | 3 | `public void labShed(Field f)` | A lab of the field has been shed (Game.shedIdleLabs() calls this): the count of months with a lab too many starts again from nothing. |
+
+### the investors' questions (lines 1053-1076)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1059 | 5 | `public int labsWanted(Field f, int month, double[] wagePerType)` | The labs investors want in a field in a month: labsFor() of the room on the chase list, the sum of what each problem on it can still take of its team cap, less the city's share of it in the last month(). |
+| 1066 | 4 | `public Entry labTarget(Field f, int month, double[] wagePerType)` | The problem a new lab would go for: the chase list's first, or null where there is none. |
+| 1072 | 4 | `public double labStake(Field f, int month, double[] wagePerType)` | What investors put up for one lab at the target (stake() of it at the field's post cost and its pile now): NaN where there is no target. |
+
+### what is kept (lines 1077-1145)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1080 | 3 | `public double pile(String code)` | The work piled on a problem, in researcher-years: 0 where none is worked on or it is known. |
+| 1085 | 3 | `public Map<String, Double> piles()` | The piles by code: a fresh map. |
+| 1090 | 3 | `public Map<String, Integer> foundHere()` | The discoveries found here by code and the month each was found, in the order found: a fresh map. |
+| 1095 | 5 | `public boolean isEmpty()` | Whether the city has nothing of its own: no grant, no prize, no pot, no post, no work piled (the labs' either), no lab too many and nothing found (a city founded the default way, always). |
+| 1102 | 5 | `public Map<String, Double> grantsForSave()` | The grants to save, by Field.name(); only those above nothing. |
+| 1109 | 5 | `public Map<String, Integer> postsForSave()` | The posts to save, by Field.name(); only those above nothing. |
+| 1116 | 5 | `public Map<String, Double> prizesForSave()` | The prizes to save, by Field.name(); only those above nothing. |
+| 1123 | 5 | `public Map<String, Double> potsForSave()` | The pots to save, by Field.name(); only those above nothing. |
+| 1130 | 3 | `public Map<String, Double> labPilesForSave()` | The labs' part of the piles to save, by code. |
+| 1135 | 3 | `public Map<String, Double> citySharesForSave()` | The city's own researchers on each problem in the last month(), to save, by code (what labsWanted() reads after a reload). |
+| 1140 | 5 | `public Map<String, Integer> labIdleMonthsForSave()` | The months in a row each field has had a lab too many, to save, by Field.name(); only those above nothing. |
+
+### the month's counts, to save (R3b): a flow cannot be reconstructed from the state a month ended in, and a load would r... (lines 1146-1339)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1153 | 4 | `public boolean hasMonthCounts()` | Whether the month has any count to show: researchers, idle ones, open problems or the labs' (R3b's review). |
+| 1159 | 1 | `public Map<String, Double> researchersForSave()` | The month's researchers by field, to save, by Field.name(); only those above nothing (researchers() reads 0 for the rest). |
+| 1162 | 1 | `public Map<String, Double> idleForSave()` | The month's idle researchers by field, to save, by Field.name(); only those above nothing. |
+| 1165 | 5 | `public Map<String, Integer> openForSave()` | The month's open problems by field, to save, by Field.name(); only those above nothing. |
+| 1172 | 1 | `public Map<String, Double> labResearchersForSave()` | The month's lab researchers by field, to save, by Field.name(); only those above nothing. |
+| 1175 | 1 | `public Map<String, Double> labsIdleForSave()` | The month's idle lab researchers by field, to save, by Field.name(); only those above nothing. |
+| 1177 | 8 | `private static Map<String, Double> aboveNothing(EnumMap<Field, Double> counts)` |  |
+| 1193 | 42 | `public void restorePrizes(Map<String, Double> prizes, Map<String, Double> pots, Map<String, Double> labPiles, Map<String, Doubl...` | Puts the prizes, the pots, the labs' piles, the city's shares and the counts of months with a lab too many back, replacing what there was (the load path, called AFTER restore(), whose piles the labs' part must sit wit... |
+| 1242 | 18 | `public void restoreMonth(Map<String, Double> researchers, Map<String, Double> idle, Map<String, Integer> open, Map<String, Doub...` | Puts the month's counts back (R3b; the load path, called AFTER restore() and restorePrizes(), neither of which may clear them): each field's researchers, idle researchers, open problems, lab researchers and idle lab r... |
+| 1261 | 7 | `private static void putAmounts(EnumMap<Field, Double> into, Map<String, Double> saved)` |  |
+| 1274 | 28 | `public void restore(Map<String, Double> grants, Map<String, Integer> posts, Map<String, Double> piles, Map<String, Integer> found)` | Puts the city's research back, replacing all (the load path), keyed by Field.name() and by code and never by an ordinal. |
+| 1303 | 7 | `private static Field fieldOf(String name)` |  |
+| 1312 | 5 | `public void redenominate(double scale)` | A reform of the money (Game.redenominate()): every grant, prize and pot times `scale`. |
+| 1319 | 20 | `public void reset()` | A new game: no grant, no prize, no pot, no post, no work piled, nothing found, no lab too many and no event. |
 
