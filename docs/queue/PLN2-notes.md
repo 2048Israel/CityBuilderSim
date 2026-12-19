@@ -207,5 +207,6 @@ that draw. `LandSellers`' coast blocks are read and kept under the map's own
 lock (an access-ordered map changes on a read); two threads may draw the same
 tile once each, the same blocks. `EarthTerrain`'s region ids sit in a
 `ConcurrentHashMap` cleared at its most, as its tile ids already were.
-`BridgeSurvey.everySeedForTest` is a check's switch, volatile for the check
-that sets it on one thread and surveys on another; the game never sets it.
+`BridgeSurvey.everySeedForTest` is a check's switch, set and read on
+BridgeCheck's own thread, volatile so no other thread reads it stale; the
+game never sets it.
