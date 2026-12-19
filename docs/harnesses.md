@@ -2,7 +2,7 @@
 
 Generated 2026-12-19 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**330 harness files, 43,288 labelled assertions.** AllChecks runs 330 of them.
+**330 harness files, 43,294 labelled assertions.** AllChecks runs 330 of them.
 
 ## Which harnesses read which class
 
@@ -20363,7 +20363,7 @@ _(no printed sections or labelled assertions found)_
   - L1859 ...the power plants' fuel first and whole, then the smallest standing demands first and whole: the plants and every sector but the largest keep a literal 1 a...
   - L1862 ...and the largest is cut by the whole shortfall: its share is what it was carried less the shortfall, over what it asks
 
-## HealthCheck.java - 268 labelled assertions
+## HealthCheck.java - 274 labelled assertions
 
 > Sickness: what it moves, and - much more importantly - what it does not.
 > 
@@ -20632,50 +20632,56 @@ _(no printed sections or labelled assertions found)_
   - L1803 ...and the fee-funded city's paid none
   - L1804 the gross cost is the same either way: a ward is paid for whether or not its patients are
 - **L1810 care fee waiver, with and without EI**
-  - L1837 those on EI receive a benefit
-  - L1847 patient receipts by kind add up
-  - L1848 the city covers exactly the waived part of treatment
-  - L1851 the money audit balances to the cent
-  - L1854 off, the city waives nothing
-  - L1855 on, patients previously turned away receive care
-  - L1860 the cost quoted in advance on the same patients is the bill the city covers
-  - L1862 the staged budget includes the waiver once
-  - L1866 waiver cost doubles at twice the default fee scale
-  - L1871 staged budget includes doubled waiver with fee rise
-  - L1875 restored waiver state loads with positive bill
-  - L1879 currency reform scales waived fees
-  - L1882 free care has no waiver cost
-  - L1883 other patients pay the same
-- **L1884 16. both dials survive a save, and a reform**
-  - L1896 the fee scale came back
-  - L1897 ...and the premium
-  - L1898 ...and the care fee waiver
-  - L1899 the city share of the fees came back
-  - L1900 the saved city covered a positive bill
-  - L1903 a pre-waiver save returns to the founding policy
-  - L1907 the old service bill still loads, entirely patient-paid
-  - L1910 ...and the service charges at the reloaded scale
-  - L1916 a new fee leaves the saved patient receipts intact by kind
-  - L1918 ...and the full-service bill the next strike reads came back
-  - L1926 a save from before the dials is still read
-  - L1927 ...at the founding fee
-  - L1928 ...with no premium
-  - L1931 ...and so is the service's state from before the full-service bill
-  - L1933 ...which reads the bill it charged as the bill at full service
-  - L1935 ...and a coverage of 1 until a month strikes it
-  - L1940 ...and the state from before the coverages were kept
-  - L1941 ...which reads the full bill at 1x it carried
-  - L1942 the reloaded service kept the coverage the month read
-  - L1944 ...which is the figure the sick rate read, not the beds
-  - L1958 the household statement charges only last month's patient receipts
-  - L1963 the mixed row includes a treatment bill for those on EI
-  - L1974 the mixed row pays its exact total
-  - L1975 the next settlement balances to the cent
-  - L1976 the new month's treatment is no longer waived
-  - L1982 a currency reform leaves the fee scale alone
-  - L1983 ...and the premium
-  - L1987 ...and the service's scale
-  - L1988 ...while its fees move with the money
+  - L1833 those on EI receive a benefit
+  - L1843 patient receipts by kind add up
+  - L1844 the city covers exactly the waived part of treatment
+  - L1847 the money audit balances to the cent
+  - L1850 off, the city waives nothing
+  - L1851 on, patients previously turned away receive care
+  - L1856 the cost quoted in advance on the same patients is the bill the city covers
+  - L1858 the staged budget includes the waiver once
+  - L1862 waiver cost doubles at twice the default fee scale
+  - L1867 staged budget includes doubled waiver with fee rise
+  - L1871 restored waiver state loads with positive bill
+  - L1875 currency reform scales waived fees
+  - L1878 free care has no waiver cost
+  - L1879 other patients pay the same
+- **L1880 16. both dials survive a save, and a reform**
+  - L1894 the fee scale came back
+  - L1895 ...and the premium
+  - L1896 ...and the care fee waiver
+  - L1897 the city share of the fees came back
+  - L1898 the saved city covered a positive bill
+  - L1901 a pre-waiver save returns to the founding policy
+  - L1905 the old service bill still loads, entirely patient-paid
+  - L1908 ...and the service charges at the reloaded scale
+  - L1914 a new fee leaves the saved patient receipts intact by kind
+  - L1916 ...and the full-service bill the next strike reads came back
+  - L1924 a save from before the dials is still read
+  - L1925 ...at the founding fee
+  - L1926 ...with no premium
+  - L1929 ...and so is the service's state from before the full-service bill
+  - L1931 ...which reads the bill it charged as the bill at full service
+  - L1933 ...and a coverage of 1 until a month strikes it
+  - L1938 ...and the state from before the coverages were kept
+  - L1939 ...which reads the full bill at 1x it carried
+  - L1940 the reloaded service kept the coverage the month read
+  - L1942 ...which is the figure the sick rate read, not the beds
+  - L1966 the household statement charges only last month's patient receipts
+  - L1971 the mixed row includes a treatment bill for those on EI
+  - L1982 the mixed row pays its exact total
+  - L1984 the next settlement balances to the cent
+  - L1985 the new month's treatment is no longer waived
+  - L1991 a currency reform leaves the fee scale alone
+  - L1992 ...and the premium
+  - L1996 ...and the service's scale
+  - L1997 ...while its fees move with the money
+  - L2049 the insured have no new credit to draw
+  - L2052 those on EI miss part of their treatment bill
+  - L2053 the unpaid treatment follows the insured
+  - L2054 the same statement bills lamp fuel
+  - L2066 pooling the treatment would send the wrong amount to Retail
+  - L2067 the city alone loses the unpaid treatment fees
 
 ## HeldQuotesCheck.java - 79 labelled assertions
 

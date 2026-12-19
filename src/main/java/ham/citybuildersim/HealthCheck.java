@@ -1818,11 +1818,7 @@ public class HealthCheck {
                 // A small positive benefit leaves the insured below their basket too.
                 terms.setEiBenefitRate(terms.getEiBenefitRate() / 3);
                 splitClaims(probe.getUnemployment());
-                for (Household c : probe.getHouseholdBalance().cells()) {
-                    c.savings = c.abroad = 0;
-                    java.util.Arrays.fill(c.shares, 0);
-                }
-                probe.getHouseholdBalance().setCardLenderOpenForHarness(false);
+                drainForCare(probe.getHouseholdBalance());
                 probe.simulateMonths(1);
             } finally { System.setOut(out); }
             Healthcare service = probe.getHealthcare();
@@ -1887,6 +1883,8 @@ public class HealthCheck {
         pt.setHealthPremiumRate(.0125);
         pt.setCareFeeWaiver(true);
         splitClaims(paid.getUnemployment());
+        // Put a Retail sale beside the city's treatment on next month's statement.
+        paid.getHomeFuel().setLampShare(1);
         System.setOut(quiet);
         try { paid.simulateMonths(1); paid.saveGame(4, "dials"); } finally { System.setOut(out); }
         Game dialed = new Game(files);
@@ -1947,6 +1945,16 @@ public class HealthCheck {
         dialsBack.setCareFeeWaiver(false);
         // The month's hires can empty both eligible cells. Require all three at billing too.
         splitClaims(dialed.getUnemployment());
+        // The insured received care while solvent. Leave them only a small benefit at billing.
+        dialsBack.setEiBenefitRate(dialsBack.getEiBenefitRate() / 3);
+        drainForCare(dialed.getHouseholdBalance());
+        for (Household c : dialed.getHouseholdBalance().cells()) {
+            c.paper = 0;
+            c.bondFace.clear();
+            c.recountBonds();
+        }
+        double fuelBill = dialed.getMotoring().getFuelBill();
+        double duty = fuelBill > 0 ? Math.clamp(dialed.getSectors().retail().getFuelDuty() / fuelBill, 0, 1) : 0;
         // Bills use the opening family sizes. The housing market updates dependants after settlement.
         var sizes = new java.util.IdentityHashMap<Household, Double>();
         for (Household c : dialed.getHouseholdBalance().cells()) if (c instanceof UnemployedHousehold) {
@@ -1972,6 +1980,7 @@ public class HealthCheck {
                             + (withNoIncome(c) ? 0 : statement.getRowCareBilled(row)), 1e-12);
         }
         check("the mixed row pays its exact total", billed, bills, 1e-12);
+        checkUnpaidCare(dialed, duty);
         check("the next settlement balances to the cent", dialed.getLastMoneyAudit().residual, 0, MoneyAudit.CENT);
         check("the new month's treatment is no longer waived", dialed.getHealthcare().getWaivedFees(), 0, 0);
         // A reform: both are ratios, and neither moves.
@@ -2019,6 +2028,44 @@ public class HealthCheck {
 
     /** The most a month's deaths, births and migration after the clinics' reading move a care's heads, as a share: what the clinics were handed is the no-income's share at the heads now within it (MED2: .32% for childcare, .11% for general care, in section 14's city). */
     static final double HEADS_DRIFT = .01;
+
+    /** Drain all cells because savings follow workers into unemployment. */
+    static void drainForCare(HouseholdBalance hb) {
+        for (Household c : hb.cells()) {
+            c.savings = c.abroad = 0;
+            java.util.Arrays.fill(c.shares, 0);
+        }
+        hb.setCardLenderOpenForHarness(false);
+    }
+
+    /** Recover the city's shortfall from the fees left after Retail takes back its share. */
+    static void checkUnpaidCare(Game g, double duty) {
+        HouseholdBalance hb = g.getHouseholdBalance();
+        HouseholdAccounts rows = g.getHouseholds();
+        int row = HouseholdAccounts.UNEMPLOYED;
+        double treatment = rows.getRowCareBilled(row);
+        // As in section 13, the closed lender adds only missed interest to the balance.
+        // Interest and care fees go unpaid in the same proportion after owner arrears.
+        check("the insured have no new credit to draw", hb.totalBorrowed(), hb.getCardInterestKept(), 1e-12);
+        Household insured = hb.unemployed(UnemployedHousehold.Status.ON_EI);
+        double missed = treatment * insured.borrowed() / insured.interest();
+        assertTrue("those on EI miss part of their treatment bill", missed > 0 && missed < treatment);
+        check("the unpaid treatment follows the insured", hb.unpaidTreatmentOnEi(), missed, 1e-12);
+        assertTrue("the same statement bills lamp fuel", rows.getRowHomeFuel(row) > 0);
+        double city = 0, ordinary = 0;
+        for (int r = 0; r < Household.ROWS; r++) {
+            double fees = g.getRowFeesSettled(r), unpaid = hb.getUnpaidRowFees(r);
+            if (!(fees > 0 && unpaid > 0)) continue;
+            double retail = rows.getRowHomeFuel(r) + rows.getRowFuel(r) * (1 - duty);
+            ordinary += unpaid - unpaid * retail / fees;
+            double retailLoss = r == row ? (unpaid - missed) * retail / (fees - treatment) : unpaid * retail / fees;
+            city += unpaid - retailLoss;
+        }
+        System.out.printf("  m%d treatment %.12g missed %.12g, city %.12g pooled %.12g actual %.12g%n",
+                g.getMonth(), treatment, missed, city, ordinary, g.getFeesUnpaidToCity());
+        assertTrue("pooling the treatment would send the wrong amount to Retail", Math.abs(city - ordinary) > 1e-12);
+        check("the city alone loses the unpaid treatment fees", g.getFeesUnpaidToCity(), city, 1e-12);
+    }
 
     /** Keep the pool fixed and divide its claimants equally among the three statuses. */
     static void splitClaims(Unemployment u) {
