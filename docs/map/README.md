@@ -4,7 +4,7 @@ Generated 2026-12-19 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 891 files, 977,552 lines, 46,487 methods, 9,669 constants. `GameVersion.VERSION` is "0.9.359", `SAVE_FORMAT` 69.
+**The tree:** 891 files, 977,782 lines, 46,497 methods, 9,669 constants. `GameVersion.VERSION` is "0.9.359", `SAVE_FORMAT` 69.
 
 ## model (370 files)
 
@@ -285,10 +285,10 @@ Generated 2026-12-19 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [ReformTwin.java](ReformTwin.md) | 293 | 16 | Domestic debt and the month's history agree across currency reforms. | 1 |
 | [ReplayCity.java](ReplayCity.md) | 224 | 21 | The throwaway copy of a recorded city that replay shows (TR1, 2026-10-31): a Game of its own, in a scratch folder, that loads any recorded month an... | 7 |
 | [ReplayGraphs.java](ReplayGraphs.md) | 92 | 6 | The faint lines behind the city in a replay (TR1, 2026-10-31), without the toolkit: a recorded series read once from the recording's own history, e... | 3 |
-| [Research.java](Research.md) | 1,339 | 115 | The city's research (R3): the grants the player sets, the posts they buy, the researchers who fill them, the work piled on each open problem, the d... | 40 |
+| [Research.java](Research.md) | 1,369 | 117 | The city's research (R3): the grants the player sets, the posts they buy, the researchers who fill them, the work piled on each open problem, the d... | 40 |
 | [ResearchCatalog.java](ResearchCatalog.md) | 431 | 28 | The research catalogue (R2): every discovery the city's schools can make, read out of research.json: its code, the field that researches it, what i... | 65 |
 | [ResearchPreview.java](ResearchPreview.md) | 451 | 26 | What a set of research dials would find in this city over the next YEARS years, from the DISTRIBUTION of the hidden sizes and never from the city's... | 4 |
-| [ResearchView.java](ResearchView.md) | 1,270 | 108 | What the research screens draw (R5): every discovery on a timeline by field (found here, or from abroad on its arrival, history's date today), the ... | 24 |
+| [ResearchView.java](ResearchView.md) | 1,323 | 115 | What the research screens draw (R5): every discovery on a timeline by field (found here, or from abroad on its arrival, history's date today), the ... | 24 |
 | [Resource.java](Resource.md) | 227 | 13 | The eight things that lie in the world's ground: iron ore, oil, stone, coal, copper, uranium and standing timber, each with how thickly its fields ... | 92 |
 | [RetiredHousehold.java](RetiredHousehold.md) | 78 | 11 | A household with nobody of working age in it: a senior or an elder, alone or as a couple, at the pay tier its people retired from. | 11 |
 | [Rollover.java](Rollover.md) | 380 | 33 | What falls due next month, refinanced: the treasury's rollover setting and the ledger of the surplus it has netted (0.7.13). | 31 |
@@ -829,9 +829,9 @@ Generated 2026-12-19 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [RefineryViewCheck.java](RefineryViewCheck.md) | 632 | 23 | The refinery's pictogram (0.7.95, batch O11; docs/studies/spec-oil.md 2.12): RefineryView's figures and its picture, held to the model's own reads ... | 3 |
 | [ReloadCheck.java](ReloadCheck.md) | 1,264 | 60 | Plays a city, saves it, loads the save into a second game, runs both a month and compares what each would save: a reloaded city has to play its nex... | 2 |
 | [ReplayCheck.java](ReplayCheck.md) | 2,628 | 54 | Replay of a recorded city (batch TR1, 2026-10-31): the recorder, the throwaway copy, the input log, and what recording costs; and Follow (batch TR2... | 3 |
-| [ResearchCheck.java](ResearchCheck.md) | 1,277 | 27 | The research catalogue is read whole from research.json, every discovery is on history's date with what it needs first, and the reader refuses what... | 15 |
-| [ResearchPreviewCheck.java](ResearchPreviewCheck.md) | 909 | 40 | The preview each dial card on Policy > Research shows: what a set of dials would find here over ten years (R3b, slice A: ResearchPreview, and the w... | 1 |
-| [ResearchViewCheck.java](ResearchViewCheck.md) | 1,932 | 50 | What the research screens read (R5, slice A: ResearchView, three series in HistorySave, ChartModel.flags(log, more), Recipes.chosen()). | 6 |
+| [ResearchCheck.java](ResearchCheck.md) | 1,311 | 27 | The research catalogue is read whole from research.json, every discovery is on history's date with what it needs first, and the reader refuses what... | 15 |
+| [ResearchPreviewCheck.java](ResearchPreviewCheck.md) | 944 | 41 | The preview each dial card on Policy > Research shows: what a set of dials would find here over ten years (R3b, slice A: ResearchPreview, and the w... | 1 |
+| [ResearchViewCheck.java](ResearchViewCheck.md) | 2,010 | 50 | What the research screens read (R5, slice A: ResearchView, three series in HistorySave, ChartModel.flags(log, more), Recipes.chosen()). | 6 |
 | [RestaurantsCheck.java](RestaurantsCheck.md) | 575 | 6 | A meal out is food, and it is the same food. | 0 |
 | [RestructureCheck.java](RestructureCheck.md) | 418 | 5 | Buying the city's own debt back, at what the paper is actually worth. | 2 |
 | [RoadCheck.java](RoadCheck.md) | 1,209 | 35 | The roads over their lives, and a gravel road paved (0.7.70, batch N1): BuildAdvice's A ROAD OVER ITS LIFE and ConstructionControl's F, held to the... | 1 |

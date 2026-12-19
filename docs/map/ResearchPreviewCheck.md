@@ -1,4 +1,4 @@
-# ResearchPreviewCheck.java - 909 lines · 40 methods · 3 constants · harnesses
+# ResearchPreviewCheck.java - 944 lines · 41 methods · 3 constants · harnesses
 
 `ham/citybuildersim/ResearchPreviewCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
@@ -42,7 +42,7 @@
 > of the as-is researchers over the open problems (the share the last month() would have left; Research.waterFill() is the study's), the wages chosen
 > so that a post costs what the study's does. The study's game months are the study's plus 600 (the game's epoch is 1900, the study's 1950).
 
-**Uses:** [ResearchPreview](ResearchPreview.md) (94), [Research](Research.md) (90), [ResearchView](ResearchView.md) (52), [JobType](JobType.md) (11), [Dials](Dials.md) (5), [ResearchCatalog](ResearchCatalog.md) (4), [PolicyDates](PolicyDates.md) (2)
+**Uses:** [ResearchPreview](ResearchPreview.md) (101), [Research](Research.md) (97), [ResearchView](ResearchView.md) (58), [JobType](JobType.md) (11), [Dials](Dials.md) (7), [ResearchCatalog](ResearchCatalog.md) (4), [PolicyDates](PolicyDates.md) (2)
 
 **Used by (1):** [ResearchViewCheck](ResearchViewCheck.md)
 
@@ -84,7 +84,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 54 | 856 | **type** `public class ResearchPreviewCheck` | The preview each dial card on Policy > Research shows: what a set of dials would find here over ten years (R3b, slice A: ResearchPreview, and the words and the cache in ResearchView; docs/studies/research-design.md 5.... |
+| 54 | 891 | **type** `public class ResearchPreviewCheck` | The preview each dial card on Policy > Research shows: what a set of dials would find here over ten years (R3b, slice A: ResearchPreview, and the words and the cache in ResearchView; docs/studies/research-design.md 5.... |
 | 59 | 4 | `static void check(String label, boolean ok)` |  |
 | 65 | 4 | `static void check(String label, boolean ok, String found)` | The same, with what was found printed under a failure. |
 | 70 | 3 | `static void near(String label, double actual, double expected, double tolerance)` |  |
@@ -181,7 +181,7 @@
 |---:|---:|---|---|
 | 715 | 21 | `static void sectionNine()` |  |
 
-### 10. the preview plays the city's dates (RW2) (lines 737-909)
+### 10. the preview plays the city's dates (RW2) (lines 737-944)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -190,5 +190,6 @@
 | 766 | 33 | `static String partsAtRule(Research base, int month, EnumMap<Field, Double> people, EnumMap<Field, Double> prize, long seed, int...` | Compares ResearchPreview.path() to Research.month() over the same hidden sizes under `base.rule()`. |
 | 800 | 21 | `static void stepRuleCase(String label, Research.DateRule rule, int month, EnumMap<Field, Double> people, EnumMap<Field, Double>...` |  |
 | 823 | 10 | `static List<Entry> expectedPlanEntries(Research r, int month)` | The entries the preview's rule keeps: not known at `month`, openFrom() at or before month + YEARS * 12, field by field in catalogue order. |
-| 834 | 75 | `static void sectionTen()` |  |
+| 834 | 100 | `static void sectionTen()` |  |
+| 936 | 8 | `static boolean sameResult(ResearchPreview.Result a, ResearchPreview.Result b)` | Whether two previews give the same finds, errors, chances, purses, labs' first months and totals in every field. |
 

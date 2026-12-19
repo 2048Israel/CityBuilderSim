@@ -29,7 +29,8 @@ showed as abroad at 210). The cause is as the brief says; built to it.
   harnesses, reached only through the package-private `Research(DateRule)`.
   Pure: `openFrom(rule, e)`, `ownArrival(rule, e)` (no wait for a code dated
   at the founding or before, `FOUNDING_MONTH`), `finishesBefore(...)`,
-  `arrivalsOf(rule, catalogue)`, parents first. The city's:
+  `arrivalsOf(rule, catalogue)`, parents first to a fixed point;
+  `parentsFirst` and `arrivingIn`, the month's announcements. The city's:
   `inventionMonth`, `openFrom`, `arrivalMonth`, `adoptionMonth`,
   `waitMonths`, `arrivalFrom`, `beforeArrival`. `knownFrom`, `isOpen`, the
   month's arrivals and the chase read them.
@@ -37,9 +38,14 @@ showed as abroad at 210). The cause is as the brief says; built to it.
 - **ResearchPreview** reads the city's arrival and opening and the arrival
   deadline.
 - **ResearchView**: the timeline and origins on the city's adoption and
-  arrival; `labThreshold` on the arrival deadline; `Discovery.adopted()`;
-  `Dates` (invention, research from, arrival, adoption, the wait),
-  `arrivalWords`, `datesInfo`.
+  arrival; `labThreshold` on the arrival deadline; `Discovery.adopted()`,
+  its and `Origin`'s arrival, `yearsGained`, `aheadWords`; `Dates`
+  (invention, research from, arrival, adoption, the wait), `researchFrom`,
+  `inventionWords`, `arrivalWords`, `datesInfo`; the preview cache keyed by
+  the rule.
+- **The Research timeline, City History's flags, Build and Sector** say a
+  find's years through `aheadWords`; the timeline's line ends at the
+  arrival (the same as today's on today's rule).
 - **Policy > Research**: each project row ends in a label and its figure,
   "From abroad  Jun 1917", and an (i) with the three dates.
 
@@ -55,10 +61,15 @@ showed as abroad at 210). The cause is as the brief says; built to it.
   and the saved finds. No format raise (main at 69).
 - ★ **Parents first in the arrival.** A code never arrives before a code it
   needs (RW1: "release parents first"; "an invalid future row must not confer
-  knowledge out of order"). On the packaged catalogue every link already has
-  the parent no later than the child, so it never binds under either rule;
-  it binds only on a misdated row, which the harness causes in a parsed
-  catalogue.
+  knowledge out of order"). Worked to a fixed point, so codes on a loop of
+  needs arrive together at the latest date among them, and a raise reaches a
+  whole chain (REV-RW2 6). A month announces its arrivals parents first,
+  codes linked to nothing in the file's order (`arrivingIn`, REV-RW2 5). On
+  the packaged catalogue every link already has the parent no later than
+  the child, so neither binds under either rule: all 104 arrival months
+  announce in the file's order and no code moves off its own date (a
+  driver, both rules). They bind only on a misdated row or a loop, which
+  the harness causes in a parsed catalogue.
 - ★ **The research preview a player sees is the project rows.** UX23 took
   the dial cards' preview rows off the page (`ResearchScreen`'s GONE note),
   so the place a player chooses work is the RESEARCH PROJECTS list. Each row
@@ -67,12 +78,28 @@ showed as abroad at 210). The cause is as the brief says; built to it.
   from" and "From abroad" a line each (RW1's "What the player sees", first
   row). No text under a control. `ResearchPreview` (the dial forecast, not
   drawn since UX23) reads the same dates so it moves with the rule.
-- ★ **Research from is printed no earlier than the founding** (RW1: "later
-  of month 1 and W - 120"), in the view only: the model keeps `W - early`
-  unclamped, today's arithmetic.
-- ★ **`yearsAhead()` is left as it was.** An adopted find would read below
-  nothing; none happens on today's dates, and the words for it are RW3's
-  screens. `Discovery.adopted()` is there for them.
+- ★ **Research from is the first month the city could start** (RW1: "later
+  of month 1 and W - 120"), in the view only (`ResearchView.researchFrom`):
+  the latest of the founding, the science and the month each code it needs
+  is known here, so PE17 reads June 1917 while PE14 waits abroad, not its
+  science's June 1911 (REV-RW2 1). The model keeps `W - early` unclamped,
+  today's arithmetic.
+- ★ **The invention keeps the catalogue's precision** (RW1: "Keep the
+  catalogue's printed precision and projection wording on the world date"):
+  "Invented abroad: 1917" for the 66 rows whose month history does not
+  name, the month for the rest, a projected row's mark after either
+  (`inventionWords`, REV-RW2 2). The arrival is a simulation month and
+  names one ("A simulation deadline can name a month").
+- ★ **A find here never reads below nothing** (RW1: "Never say a city was
+  -7.5 years ahead", REV-RW2 7). Found before the world: "4.6 years before
+  the world", as today. Found in or after the world's month (an adoption,
+  RW1's dates only): "12.5 years before the arrival from abroad". One
+  function (`ResearchView.aheadWords`) for the Research timeline's tooltip,
+  City History's flags, Build's card and Sector's piece rows; the
+  timeline's line ends at the arrival, clipped to the month ("end the line
+  at A"), and its "+12.5y" is the years before the arrival, which is what
+  `TIMELINE_INFO` already said. Today the arrival is the world's month, so
+  every word and line is as it was.
 - **No static cache.** Each `Research` works out its 113 arrivals when it
   is made; no shared map, so no threading in the diff. First they were
   worked out on first use, and SaveFileCheck's HBS1 section (every field of
@@ -86,7 +113,7 @@ Each new section sets RW1's rule beside today's (`HISTORY`) as the control,
 and takes its months from the dials and the catalogue (PE14: world 210, RW1
 opening 90, today's 126, RW1 arrival 450; PE17 needs it).
 
-- **ResearchCheck 14** (13 assertions): today's rule gives history's months
+- **ResearchCheck 14** (17 assertions, 4 from the review): today's rule gives history's months
   for all 113 entries; RW1's moves them (a parsed January 1900 row never
   waits); parents first on the packaged file (37 links, 31 entries, none
   binds) and on a parsed misdated row; a parsed loop of needs reported once;
@@ -104,11 +131,11 @@ opening 90, today's 126, RW1 arrival 450; PE17 needs it).
   world's); the chase, `labThreshold`, `labsWanted` and `labTarget` read it;
   the labs' pile at W and A; a find in [W, A) pays one purse to labs and
   schools; a tie at A pays nothing.
-- **ResearchPreviewCheck 10** (10): `path()` matches `Research.month()`
+- **ResearchPreviewCheck 10** (12, 2 from the review): `path()` matches `Research.month()`
   under RW1 inside [W, A), at the founding and before PE14's W, 30 cities
   each, labs and prizes on; the plan keeps exactly the unknown codes open
   within ten years; PE14 past W and before A is in RW1's plan, not today's.
-- **ResearchViewCheck 21** (15): the timeline and origin on the city's dates
+- **ResearchViewCheck 21** (21, 6 from the review): the timeline and origin on the city's dates
   (RW1's late find HERE and `adopted()`, today's ABROAD on W, as RW1
   measured); `Dates` for all 113 entries under both rules; the (i)'s words.
 - **PolicyPagesCheck 8**: each project row in reach shows `From abroad` and
@@ -169,12 +196,60 @@ laptop's four, its one red the known "Services in the panel, Health,
 General care ... made new [Row: (after the top)]" (exit 3, known only;
 GDV2's box run of main the same line).
 
+After the review's mends, the pick again on the box (`8768b9b8e`, 12-19
+10:20-10:48): 55 of 330 for 32 files, one red line, PolicyPagesCheck
+"Who pays > Property with 25 staged, laid wide, its tray given 800 px:
+...Apply and Discard inside the window" (a button under the window's foot
+by 25). The tray's layout, nothing of RW2's in it; the box's CPU was at
+94-99% with 49 starts held, and section 10 took 10.6 s against 5.7 s in
+CFW1's box run the same minute (green). Run again alone on the box, same
+tree (10:52-10:56): all OK, 1568 assertions.
+
 **Play unchanged.** The default LongPlaytest, traced (`-Dplaytest.trace`),
 ran through `batch-check.sh --here LongPlaytest` on the laptop, both
 halves: the base (`ec6a128c6`, 12-18 22:39-23:54) and the branch
 (`ae7c22f52`, 12-19 07:00-07:36), each exit 0. All eight files are the same
 byte for byte (sha256): month, house, pop, bank, bonds, build and labour
-2,405 lines each, borrow 30. The trace did not move, so no ensemble is owed.
+2,405 lines each, borrow 30. After the review's mends the branch half
+again (`8768b9b8e`, 10:18-10:52, exit 0): the same eight files byte for
+byte. The trace did not move, so no ensemble is owed.
+
+## The stranger's review, round 1
+
+REV-RW2 (Codex gpt-6.3-astra) on `8bb956104`, seven findings, all mended
+in `0f3892d6f` and `8768b9b8e`, each red first by a one-site mutation that
+puts the reviewed code back at that site (`cbs/scratch/rw2-rev`, the same
+way as before; the controls green first: ResearchCheck 281,
+ResearchPreviewCheck 106, ResearchViewCheck 240, DiscoveryCheck 292,
+PrizeCheck 307):
+
+1. **Research from ignored needs.** `researchFrom` takes each need's known
+   month. Red: R1, ResearchViewCheck's dates under both rules and "PE17 ...
+   needs PE14" (June 1917 today, not June 1911).
+2. **An invented month for 66 rows.** `inventionWords`. Red: R2 and R2b,
+   "inventionWords(): PE14 ... 1917" and both datesInfo() lines.
+3. **The preview cache ignored the rule.** The key leads with
+   `research.rule()`. Red: R3, ResearchPreviewCheck 10 part 4, HISTORY read
+   first and RW1 read first (month 270, the same inputs; the two answers
+   differ).
+4. **The W boundary untested.** Finds forced at W-1 and W under RW1, played
+   through `month()`: invented then adopted, no wait, one purse, no arrival
+   at A. Red: R4a (`adoptedHere` > for >=), R4b (`adopted()`), R4c
+   (`inventedHere` <= for <), each "...and a find at 210".
+5. **Ties announced in file order.** `arrivingIn` over `parentsFirst`. Red:
+   R5 (the file's order), R5b (needs not pulled ahead), "four codes ... A,
+   B, X, Y".
+6. **A loop let a code arrive before what it needs.** The fixed point. Red
+   first on `8bb956104` itself (a driver: MB 606 before MA 726); in the
+   harness, R6 (one pass, no repeat) on "a chain listed child first".
+7. **"-7.5 years before the world".** `aheadWords` and `yearsGained`. Red:
+   R7a ("an adoption under RW1 ... 12.5 years before the arrival from
+   abroad"), R7b (the line's years from the world).
+
+Not mutable alone: `month()` calling `arrivingIn` (on the packaged file no
+two linked codes share a month), and the screens' one call each to
+`aheadWords` and the line's end (no harness reads `ResearchScreen` or
+`SectorScreen`'s words; under today's rule they are unchanged).
 
 ## Slices
 
@@ -197,6 +272,7 @@ Gemini helper slices (`helper-slice.sh --helper gemini`, briefs in
 
 Nothing changes in play. The Research page's project rows now say when each
 discovery arrives from abroad if the city does not find it first, with the
-world's date and the month research on it could start in the (i). When RW3
-switches the rule on, those dates part: invention, the start of research ten
-years before it, and the arrival twenty years after it.
+world's date (the year alone where history gives no month) and the first
+month research on it could start (once what it needs is known) in the (i).
+When RW3 switches the rule on, those dates part: invention, the start of
+research ten years before it, and the arrival twenty years after it.

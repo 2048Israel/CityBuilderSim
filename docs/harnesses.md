@@ -2,7 +2,7 @@
 
 Generated 2026-12-19 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**330 harness files, 43,327 labelled assertions.** AllChecks runs 330 of them.
+**330 harness files, 43,339 labelled assertions.** AllChecks runs 330 of them.
 
 ## Which harnesses read which class
 
@@ -44300,7 +44300,7 @@ _(no printed sections or labelled assertions found)_
   - L2623 in the window:
   - L2625 in the window:
 
-## ResearchCheck.java - 171 labelled assertions
+## ResearchCheck.java - 175 labelled assertions
 
 > The research catalogue is read whole from research.json, every discovery is on history's date with what it needs first, and the reader refuses
 > what is not a discovery (R2, slice A: ResearchCatalog and research.json; docs/studies/research-design.md 4, research-1900.md 8).
@@ -44495,14 +44495,18 @@ _(no printed sections or labelled assertions found)_
   - L1160 a misdated row where B needs A and is dated before A is reported as \"which history dates later\" and both entries stay
   - L1164 arrivalsOf(HISTORY) on the misdated catalogue moves B to A's month (
   - L1168 arrivalsOf(RW1) on the misdated catalogue gives both A and B A's month plus RW1_WAIT_MONTHS (
-  - L1180 a loop of needs (LA needs LB, LB needs LA, same month) is reported as \"is in a loop of needs\" exactly once
-  - L1182 arrivalsOf under HISTORY and RW1 returns for both entries in a loop and gives each its own ownArrival
-  - L1201 DateRule refuses earlyMonths below FIELD_LAGS (
-  - L1207 HISTORY.earlyMonths(f) matches lagMonths(f) and RW1.earlyMonths(f) is RW1_EARLY_MONTHS (
-  - L1226 on a fresh Research(RW1) every post-founding code's arrivalFrom and knownFrom is worldMonth + RW1_WAIT_MONTHS, and on HISTORY both equal ResearchCatalog.know...
-  - L1229 a year (\"1950\") is never moved by RW1 or HISTORY, and a blank or unknown code (\"ZZ999\") stays Integer.MAX_VALUE
+  - L1181 four codes arriving in one month (file order B, X, A, Y; B needs A) are announced A, B, X, Y under HISTORY and RW1: the parent before
+  - L1184 ...and one the city found is not announced (A found: B, X, Y)
+  - L1195 a loop of needs (LA needs LB, LB needs LA, same month) is reported as \"is in a loop of needs\" exactly once
+  - L1197 arrivalsOf under HISTORY and RW1 returns for both entries in a loop and gives each its own ownArrival
+  - L1208 a loop on two dates (MA 1960 needs MB 1950, MB needs MA) arrives together at the later date, under HISTORY (
+  - L1218 a chain listed child first (CC 1940 needs CB 1950 needs CA 1960) arrives whole at its root's month,
+  - L1235 DateRule refuses earlyMonths below FIELD_LAGS (
+  - L1241 HISTORY.earlyMonths(f) matches lagMonths(f) and RW1.earlyMonths(f) is RW1_EARLY_MONTHS (
+  - L1260 on a fresh Research(RW1) every post-founding code's arrivalFrom and knownFrom is worldMonth + RW1_WAIT_MONTHS, and on HISTORY both equal ResearchCatalog.know...
+  - L1263 a year (\"1950\") is never moved by RW1 or HISTORY, and a blank or unknown code (\"ZZ999\") stays Integer.MAX_VALUE
 
-## ResearchPreviewCheck.java - 92 labelled assertions
+## ResearchPreviewCheck.java - 94 labelled assertions
 
 > The preview each dial card on Policy > Research shows: what a set of dials would find here over ten years (R3b, slice A: ResearchPreview, and the
 > words and the cache in ResearchView; docs/studies/research-design.md 5.4, 6.2, 9).
@@ -44621,8 +44625,10 @@ _(no printed sections or labelled assertions found)_
   - L893 control on HISTORY: plan.entries() matches HISTORY's unknown codes with openFrom(e) <= month + YEARS*12 across the same five months, and differs from RW1 at ...
   - L904 with PE14 unfound at month
   - L906 ...and at RW1 arrival month
+  - L930 the view's preview cache at month
+  - L932 ...and RW1 read first: the same
 
-## ResearchViewCheck.java - 234 labelled assertions
+## ResearchViewCheck.java - 240 labelled assertions
 
 > What the research screens read (R5, slice A: ResearchView, three series in HistorySave, ChartModel.flags(log, more), Recipes.chosen()).
 > 
@@ -44885,14 +44891,20 @@ _(no printed sections or labelled assertions found)_
   - L1828 origin of a PE14 template with nothing found: under RW1 null at
   - L1835 origin of a PE14 template with find at
   - L1847 origin of a packaged year-dated template (
-  - L1872 dates() under HISTORY (control) for all
-  - L1875 dates() under RW1 for all
-  - L1881 dates() on PE14 with find at
-  - L1889 dates() on PE14 with early find at
-  - L1900 datesInfo() for PE14 under HISTORY (control) has the three lines with \"on the invention date\"
-  - L1909 datesInfo() for PE14 under RW1 ends the third line with \",
-  - L1912 yearsWords(): RW1_WAIT_MONTHS -> \"
-  - L1921 arrivalWords() matches marked(e, CityCalendar.formatShort(arrival)) for PE14 and a projected entry (
+  - L1878 dates() under HISTORY (control) for all
+  - L1881 dates() under RW1 for all
+  - L1887 dates() on PE14 with find at
+  - L1895 dates() on PE14 with early find at
+  - L1904 PE17 (
+  - L1936 under RW1 a find at
+  - L1938 ...and a find at
+  - L1946 an adoption under RW1 (found at
+  - L1951 a find before the world reads \"
+  - L1966 inventionWords(): PE14 (no month in history) \"
+  - L1978 datesInfo() for PE14 under HISTORY (control) has the three lines with \"on the invention date\"
+  - L1987 datesInfo() for PE14 under RW1 ends the third line with \",
+  - L1990 yearsWords(): RW1_WAIT_MONTHS -> \"
+  - L1999 arrivalWords() matches marked(e, CityCalendar.formatShort(arrival)) for PE14 and a projected entry (
 
 ## RestaurantsCheck.java - 36 labelled assertions
 

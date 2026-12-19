@@ -1,4 +1,4 @@
-# ResearchViewCheck.java - 1,932 lines · 50 methods · 4 constants · harnesses
+# ResearchViewCheck.java - 2,010 lines · 50 methods · 4 constants · harnesses
 
 `ham/citybuildersim/ResearchViewCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >  20. A DEFAULT CITY'S FACULTY (R3b's gate review). A city founded the default way with a University and no grant: its researchers are the faculty's
 > ... (4 more lines in the source)
 
-**Uses:** [ResearchView](ResearchView.md) (600), [Research](Research.md) (87), [HistorySave](HistorySave.md) (48), [Game](Game.md) (45), [ResearchPreview](ResearchPreview.md) (45), [DecisionLog](DecisionLog.md) (24), [BuildingsTemplate](BuildingsTemplate.md) (23), [EducationType](EducationType.md) (19), [FittingCheck](FittingCheck.md) (13), [CityCalendar](CityCalendar.md) (11), [ChartModel](ChartModel.md) (11), [YearBook](YearBook.md) (10), [BuildingsStacks](BuildingsStacks.md) (9), [ResearchCatalog](ResearchCatalog.md) (8), [Founding](Founding.md) (6), [EquipmentFit](EquipmentFit.md) (6), [EquipmentCheck](EquipmentCheck.md) (5), [DiscoveryCheck](DiscoveryCheck.md) (5), [PrizeCheck](PrizeCheck.md) (4), [MaterialsCheck](MaterialsCheck.md) (4), [Equipment](Equipment.md) (3), [Pieces](Pieces.md) (3), [Sectors](Sectors.md) (2), [BuildingType](BuildingType.md) (2), [PolicyDates](PolicyDates.md) (2), [GameFiles](GameFiles.md) (2), [ResearchPreviewCheck](ResearchPreviewCheck.md) (2), [Recipe](Recipe.md) (1), [EconomyManager](EconomyManager.md) (1), [BuildingManager](BuildingManager.md) (1)... and 1 more
+**Uses:** [ResearchView](ResearchView.md) (623), [Research](Research.md) (98), [HistorySave](HistorySave.md) (48), [Game](Game.md) (45), [ResearchPreview](ResearchPreview.md) (45), [DecisionLog](DecisionLog.md) (24), [BuildingsTemplate](BuildingsTemplate.md) (23), [EducationType](EducationType.md) (19), [CityCalendar](CityCalendar.md) (16), [FittingCheck](FittingCheck.md) (13), [ChartModel](ChartModel.md) (11), [YearBook](YearBook.md) (10), [BuildingsStacks](BuildingsStacks.md) (9), [ResearchCatalog](ResearchCatalog.md) (8), [DiscoveryCheck](DiscoveryCheck.md) (6), [Founding](Founding.md) (6), [EquipmentFit](EquipmentFit.md) (6), [EquipmentCheck](EquipmentCheck.md) (5), [PrizeCheck](PrizeCheck.md) (4), [MaterialsCheck](MaterialsCheck.md) (4), [Equipment](Equipment.md) (3), [Pieces](Pieces.md) (3), [Sectors](Sectors.md) (2), [BuildingType](BuildingType.md) (2), [PolicyDates](PolicyDates.md) (2), [GameFiles](GameFiles.md) (2), [ResearchPreviewCheck](ResearchPreviewCheck.md) (2), [Recipe](Recipe.md) (1), [EconomyManager](EconomyManager.md) (1), [BuildingManager](BuildingManager.md) (1)... and 1 more
 
 **Used by (6):** [DriverlessTruckCheck](DriverlessTruckCheck.md), [ElectrolyserCheck](ElectrolyserCheck.md), [FB13Check](FB13Check.md), [FieldOperatorsCheck](FieldOperatorsCheck.md), [KeptCheck](KeptCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md)
 
@@ -119,7 +119,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 86 | 1847 | **type** `public class ResearchViewCheck` | What the research screens read (R5, slice A: ResearchView, three series in HistorySave, ChartModel.flags(log, more), Recipes.chosen()). |
+| 86 | 1925 | **type** `public class ResearchViewCheck` | What the research screens read (R5, slice A: ResearchView, three series in HistorySave, ChartModel.flags(log, more), Recipes.chosen()). |
 | 91 | 4 | `static void check(String label, boolean ok)` |  |
 | 97 | 4 | `static void check(String label, boolean ok, String found)` | The same, with what was found printed under a failure. |
 | 102 | 3 | `static void near(String label, double actual, double expected, double tolerance)` |  |
@@ -286,10 +286,10 @@
 |---:|---:|---|---|
 | 1744 | 22 | `static void sectionNineteen(Game g)` |  |
 
-### 21. the three dates in the view (RW2) (lines 1767-1932)
+### 21. the three dates in the view (RW2) (lines 1767-2010)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1769 | 4 | `private static Discovery entryIn(List<Discovery> timeline, Entry e)` |  |
-| 1774 | 158 | `static void sectionTwentyOne(Game town)` |  |
+| 1774 | 236 | `static void sectionTwentyOne(Game town)` |  |
 

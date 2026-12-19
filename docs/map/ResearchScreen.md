@@ -1,6 +1,6 @@
 # ResearchScreen.java - 889 lines · 54 methods · 20 constants · interface
 
-`ham/citybuildersim/ui/ResearchScreen.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/ResearchScreen.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > Policy > Research (R5; redrawn for the panel by UX23, mockup 7): the fifth Policy area, ONE page where there were three (Overview, Funding and Found).
 > 
@@ -23,7 +23,7 @@
 > GONE with the three pages: the found-here list, the recipes in use, the equipment fitted and the four charts of the Found page (the mockup keeps one line
 > of them, inUse()), the by-school list of the Overview and the Funding cards' preview rows; the old names land on the page (PolicyScreen.homeOf).
 
-**Uses:** [Kept](Kept.md) (53), [ResearchView](ResearchView.md) (52), [Palette](Palette.md) (50), [PolicyScreen](PolicyScreen.md) (35), [Icons](Icons.md) (11), [CityCalendar](CityCalendar.md) (6), [Ladder](Ladder.md) (4), [Research](Research.md) (3), [UserInterface](UserInterface.md) (2), [Game](Game.md) (2), [Money](Money.md) (2), [EquipmentFit](EquipmentFit.md) (2), [DecisionLog](DecisionLog.md) (2), [Pieces](Pieces.md) (2), [BuildAdvice](BuildAdvice.md) (1), [Denomination](Denomination.md) (1)
+**Uses:** [ResearchView](ResearchView.md) (53), [Kept](Kept.md) (53), [Palette](Palette.md) (50), [PolicyScreen](PolicyScreen.md) (35), [Icons](Icons.md) (11), [CityCalendar](CityCalendar.md) (6), [Ladder](Ladder.md) (4), [Research](Research.md) (3), [UserInterface](UserInterface.md) (2), [Game](Game.md) (2), [Money](Money.md) (2), [EquipmentFit](EquipmentFit.md) (2), [DecisionLog](DecisionLog.md) (2), [Pieces](Pieces.md) (2), [BuildAdvice](BuildAdvice.md) (1), [Denomination](Denomination.md) (1)
 
 **Used by (6):** [BuildScreen](BuildScreen.md), [KeptBench](KeptBench.md), [PagePictures](PagePictures.md), [PolicyBench](PolicyBench.md), [PolicyScreen](PolicyScreen.md), [SingleEdgesBench](SingleEdgesBench.md)
 
@@ -137,7 +137,7 @@
 | 517 | 8 | `static String fieldColour(Field f)` | A field's colour: engineering the money blue, medicine the people teal, business the business violet, law the sand (the mockup's). |
 | 527 | 5 | `static String whenWords(Discovery d)` | How the city came to know a discovery: "found here in June 1973, 4.6 years before the world" or "from abroad, June 1955", with the mark after it for a projected row ("from abroad, June 2028 (projected, 2027-2030)"). |
 | 534 | 6 | `static String dotWords(Discovery d)` | A dot's tooltip: the name, its field and how the city came to know it, what it touches and what it does. |
-| 542 | 3 | `static String aheadWords(Discovery d)` | "+1.5y": how many years ahead of the world a find was, one decimal. |
+| 542 | 3 | `static String aheadWords(Discovery d)` | "+1.5y": how many years before its arrival from abroad a find came (Discovery.yearsGained(): on today's dates, before the world), one decimal: the line's label (TIMELINE_INFO). |
 | 547 | 8 | `static String verdictWords(EquipmentFit.Kind kind)` | The sector's verdict on a piece, in words. |
 
 ### THE TIMELINE (lines 556-889)
@@ -148,12 +148,12 @@
 | 588 | 16 | `static int[] levels(int[] months, int first, int last, double plotWidth, double slot)` | How high each dot of a row stands (pure): 0 on the row's floor, 1 above it, and so on. |
 | 606 | 20 | `static int[] yearTicks(int first, int last, double plotWidth)` | The months of the year ticks (pure): a January in every `step`th year, the smallest step that keeps two ticks TICK_ROOM apart, inside the axis. |
 | 628 | 1 | **type** `private enum Kind` | What a timeline child is: a field's name at the left, or a dot. |
-| 635 | 1 | **type** `private record Place(Kind kind, int row, int month, int to, String code, boolean here, String colour, Strin...` | Where a timeline child belongs, as the draw says it and layout places it: its row (a field's number); for a dot its month, the month its line ends at (the world's, held at the city's month), its code, whether it was f... |
+| 635 | 1 | **type** `private record Place(Kind kind, int row, int month, int to, String code, boolean here, String colour, Strin...` | Where a timeline child belongs, as the draw says it and layout places it: its row (a field's number); for a dot its month, the month its line ends at (its arrival from abroad, RW1.md's "end the line at A"; on today's ... |
 | 640 | 3 | `private static Place placeOf(Node n)` |  |
 | 645 | 14 | `VBox timelineCard(List<Discovery> timeline)` | The card with the timeline in it. |
 | 661 | 12 | `VBox rowLabel(Field f, int lane)` | A field's name in its colour, and its school's words under it. |
 | 675 | 16 | `Region dot(Discovery d, int row, int now)` | A discovery as a dot: hollow from abroad, filled found here; its words the tooltip. |
-| 699 | 190 | **type** `static final class Timeline extends Pane implements Kept.Staging` | The timeline's pane: a row a field, its name at the left, a dot a discovery, the year ticks along the foot and each found-here dot's line to the world's date. |
+| 699 | 190 | **type** `static final class Timeline extends Pane implements Kept.Staging` | The timeline's pane: a row a field, its name at the left, a dot a discovery, the year ticks along the foot and each found-here dot's line to its arrival from abroad (the world's date, on today's dates). |
 | 702 | 1 | **type** `record Word(String text, double dot, double x, double y, double width, double height)` _(in ResearchScreen.Timeline)_ | A lead-time word as the canvas drew it, read by the edge harness. |
 | 709 | 5 | `Timeline()` _(in ResearchScreen.Timeline)_ |  |
 | 716 | 8 | `List<Node> dots()` _(in ResearchScreen.Timeline)_ | The dots among its children, in the order they were drawn (the harness measures where layout put them). |
