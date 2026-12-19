@@ -137,9 +137,58 @@ it already paid for. Patient receipts need not fall.
   Through main 4184dde10 only documents changed on main. The later
   48f1efc60 billing fix uses the saved fee scale only for a waived
   service. Off still multiplies the nonnegative served count by the
-  current fee. The other changes were a tooltip and stronger tests.
+  current fee. Later review edits affect wording, the display of
+  the estimate and tests only.
   No default trace change or ensemble. The box outage put further
   laptop playtests on hold.
+
+## REV-CFW1 round 1
+
+The review of 4fa045cd4 found one uncovered money path and three
+points on the Policy page. The settlement code stood unchanged.
+
+* **P2, unpaid fees.** HealthCheck §16 gives the solvent town lamps in
+  month 68 so the next bill includes a Retail sale. After loading,
+  before month 69, the check drains the households and closes the card
+  lender. Deposits and shares alone still left the insured able to pay.
+  Removing city paper and bonds too and setting EI to a third of its
+  rate leaves part of their bill unpaid. As in §13 the only increase
+  in card borrowing is unpaid interest. Its fraction of interest due
+  independently measures the fraction of treatment unpaid after owner
+  arrears. This avoids assuming that the insured have no mortgage.
+
+  The insured missed 0.000465816319452 of 0.000608512824936. The
+  check subtracts Retail's losses on fuel from unpaid fees across
+  all rows, excluding the insured's treatment from Retail's share.
+  The city's loss matched 0.0501547833013 within 1e−12. The money
+  audit balanced to the cent.
+
+  Each one-site change below ran alone and was restored. All four
+  now fail HealthCheck with exit 4.
+
+  | Change | What failed |
+  |---|---|
+  | Use Game's ordinary split for the mixed row | The city lost 0.0501781362483. One failure even though the audit balanced. |
+  | Bill all served places in Healthcare.feesFrom | Patient receipts rose to 1.9167280016. Both unchanged patient charges and exact city coverage failed. |
+  | Count all paying heads in HouseholdAccounts' mixed row | The first run stayed green. The insured were charged 0.00507643047206. The statement total came from the clinics and the per-cell checks used the inflated row as their reference. A new sum across rows caught 5.6480 billed against 5.6435 in receipts. The audit alone still passed. |
+  | Omit assignTreatment at settlement | All three per-cell charges failed. |
+
+* **P3, wording.** ★ Use **Care fees** beside **Care fee waiver**.
+  That keeps the existing waiver name and distinguishes the charges
+  from funeral fees. The fee card, funding key, policy dates, decision
+  log and waiver explanation use the same term.
+* **P3, staging Off.** ★ Show **Current monthly cost** until Apply.
+  The full-service quote comes from PolicyPreview and can exceed the
+  actual saving if some patients would otherwise go without care.
+  PolicyPagesCheck checks the amount and the live setting before Apply
+  in both cities.
+* **P3, savings.** The info button says “whatever their savings”.
+  Eligibility depends on unemployment and EI status alone.
+
+After restoring the mutations, HealthCheck passed all 332 assertions.
+PolicyPagesCheck passed 1,554 with no renderer faults. PolicyOpenCheck
+passed 75. The final --fast regenerated the maps with zero firm Stale
+findings. These runs were on the laptop, one at a time.
 
 ## Helpers
 
@@ -148,12 +197,15 @@ it already paid for. Patient receipts need not fall.
 * Premise diagnosed the empty and funded cells and the opening versus closing household sizes.
 * Save located the inventory and traced the extra-month reform quote with its off control.
 * Gemini 1218-183059-2203062 added the doubled fee and currency tests in HealthCheck. Reviewed and accepted unchanged, green.
+* Unpaid traced the split between the city and Retail, the sources of credit and the mutation results.
+* Gemini 1219-031244-2304482 made the Policy wording, quote and staging check edits for review. Reviewed and accepted, green.
 
 ## For the manual
 
 In **Policy > Transfers > Health**, select **On** under **Care fee
-waiver** and apply it. The city covers treatment fees for unemployed
-households without EI, including those who have lost their home. The
-monthly estimate uses the current fees and available care. Clinics
-still need staff and space. Funeral fees stay the same. Turning the
-waiver off leaves the previous month's bill unchanged.
+waiver** and apply it. The city covers care fees for unemployed
+households without EI, including those who have lost their home,
+whatever their savings. The monthly estimate uses current fees and
+available care. Select **Off** to see the current cost before applying
+the change. Clinics still need staff and space. Funeral fees stay the
+same. Turning the waiver off leaves the previous month's bill unchanged.
