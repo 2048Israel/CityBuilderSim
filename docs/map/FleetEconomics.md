@@ -1,6 +1,6 @@
 # FleetEconomics.java - 454 lines · 50 methods · 0 constants · model
 
-`ham/citybuildersim/FleetEconomics.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FleetEconomics.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The economics of changing one template's fleet, at today's prices.
 

@@ -1,6 +1,6 @@
 # DemoCap.java - 152 lines · 16 methods · 5 constants · model
 
-`ham/citybuildersim/DemoCap.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/DemoCap.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The demo's cap: in the demo build the clock stops at January 1950, fifty years after every city's
 > founding, and the closing screen says so; the paid build has no cap. No JavaFX: ui.DemoEndScreen draws

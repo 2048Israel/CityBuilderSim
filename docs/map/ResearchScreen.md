@@ -1,6 +1,6 @@
 # ResearchScreen.java - 877 lines · 54 methods · 20 constants · interface
 
-`ham/citybuildersim/ui/ResearchScreen.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/ResearchScreen.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > Policy > Research (R5; redrawn for the panel by UX23, mockup 7): the fifth Policy area, ONE page where there were three (Overview, Funding and Found).
 > 

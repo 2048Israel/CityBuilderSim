@@ -1,6 +1,6 @@
 # TaxPolicy.java - 1,908 lines · 123 methods · 50 constants · model
 
-`ham/citybuildersim/TaxPolicy.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/TaxPolicy.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The city's tax rates - the revenue half of what the player actually decides.
 > 

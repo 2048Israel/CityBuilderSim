@@ -1,6 +1,6 @@
 # SaveSlotCheck.java - 2,526 lines · 65 methods · 5 constants · harnesses
 
-`ham/citybuildersim/SaveSlotCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SaveSlotCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > Verifies the slot system: ten saves plus an autosave, the version stamp, and
 > the labels the menu is drawn from.

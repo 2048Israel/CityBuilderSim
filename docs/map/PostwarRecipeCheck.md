@@ -1,6 +1,6 @@
 # PostwarRecipeCheck.java - 1,024 lines · 25 methods · 1 constants · harnesses
 
-`ham/citybuildersim/PostwarRecipeCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PostwarRecipeCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The postwar engineering and business discoveries run their sourced earlier
 > figures, compose in either order, retain saved decisions and leave default

@@ -1,6 +1,6 @@
 # FleetPlan.java - 246 lines · 35 methods · 2 constants · model
 
-`ham/citybuildersim/FleetPlan.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FleetPlan.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > A paid opening's site, equipment and physical deliveries, or the delivery for a standing refit.
 

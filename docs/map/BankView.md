@@ -1,6 +1,6 @@
 # BankView.java - 42 lines · 5 methods · 0 constants · model
 
-`ham/citybuildersim/BankView.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BankView.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > Detail rows and bar scales on the commercial bank's pages.
 
