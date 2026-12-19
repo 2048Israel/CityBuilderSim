@@ -1,6 +1,6 @@
 # SaveHeader.java - 183 lines · 29 methods · 0 constants · model
 
-`ham/citybuildersim/SaveHeader.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SaveHeader.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > Just enough of a save to label it on the slot list.
 > 

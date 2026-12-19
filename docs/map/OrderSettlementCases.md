@@ -1,6 +1,6 @@
 # OrderSettlementCases.java - 313 lines · 19 methods · 4 constants · model
 
-`ham/citybuildersim/OrderSettlementCases.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/OrderSettlementCases.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > Compare whole-order estimates with the production and sale ledgers of delivered fleets.
 

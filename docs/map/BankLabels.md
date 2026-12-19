@@ -1,6 +1,6 @@
 # BankLabels.java - 140 lines · 3 methods · 1 constants · interface
 
-`ham/citybuildersim/ui/BankLabels.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/BankLabels.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > Short captions for the two banks' statements. The ledger and its other readers keep the formal account names.
 

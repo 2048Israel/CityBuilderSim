@@ -1,6 +1,6 @@
 # Restaurants.java - 540 lines · 26 methods · 6 constants · sectors
 
-`ham/citybuildersim/sectors/Restaurants.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/sectors/Restaurants.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The kitchens. THE FIFTEENTH SECTOR (2026-09-18, Jerus's call).
 > 

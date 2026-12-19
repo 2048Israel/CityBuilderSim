@@ -1,6 +1,6 @@
 # CalendarCheck.java - 318 lines · 7 methods · 0 constants · harnesses
 
-`ham/citybuildersim/CalendarCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CalendarCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The date on the status bar, and the log of what the city has finished.
 > 

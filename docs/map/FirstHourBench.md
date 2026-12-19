@@ -1,6 +1,6 @@
 # FirstHourBench.java - 2,259 lines · 288 methods · 4 constants · interface
 
-`ham/citybuildersim/ui/FirstHourBench.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/FirstHourBench.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The real window for FirstHourCheck (TOUR1): made as a player's launch makes it, or as every bench makes it, on a
 > scratch city; the main menu's New city, the founding page's spot, name and card, and its second step's (the starting policies)

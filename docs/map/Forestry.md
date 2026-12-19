@@ -1,6 +1,6 @@
 # Forestry.java - 660 lines · 40 methods · 9 constants · sectors
 
-`ham/citybuildersim/sectors/Forestry.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/sectors/Forestry.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The crews that cut the city's forest, and the plantations they plant -
 > Forestry (0.7.138, batch I9; docs/studies/spec-materials.md 2.1, 2.11 and
@@ -66,7 +66,7 @@
 
 **Uses:** [BuildingsTemplate](BuildingsTemplate.md) (22), [Good](Good.md) (18), [NewUnit](NewUnit.md) (11), [BusinessInvestment](BusinessInvestment.md) (11), [LandManager](LandManager.md) (9), [Game](Game.md) (6), [Resource](Resource.md) (5), [ProcessingSector](ProcessingSector.md) (5), [BuildCard](BuildCard.md) (4), [Sectors](Sectors.md) (3), [Formats](Formats.md) (2), [ExtractionSector](ExtractionSector.md) (1), [BuildingType](BuildingType.md) (1), [Investor](Investor.md) (1)
 
-**Used by (13):** [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [BuildingDataCheck](BuildingDataCheck.md), [CurrencyCheck](CurrencyCheck.md), [ForestryCheck](ForestryCheck.md), [IndustryPicture](IndustryPicture.md), [IndustryView](IndustryView.md), [IndustryViewCheck](IndustryViewCheck.md), [Sectors](Sectors.md), [WoodProductsCheck](WoodProductsCheck.md), [ZoningCheck](ZoningCheck.md), [ZoningScreen](ZoningScreen.md)
+**Used by (14):** [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [BuildingDataCheck](BuildingDataCheck.md), [CurrencyCheck](CurrencyCheck.md), [ForestryCheck](ForestryCheck.md), [IndustryPicture](IndustryPicture.md), [IndustryView](IndustryView.md), [IndustryViewCheck](IndustryViewCheck.md), [SectorScreen](SectorScreen.md), [Sectors](Sectors.md), [WoodProductsCheck](WoodProductsCheck.md), [ZoningCheck](ZoningCheck.md), [ZoningScreen](ZoningScreen.md)
 
 ## Sections
 

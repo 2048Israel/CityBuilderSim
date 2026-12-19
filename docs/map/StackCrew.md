@@ -1,6 +1,6 @@
 # StackCrew.java - 332 lines · 38 methods · 1 constants · model
 
-`ham/citybuildersim/StackCrew.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/StackCrew.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The whole crew of a projected stack and the signed change between two states.
 > 
