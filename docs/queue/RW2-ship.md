@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — RW2, research dates and work, play unchanged — 2026-12-18, ready, see docs/queue/RW2-notes.md
 The research model now knows a discovery's three dates apart, as RW1 proposed: its invention (the world's date), when
