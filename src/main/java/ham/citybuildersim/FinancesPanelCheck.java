@@ -181,6 +181,9 @@ public class FinancesPanelCheck {
             FollowBench.fx(() -> { bonds(); return null; });
             FollowBench.fx(() -> { fund(); return null; });
             LongPlaytest.probePlay(g, PLAYED + AFTER);
+            // GDV2: the played months may take the paper abroad off the books - a bank resolved past a year of the take forces the default
+            // on it (Game.checkForeignSolvency()) - so a town left owing nothing abroad owes one line abroad again.
+            FollowBench.fx(() -> { if (!(g.getDebtManager().getForeignPrincipal() > 0)) abroad(); return null; });
             // The rule buys with every idle dollar it finds a seller for, so a fund left alone may hold no cash: a little more is paid in.
             FollowBench.fx(() -> { g.fundPayIn(Math.max(0, g.getCash()) * .02); return null; });
             b = new FinancesBench(g);
@@ -205,8 +208,13 @@ public class FinancesPanelCheck {
         g.getDebtManager().getDebt().add(new LongTermBond(lot * 3, 1200, m, .04));
         g.getDebtManager().getDebt().add(new LongTermBond(lot * 5, 360, m, .055));
         g.getDebtManager().getDebt().add(new LongTermBond(lot * 2, 30, m, .03));
-        // UX22: one owed abroad, since the position's Who holds it draws the dollar debt and what is behind it only for paper abroad.
-        LongTermBond abroad = new LongTermBond(lot * 2, 240, m, .045);
+        abroad();
+    }
+
+    /** UX22: one owed abroad, since the position's Who holds it draws the dollar debt and what is behind it only for paper abroad. */
+    static void abroad() {
+        double lot = Math.max(g.minimumIssueSize(), 1);
+        LongTermBond abroad = new LongTermBond(lot * 2, 240, g.getMonth(), .045);
         abroad.foreign = true;
         g.getDebtManager().getDebt().add(abroad);
     }
@@ -246,6 +254,7 @@ public class FinancesPanelCheck {
     static void fixture() {
         out.println("\n--- the fixture ---");
         check("the city owes paper on three lines or more", g.bookDesk().lines().size() >= 3);
+        check("the city owes paper abroad, so Who holds it draws the dollar debt and what is behind it", g.getDebtManager().getForeignPrincipal() > 0);
         check("two businesses have bonds out, one of them several", g.getBondMarket().byIssuer().size() >= 2 && g.getBondMarket().byIssuer().stream().anyMatch(i -> i.bonds() > 1));
         List<FundView.Position> held = FundView.positions(g);
         check("the fund holds a bond", held.stream().anyMatch(p -> !p.isShare()));

@@ -1462,6 +1462,12 @@ public class AlertsCheck {
 
     static final double[][] WINDOWS = {{1920, 1080}, {1536, 864}};
 
+    /** The smaller window section 19 puts the city of millions' row in beside the panel, past its room by more than LARGER_ROW_PAST (GDV2). */
+    static final double[] LARGER_ROW = {1280, 720};
+
+    /** How far past its room the larger row must be for its fixture: a twentieth, where a row shrunk both ways lost a click's height (REV-GDV2 9). */
+    static final double LARGER_ROW_PAST = 0.05;
+
     /** Work that may throw what the toolkit's bench throws. */
     interface Work { void run() throws Exception; }
 
@@ -1958,6 +1964,30 @@ public class AlertsCheck {
                     }
                 }
             }
+        }
+        // GDV2 (REV-GDV2 9): a row past its room by more than a twentieth, the city of millions beside the panel in a smaller window, keeps
+        // its marks' height, a click's target: it shrinks across alone. Both ways at once made a 30 px mark 28.6 at a twentieth over.
+        if (grownCity(label)) {
+            bench.size(LARGER_ROW[0], LARGER_ROW[1]);
+            bench.frame.open("ground", null, null);
+            bench.open(AlertsBench.OPEN);
+            double[] needs = bench.needsBox(), shrink = bench.rowShrink();
+            List<AlertsBench.Mark> row = bench.marksDrawn();
+            boolean fits = !row.isEmpty(), tall = true, cuts = false;
+            double right = 0;
+            for (AlertsBench.Mark m : row) {
+                fits &= m.box() != null;
+                if (m.box() == null) continue;
+                right = Math.max(right, m.box()[0] + m.box()[2]);
+                cuts |= m.cut();
+                if (row.indexOf(m) < reds.size()) tall &= Math.abs(m.box()[3] - FrameBench.compactMarkSide()) <= 1;
+            }
+            String where = (int) LARGER_ROW[0] + "x" + (int) LARGER_ROW[1] + " with the panel";
+            report("fixture: at " + where + " the city of millions' compact row is past its room by more than a twentieth (shrunk to " + String.format("%.3f", shrink[0]) + ")",
+                    bench.compact() && shrink[0] < 1 - LARGER_ROW_PAST, "");
+            report("...it shrinks across alone, every red mark the compact side tall, a click's whole target", shrink[1] == 1 && tall, String.format("down %.3f", shrink[1]));
+            report("...and every mark fits the room whole, the chip ending by the needs bar at " + (needs == null ? -1 : (int) needs[0]) + " (" + (int) right + ")",
+                    fits && !cuts && (needs == null || right <= needs[0] + .5), "");
         }
         bench.size(1920, 1080);
         bench.frame.open("ground", null, null);

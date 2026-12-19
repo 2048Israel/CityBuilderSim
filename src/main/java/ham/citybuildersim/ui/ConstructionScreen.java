@@ -300,7 +300,7 @@ final class ConstructionScreen {
         }
         // ...and the other way (FC2): what a spare point of the builders' fetches abroad while the queue at home is under
         // the knee, and what they sold last month; nothing past the knee, when their own queue wants every point.
-        double exportPrice = terms == null ? 0 : BuildingManager.exportPriceOf(terms);
+        double exportPrice = bm.exportPriceOf(terms);
         double soldAbroad = contractor.getExportPointsThisMonth();
         if (exportPrice > 0 || soldAbroad > 0) {
             box.getChildren().add(Kept.scope("export", () -> {

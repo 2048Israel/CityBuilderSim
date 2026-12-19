@@ -104,6 +104,22 @@ public class PartnersCheck {
     /** Two figures the same to the bit (NaN is NaN). */
     static boolean same(double a, double b) { return Double.compare(a, b) == 0; }
 
+    /**
+     * A year of the city's real GDP in whole 2015 US$, as the check reads it (GDV2): the year's months each over its own price index on the
+     * graph, summed and scaled to a year, over the founding's rate in today's money, times 1,000. REV-GDV2 2: it was the year over the last
+     * month's index, as Game had it, so the check copied the error it should have caught. A city whose index has not moved over the year
+     * reads the same either way: GdpOverYearCheck, section 6, sets the graph's index moving and holds Game to the months.
+     */
+    static double yearOfRealGdp(Game city) {
+        java.util.List<Double> months = city.getEconomyManager().getNationalAccounts().getHistory();
+        int n = Math.min(12, months.size());
+        double[] index = city.getHistorySave().alignedTail("priceIndex", n);
+        double real = 0;
+        for (int k = 0; k < n; k++) real += months.get(months.size() - n + k) / index[k];
+        return RealDollar.realGdp2015Usd(real * 12 / n / 12, 1, city.getDenomination().money(ForeignAccounts.OPENING_RATE)) * 12 * 1000;
+    }
+
+
     /* ----------------------------------------------------------------- 9, the law (section 9 and LongPlaytest keep it) */
 
     /** A cent, in the thousands the city's money is kept in. */
@@ -688,9 +704,9 @@ public class PartnersCheck {
         }
         PartnersView.Row row = PartnersView.table(city, PartnersView.Span.YEAR).rows().get(0);
         assertTrue("...and the table's row of it says the same", row.nation() == top && row.landKm2() == 12.5 && row.landUsd() == 3_400_000 && same(row.landFactor(), page.landFactor()));
-        // the city's GDP beside its output
-        double gdp = city.realGdp2015Usd() * 12 * 1000;
-        assertTrue("the city's GDP in real 2015 US$ a year (the last month's, times 12 and the thousands) is " + String.format("%,.0f", page.cityGdpUsd()) + " beside its output "
+        // the city's GDP beside its output; GDV2: a year of it, each month at its own prices, not the last month's pace (Jerus, 2026-12-18; REV-GDV2 2)
+        double gdp = yearOfRealGdp(city);
+        assertTrue("the city's GDP in real 2015 US$ a year (the year's months each over its own index, in the thousands) is " + String.format("%,.0f", page.cityGdpUsd()) + " beside its output "
                 + String.format("%,.0f", page.output()) + ": the share " + String.format("%.3g", page.gdpShare()),
                 same(page.cityGdpUsd(), gdp) && same(page.gdpShare(), gdp / y.output()) && gdp > 0);
         // the vault's holding of its money and what the city owes in it (CD8), caused
@@ -943,8 +959,9 @@ public class PartnersCheck {
                 goods.sold().size() + goods.others().size() == withCurve && new HashSet<>(goods.sold()).stream().noneMatch(goods.others()::contains));
         assertTrue("...the sold ones those the books sold abroad, largest first", sells && ordered);
         PartnersView.Page page = PartnersView.nation(city, snap.exportValue().length > 1 ? 2 : 1);
-        assertTrue("Game's year of real GDP is the month's times twelve in whole US$, and the nation's page sets that beside its output",
-                same(city.realGdp2015UsdYear(), city.realGdp2015Usd() * 12 * 1000) && same(page.cityGdpUsd(), city.realGdp2015UsdYear()));
+        // GDV2: a year of real GDP, each month over its own index, not the last month's pace (Jerus, 2026-12-18; REV-GDV2 2).
+        assertTrue("Game's year of real GDP is the year's months each over its own index, in whole US$, and the nation's page sets that beside its output",
+                yearOfRealGdp(city) > 0 && same(city.realGdp2015UsdYear(), yearOfRealGdp(city)) && same(page.cityGdpUsd(), city.realGdp2015UsdYear()));
     }
 
     /* ----------------------------------------------------------------- 7 */

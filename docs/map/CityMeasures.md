@@ -1,4 +1,4 @@
-# CityMeasures.java - 468 lines · 23 methods · 8 constants · model
+# CityMeasures.java - 470 lines · 23 methods · 8 constants · model
 
 `ham/citybuildersim/CityMeasures.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
@@ -79,22 +79,22 @@
 | 109 | `CityMeasures.LEVERAGE_CEILING` | `10` | The ceiling the bank's leverage ratio is recorded at (HistorySave: clamped at ten, which is also what a city with no book reads); a city at it has no ratio to rank. |
 | 121 | `CityMeasures.Extras.UNKNOWN` | `new Extras(Double.NaN, null)` | Nothing the history lacks is known (LB3, a saved city at an earlier month, whose land and bands the save keeps only as they stood at its last save): no area, no bands and no wage floor in today's money, so the measure... |
 | 143 | `CityMeasures.SERIES` | `Set.of("arrivals", "bankLent", "bankLeverageRatio", "bankPrime", "births", "c...` | Every history series of() and at() read, and the YearBook definitions they lean on read through the same Reading (LB3): a cache of a saved city's history (SavedCities) keeps only these, and the figures it makes are th... |
-| 324 | `CityMeasures.BAND_DEATHS` | `{ "deathsBabies", "deathsChildren", "deathsTeens", "deathsAdults", "deathsSen...` | The six bands' deaths, in AgeBand order, by the series that carry them. |
+| 326 | `CityMeasures.BAND_DEATHS` | `{ "deathsBabies", "deathsChildren", "deathsTeens", "deathsAdults", "deathsSen...` | The six bands' deaths, in AgeBand order, by the series that carry them. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 379 | `final HistorySave h` |  |
-| 380 | `final Map<String, List<? extends Number>> by` |  |
-| 381 | `final int end, monthly, window` |  |
-| 382 | `final double scale` |  |
+| 381 | `final HistorySave h` |  |
+| 382 | `final Map<String, List<? extends Number>> by` |  |
+| 383 | `final int end, monthly, window` |  |
+| 384 | `final double scale` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 92 | 377 | **type** `public final class CityMeasures` | The city's figure for each of the Rankings' 70 measures (spec-leaderboards 6, "Where the game's side comes from"), worked out of its HistorySave and the few figures a history does not keep. |
+| 92 | 379 | **type** `public final class CityMeasures` | The city's figure for each of the Rankings' 70 measures (spec-leaderboards 6, "Where the game's side comes from"), worked out of its HistorySave and the few figures a history does not keep. |
 | 94 | 1 | `private CityMeasures()` |  |
 | 112 | 16 | **type** `public record Extras(double areaKm2, double[] bandPeople, double cashMinimumWage)` | What the history does not keep: read live by Rankings.City.of(Game), from a save's header in LB3. |
 | 114 | 1 | `public Extras(double areaKm2, double[] bandPeople)` _(in CityMeasures.Extras)_ | Extras without the wage floor in today's money: the minimum wage is then the history's floor lifted by the price index. |
@@ -104,21 +104,21 @@
 | 160 | 5 | `public static Map<String, Figure> at(HistorySave h, Extras x, int month)` | Every measure the city has a figure for as of the end of game month `month` (LB3), the history's entries after it ignored; of() is this at the history's last month. |
 | 167 | 9 | `static int entriesTo(HistorySave h, int month)` | How many of the axis's entries run to the one that is `month`, or -1 when no entry that is a month of its own (not a folded year) is that month. |
 | 178 | 4 | `public static double valueAt(HistorySave h, String series, int month)` | A series' value at `month`, NaN when the history does not hold that month as a month or has not recorded the series there. |
-| 183 | 109 | `private static Map<String, Figure> figures(HistorySave h, Extras x, int end)` |  |
-| 294 | 4 | `private static void put(Map<String, Figure> out, String key, double value, double real, String how)` | Adds a figure when it is a number a city can have: finite, and a real value finite or NaN. |
-| 300 | 4 | `private static boolean positive(double...v)` | Whether every number is a finite one over nothing: a growth's two sums need both over 0. |
-| 306 | 3 | `private static double share(double part, double gdp)` | 100 x part over the year of output; NaN where output is not over 0, so the measure is absent. |
-| 311 | 11 | `private static double reservesMonths(Reading r)` | The vault in months of imports: the last month's reservesUsd over a month's imports in US dollars, the window's months each at that month's rate. |
-| 331 | 5 | `private static double bandDeaths(Reading r)` | F of the six bands' deaths added: a year of the city's dead. |
-| 338 | 13 | `private static double lifeExpectancy(Reading r, Extras x)` | Life expectancy at birth from the six bands' last year of deaths over the people now in them; NaN under a year lived, or with a band empty. |
-| 358 | 13 | `static double lifeTable(double[] hazard)` | A period life table over the six bands (spec-leaderboards 6): hazard[b] is a year's chance of dying, as a rate, in band b. |
-| 378 | 90 | **type** `private static final class Reading` | A history read the way the rules above say: the series a month at a time, in the entries that are months. |
-| 384 | 8 | `Reading(HistorySave h, int end)` _(in CityMeasures.Reading)_ |  |
-| 398 | 15 | `double[] tail(String series, int n)` _(in CityMeasures.Reading)_ | The last n months of a series up to end, or null when the history holds fewer than n as months. |
-| 415 | 7 | `double flow(String series)` _(in CityMeasures.Reading)_ | F(s): the series summed over the window and scaled to a year; NaN where a month in it was not counted. |
-| 424 | 10 | `double flowDeflated(String series)` _(in CityMeasures.Reading)_ | The window's series each month over that month's price index, summed and scaled to a year: output at founding's prices. |
-| 436 | 10 | `double sumReal(String series, int months, int from, int to)` _(in CityMeasures.Reading)_ | The last `months` months of a series each over that month's price index, summed over entries from (inclusive) to to (exclusive), counted from the oldest of them. |
-| 448 | 4 | `double last(String series)` _(in CityMeasures.Reading)_ | L(s): the series' last month. |
-| 454 | 4 | `double ago(String series, int k)` _(in CityMeasures.Reading)_ | back(s, k): the series k months before the last. |
-| 460 | 7 | `double mean(String series)` _(in CityMeasures.Reading)_ | The mean of the window, for a series that is already a rate a year. |
+| 183 | 111 | `private static Map<String, Figure> figures(HistorySave h, Extras x, int end)` |  |
+| 296 | 4 | `private static void put(Map<String, Figure> out, String key, double value, double real, String how)` | Adds a figure when it is a number a city can have: finite, and a real value finite or NaN. |
+| 302 | 4 | `private static boolean positive(double...v)` | Whether every number is a finite one over nothing: a growth's two sums need both over 0. |
+| 308 | 3 | `private static double share(double part, double gdp)` | 100 x part over the year of output; NaN where output is not over 0, so the measure is absent. |
+| 313 | 11 | `private static double reservesMonths(Reading r)` | The vault in months of imports: the last month's reservesUsd over a month's imports in US dollars, the window's months each at that month's rate. |
+| 333 | 5 | `private static double bandDeaths(Reading r)` | F of the six bands' deaths added: a year of the city's dead. |
+| 340 | 13 | `private static double lifeExpectancy(Reading r, Extras x)` | Life expectancy at birth from the six bands' last year of deaths over the people now in them; NaN under a year lived, or with a band empty. |
+| 360 | 13 | `static double lifeTable(double[] hazard)` | A period life table over the six bands (spec-leaderboards 6): hazard[b] is a year's chance of dying, as a rate, in band b. |
+| 380 | 90 | **type** `private static final class Reading` | A history read the way the rules above say: the series a month at a time, in the entries that are months. |
+| 386 | 8 | `Reading(HistorySave h, int end)` _(in CityMeasures.Reading)_ |  |
+| 400 | 15 | `double[] tail(String series, int n)` _(in CityMeasures.Reading)_ | The last n months of a series up to end, or null when the history holds fewer than n as months. |
+| 417 | 7 | `double flow(String series)` _(in CityMeasures.Reading)_ | F(s): the series summed over the window and scaled to a year; NaN where a month in it was not counted. |
+| 426 | 10 | `double flowDeflated(String series)` _(in CityMeasures.Reading)_ | The window's series each month over that month's price index, summed and scaled to a year: output at founding's prices. |
+| 438 | 10 | `double sumReal(String series, int months, int from, int to)` _(in CityMeasures.Reading)_ | The last `months` months of a series each over that month's price index, summed over entries from (inclusive) to to (exclusive), counted from the oldest of them. |
+| 450 | 4 | `double last(String series)` _(in CityMeasures.Reading)_ | L(s): the series' last month. |
+| 456 | 4 | `double ago(String series, int k)` _(in CityMeasures.Reading)_ | back(s, k): the series k months before the last. |
+| 462 | 7 | `double mean(String series)` _(in CityMeasures.Reading)_ | The mean of the window, for a series that is already a rate a year, or a stock a year's flow is per (the people, GDV2). |
 

@@ -836,14 +836,14 @@ final class SummaryScreen {
 
         /* ================= ECONOMY ================= */
         body.getChildren().add(panelSection("econ", "ECONOMY",
-                money(economy.getMonthGdp()) + "/mo", null,
+                money(annualGdp) + "/yr", null,
                 () -> {
+                    // GDV2: GDP shown over twelve months on screens (Jerus, 2026-12-18).
                     VBox b = panelBody(
-                            statLine("Monthly GDP", money(economy.getMonthGdp())),
                             statLine(scaled ? "GDP, annualised" : "Annual GDP", money(annualGdp)));
                     if (population > 0 && annualGdp != 0) {
                         b.getChildren().add(statLine("GDP/capita",
-                                money(annualGdp / population)));
+                                money(ui.game.getGdpPerPerson())));
                     }
                     b.getChildren().addAll(
                             statLine("Debt", money(debt)),

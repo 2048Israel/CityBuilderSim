@@ -2326,7 +2326,7 @@ public class MoneyReformCheck {
             Game.costOfLivingNext()double
             Game.debtExchangeSinceFounding()double Game.debtExchangeThisYearSoFar()double
             Game.demolishHeldBack(BuildingsTemplate)java.lang.String Game.demolishable(BuildingsTemplate)long Game.discretionaryRoom()double
-            Game.dollarsPer2015Usd()double Game.financingOf(java.lang.String,BuildingsTemplate)double[] Game.foreignWindowOpen()boolean
+            Game.dollarsPer2015Usd()double Game.financedShareOfGdp()double Game.financingOf(java.lang.String,BuildingsTemplate)double[] Game.foreignWindowOpen()boolean
             Game.foreignWindowReason()java.lang.String Game.foundedUnfitted()boolean Game.foundingFaculty()java.util.EnumMap
             Game.freeGroundFor(BuildingsTemplate)double Game.fundBondsValue()double Game.fundCashFree()double Game.fundEquityShare()double
             Game.fundIdleCash()double Game.fundMarketSharesValue()double Game.fundPreferredValue()double Game.fundRescueSharesValue()double
@@ -2359,7 +2359,7 @@ public class MoneyReformCheck {
             Game.getForeignPrincipalRepaidThisMonth()double Game.getFounding()Founding Game.getFoundingCash()double
             Game.getFoundingReserveUsd()double Game.getFreeGoldUsd()double Game.getFreshRights()double Game.getFund()TreasuryFund
             Game.getFundWithdrawal()double Game.getFundWithdrawalRule()TreasuryFund.WithdrawalRule Game.getGameFiles()GameFiles
-            Game.getGoldBase()double Game.getGoldCover()double Game.getGoldCoverAt(double)double
+            Game.getGdpPerPerson()double Game.getGoldBase()double Game.getGoldCover()double Game.getGoldCoverAt(double)double
             Game.getGoldEvent()ForeignAccounts.GoldEvent Game.getGoldMove()double Game.getGovernmentInvestor()Investor
             Game.getHandOnPensions()double Game.getHandOnPublicPay()double Game.getHandOnWageTax()double Game.getHealth()Health
             Game.getHealthcare()Healthcare Game.getHeldAbroad()double Game.getHeldAbroadPrivately()double Game.getHeldHereByTheWorld()double

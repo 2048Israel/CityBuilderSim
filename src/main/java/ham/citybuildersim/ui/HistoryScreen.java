@@ -259,11 +259,10 @@ final class HistoryScreen implements TimeChart.Source {
     record Trace(String key, String label, String group, String unit) { }
 
     static final Trace[] TRACES = withTheCpi(withTheCrime(withTheHouseholds(withTheSectors(withTheMarket(new Trace[] {
-        // GDP is a rolling year since GY1 (the key "gdp" kept, so a pin or a door that names it draws the year); the month is "gdpMonth".
+        // GDP is a rolling year since GY1 (the key "gdp" kept, so a pin or a door that names it draws the year); GDV2: the month's own trace went (GDP is shown over twelve months on screens, Jerus, 2026-12-18).
         new Trace("gdp",            "GDP (yr)",           "MONEY",      "money"),
         new Trace("gdpPerCapita",   "GDP per capita (yr)","MONEY",      "money"),
         new Trace("realGdp",        "GDP, real (yr)",     "MONEY",      "money"),
-        new Trace("gdpMonth",       "GDP (month)",        "MONEY",      "money"),
         // GDP's four parts, a month each in its own money (0.7.37: kept since 0.7.6 for the layers, never offered).
         new Trace("consumption",    "GDP: consumption",   "MONEY",      "money"),
         new Trace("investment",     "GDP: investment",    "MONEY",      "money"),
@@ -569,7 +568,7 @@ final class HistoryScreen implements TimeChart.Source {
      */
     static String areaOf(Trace t) {
         switch (t.key()) {
-            case "gdp": case "gdpMonth": case "gdpPerCapita": case "realGdp": return Palette.BUSINESS;
+            case "gdp": case "gdpPerCapita": case "realGdp": return Palette.BUSINESS;
             case "consumption": case "investment": case "government": case "netExports": return Palette.BUSINESS;
             case "constructionCapacity": case "landUse": case "landPrice": return Palette.BUILDING;
             case "foodPrice": case "materialsPrice": case "orePrice": return Palette.BUSINESS;
@@ -2619,8 +2618,8 @@ final class HistoryScreen implements TimeChart.Source {
      * reads their last SPARK_MONTHS straight off HistorySave.alignedTail() and
      * YearBook.unemploymentTail() - what this returns for those keys, cut to the tail. A case
      * added below for population, priceIndex, unemployment or policyRate must be added there. Not
-     * "gdp" (GY1): the chart's "gdp" is a year, the tile's sparkline is the month's output, which is
-     * the chart's "gdpMonth".
+     * "gdp" (GY1): the chart's "gdp" is a year, the tile's sparkline is the month's output, which the
+     * chart no longer draws (GDV2).
      */
     double[] historyValues(HistorySave h, String key) {
         switch (key) {
@@ -2650,9 +2649,9 @@ final class HistoryScreen implements TimeChart.Source {
              * struck here and again in YearBook; since 0.7.5 it is struck once
              * there, where the recession bands are read off the same line - see
              * YearBook.realGdp() and realGdpYear() for the why of each half.
-             * gdpPerCapita annualises one month by multiplying by twelve, which
-             * is the cheap version of this and is why it jumps about; that line
-             * is left alone for now.
+             * gdpPerCapita annualised one month by multiplying by twelve, the
+             * cheap version of this, and jumped about; since GDV2 it is a year
+             * over the year's people (YearBook.gdpPerPersonYear()).
              */
             case "realGdp":         return YearBook.realGdpYear(h);
             /*
@@ -2660,22 +2659,14 @@ final class HistoryScreen implements TimeChart.Source {
              * index, so it sits beside the public debt, a stock. Jerus, 2026-11-20: "in the graph,
              * gdp can be shown yearly not monthly ... i want to be able to compare gdp with public
              * debt, and also perhaps a debt to gdp ratio". The key stays "gdp": a pin, a preset or a
-             * door that names it draws the year; the month it used to draw is "gdpMonth".
+             * door that names it draws the year. (GDV2: the month it used to draw, "gdpMonth", is no
+             * trace now; a key the page does not know is drawn as nothing, never thrown on.)
              */
             case "gdp":             return YearBook.gdpYear(h);
-            case "gdpMonth":        return h.aligned("gdp");
             /* The public debt over that year (GY1): YearBook.debtToGdp(), the debt limit's measure. */
             case "debtToGdp":       return YearBook.debtToGdp(h);
-            case "gdpPerCapita": {
-                double[] g = h.aligned("gdp"), p = h.aligned("population");
-                double[] out = new double[g.length];
-                // Annualised, to match the figure on the accounts screen. A
-                // monthly per-capita number is correct and unrecognisable.
-                for (int i = 0; i < out.length; i++) {
-                    out[i] = p[i] > 0 ? g[i] * 12 / p[i] : Double.NaN;
-                }
-                return out;
-            }
+            /* GDP per person over a year of output and the year's people (GDV2, YearBook.gdpPerPersonYear()), the screens' figure. */
+            case "gdpPerCapita":    return YearBook.gdpPerPersonYear(h);
             /*
               * Over the posts that are FILLED, not over the workforce - see
               * YearBook.averageWage(). Dividing the wage bill by a workforce

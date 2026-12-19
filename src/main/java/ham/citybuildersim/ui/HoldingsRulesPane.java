@@ -17,13 +17,12 @@ final class HoldingsRulesPane {
 
     /** One plain line: what it has lent the treasury at auction lately against a year's GDP, and what that adds to expected inflation. */
     static String financingLine(Game game) {
-        double gdp = game.getEconomyManager().getNationalAccounts().getAnnualGdp();
-        double lately = game.getCentralBank().getFinancedLately();
+        double lately = game.getCentralBank().getFinancedLately(), share = game.financedShareOfGdp();
         double premium = game.getExpectations().getFinancingPremium();
         if (!(lately > 0)) return "No recent auction loans · Trust unaffected through "
                 + PolicyScreen.pct0(Expectations.FINANCING_ANCHORED) + " of annual GDP · Full penalty at "
                 + PolicyScreen.pct0(Expectations.FINANCING_UNANCHORED);
-        return "Recent auction lending" + (gdp > 0 ? " · " + Money.pct2(lately / gdp) + " of annual GDP" : "")
+        return "Recent auction lending" + (Double.isFinite(share) ? " · " + Money.pct2(share) + " of annual GDP" : "")
                 + " · Expected inflation adjustment " + Money.points(premium);
     }
 }

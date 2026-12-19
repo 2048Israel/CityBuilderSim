@@ -564,6 +564,24 @@ public final class YearBook {
     }
 
     /**
+     * GDP per person, a month at a time (GDV2): the graph's "GDP per capita (yr)", gdpYear() over the
+     * people on average across the same twelve months (the population summed the way rollingYear()
+     * sums, over twelve); the figure Game.getGdpPerPerson() puts on the screens. NaN where there is no
+     * year of output or of people behind the month. WHY: the graph multiplied one month's output by
+     * twelve and divided by that month's people - "the cheap version", which jumped on every builders'
+     * burst (GDV1) and read a growing city low. GDP per capita is a year's GDP over the year's average
+     * (mid-year) population (World Bank, WDI NY.GDP.PCAP.CD).
+     */
+    public static double[] gdpPerPersonYear(HistorySave h) {
+        double[] year = gdpYear(h), people = rollingYear(h.aligned("population"), h);
+        double[] out = new double[year.length];
+        for (int i = 0; i < out.length; i++) {
+            out[i] = people[i] > 0 && !Double.isNaN(year[i]) ? year[i] / (people[i] / MONTHS_A_YEAR) : Double.NaN;
+        }
+        return out;
+    }
+
+    /**
      * The city's public debt over a year of its output, a month at a time (GY1): the graph's "Debt to
      * GDP". A fraction - 1.5 is 150% - as every other "percent" line the graph draws is, so the screen
      * prints it the way it prints unemployment.

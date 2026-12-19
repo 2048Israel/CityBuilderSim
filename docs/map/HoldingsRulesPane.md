@@ -1,4 +1,4 @@
-# HoldingsRulesPane.java - 29 lines · 1 methods · 0 constants · interface
+# HoldingsRulesPane.java - 28 lines · 1 methods · 0 constants · interface
 
 `ham/citybuildersim/ui/HoldingsRulesPane.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
@@ -19,6 +19,6 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 16 | 14 | **type** `final class HoldingsRulesPane` | The central bank's financing line, under its holdings' rules on its dials (CentralDials): what it has lent the treasury at auction lately, and what that adds to the inflation people expect. |
-| 19 | 10 | `static String financingLine(Game game)` | One plain line: what it has lent the treasury at auction lately against a year's GDP, and what that adds to expected inflation. |
+| 16 | 13 | **type** `final class HoldingsRulesPane` | The central bank's financing line, under its holdings' rules on its dials (CentralDials): what it has lent the treasury at auction lately, and what that adds to the inflation people expect. |
+| 19 | 9 | `static String financingLine(Game game)` | One plain line: what it has lent the treasury at auction lately against a year's GDP, and what that adds to expected inflation. |
 

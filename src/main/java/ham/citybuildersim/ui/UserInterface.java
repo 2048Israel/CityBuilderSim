@@ -5688,7 +5688,7 @@ public class UserInterface extends Application {
         column.getChildren().add(changes);
 
         VBox econ = reportSection("ECONOMY");
-        addChangeLine(econ, "Monthly GDP", skip.getMonthlyGdpChange(), true, true);
+        addChangeLine(econ, "GDP, a year", skip.getAnnualGdpChange(), true, true);
         addChangeLine(econ, "Jobs", skip.getJobsChange(), false, true);
         addChangeLine(econ, "Housing", skip.getHousingChange(), false, true);
 

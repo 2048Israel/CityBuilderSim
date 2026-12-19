@@ -1,4 +1,4 @@
-# AlertsBench.java - 386 lines · 55 methods · 1 constants · interface
+# AlertsBench.java - 396 lines · 56 methods · 1 constants · interface
 
 `ham/citybuildersim/ui/AlertsBench.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
@@ -40,7 +40,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 24 | 363 | **type** `public final class AlertsBench` | The Alerts page in the game's own window, for AlertsCheck's drawn sections: a tab opened by the screen's own door, a row, a tile, a chip, a cross or a bar pressed as a player's hand presses it, the page's words in the... |
+| 24 | 373 | **type** `public final class AlertsBench` | The Alerts page in the game's own window, for AlertsCheck's drawn sections: a tab opened by the screen's own door, a row, a tile, a chip, a cross or a bar pressed as a player's hand presses it, the page's words in the... |
 | 30 | 4 | `public AlertsBench(Game g) throws Exception` |  |
 
 ### where the page stands (lines 35-137)
@@ -96,7 +96,7 @@
 | 222 | 1 | `public Object nodeOf(String title) throws Exception` | The row's own node by its title, to see it kept; null with none. |
 | 225 | 10 | `public boolean pressBar(String key) throws Exception` | Presses the bar of the story with this key, whichever of its title's bars it is. |
 
-### the city's alert row and strip (UX23) (lines 236-386)
+### the city's alert row and strip (UX23) (lines 236-396)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -105,19 +105,20 @@
 | 266 | 1 | **type** `public record Chip(String names, double[] box, boolean ellipsis, String shown, boolean whole)` | The ambers' chip as drawn: every name it was given, its box, whether its names gave way, the words it shows, and whether those are whole names (a first few of them, then "and N more", or none). |
 | 269 | 14 | `public Chip chipDrawn() throws Exception` | The ambers' chip as drawn, read off its names label (AlertRow.Names); null with no chip. |
 | 285 | 1 | `public boolean compact() throws Exception` | Whether the row is drawn compact now: the reds' figures alone, where the marks whole would not fit. |
-| 288 | 1 | **type** `public record RowRedraw(long made, long draws, int children, KeptBench.Sets sets)` | Everything one unchanged window redraw does to the settled alert row, including intermediate draws. |
-| 291 | 21 | `public RowRedraw redrawRow() throws Exception` | No layout pass is run inside the observers: the caller first lets the window settle as FrameBench does. |
-| 314 | 1 | `public double[] needsBox() throws Exception` | The needs bar's box, where it stands over the map. |
-| 317 | 1 | `public String screen() throws Exception` | The screen on show, by its name. |
-| 320 | 4 | `public static String tileOf(ham.citybuildersim.Alerts.Kind kind)` | The tile the model's table says an alert's kind is about, by its name; "" for none (HeadlineTile.ABOUT). |
-| 326 | 1 | `public static java.util.Set<ham.citybuildersim.Alerts.Kind> tiled()` | The kinds the map names, for the check to hold against its own list. |
-| 329 | 1 | `public static String footRed()` | The colours a foot comes in. |
-| 330 | 1 | `public static String footAmber()` |  |
-| 333 | 7 | `public List<String> buildingChip() throws Exception` | The Building chip's words, in order ("Building", the count, "· 14 mo"). |
-| 342 | 1 | `public static String queueWords(Game g)` | What the Building chip says of its queue, as the screen prints it, for a game. |
-| 345 | 6 | `public List<double[]> placeLabels() throws Exception` | The boxes of the place labels the map's last draw wrote (the trade arrows' names, the nations'), in the window; empty with no map or none drawn. |
-| 353 | 1 | `public static double clearOfRow(double top)` | Where a label's top may stand over the map: MapView's rule for the alert row's band (a top above the band is pushed down to it). |
-| 356 | 13 | `public void queueUp(double months) throws Exception` | Orders put on site until the queue stands about this many months at home (the builders' own bookkeeping, as ConstructionPageCheck's pump does). |
-| 371 | 7 | `private Node boxOf(String starts)` | The first box of the page that takes a click and holds a label starting so. |
-| 379 | 7 | `private static List<String> labelsOf(Node under)` |  |
+| 288 | 8 | `public double[] rowShrink() throws Exception` | The row's shrink past its room (AlertRow.shrinkToFit()), across and down: 1 and 1 while its marks fit. |
+| 298 | 1 | **type** `public record RowRedraw(long made, long draws, int children, KeptBench.Sets sets)` | Everything one unchanged window redraw does to the settled alert row, including intermediate draws. |
+| 301 | 21 | `public RowRedraw redrawRow() throws Exception` | No layout pass is run inside the observers: the caller first lets the window settle as FrameBench does. |
+| 324 | 1 | `public double[] needsBox() throws Exception` | The needs bar's box, where it stands over the map. |
+| 327 | 1 | `public String screen() throws Exception` | The screen on show, by its name. |
+| 330 | 4 | `public static String tileOf(ham.citybuildersim.Alerts.Kind kind)` | The tile the model's table says an alert's kind is about, by its name; "" for none (HeadlineTile.ABOUT). |
+| 336 | 1 | `public static java.util.Set<ham.citybuildersim.Alerts.Kind> tiled()` | The kinds the map names, for the check to hold against its own list. |
+| 339 | 1 | `public static String footRed()` | The colours a foot comes in. |
+| 340 | 1 | `public static String footAmber()` |  |
+| 343 | 7 | `public List<String> buildingChip() throws Exception` | The Building chip's words, in order ("Building", the count, "· 14 mo"). |
+| 352 | 1 | `public static String queueWords(Game g)` | What the Building chip says of its queue, as the screen prints it, for a game. |
+| 355 | 6 | `public List<double[]> placeLabels() throws Exception` | The boxes of the place labels the map's last draw wrote (the trade arrows' names, the nations'), in the window; empty with no map or none drawn. |
+| 363 | 1 | `public static double clearOfRow(double top)` | Where a label's top may stand over the map: MapView's rule for the alert row's band (a top above the band is pushed down to it). |
+| 366 | 13 | `public void queueUp(double months) throws Exception` | Orders put on site until the queue stands about this many months at home (the builders' own bookkeeping, as ConstructionPageCheck's pump does). |
+| 381 | 7 | `private Node boxOf(String starts)` | The first box of the page that takes a click and holds a label starting so. |
+| 389 | 7 | `private static List<String> labelsOf(Node under)` |  |
 

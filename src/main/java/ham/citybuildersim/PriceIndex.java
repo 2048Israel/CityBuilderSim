@@ -673,6 +673,15 @@ public class PriceIndex {
     /** True once there is a year of readings and the rate means anything. */
     public boolean hasRate() { return monthsSeen > WINDOW; }
 
+    /**
+     * The index as it read `ago` months before its latest reading (0: the latest), off the ring of the last WINDOW, which a save keeps
+     * (toSaveArray()); NaN where the ring holds no reading that old. Game.realAnnualisedGdp() reads it for a month the graph lacks (GDV2).
+     */
+    public double indexMonthsAgo(int ago) {
+        if (ago < 0 || ago >= Math.min(monthsSeen, WINDOW)) return Double.NaN;
+        return history[(monthsSeen - 1 - ago) % WINDOW];
+    }
+
     /** The core over the last twelve months (ASH2): the basket less food, energy and the city's fees, year on year, as inflation() is; 0 without a year of it. */
     public double coreInflation() {
         if (coreSeen <= WINDOW) return 0;

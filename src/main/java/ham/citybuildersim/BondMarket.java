@@ -229,7 +229,7 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
         double worldRate();
         /** What the world charges this city for its risk (DebtManager.countryPremium()). */
         double countryPremium();
-        /** A month's output. */
+        /** A month of output over the last twelve (EconomyManager.getMonthGdpOverYear(), GDV2): a year's over twelve, never one month's. */
         double monthlyGdp();
         /** Local money per dollar. */
         double localPerUsd();
