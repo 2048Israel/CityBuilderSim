@@ -29,9 +29,10 @@ import java.util.concurrent.atomic.AtomicInteger;
  *
  * It is Research.month() written again on arrays, because the screen runs it for every card at both the dials as they are and the dials staged, and
  * the model's own step, which keeps maps and strings, is too slow for that by a factor of a few hundred; ResearchPreviewCheck holds the two to the same
- * finds in the same months from the same sizes (path()). Where the step has a rule, this has it: the world's dates first, then each field in the
- * enum's order (a find counts at once for the fields after it), its open problems (Research.isOpen()), its researchers spread by Research.waterFill()
- * over the team caps, and, where its prize is above 0, the labs: the chase (the problems the purse covers that a team could finish before the world,
+ * finds in the same months from the same sizes (path()). Where the step has a rule, this has it: the arrivals first (Research.arrivalMonth(), on
+ * the city's dates, RW2), then each field in the enum's order (a find counts at once for the fields after it), its open problems
+ * (Research.isOpen(), from Research.openFrom()), its researchers spread by Research.waterFill()
+ * over the team caps, and, where its prize is above 0, the labs: the chase (the problems the purse covers that a team could finish before they arrive,
  * least remaining first), the labs investors want for the room on it (Research.labsFor(), the city's share read from the month before, as
  * Research.labsWanted() reads it), their researchers poured on it cheapest first, each problem taking what its team cap leaves of the city's share.
  * What it leaves out, because nothing the card says depends on it: the labs' part of a pile apart from the city's (a find splits the purse by it; the
@@ -160,7 +161,7 @@ public final class ResearchPreview {
     /** The first index of each field's entries (entries are in the enum's field order, the catalogue's within it); a field's are [start[f], start[f + 1]). */
     private final int[] start = new int[FIELDS + 1];
     private final double[] cap, work, pile0, share0;
-    private final int[] worldMonth, openFrom;
+    private final int[] arrival, openFrom;
     /** The entries each one needs that are not known at the month, as indices; a need that cannot be known inside the window is `never`. */
     private final int[][] needs;
     private final boolean[] never;
@@ -186,7 +187,7 @@ public final class ResearchPreview {
             start[f.ordinal()] = keep.size();
             for (Entry e : ResearchCatalog.get().entries()) {
                 // What can matter: not known here at the month, and its science exists before the window ends.
-                if (e.field() == f && !research.known(e.code(), month) && e.worldMonth() - Research.lagMonths(f) <= end) keep.add(e);
+                if (e.field() == f && !research.known(e.code(), month) && research.openFrom(e) <= end) keep.add(e);
             }
         }
         start[FIELDS] = keep.size();
@@ -196,7 +197,7 @@ public final class ResearchPreview {
         work = new double[n];
         pile0 = new double[n];
         share0 = new double[n];
-        worldMonth = new int[n];
+        arrival = new int[n];
         openFrom = new int[n];
         needs = new int[n][];
         never = new boolean[n];
@@ -215,8 +216,8 @@ public final class ResearchPreview {
             work[i] = e.work();
             pile0[i] = research.pile(e.code());
             share0[i] = research.cityShare(e.code());
-            worldMonth[i] = e.worldMonth();
-            openFrom[i] = e.worldMonth() - Research.lagMonths(e.field());
+            arrival[i] = research.arrivalMonth(e);
+            openFrom[i] = research.openFrom(e);
             List<Integer> mine = new ArrayList<>();
             for (String need : e.needs()) {
                 if (research.known(need, month)) continue;
@@ -343,7 +344,7 @@ public final class ResearchPreview {
     }
 
     private boolean knownAt(int i, int m) {
-        return worldMonth[i] <= m || foundAt[i] <= m;
+        return arrival[i] <= m || foundAt[i] <= m;
     }
 
     private void run(double[] size, boolean recordLabs) {
@@ -425,14 +426,14 @@ public final class ResearchPreview {
     }
 
     /**
-     * The field's chase into chase[]: its open problems (openIdx[0..k)) that the prize pays for and a team at its limit could finish before the world, in
+     * The field's chase into chase[]: its open problems (openIdx[0..k)) that the prize pays for and a team at its limit could finish before they arrive, in
      * this path's piles, least remaining work first and the catalogue's order among equals (Research.chase()). Returns how many.
      */
     private int chaseOf(int f, int k, int m) {
         int c = 0;
         for (int t = 0; t < k; t++) {
             int i = openIdx[t];
-            if (Research.purseCovers(prize[f], cost[f], entry[i], pile[i]) && Research.beforeTheWorld(entry[i], pile[i], m)) chase[c++] = i;
+            if (Research.purseCovers(prize[f], cost[f], entry[i], pile[i]) && Research.finishesBefore(entry[i], pile[i], m, arrival[i])) chase[c++] = i;
         }
         // A stable insertion sort by what is left: the open list is in the catalogue's order, so equals keep it.
         for (int a = 1; a < c; a++) {

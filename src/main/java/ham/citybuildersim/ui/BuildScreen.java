@@ -705,7 +705,7 @@ public final class BuildScreen {
         String place = originPlace(o);
         String line = Character.toUpperCase(place.charAt(0)) + place.substring(1);
         if (o.source() == ResearchView.Source.HERE && o.entry() != null) {
-            line += String.format(java.util.Locale.ROOT, " · %s · %.1f years before international availability", o.entry().field().school(), o.yearsAhead());
+            line += " · " + o.entry().field().school() + " · " + ResearchView.aheadWords(o, "international availability");
         }
         return line;
     }

@@ -18,6 +18,16 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.362 — RW2, research dates and work, play unchanged — 2026-12-18, ready, see docs/queue/RW2-notes.md
+The research model now knows a discovery's three dates apart, as RW1 proposed: its invention (the world's date), when
+the city may first research it, and when it arrives from abroad if the city never finds it, with the wait between.
+They come from a date rule each city holds: today's (every field's lag, no wait) for every city, so play is unchanged;
+RW1's (research ten years early, the arrival twenty years late) kept for RW3, which switches it on, and for the checks.
+The month's arrivals, the purse's deadline, the labs, the research preview and the timeline read the city's dates;
+an arrival never comes before a discovery it needs, and research.json reports a loop of needs. Each project row on
+Policy > Research now says when the discovery arrives from abroad, with the three dates in its (i). Nothing is saved.
+Cost at the gate: on box: month 13.71 yardsticks (main 14.00, -2.1%), -1.5% at matched load (main scaled to 13.92, the yardstick 5.96 ms against 6.06), 81.7 ms (main 84.9, -3.8%), at 3849646 people, 25 sectors, 449 home-market rows; 315 harnesses, 32.2 s a harness (main 32.4, -0.5%), 10153 s summed, 2415 s wall. The month runs today's arithmetic: on today's rule every date is the world's, by the same sums, and each Research works its arrivals out once, when it is made. The new sections take about 3 s together on the laptop, timed alone; no assertion was cut.
+
 ### 0.9.361 — CFW1, Care fee waiver — 2026-12-19, ready, see docs/queue/CFW1-notes.md
 Policy > Transfers > Health now lets the city pay care fees for
 unemployed households without EI, whatever their savings. This
