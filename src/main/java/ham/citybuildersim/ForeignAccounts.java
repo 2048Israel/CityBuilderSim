@@ -603,8 +603,22 @@ public class ForeignAccounts {
     /** A year of the city's output as a rolling monthly mean, local money, the figure the balance and the interventions are weighed against. */
     public double getGdpTrailing() { return gdpTrailing; }
 
-    /** The GDP the balance and the interventions are weighed against, put back at a load from the saved months (Game, GDV2): a month over the last twelve, as takeMonth() is handed it; nothing recorded keeps what was saved. */
-    void restoreGdp(double monthGdpOverYear) { if (monthGdpOverYear > 0) gdpTrailing = monthGdpOverYear; }
+    /**
+     * How near, as a share, a save's trailing GDP must be to the year its saved months make to stand as saved (restoreGdp()): a currency
+     * reform divides the figure and each month apart, so the two part in their last bits (MonetaryCheck's native round trip), where main's
+     * format-69 rolling mean stands a whole share off the year.
+     */
+    static final double GDP_SAVED_SAME = 1e-9;
+
+    /**
+     * The GDP the balance and the interventions are weighed against, put back at a load from the saved months (Game, GDV2): a month over the
+     * last twelve, as takeMonth() is handed it. A save that already holds that year, to the rounding a reform leaves (GDP_SAVED_SAME), keeps
+     * its own figure to the bit; nothing recorded keeps what was saved.
+     */
+    void restoreGdp(double monthGdpOverYear) {
+        if (!(monthGdpOverYear > 0) || Math.abs(gdpTrailing - monthGdpOverYear) <= GDP_SAVED_SAME * monthGdpOverYear) return;
+        gdpTrailing = monthGdpOverYear;
+    }
 
     /**
      * Seeds the market: one seed, one path (the nations study's D9). Cut to 52

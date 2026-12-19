@@ -2326,7 +2326,7 @@ public class MoneyReformCheck {
             Game.costOfLivingNext()double
             Game.debtExchangeSinceFounding()double Game.debtExchangeThisYearSoFar()double
             Game.demolishHeldBack(BuildingsTemplate)java.lang.String Game.demolishable(BuildingsTemplate)long Game.discretionaryRoom()double
-            Game.dollarsPer2015Usd()double Game.financingOf(java.lang.String,BuildingsTemplate)double[] Game.foreignWindowOpen()boolean
+            Game.dollarsPer2015Usd()double Game.financedShareOfGdp()double Game.financingOf(java.lang.String,BuildingsTemplate)double[] Game.foreignWindowOpen()boolean
             Game.foreignWindowReason()java.lang.String Game.foundedUnfitted()boolean Game.foundingFaculty()java.util.EnumMap
             Game.freeGroundFor(BuildingsTemplate)double Game.fundBondsValue()double Game.fundCashFree()double Game.fundEquityShare()double
             Game.fundIdleCash()double Game.fundMarketSharesValue()double Game.fundPreferredValue()double Game.fundRescueSharesValue()double

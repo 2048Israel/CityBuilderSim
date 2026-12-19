@@ -4,7 +4,7 @@ Generated 2026-12-19 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 892 files, 978,956 lines, 46,618 methods, 9,699 constants. `GameVersion.VERSION` is "0.9.362", `SAVE_FORMAT` 69.
+**The tree:** 892 files, 978,970 lines, 46,618 methods, 9,700 constants. `GameVersion.VERSION` is "0.9.362", `SAVE_FORMAT` 69.
 
 ## model (370 files)
 
@@ -122,7 +122,7 @@ Generated 2026-12-19 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [FloatingRateNote.java](FloatingRateNote.md) | 218 | 20 | A floating-rate note: a coupon every month on the whole face, the month's policy rate plus a margin fixed at the sale, and the face at the end - at... | 12 |
 | [FloorView.java](FloorView.md) | 511 | 89 | What the Policy tab's minimum-wage page draws (WS1): the floor against the going rate and the unskilled wage, against the average wage and the worl... | 4 |
 | [FollowPlayer.java](FollowPlayer.md) | 174 | 15 | Plays an InputTimeline in real time (TR2, 2026-11-09): the cursor of Follow. | 2 |
-| [ForeignAccounts.java](ForeignAccounts.md) | 4,067 | 270 | The city's dealings with the rest of the world: the balance of payments, the reserve position, and the exchange rate. | 97 |
+| [ForeignAccounts.java](ForeignAccounts.md) | 4,081 | 270 | The city's dealings with the rest of the world: the balance of payments, the reserve position, and the exchange rate. | 97 |
 | [ForeignCouponView.java](ForeignCouponView.md) | 50 | 3 | What the Government screen says of the coupons the city pays abroad: the note on its "...of which paid abroad" row, from the moneys the city's fore... | 2 |
 | [Formats.java](Formats.md) | 391 | 43 | The formats the game's figures are written in, without the toolkit: money, a percentage, a count with its unit, an axis's tick, a factor. | 115 |
 | [Founding.java](Founding.md) | 718 | 68 | How a city was founded: its name, its money's name, and the treasury and the vault the founders left it. | 200 |
