@@ -34,7 +34,8 @@ import java.util.Set;
  *   4. THE DRAW: the 1900 village draws a smaller share of today's twin's arrivals over the last two of the five years than its
  *      affordability pull is of the twin's, so the rent holds it (section 2), and no exporter stands there, its manufacturing held
  *      at the staffing gate; and the 1900 village's
- *      treasury finances and pays for real road work, services the debt and holds more cash a head than today's growing twin,
+ *      treasury pays for real road work (on a bond where its cash falls short), services any debt and holds more cash a head,
+ *      net of what it owes, than today's growing twin,
  *      so the dated money (no central bank until 1935) is not what holds it
  *
  * ...and the fix, at its switches (on unless -Dr1g.home=off, -Dr1g.apprentices=off or -Dr1g.walk=off; each section fails with its own off):
@@ -452,7 +453,7 @@ public class Village1900Check {
         double cashBefore, debtBefore, groundBefore;
         long[] sitesBefore;
         double proceeds, face, proceedsThisMonth, capitalThisMonth, groundThisMonth, cityMaterialsThisMonth;
-        int closingMonth = -1;
+        int closingMonth = -1, cashRoads, bondRoads;
         record RoadOpened(BuildingsTemplate template, long atLeast) {}
         final List<RoadOpened> roads = new java.util.ArrayList<>();
 
@@ -470,6 +471,15 @@ public class Village1900Check {
                     .filter(step -> step.outcome() == AutoBuilder.Outcome.ORDERED).toList();
             List<AutoBuilder.Step> fundedRoads = paid.stream()
                     .filter(step -> BuildAdvice.roadKind(step.measure()) && step.borrowed() > 0).toList();
+            // GDV2: a road the village pays out of its cash is real road work too, recorded to open with no bond. On the batch's path
+            // the village's crews sell their spare points abroad at the standing city's price, and it paid main's m48 bond-funded roads
+            // from cash (377 against 265 at m47): a treasury that can pays as it goes.
+            for (AutoBuilder.Step order : paid) {
+                if (!BuildAdvice.roadKind(order.measure()) || order.borrowed() > 0 || order.ordered() <= 0) continue;
+                BuildingsTemplate t = LongPlaytest.template(g, order.building());
+                roads.add(new RoadOpened(t, buildings.getQuantity(t.getId()) + sitesBefore[t.getId()] + order.ordered()));
+                cashRoads++;
+            }
             if (fundedRoads.isEmpty()) return;
             var sales = g.getAutoSalesThisMonth().stream().filter(sale -> sale.by().equals("Automatic building")
                     && sale.paper().endsWith("-year bond") && sale.sold() > 0 && sale.raised() > 0).toList();
@@ -493,6 +503,7 @@ public class Village1900Check {
                 check("the bond puts its paid " + order.building() + " onto the village's construction queue",
                         queued == order.ordered() && queued > 0);
                 roads.add(new RoadOpened(t, buildings.getQuantity(t.getId()) + sitesBefore[t.getId()] + order.ordered()));
+                bondRoads++;
             }
             proceeds += cashRaised;
             face += faceSold;
@@ -557,22 +568,27 @@ public class Village1900Check {
         out.printf("   the treasury at month %d: 1900 cash %.1f, owed %.1f; today cash %.1f, owed %.1f%n", MONTHS, cash, owed,
                 today.g.getCash(), owedToday);
         RoadFunding roads = y1900.roads;
-        check("the played village uses real bond proceeds for roads that open by month " + MONTHS,
-                roads != null && roads.allOpened(y1900.g) && roads.proceeds > 0
+        // GDV2: restated from "uses real bond proceeds": the village pays for its roads, on a bond where its cash falls short (the
+        // observer then holds the bond to the cent, its proceeds, face and budget lines), out of cash where it does not.
+        out.printf("   roads ordered by the works pass: %d out of cash, %d on a bond for %.6fk of proceeds%n",
+                roads == null ? 0 : roads.cashRoads, roads == null ? 0 : roads.bondRoads, roads == null ? 0 : roads.proceeds);
+        check("the played village pays for real roads that open by month " + MONTHS + ", on a bond where its cash falls short, the bonds' face on its books",
+                roads != null && roads.allOpened(y1900.g) && (roads.bondRoads > 0) == (roads.proceeds > 0)
                         && cents(owed, roads.face));
         Game g = y1900.g;
         double interest = g.getEconomyManager().getNationalAccounts().getInterestPaidInCash();
         out.printf("   road bonds: cash interest %.6fk this month, cash after reserving face %.6fk%n", interest, cash - owed);
-        check("the village pays interest and can cover the remaining road bond face from cash",
-                owed > 0 && cash > owed && interest > 0 && cents(interest, g.getDebtManager().getMonthlyCoupon())
+        check("the village pays the interest on any road bond and can cover its remaining face from cash",
+                cash > owed && (owed == 0 ? cents(interest, 0) : interest > 0) && cents(interest, g.getDebtManager().getMonthlyCoupon())
                         && cents(g.getDebtManager().getOverdraft(), 0) && cents(g.getCentralBank().getAdvancesToTreasury(), 0)
                         && cents(g.getArrearsTotal(), 0),
                 String.format("cash %.1f, owed %.1f, interest paid %.6f for %.6fk, overdraft %.6fk, advances %.6fk, arrears %.6fk",
                         cash, owed, interest, g.getDebtManager().getMonthlyCoupon(), g.getDebtManager().getOverdraft(),
                         g.getCentralBank().getAdvancesToTreasury(), g.getArrearsTotal()));
-        double head1900 = cash / Math.max(1, y1900.g.getPopulationManager().getPopulation());
-        double headToday = today.g.getCash() / Math.max(1, today.g.getPopulationManager().getPopulation());
-        check("and it holds more cash a head than today's twin, which grows on less", head1900 > headToday,
+        // GDV2: net of what each owes - a treasury's own money, not what it borrowed (main's village held more only on its road bond's cash).
+        double head1900 = (cash - owed) / Math.max(1, y1900.g.getPopulationManager().getPopulation());
+        double headToday = (today.g.getCash() - owedToday) / Math.max(1, today.g.getPopulationManager().getPopulation());
+        check("and it holds more cash a head, net of what it owes, than today's twin, which grows on less", head1900 > headToday,
                 String.format("%.3f against %.3f", head1900, headToday));
     }
 

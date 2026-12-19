@@ -139,6 +139,23 @@ public class AutoBuildCheck {
         out.printf("%-110s %s%n", label, ok ? "OK" : "FAIL");
     }
 
+    /**
+     * Section 12's city: the decades' city as it ended, saved to slot 10 before section 4 plays it on and loaded afresh (slot 11 is past SLOT_COUNT). Its log of LOG_MOST entries
+     * holds the decades' borrowing passes; the decades' city itself plays on 37 months in section 4 with ground and room, and on
+     * GDV2's path its 30 orders there, none borrowing, pushed every borrowing pass out of the log before this section read it.
+     */
+    static Game decadesEnd(Path root, Game decades) {
+        boolean[] saved = new boolean[1];
+        quietly(() -> saved[0] = decades.saveGame(10, "autobuildcheck, the decades' end").ok);
+        Path dir = root.resolve("decades");
+        Game end = new Game(new GameFiles(dir.resolve("data"), dir.resolve("no-legacy")));
+        end.playOnLiterals();   // WN3, as decades()
+        end.holdCausesOfDeathOff();   // R0b call 7: as decades(); the hold is not saved
+        quietly(() -> end.loadGameSave(10));
+        out.printf("    (section 12's city: the decades' end saved %s, loaded at m%d, %d log entries)%n", saved[0], end.getMonth(), end.getAutoBuilder().log().size());
+        return end;
+    }
+
     /** Section 12: the decades' city, done with, reformed by sixteen (exact in binary); what its builder keeps in money divided with it. */
     static void reformedPayback(Game g) {
         out.println("\n--- 12. a reform divides the payback's year and the builder's totals (CUR1) ---");
@@ -185,6 +202,7 @@ public class AutoBuildCheck {
         theSettings(root);
         theAdvicesCard(root);
         Game decades = decades(root);
+        Game decadesEnd = decadesEnd(root, decades);
         savedAndLoaded(root, decades);
         groundSavedAndLoaded(root);
         whatHoldsIt(root);
@@ -194,7 +212,7 @@ public class AutoBuildCheck {
         cashWorksOverLimit(root);
         historicalBuilding();
         labourHeldThroughAPass();
-        reformedPayback(decades);
+        reformedPayback(decadesEnd);
 
         out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);

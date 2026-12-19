@@ -1042,6 +1042,15 @@ public class MoneyPagesCheck {
         });
         check("every page of the two tabs is here (" + pages.size() + ")", pages.size() >= expectedPages);
         for (KeptBench.Page p : pages) {
+            // GDV2: the month measured on the central bank's Statement is an ordinary one. Until the central bank has made money and earned,
+            // its Money and Profit parts are a line of words each, and the month it first does replaces the line with the whole table:
+            // growth, not a page kept (the first-income fixture below proves that event apart). So the page waits on both parts standing.
+            if (p.name().equals("the central bank's Its books as a statement")) FollowBench.fx(() -> {
+                int from = g.getMonth();
+                while (!(madeOrDestroyed(g) && earnsOrPays(centralIncome(g))) && g.getMonth() < from + 24) KeptCheck.month(g);
+                out.println("  (the central bank's Statement stands from month " + g.getMonth() + ", " + (g.getMonth() - from) + " played for it)");
+                return null;
+            });
             KeptCheck.arrive(bench, p);
             Object[] r = FollowBench.fx(() -> {
                 IncomeOpening opening = incomeOpening(g, bench.nodesOnPage());
@@ -1092,6 +1101,12 @@ public class MoneyPagesCheck {
 
     static boolean earnsOrPays(SectorStatements.Table t) {
         return either(t, CentralBankStatements.I_INCOME) || either(t, CentralBankStatements.I_EXPENSE) || either(t, CentralBankStatements.I_PROFIT);
+    }
+
+    /** Whether the central bank made or retired money this month or last: CentralBankScreen draws its Money part whole then, a line of words otherwise. */
+    static boolean madeOrDestroyed(Game city) {
+        SectorStatements.Table t = CentralBankStatements.money(city.getCentralBank());
+        return either(t, CentralBankStatements.M_MADE) || either(t, CentralBankStatements.M_DESTROYED) || either(t, CentralBankStatements.M_REST);
     }
 
     static boolean under(Node node, Node ancestor) {

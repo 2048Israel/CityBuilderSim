@@ -98,6 +98,47 @@ variance of GDP's monthly growth (GDV1's `parts.py`), years 4-10.
   city's. The crews' price abroad is in founding dollars, which a reform never moves, times the rate, which
   it does (`ForeignCrewsCheck` 8 and 11).
 
+## The suite's reds (box, 2,717 s, 12-18) and what each was
+
+Fifteen harnesses NEW red. Each traced on the branch against its merge base (4fe89162a), the fixture replayed on both
+trees to the digit (three tracer agents, 12-18/19). None is a fault of the batch's code.
+- THE LAW, restated: `BorrowCheck.liveMarket()` (and with it `BorrowScreenCheck`, `CalendarCheck`) reads the month of
+  GDP over the year the debt market now publishes; `PartnersCheck`'s two real-GDP lines read the year as
+  `Game.realGdp2015UsdYear()` does (bitwise, through the check's own `yearOfRealGdp()`).
+- `ForeignCrewsCheck` 11: the rates city has no month played, so its foreign trade is off (`foreignTradeOn()` needs the
+  builders' month); the section now reads section 5's played city and orders a Middle School onto its sites.
+- A FIXTURE MOVED, re-caused (the checks kept whole):
+  - `LongPlaytest`'s bond town, and `CopperRefiningCheck` (its child is LongPlaytest seed 1; exit 1 was only this
+    fixture, every month audited): at m121 no household bond cleared the visible line (Restaurants' #26, 0.00195
+    against 0.00207; main's two 0.0036 and 0.0117). The town is played on a month at a time, to 24, until one does
+    (Construction's #4 at m125).
+  - `PromisesFlowCheck`: the layoff's claimants were all hired again by m158 (main's band drawn in 1 of 6 months on
+    0.004 of benefit); a second layoff before the 0.5% premiums (3 of 6).
+  - `BondPremiumCheck` 11: seed 4's town never carries a premium to m224 on this path; seed 1 carries one in 119 months.
+  - `AutoBuildCheck` 12: section 4's 30 orders, none borrowing, pushed the decades' borrowing passes out of the
+    40-entry log; section 12 reads the decades' end, saved and loaded before section 4 plays on. (Main's own slip,
+    not mended: `decades()` saves to slot 11, past `GameFiles.SLOT_COUNT`, so its copy never loads and it prints
+    "borrowed -$4.87M".)
+  - `FinancesPanelCheck`: at m80 resolving the town's bank took 1,009 from the treasury, which forced the foreign
+    default (`Game.checkForeignSolvency()`) and wrote off the bond abroad; a town left owing nothing abroad owes one
+    line again, with a fixture check that it does.
+  - `MoneyPagesCheck`: m56-57 was the central bank's first month of lending at the window, so its Money part swapped
+    a line of words for the table (106 nodes made); the Statement page waits until money is made and earned.
+- CHECK REALITY, restated: `Village1900Check` 4. The village's crews sell ~900 spare points a month abroad at the
+  standing city's price (0.106 a point against 0.063 on the sites' mix), so it paid main's m48 bond-funded roads
+  (two Gravel Roads, 358.6 and ground) out of cash, 377 against 265 at m47. A treasury that can pays as it goes;
+  the checks now read: roads paid that open by month 60, on a bond where the cash falls short (the observer's
+  bond checks hold whenever one is sold), the interest on any bond paid; and cash a head NET of what each owes
+  (main's village held more than its twin only on its bond's cash; the twin owes 830).
+- MAIN'S LATENT FAULTS the moved city exposed (contract 5.3; mailed the orchestrator 12-19 00:14, as no row can
+  be queued from here):
+  - `PlanCheck`: `DistrictPlan` lets a + form inside an estate cell where a join's T meets a street laid on newly
+    bought ground (district (0,0), cell 18, frame (79,72)); main's city never bought that strip (3,440 plots
+    against 3,584). PX2 keeps a + LATTICE from another; nothing keeps one out of an estate cell.
+  - `AlertsCheck`: past 16 reds the compact row has no give (UX23 took the +N fold away); the branch's city of
+    millions shows a 17th, BUDGET (a month of land purchases, 80,940, a deficit), ending at 1420 against the needs
+    bar's 1414.
+
 ## For the manual
 
 Not this batch's to publish (the manual is Jerus's edition). What a page on the economy would now say:

@@ -173,6 +173,14 @@ public class PromisesFlowCheck {
 
         Tally mild = new Tally("the young town, every premium at 0.5% and a sector paid");
         TALLIES.add(mild);
+        // GDV2: the first layoff's claimants were all hired again before the premiums were set (BR: 934 on EI at m146, none from m158;
+        // main's left 0.004 of a benefit in one of the six months): a second layoff, so that EI has claimants while every premium is 0.5%.
+        System.setOut(QUIET);
+        try {
+            layOff(g);
+        } finally {
+            System.setOut(real);
+        }
         withPremiums(g, .005, mild, PREMIUM_MONTHS);
 
         Tally past = new Tally("the young town, every premium at its maximum");

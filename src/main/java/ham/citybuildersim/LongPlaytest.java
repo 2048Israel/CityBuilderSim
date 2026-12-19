@@ -11447,15 +11447,25 @@ public class LongPlaytest {
             BondMarket bondMarket = bondTown.getBondMarket();
             HouseholdBalance gBooks = bondTown.getHouseholdBalance();
             CorporateBond soonest = null;
-            // ...one whose coupon on half its record clears twice what the identity can tell from rounding (the visible line below):
-            // halving every cell leaves D at most half the record, so a sliver's coupon could never be seen.
-            double reach = 2 * 4 * Math.max(MoneyAudit.CENT, 1e-7 * Math.max(1, bondTown.getLastHouseholdsAudit().moved()));
-            for (CorporateBond b : bondMarket.getBonds()) {
-                if (!(b.households() > 0) || !(gBooks.bondFaceHeld(b.id) > 0)) continue;
-                if (!(b.households() / 2 * b.coupon / CorporateBond.COUPONS_A_YEAR > reach)) continue;
-                // ...whose issuer can pay it: a till with nothing in it is the one the backstop writes to nothing before its maturity.
-                if (!(bondTown.getEconomyManager().getSectorCash(b.issuer()) > 0)) continue;
-                if (soonest == null || b.maturityMonth() < soonest.maturityMonth()) soonest = b;
+            // GDV2: on its path the town at m121 held none (Restaurants' biggest, bond 26, 0.00195 against 0.00207; main's two,
+            // 0.0036 and 0.0117): the town is played on a month at a time, its wires each month as foundingCity() lays them,
+            // to the first month one is held, at most BOND_TOWN_MONTHS.
+            final int BOND_TOWN_MONTHS = 24;
+            for (int extra = 0; soonest == null && extra <= BOND_TOWN_MONTHS; extra++) {
+                if (extra > 0) quietly(() -> {
+                    SubstationCheck.peakWires(bondTown);
+                    bondTown.simulateMonths(1);
+                });
+                // ...one whose coupon on half its record clears twice what the identity can tell from rounding (the visible line below):
+                // halving every cell leaves D at most half the record, so a sliver's coupon could never be seen.
+                double reach = 2 * 4 * Math.max(MoneyAudit.CENT, 1e-7 * Math.max(1, bondTown.getLastHouseholdsAudit().moved()));
+                for (CorporateBond b : bondMarket.getBonds()) {
+                    if (!(b.households() > 0) || !(gBooks.bondFaceHeld(b.id) > 0)) continue;
+                    if (!(b.households() / 2 * b.coupon / CorporateBond.COUPONS_A_YEAR > reach)) continue;
+                    // ...whose issuer can pay it: a till with nothing in it is the one the backstop writes to nothing before its maturity.
+                    if (!(bondTown.getEconomyManager().getSectorCash(b.issuer()) > 0)) continue;
+                    if (soonest == null || b.maturityMonth() < soonest.maturityMonth()) soonest = b;
+                }
             }
             assertTrue("fixture: the bond town's households hold a corporate bond whose coupon on half its record clears twice the visible line", soonest != null);
             if (soonest != null) {
