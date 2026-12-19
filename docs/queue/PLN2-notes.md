@@ -433,3 +433,22 @@ untouched by every mend; no dial, gate or hold for planet size.
   beside the trace took 1,141.8 s, every phase 7-20% longer; its recording
   puts the difference in the listing's coast search and tile drawing
   (`LandSellers`), which no mend touches, and the same work otherwise.
+
+### The checks at review 1's mends
+
+- `./batch-check.sh --pick` on the gate box, the pick ALL (330 harnesses and
+  the nightly tier's nine the diff reads), twice:
+  - on `c3866c199` (the first F7 mend), after a box at load 65 (GDV2's checks
+    and, by my mistake, a second PLN2 run that outlived its stop): NEW red
+    MapCheck and MapWaitCheck, the first F7 mend's (above), and MoneyDatesCheck
+    "the second gold episode crosses JSON intact", green alone on the laptop on
+    the same classes (0 failures) and in the next pick: the load's.
+  - on `39d9fc6e3` (F7's second mend, main merged): one NEW red, LandmassCheck,
+    its AP4 twin reading detail behind the land through `tileFree()` on
+    purpose; the refusal moved to `tileFreeOf()` (`a1a50161a`), LandmassCheck
+    green alone, M16 red alone again. No known red; 4 timing assertions soft
+    (MapCheck 3, IslandNetCheck 1), 3 path assertions observed (AutoBuildCheck
+    1, PriceLevelCheck 2).
+  - then on `a1a50161a`, on the box by name: LandmassCheck, MapCheck,
+    MapWaitCheck, MoneyDatesCheck (and BridgeMapCheck, the name's): all five
+    green.
