@@ -357,20 +357,13 @@ final class SectorScreen {
        --------------------------------------------------------------------- */
 
     /** What the list's (i) holds. */
-    static final String LIST_INFO = "What the city's businesses kept this month, after tax - a row each for the businesses with something "
-            + "standing or on site: what it runs at (or the homes let), its workers, what it kept and its move on last month. The gate that "
-            + "holds most of the plants, and the one word the investors share, are said once on top and on no row; a row says its own gate "
-            + "only where it is another. The businesses with nothing standing are folded by why, each an icon that opens its books.\n\n"
-            + "A row opens the business's books. By family the rows stand under Build's families; by what they kept, the biggest first, "
-            + "each with a bar of its share of all that was kept; by what they run at, the lowest first.";
+    static final String LIST_INFO = "Monthly net income, staffing and capacity use or occupancy. Bars show profit share under Net income, utilisation otherwise.";
 
     /** The empty books' sentence (the old list's alert). */
-    static final String NOTHING_YET_LIST = "The sector books are written when a month closes. This city has not "
-            + "closed one since it was loaded - press the arrow once and every statement behind these rows fills in.";
+    static final String NOTHING_YET_LIST = "Sector reports available after month end";
 
     /** ...and a business's (the old page's alert). */
-    static final String NOTHING_YET_SECTOR = "This city has not closed a month since it was loaded, so there is no "
-            + "statement to draw. Press the arrow once.";
+    static final String NOTHING_YET_SECTOR = "Statement available after month end";
 
     /** Sectors' three tabs, the chips at the head of every form: The economy (UX20's page, Government's Output moved here), the list, the chain. */
     static final String[] TOP_PAGES = {"The economy", "The list", "The chain"};
@@ -378,11 +371,8 @@ final class SectorScreen {
     /** Each tab's icon on its chip: the report's line, the sectors' mark, a link. */
     static final String[] TOP_ICONS = {Icons.REPORTS, Icons.SECTOR, Icons.LINKED};
 
-    /** The words on the list's three sorts' chips, in SectorsView.Order's order, and what the list says under them of the one on. */
-    static final String[] ORDER_WORDS = {"By family", "By what it kept", "By what it runs at"};
-    static final String[] ORDER_SAYS = {"Build's families, the sectors in its market order",
-            "the biggest first; the bar under a name is its share of all that was kept",
-            "the lowest first; the bar under a name is what it runs at"};
+    /** The words on the list's three sorts' chips, in SectorsView.Order's order. */
+    static final String[] ORDER_WORDS = {"By family", "Net income ↓", "Utilisation ↑"};
 
     /** The width and height of the bar under a row's name (px). */
     static final double ROW_BAR_WIDE = 120, ROW_BAR_HIGH = 4;
@@ -427,7 +417,7 @@ final class SectorScreen {
 
         VBox page = widePage();
         page.getChildren().add(Kept.scope("body", this::chainBody));
-        HBox head = Kept.scope("head", () -> pageHead("Picture".equals(chainView) ? "The chain's picture" : "The chain", Palette.BUSINESS));
+        HBox head = Kept.scope("head", () -> pageHead("Picture".equals(chainView) ? "Supply chain" : "The chain", Palette.BUSINESS));
         VBox frame = Kept.column(Palette.GAP, head, Kept.scope("strip", this::topStrip),
                 Kept.scope("vitals", () -> chainVitals(books, order, animate)));
         frameOver(frame, page, CHAIN_CHROME);
@@ -440,7 +430,7 @@ final class SectorScreen {
         return vitalsBar(
                 kpi("IMPORTED", chain.recorded() ? m(f.imported()) : "—", f.importedNote(), Palette.TEXT_HEAD, f.measure(), null, null),
                 kpi("EXPORTED", chain.recorded() ? m(f.exported()) : "—", f.exportedNote(), Palette.TEXT_HEAD, f.measure(), null, null),
-                kpi("THE BALANCE", chain.recorded() ? m(f.balance()) : "—", "sold abroad less bought", Palette.TEXT_HEAD, f.measure(), null, null));
+                kpi("THE BALANCE", chain.recorded() ? m(f.balance()) : "—", "Exports less imports", Palette.TEXT_HEAD, f.measure(), null, null));
     }
 
     /** BOUGHT ABROAD's and SOLD ABROAD's figure: the share that goes abroad as a whole percent, a dash before anything is bought or sold. */
@@ -460,19 +450,13 @@ final class SectorScreen {
     }
 
     /** BOUGHT ABROAD's (i). */
-    static final String BOUGHT_INFO = "Everything the city's businesses bought this month, goods and services alike, and how much of it was bought "
-            + "abroad: the rest was bought from another business in the city. Under it the sum abroad of the whole sum.";
+    static final String BOUGHT_INFO = "Monthly purchases, including services and imports.";
 
     /** SOLD ABROAD's (i). */
-    static final String SOLD_INFO = "Everything the city's businesses sold this month, goods and work alike, and how much of it was sold abroad: "
-            + "the rest was bought in the city, by its households, its businesses and its government. Under it the sum abroad of the whole sum.";
+    static final String SOLD_INFO = "Monthly sales, including services and exports.";
 
     /** What the chain's head says of itself, behind its (i). */
-    static final String CHAIN_INFO = "Every sector in its place in the chain, from the ground to the shops: to the left what it bought in a month, "
-            + "to the right what it sold, each bar split teal for what stayed in the city and grey for what was bought or sold abroad, and every "
-            + "bar on the one scale (the largest sum on the page). A press on a row opens the sector's books. The sectors with nothing standing "
-            + "are icons on their stage's line, with how many and why.\n\nUnder it, each good the town buys abroad that a sector here would "
-            + "make, and that sector's own reason for not making it.";
+    static final String CHAIN_INFO = "Purchases left, sales right. Band width shows value.";
 
     /** The combined Picture opens first (UX26); UX21's By stage stays beside it. */
     static final String[] CHAIN_VIEWS = {"Picture", "By stage"};
@@ -563,7 +547,7 @@ final class SectorScreen {
         HBox legend = Kept.row(10, Kept.scope("a month", () -> caption("a month", Palette.TEXT_MUTED)),
                 Kept.scope("city", () -> keyPart(CITY_TONE, "in the city", "")), Kept.scope("abroad", () -> keyPart(ABROAD_TONE, "abroad", "")));
         legend.setAlignment(Pos.CENTER_LEFT);
-        VBox box = Kept.column(0, Kept.scope("head", () -> head("THE CHAIN, FROM THE GROUND TO THE SHOPS", CHAIN_INFO, legend)),
+        VBox box = Kept.column(0, Kept.scope("head", () -> head("SUPPLY CHAIN", CHAIN_INFO, legend)),
                 Kept.scope("sides", () -> chainCells(Kept.scope("bought", () -> sideHead("\u2190 WHAT IT BOUGHT")),
                         Kept.region(), Kept.scope("sold", () -> sideHead("WHAT IT SOLD \u2192")))));
         for (ChainView.Stage st : ChainView.businessStages()) {
@@ -672,7 +656,7 @@ final class SectorScreen {
         Label name = Kept.label(x.label());
         name.setMinWidth(0);
         name.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
-        Kept.tip(name, x.blurb() == null || x.blurb().isBlank() ? x.label() : x.blurb(), 300);
+        Kept.tip(name, activity(x), 300);
         Label kept = Kept.label("kept " + m(r.kept()) + (r.standing() > 0 ? " \u00b7 " + BuildScreen.pct(runsFill(r)) : ""));
         kept.setMinWidth(0);
         kept.setStyle(Palette.words(Palette.SIZE_CAPTION, loses ? Palette.BAD : Palette.TEXT_MUTED));
@@ -701,11 +685,11 @@ final class SectorScreen {
      * maker's name, a door to its page.
      */
     private VBox breaksOf(ChainView.Chain chain) {
-        Label what = Kept.label("bought abroad, and the sector here that would make it");
+        Label what = Kept.label("Imports with local suppliers");
         what.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
-        VBox box = Kept.column(0, Kept.scope("head", () -> head("WHERE THE CHAIN BREAKS", null, what)));
+        VBox box = Kept.column(0, Kept.scope("head", () -> head("SUPPLY GAPS", null, what)));
         if (chain.breaks().isEmpty()) {
-            box.getChildren().add(Kept.scope("none", () -> caption("The town buys abroad nothing a sector here makes.", Palette.TEXT_MUTED, " -fx-padding: 6 2 2 2;")));
+            box.getChildren().add(Kept.scope("none", () -> caption("No imports with a local producer", Palette.TEXT_MUTED, " -fx-padding: 6 2 2 2;")));
         }
         for (ChainView.Break b : chain.breaks()) box.getChildren().add(Kept.scope(b.good().name(), () -> breakRow(b)));
         raise(box);
@@ -781,9 +765,7 @@ final class SectorScreen {
         Node right = door == null ? null : Kept.scope("door", () -> stepChip(door.words() + " ›", door.go(), false));
         HBox line = alertLine(GATE_ICONS[gate.throttle()], Palette.BAD,
                 gate.name() + " " + BuildScreen.pct(gate.ratio()) + " · under " + gate.sectors().size() + " sectors",
-                "The gate that holds the most plants this month: of the six a plant is run at (its posts filled, the power, the water, "
-                + "the road, the health and its freight), the lowest of each business's. It is said here once and on no row; a row "
-                + "says its own gate only where it is another.", right);
+                "Most common constraint among staffing, power, water, roads, health and transport.", right);
         line.setId("sectors.gate");
         return line;
     }
@@ -801,7 +783,7 @@ final class SectorScreen {
         if (door != null) right.getChildren().add(Kept.scope("door", () -> stepChip(door.words() + " ›", door.go(), false)));
         right.setAlignment(Pos.CENTER_LEFT);
         HBox line = alertLine(Icons.SECTOR, Palette.WARN, cause.word() + " · " + cause.sectors().size() + " sectors",
-                "What the investors of these sectors said this month, the same for all of them: said here once and on no row.", right);
+                "Shared investment decision", right);
         line.setId("sectors.cause");
         return line;
     }
@@ -851,7 +833,7 @@ final class SectorScreen {
             }, false, o == listOrder, null, Palette.SIZE_LABEL)));
         }
         chips.setAlignment(Pos.CENTER_LEFT);
-        return Kept.column(4, chips, Kept.scope("says", () -> caption(ORDER_SAYS[listOrder.ordinal()], Palette.TEXT_MUTED)));
+        return Kept.column(4, chips);
     }
 
     /** The rows, under Build's families as small heads when sorted by family. */
@@ -892,7 +874,7 @@ final class SectorScreen {
         name.setWrapText(true);
         name.setMinWidth(0);
         name.setStyle(Palette.strong(Palette.SIZE_HEADING + 1, Palette.TEXT_HEAD));
-        Kept.tip(name, x.blurb() == null || x.blurb().isBlank() ? x.label() : x.blurb(), 300);
+        Kept.tip(name, activity(x), 300);
 
         List<Node> says = new ArrayList<>();
         says.add(Kept.scope("runs", () -> rowWords(runsWords(r), r.standing() > 0 ? Palette.TEXT_BODY : Palette.TEXT_SPENT, "sectors.runs." + x.key())));
@@ -1030,7 +1012,7 @@ final class SectorScreen {
 
     /** The sectors with nothing standing and nothing on site, a line a reason: the reason, how many, and the sectors as icons that open their books. */
     private VBox foldsOf(List<SectorsView.Fold> folds) {
-        Label head = Kept.label("NOTHING STANDING, BY WHY");
+        Label head = Kept.label("UNBUILT SECTORS BY REASON");
         head.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_LABEL) + " -fx-padding: 10 2 4 2;");
         head.setId("sectors.folds");
         VBox box = Kept.column(0, head);
@@ -1039,7 +1021,7 @@ final class SectorScreen {
     }
 
     private HBox foldLine(SectorsView.Fold f) {
-        Label reason = Kept.label(f.reason());
+        Label reason = Kept.label(SectorsView.NOTHING_STOPS.equals(f.reason()) ? "ready" : f.reason());
         reason.setMinWidth(110);
         reason.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_BODY));
         Label count = Kept.label(String.valueOf(f.sectors().size()));
@@ -1078,7 +1060,7 @@ final class SectorScreen {
 
         // RUNNING AT: the range over every business with a plant and posts, and the city's throttles.
         final String category = l.door();
-        VBox runCell = kpi("RUNNING AT", l.range(), l.throttles(), Palette.TEXT_HEAD, RUNNING_INFO,
+        VBox runCell = kpi("UTILISATION", l.range(), l.throttles(), Palette.TEXT_HEAD, RUNNING_INFO,
                 category == null ? null : "Build › " + category + ": the thinnest throttle",
                 category == null ? null : () -> ui.buildScreen.openCategory(category));
         return vitalsBar(keptCell, losingCell, workCell, runCell);
@@ -1086,7 +1068,7 @@ final class SectorScreen {
 
     /** KEPT, counted up from last month's on a new month: the list's first figure and the chain's. */
     private VBox keptCell(SectorsView.Figures l, boolean animate) {
-        VBox keptCell = kpi("KEPT", m(l.kept()) + "/mo", l.moved(), l.kept() < 0 ? Palette.BAD : Palette.TEXT_HEAD,
+        VBox keptCell = kpi("NET INCOME", m(l.kept()) + "/mo", l.moved(), l.kept() < 0 ? Palette.BAD : Palette.TEXT_HEAD,
                 moveColour(l.moveTone()), l.keptInfo(), null, null);
         if (animate && l.compared()) countUp(figureOf(keptCell), l.before(), l.kept(), v -> m(v) + "/mo");
         else stopCounting(figureOf(keptCell));
@@ -1095,17 +1077,12 @@ final class SectorScreen {
 
     /** LOSING: the two that lose most, and the rest behind the (i): the list's second figure and the chain's. */
     private VBox losingCell(SectorsView.Figures l, int of) {
-        return kpi("LOSING", l.losing().size() + " of " + of, l.losers(),
+        return kpi("LOSS-MAKING", l.losing().size() + " of " + of, l.losers(),
                 l.losing().isEmpty() ? Palette.TEXT_HEAD : Palette.BAD, l.losingInfo(), null, null);
     }
 
     /** RUNNING AT's (i). */
-    static final String RUNNING_INFO = "How much of what its plants could make each business made this month: its "
-            + "posts filled, times the power, the water, the road and the health the city hands it, times its own "
-            + "vans. The six multiply - two thin ones cut more than either alone. The figure is the range over every "
-            + "business with a plant and posts; under it, those of the five after the posts that are under 100% "
-            + "somewhere, and their range.\n\n"
-            + "A click goes to the Build category that relieves the thinnest of power, the road and health.";
+    static final String RUNNING_INFO = "Capacity use combines staffing, power, water, roads, health and transport. Range across staffed industries, with constraints below 100%.";
 
     /** "Industry · food mills": the Build category and the group a sector's own buildings are under, once when they are one. */
     String groupWords(Sector sector) {
@@ -1238,10 +1215,9 @@ final class SectorScreen {
             if (bank != null && !bank.isEmpty()) {
                 lines.getChildren().add(Kept.scope("bank", () -> {
                     BuildCard.WordKind bk = BuildCard.wordKind(bank);
-                    HBox second = kindRow(bk, "its bank branches: "
+                    HBox second = kindRow(bk, "Bank branches · "
                             + (bank.startsWith("Holding: ") ? bank.substring("Holding: ".length()) : bank), iconBox * .8);
-                    second.getChildren().add(infoButton("The bank's counters are retail's money and not retail's shop "
-                            + "decision, so the two are asked separately and filed separately.", false));
+                    second.getChildren().add(infoButton("Bank branches and retail shops make separate investment decisions.", false));
                     return second;
                 }));
             }
@@ -1416,18 +1392,13 @@ final class SectorScreen {
     static final String[] CHIP_TARGETS = {STATEMENTS[0], STATEMENTS[1], STATEMENTS[2], CHANGES, NOTES};
 
     /** The money card's (i). */
-    static final String MONEY_INFO = "The month's money, left to right: what it sold, by good, abroad and in the town; its revenue; "
-            + "the statement's costs and its profit; and who got each dollar. A band is as wide as its figure; hatched, it came from "
-            + "or went abroad. A click on a band opens its line in the Statement view.";
+    static final String MONEY_INFO = "Sales by product and market, revenue, costs and profit. Band width shows value.";
 
     /** The sheet card's (i). */
-    static final String OWNS_INFO = "One scale for both bars: what it owns above, its lenders' claim and its owners' below. The two "
-            + "are equal - equity is whatever is left when the lenders are paid off - unless it owes more than it owns.";
+    static final String OWNS_INFO = "Assets equal liabilities plus equity. Both bars use the same scale.";
 
     /** The cash card's (i). */
-    static final String BRIDGE_INFO = "The cash it started the month with and ended it with, at the ends; between them the statement "
-            + "of cash flows' three sections - what its trading brought in, what it invested, what its lenders and owners put in or "
-            + "took out - each a step, in blue or sand; hover one for its biggest items. The Statement view has every line.";
+    static final String BRIDGE_INFO = "Opening cash plus monthly flows equals closing cash.";
 
     /** Where The books' scroll lands on its next draw (a door, a link or a band of the Sankey asked for it): a part of the page by its old name or CHANGES or NOTES, or null. Kept while the game runs, never saved. */
     private String booksScroll = null;
@@ -1476,27 +1447,32 @@ final class SectorScreen {
         return l;
     }
 
+    /** The statement's net margin is independent of the city's currency. */
+    static String marginCaption(double profit, double revenue) {
+        double margin = SectorStatements.of(profit, revenue);
+        return Double.isFinite(margin) && revenue > 0
+                ? String.format(" · %s %.1f%% of revenue", margin >= 0 ? "Profit" : "Loss", Math.abs(margin) * 100) : "";
+    }
+
     /** THE MONTH'S MONEY: SectorStatements.sankey on the one drawer at the page's width, and under it what the statement's profit leaves outside the picture. */
     private VBox moneyCard(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then) {
         SectorBooks books = ui.game.getSectorBooks();
         SectorStatements.Table inc = incomeTable(sector, now, then);
         Sankey s = SectorStatements.sankey(sector.statementFormat(), now, then, books.debt(sector.key()), SectorFlow.of(ui.game, sector), ui.game.getDenomination().getUnit());
-        double profit = SectorStatements.of(inc.now(SectorStatements.PROFIT), now.revenue());
-        String kept = CityCalendar.format(now.month()) + (Double.isFinite(profit) && now.revenue() > 0
-                ? String.format(" · it %s %.1f¢ of each dollar it took", profit >= 0 ? "kept" : "lost", Math.abs(profit) * 100) : "");
-        VBox c = card(head("WHERE THE MONEY WENT", MONEY_INFO, bookLink(STATEMENT_CHIPS[0], () -> showBooksAt(STATEMENTS[0]))),
+        String kept = CityCalendar.format(now.month()) + marginCaption(inc.now(SectorStatements.PROFIT), now.revenue());
+        VBox c = card(head("INCOME AND COSTS", MONEY_INFO, bookLink(STATEMENT_CHIPS[0], () -> showBooksAt(STATEMENTS[0]))),
                 caption(kept, Palette.TEXT_MUTED));
         c.setId("sector.books.money");
         if (s.empty()) {
-            c.getChildren().add(Kept.scope("nothing", () -> caption("Nothing came in or went out this month.", Palette.TEXT_MUTED)));
+            c.getChildren().add(Kept.scope("nothing", () -> caption("No flows this month", Palette.TEXT_MUTED)));
         } else {
             c.getChildren().add(Kept.scope("sankey", () -> SankeyPane.of(s, StatementView.narrow() ? SankeyPane.PANEL : SankeyPane.WIDE,
                     FLOW_TALL, this::openBookDoor, booksCamera.on(sector.key()))));
         }
         double foot = SectorStatements.sankeyFoot(inc);
         if (Math.abs(foot) >= Money.foldAt(SectorStatements.NOTICE)) {
-            c.getChildren().add(Kept.scope("foot", () -> caption("Outside its trading result and not drawn: " + (foot > 0 ? "+" : "−")
-                    + m(Math.abs(foot)) + " (the statement's \"Outside the trading result\").", Palette.TEXT_MUTED)));
+            c.getChildren().add(Kept.scope("foot", () -> caption("Outside trading result · Excluded " + (foot > 0 ? "+" : "−")
+                    + m(Math.abs(foot)), Palette.TEXT_MUTED)));
         }
         return c;
     }
@@ -1534,33 +1510,30 @@ final class SectorScreen {
             owedParts.add(new Segment(equity, Palette.BUSINESS, false, null, null, "owners' equity  " + m(equity), null));
         }
         owedKey.add(Kept.scope("owed:equity", () -> keyPart(equity < 0 ? Palette.BAD : Palette.BUSINESS, "owners' equity", m(equity))));
-        VBox c = card(head("WHAT IT OWNS, AND WHOSE IT IS", OWNS_INFO, bookLink(STATEMENT_CHIPS[1], () -> showBooksAt(STATEMENTS[1]))),
+        VBox c = card(head("BALANCE SHEET", OWNS_INFO, bookLink(STATEMENT_CHIPS[1], () -> showBooksAt(STATEMENTS[1]))),
                 caption(asAt(now), Palette.TEXT_MUTED),
                 sheetRow("OWNS", ownParts, scale, m(now.totalAssets()), ownKey),
-                sheetRow("OWES + EQUITY", owedParts, scale, m(now.totalLiabilities() + equity), owedKey));
+                sheetRow("LIABILITIES + EQUITY", owedParts, scale, m(now.totalLiabilities() + equity), owedKey));
         c.setId("sector.books.owns");
         if (equity < 0) {
-            c.getChildren().add(Kept.scope("insolvent", () -> alertLine(Icons.ALERT, Palette.BAD, "It is worth less than it owes", String.format(
-                    "Everything this business owns comes to %s and it owes %s. It is insolvent on paper and still "
-                    + "trading, which the model allows: the credit side stops lending long before the accountants "
-                    + "would stop the trading.", m(now.totalAssets()), m(now.totalLiabilities())), null)));
+            c.getChildren().add(Kept.scope("insolvent", () -> alertLine(Icons.ALERT, Palette.BAD, "Negative equity", String.format(
+                    "Assets %s · Liabilities %s · Still trading, with restricted credit.", m(now.totalAssets()), m(now.totalLiabilities())), null)));
         }
         BusinessDebtManager credit = ui.game.getEconomyManager().getBusinessDebtManager();
         boolean blocked = credit.isBorrowingBlocked(sector.key());
         double roe = SectorStatements.returnOnEquity(now, then), debtToEquity = SectorStatements.debtToEquity(now);
         c.getChildren().add(Kept.scope("figures", () -> {
             javafx.scene.layout.FlowPane strip = Kept.flow(28, 8);
-            VBox borrow = miniFigure("COULD BORROW AT", blocked ? "not now" : String.format("%.2f%%", unsigned0(credit.getRate(sector.key()) * 100, 2)),
-                    blocked ? credit.getBlockedMonths(sector.key()) + " months left" : "a year, at its own rate",
-                    blocked ? Palette.BAD : Palette.TEXT_HEAD, "What new borrowing would cost it a year (its own rate: the prime, its risk, its record). "
-                    + "Its credit lines are in the Statement view's notes.");
+            VBox borrow = miniFigure("BORROWING RATE", blocked ? "not now" : String.format("%.2f%%", unsigned0(credit.getRate(sector.key()) * 100, 2)),
+                    blocked ? credit.getBlockedMonths(sector.key()) + " months left" : "Annual",
+                    blocked ? Palette.BAD : Palette.TEXT_HEAD, "Annual cost of new borrowing, including risk.");
             borrow.setStyle("-fx-cursor: hand;");
             Kept.give(borrow.onMouseClickedProperty(), e -> showBooksAt(NOTES));
             strip.getChildren().addAll(
                     miniFigure("RETURN ON EQUITY", Double.isFinite(roe) ? pctWords(roe) : "—", "a year",
                             Double.isFinite(roe) && roe < 0 ? Palette.BAD : Palette.TEXT_HEAD,
-                            "Twelve months at this month's profit, over its owners' equity averaged across the two months."),
-                    miniFigure("DEBT TO EQUITY", Double.isFinite(debtToEquity) ? String.format("%.2f", debtToEquity) : "—", "loans and bonds over equity",
+                            "Annualised monthly profit over average equity."),
+                    miniFigure("DEBT TO EQUITY", Double.isFinite(debtToEquity) ? String.format("%.2f", debtToEquity) : "—", "Loans and bonds / equity",
                             equity <= 0 ? Palette.BAD : Palette.TEXT_HEAD, "Its loans and bonds over its owners' equity."),
                     borrow);
             return strip;
@@ -1573,36 +1546,34 @@ final class SectorScreen {
         SectorStatements.Table cash = SectorStatements.cashFlow(now, then, ui.game.getDenomination().getUnit());
         List<Step> steps = cashSteps(cash);
         Node bridge = Kept.scope(steps.isEmpty() ? "nothing" : "steps", () -> {
-            if (steps.isEmpty()) return caption("Nothing moved its cash this month.", Palette.TEXT_MUTED);
+            if (steps.isEmpty()) return caption("No cash movement", Palette.TEXT_MUTED);
             Waterfall fall = waterfall(steps, SectorScreen::m, 0, 170);
             // ...and a draw that does not animate (the clock past UserInterface.COUNT_UP_TOP, or a redraw in the same month) stops the
             // growth still running from the last draw and stands the bars at this month's figures: the law the income waterfall kept.
             if (animate) fall.animate(500);
             else fall.stand();
             HBox.setHgrow(fall, Priority.ALWAYS);
-            HBox row = Kept.row(16, endFigure("AT THE START", m(now.openingCash()), Palette.TEXT_HEAD), fall,
-                    endFigure("AT THE END", m(now.cash()), now.cash() < 0 ? Palette.BAD : Palette.TEXT_HEAD));
+            HBox row = Kept.row(16, endFigure("OPENING", m(now.openingCash()), Palette.TEXT_HEAD), fall,
+                    endFigure("CLOSING", m(now.cash()), now.cash() < 0 ? Palette.BAD : Palette.TEXT_HEAD));
             row.setAlignment(Pos.CENTER_LEFT);
             return row;
         });
         double free = cash.now(SectorStatements.FREE_CASH);
         double owners = SectorStatements.paidToOwners(now), share = SectorStatements.ownersShareOfFree(now);
         double days = SectorStatements.daysOfCash(now);
-        VBox c = card(head("CASH: WHERE IT WENT", BRIDGE_INFO, bookLink(STATEMENT_CHIPS[2], () -> showBooksAt(STATEMENTS[2]))),
+        VBox c = card(head("CASH FLOW", BRIDGE_INFO, bookLink(STATEMENT_CHIPS[2], () -> showBooksAt(STATEMENTS[2]))),
                 caption(CityCalendar.format(now.month()), Palette.TEXT_MUTED), bridge,
                 Kept.scope("figures", () -> {
                     javafx.scene.layout.FlowPane strip = Kept.flow(28, 8);
                     strip.getChildren().addAll(
-                            miniFigure("FREE CASH FLOW", m(free), "from trading, less its premises", free < 0 ? Palette.BAD : Palette.TEXT_HEAD,
-                                    "What its trading brought in, less what it spent on its own premises and scrapped plant: the cash "
-                                    + "it could pay its owners or its lenders without borrowing."),
-                            miniFigure("PAID TO ITS OWNERS", m(owners), Double.isFinite(share)
+                            miniFigure("FREE CASH FLOW", m(free), "Operating cash less investment", free < 0 ? Palette.BAD : Palette.TEXT_HEAD,
+                                    "Operating cash less spending on premises, net of scrap."),
+                            miniFigure("SHAREHOLDER PAYOUT", m(owners), Double.isFinite(share)
                                     ? String.format("%.0f%% of its free cash flow", share * 100) : "dividends and buybacks",
                                     Palette.TEXT_HEAD, null),
                             miniFigure("CASH ON HAND", Double.isFinite(days) ? String.format("%,.0f days", days) : "—",
-                                    "of what trading costs it", now.cash() < 0 ? Palette.BAD : Palette.TEXT_HEAD,
-                                    "Its cash over a day of the month's costs - what it bought, its wages, power, water, repairs, "
-                                    + "the ground, its interest and its taxes."));
+                                    "Daily costs", now.cash() < 0 ? Palette.BAD : Palette.TEXT_HEAD,
+                                    "Cash / daily costs including interest and tax."));
                     return strip;
                 }));
         c.setId("sector.books.cash");
@@ -1679,7 +1650,7 @@ final class SectorScreen {
         Node cash = booksNode(STATEMENTS[2], Kept.scope("cash flows", () -> cashFlowsCard(sector, now, then)));
         SectorStatements.Table eq = SectorStatements.equity(now, then, ui.game.getDenomination().getUnit());
         Node equity = booksNode(CHANGES, eq == null
-                ? Kept.scope("equity waits", () -> caption("How its equity moved needs last month's sheet: a month on, it is here.", Palette.TEXT_MUTED))
+                ? Kept.scope("equity waits", () -> caption("Equity changes require a prior month", Palette.TEXT_MUTED))
                 : Kept.scope("equity", () -> equityCard(sector, now, eq)));
         if (narrow) {
             page.getChildren().addAll(profit, position, cash, equity);
@@ -1731,10 +1702,7 @@ final class SectorScreen {
     private java.util.function.IntFunction<Node> sheetNotes(Sector sector, SectorStatements.Table t, Formats.Unit unit, SectorBooks.SectorMonth now) {
         return n -> switch (n) {
             case SectorStatements.STOCK_NOTE -> StatementView.noteSentence(STOCK_WORDS);
-            case SectorStatements.BUILDINGS_NOTE -> StatementView.noteSentence(String.format("Its %,d buildings standing, "
-                    + "at what they cost to put up: cash, and materials at the price of the day - so a move in the "
-                    + "materials price moves the whole estate, which the equity statement counts as a revaluation. "
-                    + "Nothing here depreciates.", sector.buildingsStanding()));
+            case SectorStatements.BUILDINGS_NOTE -> StatementView.noteSentence(String.format("Buildings %,d · Construction cost at current materials prices. Revaluation affects equity. No depreciation.", sector.buildingsStanding()));
             case SectorStatements.ABROAD_NOTE -> StatementView.noteSentence(ABROAD_WORDS);
             case SectorStatements.LAND_NOTE -> StatementView.noteRows(landNoteRows(t.note(n)), unit, LAND_WORDS);
             case SectorStatements.CAPITAL_NOTE -> StatementView.noteRows(
@@ -1750,7 +1718,7 @@ final class SectorScreen {
     /** A statement's fold: a line that says what it opens, "▸" while it is folded, "▾" while open. */
     private Label foldToggle(String key, boolean opened) {
         Label l = Kept.scope("fold", () -> {
-            Label x = Kept.label(opened ? "▾ Its bottom lines only" : "▸ Every line");
+            Label x = Kept.label(opened ? "▾ Totals only" : "▸ All lines");
             x.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.ACCENT) + " -fx-cursor: hand;");
             x.setMinWidth(Region.USE_PREF_SIZE);
             return x;
@@ -1813,24 +1781,21 @@ final class SectorScreen {
         VBox part = Kept.column(StatementView.narrow() ? PanelPieces.GAP : Palette.GAP_LOOSE);
         part.setFillWidth(true);
         part.setId("sector.books.notes");
-        part.getChildren().add(Kept.scope("notes head", () -> sectionHead("NOTES", null, hint("its ratios, its debt, what it borrows on"))));
+        part.getChildren().add(Kept.scope("notes head", () -> sectionHead("NOTES", null, hint("Ratios and borrowing"))));
         part.getChildren().add(Kept.scope("ratios", () -> StatementView.beside(incomeRatios(sector, inc, now), balanceRatios(sector, sheet, now, then))));
         part.getChildren().add(Kept.scope("schedule", () -> scheduleCard(sector)));
         part.getChildren().add(Kept.scope("debt", () -> debtCard(sector)));
         if (credit.isBorrowingBlocked(key)) {
             part.getChildren().add(Kept.scope("blocked", () -> alertLine(Icons.BANK, Palette.BAD,
-                    "It cannot borrow for another " + credit.getBlockedMonths(key) + " months", String.format(
-                    "This sector went under - it had nothing left, and its loans were written off whole - and no "
-                    + "lender will write it a loan for another %d months. It can still build whatever its own cash "
-                    + "covers, and nothing else — which is why a sector that goes under tends to stay small long "
-                    + "after the month that broke it.", credit.getBlockedMonths(key)), null)));
+                    "Credit blocked · " + credit.getBlockedMonths(key) + " months", String.format(
+                    "Loans written off · Cash only for %d months", credit.getBlockedMonths(key)), null)));
         }
         part.getChildren().add(Kept.scope("carry", () -> {
             VBox pictures = Kept.scope("pictures", () -> creditPictures(sector, now));
             pictures.getChildren().addAll(Kept.scope("due", () -> whenDue(sector)));
             return StatementView.beside(carryCard(sector, inc, cash, now), pictures);
         }));
-        part.getChildren().add(Kept.scope("borrows head", () -> sectionHead("WHAT IT BORROWS ON", null, hint("every line of its credit"))));
+        part.getChildren().add(Kept.scope("borrows head", () -> sectionHead("CREDIT TERMS", null, hint("All credit lines"))));
         part.getChildren().add(Kept.scope("credit lines", () -> factGrid(creditLines(sector, now), 2, SectorScreen::toneColour)));
         return part;
     }
@@ -1886,20 +1851,49 @@ final class SectorScreen {
         return titled;
     }
 
-    /**
-     * Who it is, under the name (UX19 mockup 4): a swatch in Build's colour and the group its buildings are under, "Food, as on Build", and
-     * what the business is, the blurb today's (i) held. Beside the map (`narrow`) the blurb stays behind an (i), the panel being short of height.
-     */
-    private HBox whoLine(Sector sector, boolean narrow) {
+    /** The same short description in the list, supply chain and Build group help. */
+    static String activity(Sector sector) {
+        return switch (sector.key()) {
+            case Sectors.RETAIL -> "Shops sell " + Retail.SHELF.length + " foods to households.";
+            case Sectors.REAL_ESTATE -> "Housing costs and vacancy rates affect rents.";
+            case Sectors.INDUSTRY -> "Local bakery prices must cover at least delivery costs.";
+            case Sectors.CONSTRUCTION -> "Fewer builders can delay public and private projects.";
+            case Sectors.HEAVY_INDUSTRY -> "Steel mills process scrap or iron ore.";
+            case Sectors.MINING -> "The city must buy land with iron ore deposits.";
+            case Sectors.MATERIALS -> "Suppliers sell building materials at market prices.";
+            case Sectors.BUSINESS_SERVICES -> "A stronger currency can make service exports unprofitable.";
+            case Sectors.MANUFACTURING -> "Factories process local or imported steel for export.";
+            case Sectors.AGRICULTURE -> "Land taxes affect how much farmers can pay for land.";
+            case Sectors.FOOD_PROCESSING -> "Processors make " + sector.goodsMade().size() + " of the " + Retail.SHELF.length + " grocery products.";
+            case Sectors.FREIGHT -> "Trucks, trains and ports move goods.";
+            case Sectors.AUTOMOTIVE -> "Factories assemble cars, vans and locomotives.";
+            case Sectors.LUXURY_RETAIL -> "Shops sell imported luxury goods.";
+            case Sectors.RESTAURANTS -> "Kitchens use the same " + Retail.SHELF.length + " foods as shops.";
+            case Sectors.OIL -> "The city must buy land with oil deposits.";
+            case Sectors.REFINING -> "Refineries process local and imported crude oil.";
+            case Sectors.COAL_MINING -> "Mines supply thermal and coking coal.";
+            case Sectors.QUARRYING -> "Quarries supply limestone, aggregate and dimension stone.";
+            case Sectors.CEMENT_CONCRETE -> "Kilns convert limestone into quicklime and cement.";
+            case Sectors.COPPER_MINING -> "Mines produce copper concentrate or refined copper.";
+            case Sectors.COPPER_REFINING -> "Refineries process copper concentrate and scrap.";
+            case Sectors.FORESTRY -> "New crews require " + ham.citybuildersim.sectors.Forestry.FOREST_CREW_MONTHS / 12
+                    + " years of timber at the expanded harvest rate.";
+            case Sectors.WOOD_PRODUCTS -> "Mills produce lumber, panels, pulp, paper and pellets.";
+            case Sectors.GOLD_MINING -> "Under the gold standard, the mint buys gold.";
+            default -> sector.label();
+        };
+    }
+
+    /** Build group and the sector's activity behind its (i) in both forms. */
+    private HBox whoLine(Sector sector) {
         Region swatch = Kept.region();
         swatch.setMinSize(10, 10);
         Pieces.prefSize(swatch, 10, 10);
         swatch.setMaxSize(10, 10);
         swatch.setStyle("-fx-background-color: " + BuildScreen.INVESTOR_DOT + "; -fx-background-radius: 2;");
         String group = groupOn(sector);
-        String blurb = sector.blurb() == null || sector.blurb().isBlank() ? sector.label() : sector.blurb();
-        String build = group == null ? "Its buildings are not on Build" : group + ", as on Build";
-        Label who = Kept.label(narrow ? build : build + " · " + blurb, swatch);
+        String build = group == null ? "Outside Build" : group + " · Build";
+        Label who = Kept.label(build, swatch);
         who.setGraphicTextGap(6);
         who.setWrapText(true);
         who.setMinWidth(0);
@@ -1908,7 +1902,7 @@ final class SectorScreen {
         who.setId("sector.who");
         HBox line = Kept.row(Palette.GAP_TIGHT, who);
         HBox.setHgrow(who, Priority.ALWAYS);
-        if (narrow) line.getChildren().add(Kept.scope("blurb", () -> infoButton(blurb + "\n\nIts buildings are on Build, under " + groupWords(sector) + ".", false)));
+        line.getChildren().add(Kept.scope("blurb", () -> infoButton(activity(sector), false)));
         line.setAlignment(Pos.CENTER_LEFT);
         return line;
     }
@@ -1923,14 +1917,14 @@ final class SectorScreen {
                 doorPill("Build · " + cat, Icons.BUILD, Palette.BUILDING, () -> ui.buildScreen.openCategory(cat))));
         top.setAlignment(Pos.CENTER_LEFT);
         top.setMaxWidth(Double.MAX_VALUE);
-        VBox head = Kept.column(2, top, Kept.scope("who", () -> whoLine(sector, false)));
+        VBox head = Kept.column(2, top, Kept.scope("who", () -> whoLine(sector)));
         head.setStyle("-fx-padding: 0 0 4 0;");
         return head;
     }
 
     /** The head beside the map (UX21): the same who it is, without the way back the panel's own title carries. */
     VBox panelHead(Sector sector) {
-        VBox head = Kept.column(4, titleOf(sector, false), Kept.scope("who", () -> whoLine(sector, true)));
+        VBox head = Kept.column(4, titleOf(sector, false), Kept.scope("who", () -> whoLine(sector)));
         return head;
     }
 
@@ -1938,7 +1932,7 @@ final class SectorScreen {
     static String cashNote(SectorBooks.SectorMonth now) {
         if (now.cash() < 0) return "overdrawn — it is borrowing";
         double days = SectorStatements.daysOfCash(now);
-        return Double.isFinite(days) ? String.format("%,.0f days of its costs", days) : "in its own account";
+        return Double.isFinite(days) ? String.format("%,.0f days of costs", days) : "In account";
     }
 
     /** OWES' figure: what it owes in loans and bonds, or "nothing". */
@@ -1947,19 +1941,19 @@ final class SectorScreen {
     /** OWES' note: the ban, or what new borrowing would cost it a year (BusinessDebtManager.getRate), said as the Cash & debt page says the rate. */
     static String owesWords(boolean blocked, int blockedMonths, double rate) {
         if (blocked) return "cannot borrow — " + blockedMonths + " months left";
-        return String.format("it may borrow at %.2f%%", unsigned0(rate * 100, 2));
+        return String.format("Borrowing rate %.2f%%", unsigned0(rate * 100, 2));
     }
 
     /** KEPT's note: "after tax" until there is a last month, then what it moved on it. */
     static String keptNote(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then) {
         double move = now.netIncome() - then.netIncome();
         return then.isEmpty() ? "after tax"
-                : Math.abs(move) < Money.foldAt(.0005) ? "no change on last month"
-                : String.format("%s%s on last month", move >= 0 ? "+" : "−", m(Math.abs(move)));
+                : Math.abs(move) < Money.foldAt(.0005) ? "Unchanged"
+                : String.format("%s%s since last month", move >= 0 ? "+" : "−", m(Math.abs(move)));
     }
 
     /** MARGIN's note. */
-    static final String MARGIN_NOTE = "of what it takes";
+    static final String MARGIN_NOTE = "of revenue";
 
     /**
      * The four figures (UX21): KEPT with its move, MARGIN, CASH in the days of its costs it lasts, OWES with what borrowing would cost it. Each is
@@ -1971,10 +1965,10 @@ final class SectorScreen {
         BusinessDebtManager credit = ui.game.getEconomyManager().getBusinessDebtManager();
         boolean blocked = credit.isBorrowingBlocked(sector.key());
 
-        VBox kept = kpi("KEPT", m(now.netIncome()), keptNote(now, then),
+        VBox kept = kpi("NET INCOME", m(now.netIncome()), keptNote(now, then),
                 now.netIncome() < 0 ? Palette.BAD : Palette.TEXT_HEAD,
                 then.isEmpty() || Math.abs(move) < Money.foldAt(.0005) ? Palette.TEXT_MUTED : move > 0 ? Palette.GOOD : Palette.BAD, null,
-                "Income: what it kept, and where the rest went", () -> open("Income"));
+                "Income and costs", () -> open("Income"));
         if (animate && !then.isEmpty()) countUp(figureOf(kept), then.netIncome(), now.netIncome(), SectorScreen::m);
         else stopCounting(figureOf(kept));
 
@@ -1984,7 +1978,7 @@ final class SectorScreen {
         VBox cash = kpi("CASH", m(now.cash()), cashNote(now),
                 now.cash() < 0 ? Palette.BAD : Palette.TEXT_HEAD, null,
                 "Cash & debt: where the cash went", () -> open("Cash & debt"));
-        VBox owes = kpi("OWES", owesFigure(now), owesWords(blocked, credit.getBlockedMonths(sector.key()), credit.getRate(sector.key())),
+        VBox owes = kpi("DEBT", owesFigure(now), owesWords(blocked, credit.getBlockedMonths(sector.key()), credit.getRate(sector.key())),
                 blocked ? Palette.BAD : now.leverage() > .6 ? Palette.WARN : Palette.TEXT_HEAD, null,
                 "Cash & debt: what it borrows on", () -> open("Cash & debt"));
         HBox bar = vitalsBar(kept, margin, cash, owes);
@@ -2208,7 +2202,7 @@ final class SectorScreen {
                 return two;
             }));
             if (!none.isEmpty()) c.getChildren().add(Kept.scope("none", () -> {
-                HBox line = Kept.row(Palette.GAP, caption("none this month: " + String.join(", ", none), Palette.TEXT_MUTED));
+                HBox line = Kept.row(Palette.GAP, caption("Unavailable · " + String.join(", ", none), Palette.TEXT_MUTED));
                 if (why.length() > 0) line.getChildren().add(Kept.scope("why", () -> infoButton(why.toString(), true)));
                 line.setAlignment(Pos.CENTER_LEFT);
                 return line;
@@ -2408,7 +2402,7 @@ final class SectorScreen {
             if (Math.abs(part.getValue()) < Money.foldAt(.0000005)) continue;
             Kept.scope("sold:" + part.getKey(), () -> {
                 box.getChildren().add(bookDetailRow(part.getKey(), part.getValue(), false));
-                box.getChildren().add(bookDetailRow("all of it sold abroad", part.getValue(), true));
+                box.getChildren().add(bookDetailRow("All exported", part.getValue(), true));
             });
             named++;
         }
@@ -2439,8 +2433,7 @@ final class SectorScreen {
 
         if (abroad > 0 && st.revenue > 0) {
             box.getChildren().add(bookDetailNote(String.format(
-                    "%.0f%% of this month went abroad, where the price is the world's floor "
-                    + "rather than the city's.", abroad / st.revenue * 100)));
+                    "Exports %.0f%% · World price floor", abroad / st.revenue * 100)));
         }
         return box;
     }
@@ -2508,7 +2501,7 @@ final class SectorScreen {
                     // Set, not added: a kept name is handed back with no handler or tooltip (Kept), and given this draw's.
                     if (sector != null) {
                         Kept.give(name.onMouseClickedProperty(), e -> openInputLine(sector));
-                        Kept.tip(name, "Open " + sector.label() + "'s cost of sales: the lines Freight billed it.", 1000);
+                        Kept.tip(name, "Open " + sector.label() + " · Freight costs", 1000);
                     }
                     return shipperRow(name, cells, "-fx-padding: 1 0 1 0;");
                 }));
@@ -2523,9 +2516,7 @@ final class SectorScreen {
                         shipperTotal(v.ports().handlingBilled()), shipperTotal(v.billed())},
                         "-fx-padding: 2 0 1 0; -fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: 1 0 0 0;");
             }));
-            box.getChildren().add(bookDetailNote("Largest bill first. Each name and figure opens that business's own Income "
-                    + "page with its cost of sales open, where the same bill is a line. A dash is a division that "
-                    + "billed it nothing."));
+            box.getChildren().add(bookDetailNote("Largest bills first"));
             return box;
         });
     }
@@ -2656,9 +2647,7 @@ final class SectorScreen {
             services += e.getValue();
         }
         if (services != 0 && sector != ui.game.getSectors().freight()) {
-            box.getChildren().add(bookDetailNote("Freight. The railway carries what it can "
-                    + "of this business's trade and bills for it here; the rest is inside "
-                    + "the import and export prices, paid to whoever moved it."));
+            box.getChildren().add(bookDetailNote("Rail freight on trade. Other transport costs are included in prices."));
         }
 
         if (box.getChildren().isEmpty()) return box;
@@ -2666,11 +2655,8 @@ final class SectorScreen {
         if (st.inputs > 0) {
             double share = landed / st.inputs;
             box.getChildren().add(bookDetailNote(share > .5
-                    ? String.format("%.0f%% of this bill was landed rather than bought here, and "
-                    + "an import carries no sales-tax credit - so the tax below falls on nearly "
-                    + "the whole ticket rather than on what this business added.", share * 100)
-                    : String.format("%.0f%% of this bill was landed. The rest was bought from "
-                    + "businesses in this city, whose own sales tax this one gets credit for.",
+                    ? String.format("Imports %.0f%% · No sales tax credit on imports", share * 100)
+                    : String.format("Imports %.0f%% · Sales tax credit on local purchases only",
                     share * 100)));
         }
         return box;
@@ -2719,8 +2705,7 @@ final class SectorScreen {
         if (!box.getChildren().isEmpty() && sector.getAverageFill() < .999) {
             double full = sector.getPayrollAtFullStaffing();
             box.getChildren().add(bookDetailNote(String.format(
-                    "These posts are %.0f%% filled. Fully staffed the wage bill would be %s, "
-                    + "and the business would be making what its buildings can make.",
+                    "Positions filled %.0f%% · Full payroll %s · Other production constraints still apply",
                     sector.getAverageFill() * 100, tightMoney(toDollars(full)))));
         }
         long standing = 0;
@@ -2728,9 +2713,7 @@ final class SectorScreen {
         long offered = sector.getPostsOffered();
         if (!box.getChildren().isEmpty() && offered < standing) {
             box.getChildren().add(bookDetailNote(String.format(
-                    "%,d of its %,d posts are laid off this month: its work does not need them. "
-                    + "Nobody is paid for them; the workers are unemployed, free to take other "
-                    + "work, and hired back when the work returns.",
+                    "%,d of %,d positions idle this month · Unpaid layoffs",
                     standing - offered, standing)));
         }
         return box;
@@ -2773,7 +2756,7 @@ final class SectorScreen {
          */
         if (Math.abs(payable - importTax) >= Money.foldAt(.0000005)) {
             box.getChildren().add(Kept.scope("charged", () -> bookDetailRow(
-                    String.format("Charged on %s sold here, at %.1f%%",
+                    String.format("Local sales %s · Tax %.1f%%",
                             tightMoney(toDollars(taxable)), rate * 100),
                     -(payable - importTax), false)));
         }
@@ -2781,20 +2764,16 @@ final class SectorScreen {
             box.getChildren().add(Kept.scope("border", () -> bookDetailRow("Charged at the border on imports", -importTax, false)));
         }
         if (Math.abs(credit) >= Money.foldAt(.0000005)) {
-            box.getChildren().add(Kept.scope("credit", () -> bookDetailRow("Credit for tax its suppliers remitted", credit, false)));
+            box.getChildren().add(Kept.scope("credit", () -> bookDetailRow("Supplier tax credit", credit, false)));
         }
         if (zeroRated > 0) {
             box.getChildren().add(Kept.scope("zero-rated", () -> bookDetailRow(
-                    String.format("Zero-rated: %s shipped abroad",
+                    String.format("Zero-rated exports %s",
                             tightMoney(toDollars(zeroRated))), "—", false, null)));
         }
         box.getChildren().add(bookDetailNote(payable - credit < 0
-                ? "The city owes this business tax this month rather than the other way round. "
-                + "That is a refund and it is correct: exports are charged nothing and keep the "
-                + "credits behind them."
-                : "The tax is on what this business ADDED - what it charged, less what its "
-                + "suppliers already remitted. An import carries no such credit, because nobody "
-                + "abroad remits anything to this city."));
+                ? "Refund due from the city"
+                : "Tax on sales less tax paid by suppliers. Exports are zero-rated."));
         return box;
     }
 
@@ -2815,13 +2794,10 @@ final class SectorScreen {
        ===================================================================== */
 
     /** The operating line's (i): what it is, and the model's own operating income, which is before the ground and the sales tax (D4, D5). */
-    static final String OPERATING_INFO = "What the business made from trading, after its sales tax and the ground it "
-            + "stands on, before the money it borrowed.";
+    static final String OPERATING_INFO = "Trading profit after sales tax and land costs.";
 
     /** The sales tax refund's (i). */
-    static final String REFUND_INFO = "The sales tax line is a REFUND this month: the credit on what this sector "
-            + "bought came to more than the tax on what it sold. That is what zero-rating an export means, and the "
-            + "city pays it.";
+    static final String REFUND_INFO = "Sales tax refund · Credits exceed tax on sales";
 
     /** A ratio's row, a scope keyed by its name (KP4): a ratio that comes and goes with the month's figures shifts no other row's nodes. */
     private static HBox ratio(String name, String value, String colour, String info) {
@@ -2846,6 +2822,18 @@ final class SectorScreen {
         return Double.isFinite(x) ? String.format("%.1fx", unsigned0(x, 1)) : "—";
     }
 
+    /** Below 1× there is a shortfall. The colour alone also flags thin cover up to 1.5×. */
+    static String coverHeading(double cover) {
+        return cover < 1 ? "Interest cover · Shortfall" : "Interest cover";
+    }
+
+    static final String COVER_INFO = "Operating profit after sales tax and land costs / finance costs. Below 1×, operating profit cannot cover finance costs. A dash means no finance costs.";
+
+    private static HBox coverRatio(double cover) {
+        return ratio(coverHeading(cover), timesWords(cover), !Double.isFinite(cover) ? Palette.TEXT_LABEL
+                : cover < 1.5 ? Palette.BAD : cover < 3 ? Palette.WARN : Palette.GOOD, COVER_INFO);
+    }
+
     /**
      * The Income page's ratios, both views: gross, operating and net margin,
      * interest cover on the statement's operating profit (D10, F6), the
@@ -2861,24 +2849,19 @@ final class SectorScreen {
         if (f.gross != null) {
             double g = SectorStatements.of(t.now(SectorStatements.GROSS), rev);
             rows.add(ratio("Gross margin", pctWords(g), g < 0 ? Palette.BAD : Palette.TEXT_LABEL,
-                    "What it kept of every dollar after the sales tax and what it bought."));
+                    "Revenue after sales tax and purchases, as a share of revenue."));
         }
         double op = SectorStatements.of(t.now(SectorStatements.OPERATING), rev);
         rows.add(ratio("Operating margin", pctWords(op), op < 0 ? Palette.BAD : Palette.TEXT_LABEL,
-                "What it kept of every dollar from trading, before the money it borrowed and its business tax."));
+                "Operating profit before finance expenses, as a share of revenue."));
         rows.add(ratio("Net margin", marginWords(now.margin()),
                 now.margin() < 0 ? Palette.BAD : now.margin() < .05 ? Palette.WARN : Palette.GOOD,
-                "What it kept of every dollar it took, after tax. Under 5% is thin."));
+                "After-tax profit / revenue · Thin below 5%"));
         double cover = SectorStatements.interestCover(t);
-        if (Double.isFinite(cover)) {
-            rows.add(ratio("Interest cover", timesWords(cover),
-                    cover < 1.5 ? Palette.BAD : cover < 3 ? Palette.WARN : Palette.GOOD,
-                    "How many times over its operating profit - after its sales tax and the ground, D10 - covers its "
-                    + "finance costs. Under one and it is borrowing to pay its lenders."));
-        }
+        if (Double.isFinite(cover)) rows.add(coverRatio(cover));
         double tax = SectorStatements.effectiveTax(t);
-        if (Double.isFinite(tax)) rows.add(ratio("Tax rate it paid", pctWords(tax), Palette.TEXT_LABEL,
-                "Its business tax over its profit before tax. A loss pays none, and earns no refund."));
+        if (Double.isFinite(tax)) rows.add(ratio("Effective tax rate", pctWords(tax), Palette.TEXT_LABEL,
+                "Business tax / pretax profit. Losses have no tax or refund."));
         if (rev > 0) rows.add(ratio("Wages take", pctWords(now.payroll() / rev), Palette.TEXT_LABEL, null));
         SectorBooks.Shares share = ui.game.getSectorBooks().shares(sector.key());
         if (share != null && share.shares() > 0) {
@@ -2891,27 +2874,24 @@ final class SectorScreen {
             case MERCHANTS -> {
                 double turns = now.inventory() > 0 ? now.inputs() * 12 / now.inventory() : Double.NaN;
                 if (Double.isFinite(turns)) rows.add(ratio("Stock turns a year", timesWords(turns), Palette.TEXT_LABEL,
-                        String.format("A year of what it buys at this month's rate over the stock on its shelves: %.0f days"
-                                + " of stock.", 360 / turns)));
+                        String.format("Annualised purchases / inventory · %.0f days of stock", 360 / turns)));
             }
             case LANDLORDS -> {
                 double payment = ui.game.getEconomyManager().getBusinessDebtManager().getMortgagePayment(sector.key());
                 if (payment > 0) rows.add(ratio("Rent covers its mortgages", timesWords(t.now(SectorStatements.OPERATING) / payment),
                         t.now(SectorStatements.OPERATING) < payment ? Palette.BAD : Palette.TEXT_LABEL,
-                        "Its net operating income over its mortgages' monthly payments today, principal and interest: "
-                        + "the lender's debt service cover."));
+                        "Net operating income / monthly mortgage principal and interest"));
             }
             case BUILDERS -> {
                 if (sector instanceof ham.citybuildersim.sectors.Construction builders && rev > 0) {
                     rows.add(ratio("Months of work booked", String.format("%.1f", builders.getUnearnedRevenue() / rev),
-                            Palette.TEXT_LABEL, "What its order book holds and has not yet earned, over this month's "
-                            + "revenue: the work ahead of it, in months at this pace."));
+                            Palette.TEXT_LABEL, "Unfilled orders / monthly revenue"));
                 }
             }
             case CARRIERS -> {
                 if (sector.getWorkers() > 0 && rev > 0) rows.add(ratio("Revenue a worker",
                         tightMoney(toDollars(rev / sector.getWorkers())) + " a month", Palette.TEXT_LABEL,
-                        "This month's revenue over the workers it has today."));
+                        "Monthly revenue / workers"));
             }
             default -> { }
         }
@@ -2944,13 +2924,13 @@ final class SectorScreen {
         double assets = now.totalAssets(), equity = now.equity();
         List<Node> rows = new ArrayList<>();
         double current = SectorStatements.currentRatio(t), quick = SectorStatements.quickRatio(t);
-        String soon = "What falls due within a year is counted at the next month's books after a load.";
+        String soon = "No liabilities due or maturities pending after loading";
         rows.add(ratio("Current ratio", Double.isFinite(current) ? String.format("%.2f", current) : "—",
                 Double.isFinite(current) && current < 1 ? Palette.WARN : Palette.TEXT_LABEL,
-                "Its current assets - cash, stock, what its buyers owe it - over what falls due within a year. "
-                + (Double.isFinite(current) ? "Under one, a year's bills outrun what it could turn to cash." : soon)));
+                "Current assets / liabilities due within a year. "
+                + (Double.isFinite(current) ? "Below one, current assets fall short." : soon)));
         rows.add(ratio("Quick ratio", Double.isFinite(quick) ? String.format("%.2f", quick) : "—", Palette.TEXT_LABEL,
-                "The same without its stock: what it could pay at once."));
+                "Current assets excluding inventory / current liabilities"));
         double debtToEquity = SectorStatements.debtToEquity(now);
         rows.add(ratio("Debt to equity", Double.isFinite(debtToEquity) ? String.format("%.2f", debtToEquity) : "—",
                 equity <= 0 ? Palette.BAD : Palette.TEXT_LABEL, "Its loans and bonds over its owners' equity."));
@@ -2962,7 +2942,7 @@ final class SectorScreen {
         double roe = SectorStatements.returnOnEquity(now, then);
         rows.add(ratio("Return on equity", Double.isFinite(roe) ? pctWords(roe) + " a year" : "—",
                 Double.isFinite(roe) && roe < 0 ? Palette.BAD : Palette.TEXT_LABEL,
-                "Twelve months at this month's profit, over its owners' equity averaged across the two months."));
+                "Annualised monthly profit / average equity"));
         SectorBooks.Shares share = ui.game.getSectorBooks().shares(sector.key());
         if (share != null && share.shares() > 0) {
             rows.add(ratio("Book a share", unitPrice(equity / share.shares()),
@@ -2971,11 +2951,11 @@ final class SectorScreen {
         SectorStatements.Format f = sector.statementFormat();
         if (f == SectorStatements.Format.MERCHANTS && now.inputs() > 0 && now.inventory() > 0) {
             rows.add(ratio("Days of stock", String.format("%.0f", now.inventory() / (now.inputs() / 30)), Palette.TEXT_LABEL,
-                    "The stock on its shelves, in days of what it bought this month."));
+                    "Stock at current daily purchases"));
         }
         if (f == SectorStatements.Format.LANDLORDS && now.land() + now.buildings() > 0) {
             rows.add(ratio("Loan to value", pctWords(now.bondsPayable() / (now.land() + now.buildings())), Palette.TEXT_LABEL,
-                    "What it owes over its land and buildings: the mortgage lender's measure."));
+                    "Debt / land and buildings"));
         }
         return ratioColumn("READ AS RATIOS", rows.toArray(new Node[0]));
     }
@@ -3043,13 +3023,13 @@ final class SectorScreen {
         // Who holds it.
         List<Segment> held = new ArrayList<>();
         List<HBox> heldKey = new ArrayList<>();
-        held.add(new Segment(home, Palette.PEOPLE, false, null, null, "the city's households  " + BuildScreen.pct(home), null));
-        heldKey.add(Kept.scope("held:home", () -> keyPart(Palette.PEOPLE, "the city's households", BuildScreen.pct(home))));
-        held.add(new Segment(abroad, Palette.ORE, false, null, null, "held abroad  " + BuildScreen.pct(abroad), null));
-        heldKey.add(Kept.scope("held:abroad", () -> keyPart(Palette.ORE, "held abroad", BuildScreen.pct(abroad))));
+        held.add(new Segment(home, Palette.PEOPLE, false, null, null, "Local households  " + BuildScreen.pct(home), null));
+        heldKey.add(Kept.scope("held:home", () -> keyPart(Palette.PEOPLE, "Local households", BuildScreen.pct(home))));
+        held.add(new Segment(abroad, Palette.ORE, false, null, null, "Abroad  " + BuildScreen.pct(abroad), null));
+        heldKey.add(Kept.scope("held:abroad", () -> keyPart(Palette.ORE, "Abroad", BuildScreen.pct(abroad))));
         if (onDesk > 0) {
-            held.add(new Segment(onDesk, Palette.MONEY, false, null, null, "on the bank's trading desk  " + BuildScreen.pct(onDesk), null));
-            heldKey.add(Kept.scope("held:desk", () -> keyPart(Palette.MONEY, "on the bank's trading desk", BuildScreen.pct(onDesk))));
+            held.add(new Segment(onDesk, Palette.MONEY, false, null, null, "Bank trading desk  " + BuildScreen.pct(onDesk), null));
+            heldKey.add(Kept.scope("held:desk", () -> keyPart(Palette.MONEY, "Bank trading desk", BuildScreen.pct(onDesk))));
         }
         SegmentBar heldBar = segmentBar(held, 1, List.of(), wide ? 0 : STATEMENT - 32, 14);
 
@@ -3060,18 +3040,15 @@ final class SectorScreen {
         VBox left = Kept.column(Palette.GAP_LOOSE, heldBar, key(heldKey), strip);
         // Kept (KP4): a note that comes and goes is a scope of its own, so it shifts no other note's node.
         if (!market.isOpen()) {
-            left.getChildren().add(Kept.scope("desk closed", () -> caption("The bank's desk is not posting: it has no capital to trade with. "
-                    + "Everybody else still can, and a seller with no buyer waits.", Palette.TEXT_MUTED)));
+            left.getChildren().add(Kept.scope("desk closed", () -> caption("Bank trading suspended for lack of capital. Other investors can still trade.", Palette.TEXT_MUTED)));
         }
         double split = market.getSplit(company);
         if (split > 1) {
-            left.getChildren().add(Kept.scope("split", () -> caption(String.format("Split %,.0f for one this month: every holder's count by %,.0f, "
-                    + "the price by the inverse.", split, split), Palette.TEXT_MUTED)));
+            left.getChildren().add(Kept.scope("split", () -> caption(String.format("This month's split · %,.0f for 1 · Price ÷ %,.0f", split, split), Palette.TEXT_MUTED)));
         } else if (split > 0) {
-            left.getChildren().add(Kept.scope("consolidated", () -> caption(String.format("Consolidated one for %,.0f this month: every holder's count by "
-                    + "the inverse, the price by %,.0f.", 1 / split, 1 / split), Palette.TEXT_MUTED)));
+            left.getChildren().add(Kept.scope("consolidated", () -> caption(String.format("This month's consolidation · 1 for %,.0f · Price × %,.0f", 1 / split, 1 / split), Palette.TEXT_MUTED)));
         }
-        left.getChildren().add(Kept.scope("book", () -> details("book:" + company, "the order book, bids and asks, best first", detailsOpen,
+        left.getChildren().add(Kept.scope("book", () -> details("book:" + company, "Order book", detailsOpen,
                 ui::redraw, () -> orderBook(shareBook))));
 
         Node chart = Kept.scope("chart", () -> sharePriceChart(company));
@@ -3090,7 +3067,7 @@ final class SectorScreen {
             if (chart != null) left.getChildren().add(chart);
             body = left;
         }
-        VBox c = card(head("ITS OWNERS", ownersPolicy(company), null), body);
+        VBox c = card(head("SHAREHOLDERS", ownersPolicy(company), null), body);
         c.setMaxWidth(wide ? Double.MAX_VALUE : STATEMENT);
         c.setPrefWidth(wide ? Region.USE_COMPUTED_SIZE : STATEMENT);
         return c;
@@ -3113,57 +3090,49 @@ final class SectorScreen {
         // the last trade are beside it, so a price far from the book can be seen to be one.
         strip.getChildren().add(miniFigure("QUOTE", unitPrice(price), market.quoteWords(company),
                 dear ? Palette.WARN : cheap ? Palette.GOOD : Palette.TEXT_HEAD,
-                "The share's price: the middle of the best bid and the best ask while both rest; with one side empty, the last trade, "
-                        + "never over the ask that stands nor under the bid; with neither, the last trade; fair value before the first trade."
-                        + (dear ? " Above fair value by more than the companies' buy-back tolerance: buyers paid more than the "
-                        + "register reckons it is worth." : cheap ? " Below fair value by more than the tolerance: sellers "
-                        + "took less to get out." : "")));
+                "Midpoint of the best bid and ask. Otherwise, the last trade within the current bid or ask limit. Before trading, fair value."
+                        + (dear ? " Premium exceeds the buyback tolerance." : cheap ? " Discount exceeds the buyback tolerance." : "")));
         double bestBid = market.bestBid(company), bestAsk = market.bestAsk(company);
         strip.getChildren().add(miniFigure("BID / ASK", (Double.isNaN(bestBid) ? "none" : unitPrice(bestBid)) + " / "
-                + (Double.isNaN(bestAsk) ? "none" : unitPrice(bestAsk)), "on the book now", Palette.TEXT_HEAD, null));
-        strip.getChildren().add(miniFigure("LAST", market.hasTraded(company) ? unitPrice(shareBook.lastPrice()) : "none",
-                market.hasTraded(company) ? "traded " + CityCalendar.format(shareBook.lastTradeMonth()) : "it has not traded yet",
+                + (Double.isNaN(bestAsk) ? "none" : unitPrice(bestAsk)), null, Palette.TEXT_HEAD, null));
+        strip.getChildren().add(miniFigure("LAST TRADE", market.hasTraded(company) ? unitPrice(shareBook.lastPrice()) : "none",
+                market.hasTraded(company) ? CityCalendar.format(shareBook.lastTradeMonth()) : null,
                 Palette.TEXT_HEAD, null));
         // ...and what it is (EM1): its money past a cushion at face, and its business on what it earns.
         boolean onRecord = register.valuedOnRecord(company);
         double spareShare = market.fairSpare(company);
         strip.getChildren().add(miniFigure("FAIR VALUE", unitPrice(fairValue), onRecord
-                        ? unitPrice(spareShare) + " money + " + unitPrice(fairValue - spareShare) + " business"
-                        : "on its prospects, in its first year",
+                        ? unitPrice(spareShare) + " surplus + " + unitPrice(fairValue - spareShare) + " business"
+                        : "First-year estimate",
                 Palette.TEXT_HEAD, onRecord
-                        ? String.format("Its till, dollars abroad and bonds at face, less %.0f months of its costs and its committed lab stake "
-                                + "(%s held back). What remains, never below zero, plus its net income over the last year capitalised at %.0f%%: "
-                                + "the world's rate plus the premium the world asks of a share here. Every holder trades on this.", Exchange.BUYBACK_CUSHION_MONTHS,
+                        ? String.format("Cash, foreign deposits and bonds at face value less %.0f months of costs and research commitments (%s reserved). Add any surplus to annual net income capitalised at %.0f%% (world rate plus equity risk premium).", Exchange.BUYBACK_CUSHION_MONTHS,
                                 m(ui.game.getCompanyReserved(company)),
                                 Equity.requiredReturn(DebtManager.WORLD_BASE_RATE) * 100)
-                        : "Under a year on the record it is held on its prospects: its book, or its dividend capitalised, whichever is more."));
-        strip.getChildren().add(miniFigure("RETURN", String.format("%.1f%%", unsigned0(market.expectedReturn(company, price) * 100, 1)),
-                "a year at the price", Palette.TEXT_HEAD, "What it earns, and what its money earns, over a year, as a share of the "
-                        + "price: what its holders weigh against the bank's deposit rate, the city's paper, the dollars abroad and the other shares."));
-        strip.getChildren().add(miniFigure("YIELD", String.format("%.1f%%", unsigned0(market.yieldAt(register, company, price) * 100, 1)),
-                "on the dividend it paid over the year", Palette.TEXT_HEAD, null));
-        strip.getChildren().add(miniFigure("MARKET CAP", m(market.marketCap(register, company)), "at the quote",
+                        : "First year only. The higher of book value and capitalised dividends."));
+        strip.getChildren().add(miniFigure("ANNUAL RETURN", String.format("%.1f%%", unsigned0(market.expectedReturn(company, price) * 100, 1)),
+                null, Palette.TEXT_HEAD, "Expected annual earnings including interest, divided by the share price."));
+        strip.getChildren().add(miniFigure("DIVIDEND YIELD", String.format("%.1f%%", unsigned0(market.yieldAt(register, company, price) * 100, 1)),
+                null, Palette.TEXT_HEAD, null));
+        strip.getChildren().add(miniFigure("MARKET CAP", m(market.marketCap(register, company)), null,
                 Palette.TEXT_HEAD, null));
         // The world's short, when there is one (EM2): how much of the company it is short of, who lends the shares, and the fee they are paid.
         double shortShares = market.shortShares(company);
         if (shortShares > 0) {
             double byCells = market.lentByCells(company) / shortShares, byFund = market.lentByFund(company) / shortShares;
-            strip.getChildren().add(miniFigure("SHORT", String.format("%.1f%%", market.shortInterest(company) * 100),
-                    "of the shares outstanding, lent by " + (byFund > 0 ? String.format("the households %.0f%% and the fund %.0f%%",
-                            byCells * 100, byFund * 100) : "the households"), Palette.TEXT_HEAD,
-                    String.format("The world has sold %,.0f shares it does not hold and owes them back; the households' cells and the city's fund "
-                            + "lend them, and are paid a fee of %.2f%% a year on their value (more when the share is hard to borrow), "
-                            + "and the dividend on them.", shortShares, market.lendingRateOf(company) * 100)));
+            strip.getChildren().add(miniFigure("SHORT INTEREST", String.format("%.1f%%", market.shortInterest(company) * 100),
+                    "Lenders · " + (byFund > 0 ? String.format("Households %.0f%% · Fund %.0f%%",
+                            byCells * 100, byFund * 100) : "Households"), Palette.TEXT_HEAD,
+                    String.format("Foreign investors owe %,.0f borrowed shares. Lenders receive dividends and an annual fee of %.2f%%. Scarcity raises the fee.", shortShares, market.lendingRateOf(company) * 100)));
         }
-        strip.getChildren().add(miniFigure("TRADED", market.getVolume(company) > 0
-                ? String.format("%,.0f", market.getVolume(company)) : "none", "shares this month", Palette.TEXT_HEAD, null));
-        strip.getChildren().add(miniFigure("DIVIDEND", tightMoney(toDollars(paid)), "this month", Palette.TEXT_HEAD, null));
-        strip.getChildren().add(miniFigure("BOOK", unitPrice(register.bookPerShare(company, bookEquity)),
-                "a share is worth on the books", Palette.TEXT_HEAD, null));
+        strip.getChildren().add(miniFigure("SHARES TRADED", market.getVolume(company) > 0
+                ? String.format("%,.0f", market.getVolume(company)) : "none", "This month", Palette.TEXT_HEAD, null));
+        strip.getChildren().add(miniFigure("DIVIDEND", tightMoney(toDollars(paid)), "This month", Palette.TEXT_HEAD, null));
+        strip.getChildren().add(miniFigure("BOOK VALUE", unitPrice(register.bookPerShare(company, bookEquity)),
+                "Per share", Palette.TEXT_HEAD, null));
         double retired = register.getBoughtBackThisMonth(company);
         if (retired > 0 && register.getShares(company) + retired > 0) {
             strip.getChildren().add(miniFigure("BOUGHT BACK", String.format("%.2f%%",
-                    retired / (register.getShares(company) + retired) * 100), "of the company, retired this month",
+                    retired / (register.getShares(company) + retired) * 100), "Retired this month",
                     Palette.TEXT_HEAD, null));
         }
         return strip;
@@ -3173,10 +3142,10 @@ final class SectorScreen {
     String ownersPolicy(int company) {
         Equity register = ui.game.getEquity();
         String regime = switch (register.getRegime(company)) {
-            case NEW -> "new: every plan is part shares, no record yet";
-            case GOOD -> "a good year: it raises ahead of its plans";
-            case NORMAL -> "a normal year: it borrows for its plans";
-            case BAD -> "a bad year: it does not go to the market";
+            case NEW -> "New firm · Partial equity financing";
+            case GOOD -> "Strong earnings · Advance equity financing";
+            case NORMAL -> "Normal earnings · Debt financing";
+            case BAD -> "Weak earnings · No equity issue";
         };
         // The bank's payout is its own capital rule since 0.7.8 (Bank, WHAT IT
         // DOES WITH ITS PROFIT), not the register's share of a profitable month.
@@ -3185,14 +3154,11 @@ final class SectorScreen {
         // (Bank.leverageTarget()); and a sector's payout is after the
         // principal its month repaid (Equity.dividendDue()).
         String policy = company == Equity.BANK
-                ? String.format("It holds capital to its own target, %.1f%% of its weighted book or %.1f%%"
-                        + " of everything it has lent, whichever asks more, and is %s",
+                ? String.format("Capital target · Higher of %.1f%% of risk-weighted assets and %.1f%% of loans · %s",
                         lender.capitalTarget() * 100, lender.leverageTarget() * 100, lender.payoutDecision())
-                : String.format("It wants %.0f%% of its balance sheet as equity and pays out %.0f%% of what a"
-                        + " month's profit leaves after the principal it repaid",
+                : String.format("Equity target %.0f%% · Payout %.0f%% of monthly profit after principal repayments",
                         register.getTargetEquityShare(company) * 100, Equity.PAYOUT * 100);
-        return String.format("%s. %s. Raised %s from the households and %s abroad since founding;"
-                + " paid them %s and %s.",
+        return String.format("%s\n%s\nSince founding (local / foreign)\nRaised %s / %s · Dividends %s / %s",
                 regime.substring(0, 1).toUpperCase() + regime.substring(1), policy,
                 tightMoney(toDollars(register.getLifetimeRaisedHome(company))),
                 tightMoney(toDollars(register.getLifetimeRaisedAbroad(company))),
@@ -3230,12 +3196,12 @@ final class SectorScreen {
             // Kept (KP4): a side is a scope keyed by which it is, the words of an empty one and the table of one that stands each their own.
             if (levels.isEmpty()) {
                 box.getChildren().add(Kept.scope(side + " empty", () -> statementLine(bids ? "Bids" : "Asks",
-                        bids ? "nobody is bidding" : "nobody is selling", Palette.TEXT_MUTED)));
+                        bids ? "No bids" : "No asks", Palette.TEXT_MUTED)));
                 continue;
             }
             box.getChildren().add(Kept.scope(side + " levels", () -> {
                 javafx.scene.layout.GridPane t = grid(new double[] {130, 110, 70}, rightAfterFirst(3));
-                gridHead(t, bids ? "bid, best first" : "ask, best first", "shares", "orders");
+                gridHead(t, bids ? "highest bids" : "lowest asks", "shares", "orders");
                 int line = 1;
                 for (OrderBook.Level level : levels) {
                     if (line > 5) break;
@@ -3259,7 +3225,7 @@ final class SectorScreen {
     void ownersBlock(VBox column, int company, double bookEquity, double netIncome) {
         VBox c = ownersCard(company, bookEquity, netIncome, false);
         if (c == null) return;
-        column.getChildren().add(statementHead("Its owners"));
+        column.getChildren().add(statementHead("Shareholders"));
         column.getChildren().add(c);
     }
 
@@ -3278,21 +3244,18 @@ final class SectorScreen {
         for (double v : price) if (!Double.isNaN(v)) { any = true; break; }
         if (!any) return null;
         double factor = ui.game.getExchange().getSplitFactor(company);
-        String note = "Per founding share: a split moves every holder's count and the price "
-                + "together, so the line does not"
+        String note = "Split-adjusted prices per founding share"
                 + (Math.abs(factor - 1) > 1e-9
-                        ? String.format(" — one founding share is %s shares today.",
+                        ? String.format(" · Current shares per founding share %s",
                                 factor >= 1 ? String.format("%,.0f", factor) : String.format("%.4f", factor))
-                        : ".")
-                + " Where the quote sits above what the register reckons, buyers bid more "
-                + "than it is worth; below, sellers would take less to get out.";
+                        : "");
         // The business area's violet (0.7.23; it was the money blue), the
         // register's reckoning in the grey a reference line is drawn in.
         VBox chart = trendChart(h.getMonth(),
-                new String[] {"The quote", "What the register reckons"},
+                new String[] {"Quote", "Fair value"},
                 new double[][] {price, worth},
                 new String[] {Palette.BUSINESS, Palette.RAMP_REST});
-        VBox box = Kept.column(4, head("WHAT A SHARE HAS BEEN WORTH", note, null), chart);
+        VBox box = Kept.column(4, head("SHARE PRICE HISTORY", note, null), chart);
         box.setMinWidth(StatementView.narrow() ? 0 : STATEMENT - 40);
         box.setMaxWidth(StatementView.narrow() ? PanelPieces.CARD_WIDE : STATEMENT);
         return box;
@@ -3312,7 +3275,7 @@ final class SectorScreen {
     /** The bridge's steps: the cash flow statement's three sections, each with its three biggest items as its tooltip, and NOT ACCOUNTED FOR when there is any. */
     static List<Step> cashSteps(SectorStatements.Table cash) {
         String[][] sections = {
-                { "From trading", SectorStatements.OPERATING_HEAD, SectorStatements.FROM_OPERATING },
+                { "Operating", SectorStatements.OPERATING_HEAD, SectorStatements.FROM_OPERATING },
                 { "Investing", SectorStatements.INVESTING_HEAD, SectorStatements.FROM_INVESTING },
                 { "Financing", SectorStatements.FINANCING_HEAD, SectorStatements.FROM_FINANCING } };
         List<Step> steps = new ArrayList<>();
@@ -3324,7 +3287,7 @@ final class SectorScreen {
         }
         SectorStatements.Row gap = cash.row(SectorStatements.UNEXPLAINED);
         if (gap != null && Math.abs(gap.now()) >= Money.foldAt(SectorStatements.NOTICE)) {
-            steps.add(Step.of("Not accounted for", gap.now(), Palette.WARN));
+            steps.add(Step.of("Unexplained change", gap.now(), Palette.WARN));
         }
         return steps;
     }
@@ -3348,47 +3311,44 @@ final class SectorScreen {
         return sb.toString();
     }
 
-    /**
-     * CAN IT CARRY WHAT IT OWES (the Cash & debt summary): interest cover on
-     * the statement's operating profit (D10), its debt over a year of what
-     * its trading brings in, and whether it can borrow at all.
-     */
+    /** A sector without a ban can still be refused a loan. */
+    static String borrowingBan(BusinessDebtManager credit, String key) {
+        int months = credit.getBlockedMonths(key);
+        return months > 0 ? months + (months == 1 ? " month left" : " months left") : "None";
+    }
+
+    /** Debt service, including the remaining borrowing ban after default. */
     VBox carryCard(Sector sector, SectorStatements.Table inc, SectorStatements.Table cash, SectorBooks.SectorMonth now) {
         BusinessDebtManager credit = ui.game.getEconomyManager().getBusinessDebtManager();
         double cover = SectorStatements.interestCover(inc);
         double years = SectorStatements.debtYears(cash, now);
         boolean blocked = credit.isBorrowingBlocked(sector.key());
-        return ratioColumn("CAN IT CARRY WHAT IT OWES",
-                ratio("Interest cover", timesWords(cover), !Double.isFinite(cover) ? Palette.TEXT_LABEL
-                                : cover < 1.5 ? Palette.BAD : cover < 3 ? Palette.WARN : Palette.GOOD,
-                        "How many times over its operating profit covers its finance costs; a dash when it pays none."),
-                ratio("Its debt, in years of trading cash", Double.isFinite(years) ? String.format("%.1f", years)
+        return ratioColumn("DEBT SERVICE",
+                coverRatio(cover),
+                ratio("Debt / operating cash flow (years)", Double.isFinite(years) ? String.format("%.1f", years)
                                 : now.bondsPayable() > 0 ? "never" : "—",
                         !Double.isFinite(years) && now.bondsPayable() > 0 ? Palette.WARN : Palette.TEXT_LABEL,
-                        "What it owes over twelve months of what its trading brought in this month: how long it would take "
-                        + "to repay at this pace, borrowing nothing more. \"Never\" when its trading brought nothing in."),
-                ratio("Can it borrow", blocked ? "no — " + credit.getBlockedMonths(sector.key()) + " months" : "yes",
-                        blocked ? Palette.BAD : Palette.GOOD,
-                        blocked ? "It went under, and no lender will write it a loan until the ban runs out."
-                                : "No ban: at its own rate, within the bank's limits."));
+                        "Years to repay at this month's operating cash flow without new borrowing. No positive cash flow means no repayment."),
+                ratio("Borrowing ban", borrowingBan(credit, sector.key()),
+                        blocked ? Palette.BAD : Palette.TEXT_LABEL,
+                        blocked ? "Lenders suspended credit after default."
+                                : "Loans remain subject to the sector rate and bank limits."));
     }
 
     /** WHEN IT FALLS DUE (R2), under what it owes by kind: within a year, in one to five, after five - the city debt's ladder colours; or not counted yet. */
     List<Node> whenDue(Sector sector) {
         SectorBooks.Debt d = ui.game.getSectorBooks().debt(sector.key());
         List<Node> out = new ArrayList<>();
-        String info = "What its loans, bonds and mortgages ask at the settles ahead, by when: a loan whole in its last "
-                + "month, a mortgage's principal as its payments run it down, a bond at its maturity. A mortgage term "
-                + "that ends is counted renewed, as its lender renews it while it lends.";
+        String info = "Loans and bonds at maturity, plus scheduled mortgage principal. Mortgage renewals assumed.";
         if (d == null || d.owed() == null) {
-            out.add(head("WHEN IT FALLS DUE", info, null));
-            out.add(caption("Not counted yet: a month has to run after a load.", Palette.TEXT_MUTED));
+            out.add(head("DEBT MATURITIES", info, null));
+            out.add(caption("Maturities available one month after loading.", Palette.TEXT_MUTED));
             return out;
         }
         double owed = d.owedTotal(), year = d.withinYearTotal(), five = d.withinFiveTotal();
         if (!(owed > 0)) return out;
         double[] parts = { year, five - year, owed - five };
-        String[] names = { "within a year", "in one to five", "after five years" };
+        String[] names = { "Within 1 year", "1–5 years", "Over 5 years" };
         List<Segment> bar = new ArrayList<>();
         List<HBox> keyParts = new ArrayList<>();
         for (int i = 0; i < parts.length; i++) {
@@ -3397,7 +3357,7 @@ final class SectorScreen {
             final int at = i;
             keyParts.add(Kept.scope("due:" + names[i], () -> keyPart(Palette.LADDER[at], names[at], m(parts[at]))));
         }
-        out.add(head("WHEN IT FALLS DUE", info, figure(m(year), Palette.SIZE_BODY + 3, Palette.TEXT_HEAD)));
+        out.add(head("DEBT MATURITIES", info, figure(m(year), Palette.SIZE_BODY + 3, Palette.TEXT_HEAD)));
         out.add(segmentBar(bar, 0, List.of(), 0, 10));
         out.add(key(keyParts));
         return out;
@@ -3425,22 +3385,17 @@ final class SectorScreen {
         double record = q != null ? q.record() : credit.getRecordSurcharge(key), spread = credit.getSpread(key);
         double conc = q != null ? q.concentration() : credit.getConcentrationCharge(key);
         return String.format(
-                "The bank's prime is %.2f%%, so this sector is paying %.2f points "
-                + (spread < 0 ? "under" : "over") + ": its own expected loss, %.2f points - %s of its firms default a year "
-                + "at its leverage over its last quarter, %.2f, and the bank loses %.0f%% of what they owe, less the %.1f%% "
-                + "prime already carries%s%s. A new loan is priced at the leverage it would leave it "
-                + "at, the building it buys counted, not at this one.",
+                "Prime %.2f%% · %.2f points "
+                + (spread < 0 ? "below" : "above") + "\nRisk %.2f points · Annual default rate %s · Last quarter's leverage %.2f · Loss on default %.0f%% · Loss allowance in prime %.1f%%%s%s\nNew loans use leverage after purchase.",
                 credit.getPrimeRate() * 100,
                 unsigned0(Math.abs(spread) * 100, 2),
                 risk * 100,
                 BankScreen.defaultShare(credit.getQuarterDefaultRate(key)),
                 credit.getQuarterLeverage(key),
                 BusinessDebtManager.LOAN_LOSS_GIVEN_DEFAULT * 100, Bank.BASE_LOSS_RATE * 100,
-                record > 0 ? String.format(" - and %.2f points for its record", record * 100) : "",
-                conc > 0 ? String.format(" - and %.2f points for the concentration of the "
-                        + "bank's book in it", conc * 100)
-                : conc < 0 ? String.format(" - less %.2f points because the bank's book is "
-                        + "light in it", -conc * 100) : "");
+                record > 0 ? String.format(" · Credit history +%.2f points", record * 100) : "",
+                conc > 0 ? String.format(" · Concentration +%.2f points", conc * 100)
+                : conc < 0 ? String.format(" · Concentration −%.2f points", -conc * 100) : "");
     }
 
     /**
@@ -3464,23 +3419,23 @@ final class SectorScreen {
         double conc = q != null ? q.concentration() : credit.getConcentrationCharge(key);
         double rate = credit.getRate(key);
         List<Segment> parts = new ArrayList<>();
-        parts.add(new Segment(prime, Palette.MONEY, false, null, null, String.format("the bank's prime  %.2f%%", prime * 100), null));
-        if (risk > 0) parts.add(new Segment(risk, Palette.MONEY_LIGHT, false, null, null, String.format("its own risk  %.2f points", risk * 100), null));
-        if (record > 0) parts.add(new Segment(record, Palette.RAMP_REST, false, null, null, String.format("its record  %.2f points", record * 100), null));
-        if (conc > 0) parts.add(new Segment(conc, Palette.TEXT_SPENT, false, null, null, String.format("the book's concentration  %.2f points", conc * 100), null));
+        parts.add(new Segment(prime, Palette.MONEY, false, null, null, String.format("Prime  %.2f%%", prime * 100), null));
+        if (risk > 0) parts.add(new Segment(risk, Palette.MONEY_LIGHT, false, null, null, String.format("Risk  %.2f points", risk * 100), null));
+        if (record > 0) parts.add(new Segment(record, Palette.RAMP_REST, false, null, null, String.format("Credit history  %.2f points", record * 100), null));
+        if (conc > 0) parts.add(new Segment(conc, Palette.TEXT_SPENT, false, null, null, String.format("Concentration  %.2f points", conc * 100), null));
         double sum = prime + Math.max(0, risk) + Math.max(0, record) + Math.max(0, conc);
         // A concentration charge can be a discount (a sector the book is light in): then the
         // rate does not end where the bar does, and a white mark says where. (Until 0.7.38 its
         // own risk here was the curve as the statements read now, which a month after the rate
         // was struck parted from it - the Bank tab's B4.)
         List<Tick> at = Math.abs(rate - sum) > 1e-9 ? List.of(new Tick(rate, Palette.TEXT_HEAD, 2, null,
-                conc < 0 ? String.format("it pays %.2f%%, after the book's concentration takes %.2f points off", rate * 100, -conc * 100)
-                        : String.format("new borrowing costs it %.2f%% today", rate * 100))) : List.of();
+                conc < 0 ? String.format("Rate %.2f%% · Concentration discount %.2f points", rate * 100, -conc * 100)
+                        : String.format("New borrowing %.2f%%", rate * 100))) : List.of();
         SegmentBar rateBar = segmentBar(parts, Math.max(sum, rate), at, 0, 10);
         Label rateFigure = figure(String.format("%.2f%% a year", unsigned0(rate * 100, 2)), Palette.SIZE_BODY + 3,
                 rate > prime * 2 ? Palette.BAD : rate > prime * 1.4 ? Palette.WARN : Palette.GOOD);
-        String rateWords = String.format("prime %.2f%% + its risk %.2f", prime * 100, unsigned0(risk * 100, 2))
-                + (record > 0 ? String.format(" + its record %.2f", record * 100) : "")
+        String rateWords = String.format("Prime %.2f%% + risk %.2f", prime * 100, unsigned0(risk * 100, 2))
+                + (record > 0 ? String.format(" + history %.2f", record * 100) : "")
                 + (conc > 0 ? String.format(" + concentration %.2f", conc * 100)
                    : conc < 0 ? String.format(" − concentration %.2f", -conc * 100) : "") + " points";
 
@@ -3495,8 +3450,8 @@ final class SectorScreen {
                 0, 8);
         // The two marks named on a line under the bar (UX10): their words stood over the marks, and the one ran over the other.
         javafx.scene.layout.FlowPane levMarks = Kept.scope("marks", () -> flowOf(14,
-                caption(String.format("▏ past %.2f the bank watches it", Bank.SECTOR_WATCH_LEVERAGE), Palette.TEXT_MUTED),
-                caption("▏ at 1.00 it owes all it owns", Palette.TEXT_MUTED)));
+                caption(String.format("▏ Bank watch above %.2f", Bank.SECTOR_WATCH_LEVERAGE), Palette.TEXT_MUTED),
+                caption("▏ Debt = assets at 1.00", Palette.TEXT_MUTED)));
 
         // What it owes, by kind.
         double loans = credit.getTermLoanPrincipal(key), bonds = credit.getBondPrincipal(key);
@@ -3514,32 +3469,25 @@ final class SectorScreen {
             mixKey.add(Kept.scope("owes:" + mixNames[i], () -> keyPart(mixColours[kind], mixNames[kind], m(mixFigures[kind]))));
         }
         BusinessDebtManager.Plan plan = credit.getShortfallPlan(key);
-        String mixInfo = "It takes the cheaper of the two: the bank's rate with its fee over the loan's term, or the "
-                + "coupon the bond book would sell at with its issuing costs over the bond's ten years - and never more, "
-                + "together, than the bank would lend. When its firms default, its bank loans get back more of what they "
-                + "are owed than its bonds do; interim financing, lent after a default for the bills it could not pay, "
-                + "ranks ahead of both."
-                + (plan != null ? "\n\nIts last month's borrowing to cover its cash"
+        String mixInfo = "The cheaper option wins after fees over the loan term or ten-year bond term. The bank caps total credit. Repayment priority after default is interim financing, bank loans, then bonds."
+                + (plan != null ? "\n\nLast month's borrowing"
                         + Game.financingWords(plan).replaceFirst(" - ", ": ") + "." : "")
-                + (now.tradePayables() > 0 ? "\n\nIts suppliers wait a month for the stock they let it have: what it owes"
-                        + " them is beside its borrowing, at no interest, and paid out of the sale that stock goes to." : "");
+                + (now.tradePayables() > 0 ? "\n\nSupplier credit · One month, interest-free" : "");
 
-        VBox c = ratioColumn(320, 360, "WHAT ITS BORROWING COSTS",
-                head("NEW BORROWING COSTS", spreadInfo(key), rateFigure), rateBar, caption(rateWords, Palette.TEXT_MUTED),
-                head("LEVERAGE", "What it owes over what it owns, to the default point at "
-                        + String.format("%.2f", BusinessDebtManager.INSOLVENCY_TRIGGER) + " - past it the bank lends it "
-                        + "nothing until it is under. The bar is its leverage now; its rate is priced off its last "
-                        + "quarter's.", figure(String.format("%.2f", unsigned0(lev, 2)), Palette.SIZE_BODY + 3, levTone)),
+        VBox c = ratioColumn(320, 360, "CREDIT",
+                head("NEW LOAN RATE", spreadInfo(key), rateFigure), rateBar, caption(rateWords, Palette.TEXT_MUTED),
+                head("LEVERAGE", "Debt / assets · Default threshold "
+                        + String.format("%.2f", BusinessDebtManager.INSOLVENCY_TRIGGER) + "\nLending stops above this level until leverage falls below it. Rates use last quarter's leverage.", figure(String.format("%.2f", unsigned0(lev, 2)), Palette.SIZE_BODY + 3, levTone)),
                 levBar, levMarks,
-                head("WHAT IT OWES, BY KIND", mixInfo, figure(m(now.tradePayables() > 0 ? now.totalLiabilities()
+                head("LIABILITIES", mixInfo, figure(m(now.tradePayables() > 0 ? now.totalLiabilities()
                         : credit.getPrincipal(key)), Palette.SIZE_BODY + 3, Palette.TEXT_HEAD)),
-                Kept.scope("mix", () -> mix.isEmpty() ? caption("it owes nothing", Palette.TEXT_MUTED) : segmentBar(mix, 0, List.of(), 0, 10)),
+                Kept.scope("mix", () -> mix.isEmpty() ? caption("No debt", Palette.TEXT_MUTED) : segmentBar(mix, 0, List.of(), 0, 10)),
                 mix.isEmpty() ? null : Kept.scope("mix key", () -> key(mixKey)));
         return c;
     }
 
     /** What the gauge's two marks are. */
-    private static final String WATCHED = "Past this the bank watches the sector's loans.", OWES_ALL = "Leverage 1: it owes what it owns.";
+    private static final String WATCHED = "Above this level the bank monitors sector loans.", OWES_ALL = "Leverage 1 · Debt equals assets";
 
     /** Every credit line the page had, as lines for the fact grid - its paragraphs as the notes under them (the grid's (i)s). */
     List<Sector.Line> creditLines(Sector sector, SectorBooks.SectorMonth now) {
@@ -3547,19 +3495,19 @@ final class SectorScreen {
         String key = sector.key();
         List<Sector.Line> l = new ArrayList<>();
         Sector.Line.Tone none = Sector.Line.Tone.NONE;
-        l.add(Sector.Line.head("Its rate and what it owes"));
+        l.add(Sector.Line.head("Credit and debt"));
         double rate = credit.getRate(key);
-        l.add(Sector.Line.of("New borrowing costs it", String.format("%.2f%% a year", unsigned0(rate * 100, 2)),
+        l.add(Sector.Line.of("New loan rate", String.format("%.2f%% a year", unsigned0(rate * 100, 2)),
                 rate > credit.getPrimeRate() * 2 ? Sector.Line.Tone.BAD
                         : rate > credit.getPrimeRate() * 1.4 ? Sector.Line.Tone.WARN : Sector.Line.Tone.GOOD));
         if (Math.abs(rate - now.rate()) >= .00005) {
-            l.add(Sector.Line.of("...the month's books struck it at", String.format("%.2f%% a year", unsigned0(now.rate() * 100, 2))));
+            l.add(Sector.Line.of("Month-end rate", String.format("%.2f%% a year", unsigned0(now.rate() * 100, 2))));
         }
         l.add(Sector.Line.note(spreadInfo(key)));
         l.add(Sector.Line.of("Leverage", String.format("%.2f", unsigned0(now.leverage(), 2)),
                 now.leverage() > .7 ? Sector.Line.Tone.BAD : now.leverage() > .5 ? Sector.Line.Tone.WARN : Sector.Line.Tone.GOOD));
         l.add(Sector.Line.of("Principal outstanding", tightMoney(toDollars(credit.getPrincipal(key)))));
-        l.add(Sector.Line.of("Loans running", String.valueOf(credit.getLoanCount(key))));
+        l.add(Sector.Line.of("Active loans", String.valueOf(credit.getLoanCount(key))));
         /*
          * INTERIM FINANCING (0.7.12, round 5): what the bank lent it after a
          * default for the bills the month left unpaid, ranked ahead of all
@@ -3568,8 +3516,8 @@ final class SectorScreen {
         double interim = credit.getInterimPrincipal(key);
         if (interim > 0) {
             int n = credit.getInterimCount(key);
-            l.add(Sector.Line.of("...of it, interim financing",
-                    tightMoney(toDollars(interim)) + String.format("   %d loan%s, ranked first", n, n == 1 ? "" : "s"),
+            l.add(Sector.Line.of("Interim financing",
+                    tightMoney(toDollars(interim)) + String.format("   %d senior loan%s", n, n == 1 ? "" : "s"),
                     Sector.Line.Tone.WARN));
         }
         l.add(Sector.Line.of("Interest this month", tightMoney(toDollars(credit.getMonthlyInterest(key))), none));
@@ -3577,7 +3525,7 @@ final class SectorScreen {
         // year at its leverage, the curve the bank writes the month's slice
         // off and sets its allowance aside by.
         if (credit.getPrincipal(key) > 0) {
-            l.add(Sector.Line.of("Its firms that default a year", BankScreen.defaultShare(credit.getDefaultRate(key)),
+            l.add(Sector.Line.of("Annual default rate", BankScreen.defaultShare(credit.getDefaultRate(key)),
                     credit.getLeverage(key) >= BusinessDebtManager.INSOLVENCY_TRIGGER ? Sector.Line.Tone.BAD
                             : credit.getLeverage(key) > Bank.SECTOR_WATCH_LEVERAGE ? Sector.Line.Tone.WARN : none));
         }
@@ -3589,17 +3537,17 @@ final class SectorScreen {
         BondMarket market = ui.game.getBondMarket();
         double bonds = credit.getBondPrincipal(key), loans = credit.getLoanPrincipal(key);
         if (bonds > 0 || market.getLifeIssues() > 0) {
-            l.add(Sector.Line.head("Its bank loans and its bonds"));
+            l.add(Sector.Line.head("Bank loans and bonds"));
             l.add(Sector.Line.of("Bank loans", tightMoney(toDollars(loans))
-                    + (loans > 0 ? String.format("   at %.2f%% on average", credit.getLoanInterest(key) * 12 / loans * 100) : "")));
+                    + (loans > 0 ? String.format("   Average %.2f%%", credit.getLoanInterest(key) * 12 / loans * 100) : "")));
             l.add(Sector.Line.of("Bonds", tightMoney(toDollars(bonds))
-                    + (bonds > 0 ? String.format("   at %.2f%% on average", market.averageCoupon(key) * 100) : "")));
+                    + (bonds > 0 ? String.format("   Average %.2f%%", market.averageCoupon(key) * 100) : "")));
             if (loans + bonds > 0) {
-                l.add(Sector.Line.of("...its debt in bonds", String.format("%.0f%%", bonds / (loans + bonds) * 100)));
+                l.add(Sector.Line.of("Bond share", String.format("%.0f%%", bonds / (loans + bonds) * 100)));
             }
         }
         if (market.faceHeldBy(key) > 0) {
-            l.add(Sector.Line.of("Other businesses' bonds it holds", tightMoney(toDollars(market.faceHeldBy(key)))));
+            l.add(Sector.Line.of("Corporate bond holdings", tightMoney(toDollars(market.faceHeldBy(key)))));
         }
         /*
          * ITS INSURED MORTGAGES (0.7.11), beside its other debt: the
@@ -3609,24 +3557,22 @@ final class SectorScreen {
          */
         int mortgages = credit.getMortgageCount(key);
         if (mortgages > 0 || sector == ui.game.getSectors().realEstate()) {
-            l.add(Sector.Line.head("Its insured mortgages"));
+            l.add(Sector.Line.head("Insured mortgages"));
             if (mortgages == 0) {
-                l.add(Sector.Line.of("None yet", String.format("%.2f%% a year", credit.getInsuredMortgageRate() * 100)));
-                l.add(Sector.Line.note(String.format("Its next building would be financed at %.2f%% a year, fixed for %d years.",
+                l.add(Sector.Line.of("No mortgages · New rate", String.format("%.2f%% a year", credit.getInsuredMortgageRate() * 100)));
+                l.add(Sector.Line.note(String.format("Next mortgage · %.2f%% a year · Fixed for %d years",
                         credit.getInsuredMortgageRate() * 100, Mortgage.MORTGAGE_TERM_MONTHS / 12)));
             } else {
-                l.add(Sector.Line.of(String.format("Owed on %d mortgage%s", mortgages, mortgages == 1 ? "" : "s"),
+                l.add(Sector.Line.of(String.format("Balance on %d mortgage%s", mortgages, mortgages == 1 ? "" : "s"),
                         tightMoney(toDollars(credit.getMortgagePrincipal(key)))));
                 l.add(Sector.Line.note(String.format(
-                        "Insured by the city. The rate is fixed for %d years and renews at the day's; the "
-                        + "payment pays it off over %d. Only the interest is a cost on its statement - the "
-                        + "principal is money it owes going back.", Mortgage.MORTGAGE_TERM_MONTHS / 12,
+                        "City-insured. Fixed for %d years, then renewed at market rates. Amortisation over %d years. Only interest counts as an expense.", Mortgage.MORTGAGE_TERM_MONTHS / 12,
                         Mortgage.MORTGAGE_AMORTIZATION_MONTHS / 12)));
-                l.add(Sector.Line.of("...its other debt",
+                l.add(Sector.Line.of("Other debt",
                         tightMoney(toDollars(credit.getPrincipal(key) - credit.getMortgagePrincipal(key)))));
-                l.add(Sector.Line.of("At", String.format("%.2f%% a year, on average", credit.getMortgageRate(key) * 100)));
-                l.add(Sector.Line.of("The monthly payment", tightMoney(toDollars(credit.getMortgagePayment(key)))));
-                l.add(Sector.Line.of("Principal repaid this month",
+                l.add(Sector.Line.of("Average rate", String.format("%.2f%% a year", credit.getMortgageRate(key) * 100)));
+                l.add(Sector.Line.of("Monthly payment", tightMoney(toDollars(credit.getMortgagePayment(key)))));
+                l.add(Sector.Line.of("Monthly principal repaid",
                         tightMoney(toDollars(credit.getMortgageRepaidThisMonth(key)))));
                 int next = credit.getNextRenewalMonth(key);
                 l.add(Sector.Line.of("Next renewal", next < 0 ? "none"
@@ -3636,28 +3582,25 @@ final class SectorScreen {
         // Its firms default a few at a time, so there is a figure wherever it
         // owes much; a total under a dollar is the curve's far tail.
         if (credit.getWrittenOffTotal(key) >= Money.foldAt(.001) || credit.getRestructureCount(key) > 0) {
-            l.add(Sector.Line.head("What its lenders have lost"));
-            l.add(Sector.Line.of("Written off this month", tightMoney(toDollars(now.writtenOff())),
+            l.add(Sector.Line.head("Lender losses"));
+            l.add(Sector.Line.of("Monthly write-offs", tightMoney(toDollars(now.writtenOff())),
                     credit.defaultsAreNews(key) ? Sector.Line.Tone.BAD : none));
             l.add(Sector.Line.note(String.format(
-                    "Its firms default a few at a time as its leverage rises; the bank loses "
-                    + "%.0f%% of what they owed it and their bondholders %.0f%%, and they keep their "
-                    + "plant. Going under whole is having nothing left, or no lender willing to carry it past a "
-                    + "default - most of what it owed is written off and it is shut out for a while.",
+                    "Higher leverage increases defaults. The bank loses %.0f%% and bondholders %.0f%% on defaulted debt. Firms keep their plants. Insolvency or failed refinancing triggers major write-offs and a temporary borrowing ban.",
                     BusinessDebtManager.LOAN_LOSS_GIVEN_DEFAULT * 100, BusinessDebtManager.BOND_LOSS_GIVEN_DEFAULT * 100)));
-            l.add(Sector.Line.of("Written off in all", tightMoney(toDollars(credit.getWrittenOffTotal(key)))));
+            l.add(Sector.Line.of("Total write-offs", tightMoney(toDollars(credit.getWrittenOffTotal(key)))));
             // ...of which the city's insurance paid the bank the insured part (0.7.11).
             if (credit.getInsuredWrittenOffTotal(key) > 0) {
-                l.add(Sector.Line.of("...of it off insured mortgages, which the city paid",
+                l.add(Sector.Line.of("City payments on insured mortgages",
                         tightMoney(toDollars(credit.getInsuredWrittenOffTotal(key)))));
             }
             // ...of which its bondholders lost (0.7.12): each class at its own
             // recovery since round 2 (BusinessDebtManager, RECOVERIES BY INSTRUMENT).
             if (credit.getBondWrittenOffTotal(key) > 0) {
-                l.add(Sector.Line.of("...and its bondholders lost, in all",
+                l.add(Sector.Line.of("Total bondholder losses",
                         tightMoney(toDollars(credit.getBondWrittenOffTotal(key)))));
             }
-            l.add(Sector.Line.of("Times it went under whole", String.valueOf(credit.getRestructureCount(key))));
+            l.add(Sector.Line.of("Restructurings", String.valueOf(credit.getRestructureCount(key))));
         }
         return l;
     }
@@ -3692,32 +3635,19 @@ final class SectorScreen {
     static final String INCOME = "income", SHEET = "sheet", EQUITY = "equity", CASH = "cash";
 
     /** Note 6, and the equity statement's outside line: what the outside lines are (F1). */
-    static final String OUTSIDE_INFO = "Money that reached its books outside its trading: the city's subsidy and the "
-            + "arrears it paid, the bank's interest on its till, the coupons on the bonds it holds, "
-            + "an overdraft forgiven, loans and bonds its lenders wrote off, and a theft. Each moved its "
-            + "equity and reached no statement until this one, so none of it is taxed or in what its dividend is struck "
-            + "on. (The interest its money abroad earns is not here since HD1: it is a line above the profit, kept abroad.) What its borrowing cost it up front - the bank's fee, a mortgage's insurance premium, a bond's issuing "
-            + "costs - was here until 0.7.102; it is a cost above the profit now, a month's share over each debt's life, "
-            + "and deducted from its tax, and is here only for a month from an older save.";
+    static final String OUTSIDE_INFO = "Subsidies, arrears, deposit interest, coupons, forgiven debt and theft affect equity without changing tax or dividends. Foreign interest counts as profit. Loan fees, insurance and issue costs are deductible over each debt's life. Older saves may include them here for one month.";
 
     /** Share capital's line and note, when a save from before 0.7.75 was loaded (R3). */
-    static final String DERIVED_INFO = "Derived when the city was loaded: its save was made before share capital was "
-            + "kept, so this is what its shareholders have subscribed since its founding, at home and abroad, less what "
-            + "its buybacks have paid since the load. Its founders' book and its buybacks before the load are not known; "
-            + "they sit in what it kept.";
+    static final String DERIVED_INFO = "Legacy estimate · Subscriptions since founding less buybacks since loading. Retained earnings include founding equity and earlier buybacks.";
 
     /** Share capital's line and note (R3). */
-    static final String CAPITAL_INFO = "What its owners put in: the book its founders' shares were issued against, and "
-            + "every share it has sold since, at home and abroad - less all it paid to buy its own shares back, as the "
-            + "bank keeps its paid-in.";
+    static final String CAPITAL_INFO = "Founding equity plus local and foreign share issues less buybacks.";
 
     /** Note 7: the stock. */
-    static final String STOCK_WORDS = "Stock is held at what it would fetch today, so a price collapse shrinks this "
-            + "business's balance sheet without anything being sold, and a rise lifts it.";
+    static final String STOCK_WORDS = "Inventory is valued at current prices. Price changes affect assets even without sales.";
 
     /** Note 11 (ET3, spec-earth2-terrain 5.3): its land by the ground it stands on. */
-    static final String LAND_WORDS = "Its land at today's prices, by the ground it stands on: a share of the city's flat "
-            + "and foothill for its buildings and of its steep ground for its works.";
+    static final String LAND_WORDS = "Current land value by terrain. Buildings use flat land and foothills. Infrastructure uses steep land.";
 
     /**
      * Note 11's rows for the screen: SectorStatements.landNote()'s, each labelled with its square kilometres and its
@@ -3734,18 +3664,13 @@ final class SectorScreen {
     }
 
     /** Note 9: what it holds abroad. */
-    static final String ABROAD_WORDS = "What it has sent abroad for the world's rate, in the city's money at the rate it "
-            + "was last valued at, with the interest it earned there rolled in. It comes home before the business "
-            + "borrows a cent.";
+    static final String ABROAD_WORDS = "Foreign deposits plus reinvested interest at the latest valuation exchange rate. Firms withdraw these funds before borrowing.";
 
     /** What falls due within a year (R2), behind its line's and its card's (i). */
-    static final String DUE_WORDS = "What its loans, bonds and mortgages ask at the twelve settles ahead: a loan whole in "
-            + "its last month, a mortgage's principal as its payments run it down, a bond at its maturity. A mortgage "
-            + "term that ends is counted renewed, as its lender renews it while it lends.";
+    static final String DUE_WORDS = "Principal due within twelve months. Loans and bonds mature in full. Mortgages follow the repayment schedule with renewals assumed.";
 
     /** The month after a load, R2's line. */
-    static final String NOT_SPLIT_WORDS = "When it falls due is counted at the next month's books: a load keeps the debt, "
-            + "not its split.";
+    static final String NOT_SPLIT_WORDS = "Debt maturities available one month after loading.";
 
     /** The switch picked: this page in the other view, at its top. */
     void pickView(boolean statement) {
@@ -3783,10 +3708,10 @@ final class SectorScreen {
     }
 
     /** "For the month of January 2200". */
-    static String period(SectorBooks.SectorMonth now) { return "For the month of " + CityCalendar.format(now.month()); }
+    static String period(SectorBooks.SectorMonth now) { return CityCalendar.format(now.month()); }
 
     /** "As January 2200 closed". */
-    static String asAt(SectorBooks.SectorMonth now) { return "As " + CityCalendar.format(now.month()) + " closed"; }
+    static String asAt(SectorBooks.SectorMonth now) { return "Month-end · " + CityCalendar.format(now.month()); }
 
     /* ------------------------------ Income ------------------------------ */
 
@@ -3798,11 +3723,8 @@ final class SectorScreen {
             case 3 -> inputsDetail(sector);
             case 4 -> wagesDetail(sector);
             case SectorStatements.FINANCE_NOTE -> t.note(n).isEmpty()
-                    ? StatementView.noteSentence("By instrument it is counted at the next month's books: a load keeps the "
-                            + "line, not its parts.")
-                    : StatementView.noteRows(t.note(n), unit, "Each kind's interest as the month's bill was struck: the "
-                            + "bank's loans and its interim financing at their rates, the bonds at their coupons, the "
-                            + "mortgages at theirs.");
+                    ? StatementView.noteSentence("Interest breakdown available one month after loading.")
+                    : StatementView.noteRows(t.note(n), unit, "Interest by loan, interim financing, bond coupon and mortgage rate.");
             case SectorStatements.OUTSIDE_NOTE -> StatementView.noteSentence(OUTSIDE_INFO);
             default -> null;
         };
@@ -3811,18 +3733,12 @@ final class SectorScreen {
     /** An income statement row's (i), by id. */
     static String incomeInfo(String id, SectorBooks.SectorMonth now) {
         return switch (id) {
-            case SectorStatements.OPERATING -> OPERATING_INFO + " The model's own operating income, before the property "
-                    + "tax and the sales tax, is " + m(now.operatingIncome()) + ".";
-            case SectorStatements.SALES_TAX -> now.salesTaxPaid() < 0 ? REFUND_INFO : "The sales tax it charged on what "
-                    + "it sold here, less the credit for what its suppliers had already remitted: under its revenue, "
-                    + "because revenue is booked net of it.";
-            case SectorStatements.PROPERTY_TAX -> "The tax on the ground it stands on and its buildings: a cost of "
-                    + "operating, above its operating profit.";
-            case SectorStatements.PRE_TAX -> "The model's own profit before tax, to the cent.";
-            case SectorStatements.PROFIT -> "What it kept from trading: the business tax, the dividend and the rule that "
-                    + "sells buildings after six losing months are all struck on this.";
-            case SectorStatements.RESULT -> "Its profit and what reached it outside its trading: what its equity grew by "
-                    + "before its owners and the revaluation.";
+            case SectorStatements.OPERATING -> OPERATING_INFO + " Operating income before property and sales taxes  " + m(now.operatingIncome()) + ".";
+            case SectorStatements.SALES_TAX -> now.salesTaxPaid() < 0 ? REFUND_INFO : "Sales tax on local sales less supplier credits.";
+            case SectorStatements.PROPERTY_TAX -> "Property tax on land and buildings reduces operating profit.";
+            case SectorStatements.PRE_TAX -> "Profit before tax, to the cent.";
+            case SectorStatements.PROFIT -> "After-tax profit. Six consecutive monthly losses trigger building sales.";
+            case SectorStatements.RESULT -> "Profit plus other equity changes before shareholder transactions and revaluations.";
             default -> null;
         };
     }
@@ -3830,33 +3746,23 @@ final class SectorScreen {
     /* --------------------------- Balance sheet --------------------------- */
 
     /** The equity statement's columns (R3). */
-    static final String[] EQUITY_HEADS = { "share capital", "kept, revalued", "total" };
+    static final String[] EQUITY_HEADS = { "share capital", "retained + revalued", "total" };
 
     /** The equity statement's remainder's (i). */
-    static final String REVALUED_INFO = "Whatever else moved its equity, worked out as what is left: a building bought "
-            + "for more or less than the sheet carries it at, a bond bought off its face, stock bought at one price and "
-            + "on the sheet at another.";
+    static final String REVALUED_INFO = "Residual equity change from differences between purchase prices and carrying values of buildings, bonds or inventory.";
 
     /** An equity statement row's (i), by id: R6's four parts, the founders' shares and the rest. */
     static String equityInfo(String id, SectorBooks.SectorMonth now) {
         return switch (id) {
             case SectorStatements.EQ_START, SectorStatements.EQ_END -> now.paidInDerived() ? DERIVED_INFO : null;
-            case SectorStatements.EQ_FOUNDED -> "Its first shares, issued to the city's households against the book it "
-                    + "already had: what it had kept becomes share capital, and no cash moves.";
-            case SectorStatements.EQ_BOUGHT -> "All of what it paid for its own shares, off its share capital - as the "
-                    + "bank takes a buyback off its paid-in.";
-            case SectorStatements.EQ_STOCK -> "The stock it began the month with, at this month's prices less last "
-                    + "month's: stock is held at what it would fetch today.";
-            case SectorStatements.EQ_LAND -> "The ground it held at last month's sheet, at this month's price a square "
-                    + "foot less last month's.";
-            case SectorStatements.EQ_BUILDINGS -> "The construction materials in the buildings it had at last month's "
-                    + "sheet, at this month's price a unit less last month's: its buildings are carried at what they "
-                    + "would cost today, so the materials price moves the whole estate.";
-            case SectorStatements.EQ_ABROAD -> "What it holds abroad, less what it sent there and the interest it earned "
-                    + "and kept there (a line of its profit): the rate it is valued at in the city's money.";
+            case SectorStatements.EQ_FOUNDED -> "Initial household share issue. Existing equity becomes share capital without a cash transfer.";
+            case SectorStatements.EQ_BOUGHT -> "Buybacks reduce share capital by their full cost.";
+            case SectorStatements.EQ_STOCK -> "Price change on opening inventory.";
+            case SectorStatements.EQ_LAND -> "Price change on land held at the previous month-end.";
+            case SectorStatements.EQ_BUILDINGS -> "Changes in material prices affect the replacement cost of existing buildings.";
+            case SectorStatements.EQ_ABROAD -> "Exchange rate change on foreign holdings, excluding deposits and reinvested interest.";
             case SectorStatements.EQ_REVALUED -> REVALUED_INFO;
-            case SectorStatements.EQ_CAPITAL_REST -> "Its share capital moved by something none of the lines above "
-                    + "names. SectorStatementCheck holds this at nothing, so a figure here is news.";
+            case SectorStatements.EQ_CAPITAL_REST -> "Unexplained change in share capital. Expected value is zero.";
             default -> null;
         };
     }
@@ -3864,19 +3770,13 @@ final class SectorScreen {
     /** A sheet row's (i), by id. */
     static String sheetInfo(String id, SectorBooks.SectorMonth now) {
         return switch (id) {
-            case SectorStatements.CASH -> now.cash() < 0 ? "A negative balance is not an error. A maturing loan takes "
-                    + "cash under before the replacement is written, which is what a business with no spare cash "
-                    + "actually does." : null;
-            case SectorStatements.RECEIVABLES -> "What the shops owe it for stock it let them have on credit this month; "
-                    + "they pay it at the next month's books, out of the sale it stocks.";
-            case SectorStatements.SUPPLIERS -> "The month's stock its suppliers let it have on credit. It is paid at the "
-                    + "next month's books, out of the takings of the sale that stock goes to.";
+            case SectorStatements.CASH -> now.cash() < 0 ? "Cash may turn negative between loan maturity and refinancing." : null;
+            case SectorStatements.RECEIVABLES -> "Credit sales to retailers. Payment due next month.";
+            case SectorStatements.SUPPLIERS -> "Purchases on supplier credit. Payment due next month.";
             case SectorStatements.DEBT_SOON -> DUE_WORDS;
             case SectorStatements.DEBT_WHOLE -> NOT_SPLIT_WORDS;
             case SectorStatements.SHARE_CAPITAL -> now.paidInDerived() ? DERIVED_INFO : CAPITAL_INFO;
-            case SectorStatements.RETAINED -> "The rest of its equity: every month's result it kept after paying its "
-                    + "shareholders, and what the model revalued - its stock, land and buildings at today's prices, what "
-                    + "it holds abroad at today's rate.";
+            case SectorStatements.RETAINED -> "Retained earnings plus revaluations of inventory, land, buildings and foreign holdings.";
             default -> null;
         };
     }
@@ -3887,11 +3787,7 @@ final class SectorScreen {
     static final double SCHEDULE_RATE = 70, SCHEDULE_RUNS = 80;
 
     /** The schedule's (i). */
-    static final String SCHEDULE_INFO = "What it owed of each kind at last month's sheet, what it borrowed, repaid and had "
-            + "written off since, and what it owes at this month's; the rate it pays, weighted by what it owes, and the "
-            + "month the last of it falls due. Counted from sheet to sheet, and the sheet reads what it owes as the month "
-            + "closes - the loans for the buildings it ordered that month among it - so its borrowing is the calendar "
-            + "month's, as the cash flow's is.";
+    static final String SCHEDULE_INFO = "Opening debt plus borrowing less repayments and write-offs. Includes this month's construction loans. Rates are balance-weighted. Maturity shows the last payment.";
 
     /**
      * ITS DEBT THIS MONTH, BY KIND (the Cash & debt statement; R7): the
@@ -3907,15 +3803,15 @@ final class SectorScreen {
         SectorBooks books = ui.game.getSectorBooks();
         SectorBooks.Debt now = books.debt(sector.key()), before = books.debtBefore(sector.key());
         SectorStatements.Schedule s = SectorStatements.schedule(now, before);
-        VBox c = Kept.column(4, head("ITS DEBT THIS MONTH, BY KIND", SCHEDULE_INFO, null));
+        VBox c = Kept.column(4, head("MONTHLY DEBT CHANGES", SCHEDULE_INFO, null));
         if (s == null) {
             c.getChildren().add(Kept.scope("not counted", () -> caption(
-                    "Not counted yet: after a load, two months have to run - one for each sheet.", Palette.TEXT_MUTED)));
+                    "Debt changes available two months after loading.", Palette.TEXT_MUTED)));
         } else {
             SectorBooks.SectorMonth m = books.get(sector), p = books.previous(sector);
             Formats.Unit unit = scheduleUnit(s, m, p);
             String head = Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_LABEL);
-            String[] heads = { unit.roundedHeader(), "at the start", "borrowed", "repaid", "written off", "at the end", "rate", "runs to" };
+            String[] heads = { unit.roundedHeader(), "opening", "borrowed", "repaid", "written off", "closing", "rate", "maturity" };
             c.getChildren().add(scheduleRow(StatementView.narrow() ? java.util.Arrays.copyOf(heads, 6) : heads, head, head));
             double[] total = new double[5];
             int n = SectorBooks.Debt.KINDS.length;
@@ -3938,14 +3834,11 @@ final class SectorScreen {
             for (double x : s.rest()) rest += Math.abs(x);
             // Kept (KP4): the two notes at the foot come and go, each a scope of its own.
             if (rest >= Money.foldAt(SectorStatements.NOTICE)) {
-                c.getChildren().add(Kept.scope("rest", () -> caption("NOT ACCOUNTED FOR: " + m(SectorStatements.Schedule.total(s.rest()))
-                        + " moved what it owes and no line names it. SectorStatementCheck holds this at nothing, so this "
-                        + "is news.", Palette.BAD)));
+                c.getChildren().add(Kept.scope("rest", () -> caption("UNEXPLAINED DEBT CHANGE  " + m(SectorStatements.Schedule.total(s.rest())), Palette.BAD)));
             }
             double after = SectorStatements.Schedule.total(s.after());
             if (after >= Money.foldAt(SectorStatements.NOTICE)) {
-                c.getChildren().add(Kept.scope("after", () -> caption("It borrowed " + m(after) + " more this month after its sheet was read, for the "
-                        + "buildings it ordered: next month's here, as on the sheet.", Palette.TEXT_MUTED)));
+                c.getChildren().add(Kept.scope("after", () -> caption("Construction borrowing after closing  " + m(after) + " · Recorded next month", Palette.TEXT_MUTED)));
             }
         }
         c.setMaxWidth(DEBT_KIND + 5 * DEBT_FIGURE + SCHEDULE_RATE + SCHEDULE_RUNS + 7 * Palette.GAP + 32);
@@ -3981,7 +3874,7 @@ final class SectorScreen {
                     total ? Palette.figure(Palette.SIZE_BODY, Palette.TEXT_HEAD) : Palette.figureRegular(Palette.SIZE_BODY, Palette.TEXT_BODY));
             if (words[6].isEmpty() && words[7].isEmpty()) return five;
             return Kept.scope("scheduleTwo:" + kind, () -> Kept.column(0, five, caption("at " + (words[6].isEmpty() ? "no rate" : words[6])
-                    + (words[7].isEmpty() ? "" : ", the last of it due " + words[7]), Palette.TEXT_MUTED)));
+                    + (words[7].isEmpty() ? "" : " · Final payment " + words[7]), Palette.TEXT_MUTED)));
         }
         return scheduleRow(words, Palette.words(Palette.SIZE_BODY, total ? Palette.TEXT_HEAD : Palette.TEXT_LABEL),
                 total ? Palette.figure(Palette.SIZE_BODY, Palette.TEXT_HEAD) : Palette.figureRegular(Palette.SIZE_BODY, Palette.TEXT_BODY));
@@ -4009,22 +3902,13 @@ final class SectorScreen {
     /** A cash flow row's (i), by id. */
     static String cashInfo(String id, SectorBooks.SectorMonth now) {
         return switch (id) {
-            case SectorStatements.PAID_EARLIER -> "Stock it built or sold with this month and paid for when it bought it: "
-                    + "a cost in its profit, and no cash this month.";
-            case SectorStatements.CASH_KEPT_ABROAD -> "The interest its dollars abroad earned is a line of its profit and "
-                    + "stays abroad, in the dollars it holds there: the profit counts it, the till never receives it.";
-            case SectorStatements.TRADE_CREDIT -> "The statement charged the whole stock bill and booked the whole sale; "
-                    + "the cash moved by less, because a supplier waits a month for what it let a buyer have on credit.";
-            case SectorStatements.CASH_DEPOSIT_INTEREST, SectorStatements.CASH_COUPONS -> "Interest received, among its "
-                    + "operating flows as IAS 7 allows: it reached its till at the bottom of the month, after its "
-                    + "statement was struck.";
-            case SectorStatements.UNEXPLAINED -> "The lines above are every way this model moves a sector's cash. A "
-                    + "residual means something else touched it - worth knowing about rather than worth hiding. "
-                    + "SectorBooksCheck audits this identity on every sector every month, so a line appearing here is news.";
-            case SectorStatements.CASH_END -> now.cash() < 0 ? "A negative balance is not an error. A maturing loan takes "
-                    + "cash under before the replacement is written." : null;
-            case SectorStatements.FREE_CASH -> "What its trading brought in, less what it spent on its own premises and "
-                    + "scrapped plant: what it could pay its owners or its lenders without borrowing.";
+            case SectorStatements.PAID_EARLIER -> "Inventory used or sold this month was paid for earlier.";
+            case SectorStatements.CASH_KEPT_ABROAD -> "Reinvested foreign interest increases profit without adding local cash.";
+            case SectorStatements.TRADE_CREDIT -> "Trade credit delays cash settlement of purchases and sales by one month.";
+            case SectorStatements.CASH_DEPOSIT_INTEREST, SectorStatements.CASH_COUPONS -> "Deposit interest received after closing counts as operating cash flow under IAS 7.";
+            case SectorStatements.UNEXPLAINED -> "Unexplained cash movement. Expected value is zero.";
+            case SectorStatements.CASH_END -> now.cash() < 0 ? "Loan repayments can temporarily overdraw cash before refinancing." : null;
+            case SectorStatements.FREE_CASH -> "Operating cash after investment in premises and plant disposals, available for debt service or dividends.";
             default -> null;
         };
     }
@@ -4049,10 +3933,10 @@ final class SectorScreen {
     VBox debtCard(Sector sector) {
         SectorBooks.Debt d = ui.game.getSectorBooks().debt(sector.key());
         SectorBooks.SectorMonth now = ui.game.getSectorBooks().get(sector);
-        VBox c = Kept.column(4, head("ITS DEBT, BY KIND AND BY WHEN IT FALLS DUE", DUE_WORDS, null));
+        VBox c = Kept.column(4, head("DEBT MATURITIES BY TYPE", DUE_WORDS, null));
         if (d == null || d.owed() == null) {
-            c.getChildren().add(Kept.scope("not counted", () -> caption("Not counted yet: a month has to run after a load. It owes "
-                    + m(now.bondsPayable()) + " in all.", Palette.TEXT_MUTED)));
+            c.getChildren().add(Kept.scope("not counted", () -> caption("Debt maturities available one month after loading. Total debt  "
+                    + m(now.bondsPayable()), Palette.TEXT_MUTED)));
         } else {
             double most = Math.abs(now.tradePayables()), sum = now.tradePayables();
             for (double owed : d.owed()) {
@@ -4061,8 +3945,8 @@ final class SectorScreen {
             }
             Formats.Unit unit = Formats.Unit.ofRows(most, sum);   // its largest row, All it owes (UX8): every other figure is a part of one of them
             String head = Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_LABEL);
-            c.getChildren().add(debtRow(new String[] { unit.roundedHeader(), "owed", "within a year",
-                    "in one to five", "after five", "interest" }, head, head));
+            c.getChildren().add(debtRow(new String[] { unit.roundedHeader(), "owed", "Within 1 year",
+                    "1–5 years", "Over 5 years", "interest" }, head, head));
             double[] total = new double[5];
             for (int k = 0; k < SectorBooks.Debt.KINDS.length; k++) {
                 double[] v = { d.owed()[k], d.withinYear()[k], d.withinFive()[k] - d.withinYear()[k],
@@ -4072,12 +3956,12 @@ final class SectorScreen {
                 c.getChildren().add(debtRow(SectorBooks.Debt.KINDS[k], v, unit, false));
             }
             if (now.tradePayables() != 0) {
-                c.getChildren().add(debtRow("Its suppliers", new double[] { now.tradePayables(), now.tradePayables(), 0, 0, 0 },
+                c.getChildren().add(debtRow("Suppliers", new double[] { now.tradePayables(), now.tradePayables(), 0, 0, 0 },
                         unit, false));
                 total[0] += now.tradePayables();
                 total[1] += now.tradePayables();
             }
-            c.getChildren().add(debtRow("All it owes", total, unit, true));
+            c.getChildren().add(debtRow("Total", total, unit, true));
             c.getChildren().addAll(Kept.scope("due", () -> whenDue(sector)));
         }
         c.setMaxWidth(StatementView.TABLE + 32);
@@ -4140,20 +4024,13 @@ final class SectorScreen {
                 })
                 : Kept.scope("holds", () -> StatementView.beside(
                         Kept.scope("who", () -> whoHoldsIt(company)), Kept.scope("financed", () -> howFinanced(company, now)))));
-        page.getChildren().add(Kept.scope("gates head", () -> sectionHead("EVERY BUILDING AT EVERY GATE", EVERY_GATE_INFO, hint("a row opens it on Build"))));
+        page.getChildren().add(Kept.scope("gates head", () -> sectionHead("BUILDING REQUIREMENTS", EVERY_GATE_INFO, null)));
         page.getChildren().add(Kept.scope("gates", () -> everyGate(sector)));
     }
 
     /** EVERY BUILDING AT EVERY GATE's (i): since 0.7.122 the last gate the interest on its whole cost, consider()'s brake (batch C1). */
-    static final String EVERY_GATE_INFO = "Each building it can put up at every gate investors ask - ore, a licence, "
-            + "staff, land, whether it pays, and whether it earns "
-            + String.format("%.2f×", BusinessInvestment.PROFIT_OVER_INTEREST) + " the interest on its whole cost, "
-            + "whoever pays - ticked, crossed, or a dash where it is not one this building has (a landlord's home is "
-            + "asked the mortgage lender's test instead, in a column of its own: whether the lender would write its mortgage); "
-            + "what one would make its owner a month on the investors' estimate, what it would cost to build with its "
-            + "ground, the months that would take to pay back, and how it would pay: what its register would ask its "
-            + "owners for, what its till and its money abroad would put in, and what it would borrow. Under each, what "
-            + "that means. The summary stops at the first gate, which can hide a second.";
+    static final String EVERY_GATE_INFO = "A dash means the requirement does not apply. Costs include land. Minimum interest coverage on total cost  "
+            + String.format("%.2f×", BusinessInvestment.PROFIT_OVER_INTEREST) + "\nRental housing requires mortgage approval instead. Funding includes shares, local and foreign cash, and borrowing. The summary shows only the first obstacle.";
 
     /** The grid's columns: the building, a gate's mark, a figure, the payback, how it would pay. */
     static final double GATE_NAME = 200, GATE_MARK = 44, GATE_FIGURE = 96, GATE_PAYBACK = 84, GATE_PAYS = 210;
@@ -4165,7 +4042,7 @@ final class SectorScreen {
     VBox everyGate(Sector sector) {
         List<BuildCard.Appraisal> all = BuildCard.appraiseAll(ui.game, sector);
         // Kept (KP4): the words of a sector with no building and the grid of one with buildings are each a scope of their own, since the grid's box carries a style the words' does not.
-        if (all.isEmpty()) return Kept.scope("none", () -> Kept.column(0, caption("No building of its own on the Build menu.", Palette.TEXT_MUTED)));
+        if (all.isEmpty()) return Kept.scope("none", () -> Kept.column(0, caption("No buildings available", Palette.TEXT_MUTED)));
         return StatementView.narrow() ? Kept.scope("rows", () -> everyGateRows(all)) : Kept.scope("grid", () -> everyGateOf(all));
     }
 
@@ -4195,10 +4072,10 @@ final class SectorScreen {
                     }));
                 }
                 GridPane figures = equalColumns(3, Palette.GAP);
-                figures.add(gateFigure("a month", m(a.estimate()), a.estimate() <= 0 ? Palette.BAD : Palette.TEXT_HEAD), 0, 0);
-                figures.add(gateFigure("to build", m(a.cost()), Palette.TEXT_HEAD), 1, 0);
-                figures.add(gateFigure("pays back", paybackWords(a.payback()), Double.isFinite(a.payback()) ? Palette.TEXT_HEAD : Palette.TEXT_SPENT), 2, 0);
-                Label pays = caption("It would pay: " + paysWords(a), Palette.TEXT_BODY);
+                figures.add(gateFigure("Monthly profit", m(a.estimate()), a.estimate() <= 0 ? Palette.BAD : Palette.TEXT_HEAD), 0, 0);
+                figures.add(gateFigure("Build cost", m(a.cost()), Palette.TEXT_HEAD), 1, 0);
+                figures.add(gateFigure("Payback", paybackWords(a.payback()), Double.isFinite(a.payback()) ? Palette.TEXT_HEAD : Palette.TEXT_SPENT), 2, 0);
+                Label pays = caption("Financing  " + paysWords(a), Palette.TEXT_BODY);
                 pays.setWrapText(true);
                 Label so = caption(soWords(a), a.failures().isEmpty() ? Palette.TEXT_MUTED : Palette.TEXT_LABEL);
                 so.setWrapText(true);
@@ -4242,7 +4119,7 @@ final class SectorScreen {
         List<String> heading = new ArrayList<>();
         heading.add("building");
         for (int i = 0; i < marks; i++) heading.add(GATE_HEADS[i]);
-        heading.addAll(List.of("a month", "to build", "pays back", "how it would pay"));
+        heading.addAll(List.of("monthly profit", "build cost", "payback", "financing"));
         String[] heads = heading.toArray(new String[0]);
         // Kept (KP4): the headings are a scope of their own, and each building's rows a scope keyed by its name.
         Kept.scope("heads", () -> {
@@ -4318,7 +4195,7 @@ final class SectorScreen {
         if (!Double.isFinite(months) || months < 0) return "never";
         if (months < 24) return String.format("%.0f months", Math.max(1, months));
         double years = months / 12;
-        return years >= 100 ? "a century+" : String.format(years < 10 ? "%.1f years" : "%.0f years", years);
+        return years >= 100 ? "100+ years" : String.format(years < 10 ? "%.1f years" : "%.0f years", years);
     }
 
     /** How one would be paid for, as shares of its cost: "40% shares · 12% its own · 48% borrowed", the parts that are not nothing. */
@@ -4326,7 +4203,7 @@ final class SectorScreen {
         if (!(a.cost() > 0)) return "—";
         List<String> parts = new ArrayList<>();
         double[] v = { a.owners(), a.own(), a.borrowed() };
-        String[] w = { "shares", "its own", "borrowed" };
+        String[] w = { "shares", "cash", "borrowed" };
         for (int i = 0; i < v.length; i++) {
             double share = v[i] / a.cost();
             if (share >= .005) parts.add(String.format("%.0f%% %s", share * 100, w[i]));
@@ -4337,15 +4214,15 @@ final class SectorScreen {
     /** A failed gate in two or three words, for the "so" line's second refusal: an INTEREST gate's a borrowing ban where that is why (0.7.122). */
     static String gateShort(BuildCard.GateMark g) {
         return switch (g.kind()) {
-            case DEPOSIT -> "no deposit";
-            case LICENCE -> "too few licensed";
-            case STAFFING -> "too few to staff it";
-            case LAND -> "no ground";
-            case INTEREST -> g.failure() != null && g.failure().why() != null ? "a borrowing ban"
-                    : "it would not carry its interest";
+            case DEPOSIT -> "No deposit";
+            case LICENCE -> "Licence shortage";
+            case STAFFING -> "Staff shortage";
+            case LAND -> "No land";
+            case INTEREST -> g.failure() != null && g.failure().why() != null ? "Borrowing ban"
+                    : "Insufficient interest coverage";
             case LENDER -> g.failure() != null && g.failure().lender() != null && g.failure().lender().shortOfDown()
-                    ? "short of the lender's down payment" : "the lender would not write it";
-            default -> "it would not pay";
+                    ? "Insufficient down payment" : "Mortgage denied";
+            default -> "Unprofitable";
         };
     }
 
@@ -4364,28 +4241,28 @@ final class SectorScreen {
         for (BuildCard.GateMark g : a.failures()) {
             if (!(loses && (g.kind() == BuildCard.GateKind.INTEREST || g.kind() == BuildCard.GateKind.LENDER))) fails.add(g);
         }
-        if (fails.isEmpty()) return "So: it passes every gate. It builds this when its demand asks for more.";
+        if (fails.isEmpty()) return "Eligible when demand rises";
         BuildCard.GateMark first = fails.get(0);
         String words = ui.buildScreen.gateWords(first.failure());
         if (fails.size() == 1) {
             return switch (first.kind()) {
-                case LAND -> "So: ground is all that stops it - " + words + ". The Land office sells it.";
+                case LAND -> "Land only · " + words + " · Land office";
                 case LOSS -> first.failure().why() != null
-                        ? "So: " + words + ", so it would not build however the other gates stood."
-                        : "So: it " + words + " at today's prices, so it would not build however the other gates stood.";
+                        ? "Blocked · " + words
+                        : "Current prices · " + words;
                 case INTEREST -> first.failure().why() != null
-                        ? "So: " + words + "."
-                        : "So: it " + words + " - at today's rates it would not build however the other gates stood.";
-                case LENDER -> "So: " + words + " - the lender's word, however the other gates stood.";
-                default -> "So: " + words + ".";
+                        ? "Blocked · " + words
+                        : "Current rates · " + words;
+                case LENDER -> "Lender decision · " + words;
+                default -> "Blocked · " + words;
             };
         }
         List<String> rest = new ArrayList<>();
         for (int i = 1; i < fails.size(); i++) rest.add(gateShort(fails.get(i)));
         boolean landToo = a.at(BuildCard.GateKind.LAND) == BuildCard.Mark.FAIL;
         boolean short_ = a.at(BuildCard.GateKind.INTEREST) == BuildCard.Mark.FAIL || a.at(BuildCard.GateKind.LENDER) == BuildCard.Mark.FAIL;
-        return "So: " + words + "; past that, " + String.join(", ", rest)
-                + (landToo && (loses || short_) ? " - ground alone would not build it" : "") + ".";
+        return "Blocked · " + words + " · Also  " + String.join(", ", rest)
+                + (landToo && (loses || short_) ? " · Land alone is insufficient" : "");
     }
 
     /**
@@ -4396,15 +4273,15 @@ final class SectorScreen {
 
     static final ShareRow[] SHARE_ROWS = {
             new ShareRow("Shares", "n", SectorBooks.ShareFigures::shares),
-            new ShareRow("Earnings a share, the month", "$", SectorBooks.ShareFigures::earnings),
-            new ShareRow("Dividend a share, the month", "$", SectorBooks.ShareFigures::dividend),
-            new ShareRow("Payout, of the month's profit", "%", SectorBooks.ShareFigures::payout),
-            new ShareRow("Book a share", "$", SectorBooks.ShareFigures::book),
-            new ShareRow("Last trade, or fair value", "$", SectorBooks.ShareFigures::price),
-            new ShareRow("Fair value, the register's", "$", SectorBooks.ShareFigures::fair),
-            new ShareRow("Price to earnings, a year", "x", SectorBooks.ShareFigures::priceToEarnings),
-            new ShareRow("Price to book", "x", SectorBooks.ShareFigures::priceToBook),
-            new ShareRow("Yield, on a year's dividend", "%", SectorBooks.ShareFigures::yield),
+            new ShareRow("Monthly earnings per share", "$", SectorBooks.ShareFigures::earnings),
+            new ShareRow("Monthly dividend per share", "$", SectorBooks.ShareFigures::dividend),
+            new ShareRow("Monthly payout ratio", "%", SectorBooks.ShareFigures::payout),
+            new ShareRow("Book value per share", "$", SectorBooks.ShareFigures::book),
+            new ShareRow("Last trade or fair value", "$", SectorBooks.ShareFigures::price),
+            new ShareRow("Fair value", "$", SectorBooks.ShareFigures::fair),
+            new ShareRow("Price / annual earnings", "x", SectorBooks.ShareFigures::priceToEarnings),
+            new ShareRow("Price / book value", "x", SectorBooks.ShareFigures::priceToBook),
+            new ShareRow("Annual dividend yield", "%", SectorBooks.ShareFigures::yield),
             new ShareRow("Market value", "M", SectorBooks.ShareFigures::marketValue) };
 
     /** A SHARE: the report's first block, this month against last; saved since FW6, so counted after a load too (a save from before it reads "not counted" until a month has run). */
@@ -4413,18 +4290,17 @@ final class SectorScreen {
         SectorBooks.ShareFigures a = SectorBooks.shareFigures(books.shares(sector.key()), now), b = SectorBooks.shareFigures(books.sharesBefore(sector.key()), then);
         VBox c = Kept.column(4, StatementView.titleBlock(sector.label(), "Investor report", period(now)));
         if (a == null) {
-            c.getChildren().add(Kept.scope("not counted", () -> caption(Equity.indexOf(sector.key()) < 0 ? "It is not listed." : "Not counted yet: a month "
-                    + "has to run after a load.", Palette.TEXT_MUTED)));
+            c.getChildren().add(Kept.scope("not counted", () -> caption(Equity.indexOf(sector.key()) < 0 ? "Unlisted" : "Available one month after loading.", Palette.TEXT_MUTED)));
         } else {
             String head = Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_LABEL);
-            c.getChildren().add(shareRow("A SHARE", "this month", "last month", Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_LABEL), head));
+            c.getChildren().add(shareRow("PER SHARE", "this month", "last month", Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_LABEL), head));
             for (int i = 0; i < SHARE_ROWS.length; i++) {
                 c.getChildren().add(shareRow(SHARE_ROWS[i].label(), shareWords(SHARE_ROWS[i].of().applyAsDouble(a), SHARE_ROWS[i].kind()),
                         b == null ? "—" : shareWords(SHARE_ROWS[i].of().applyAsDouble(b), SHARE_ROWS[i].kind()),
                         Palette.words(Palette.SIZE_BODY, Palette.TEXT_LABEL), Palette.figureRegular(Palette.SIZE_BODY, Palette.TEXT_BODY)));
             }
             double roe = SectorStatements.returnOnEquity(now, then);
-            c.getChildren().add(shareRow("Return on equity, a year", Double.isFinite(roe) ? pctWords(roe) : "—", "",
+            c.getChildren().add(shareRow("Annual return on equity", Double.isFinite(roe) ? pctWords(roe) : "—", "",
                     Palette.words(Palette.SIZE_BODY, Palette.TEXT_LABEL), Palette.figureRegular(Palette.SIZE_BODY, Palette.TEXT_BODY)));
         }
         c.setMaxWidth(StatementView.TABLE + 32);
@@ -4476,13 +4352,13 @@ final class SectorScreen {
         double home = Math.max(0, 1 - abroad - desk);
         List<Segment> held = new ArrayList<>();
         List<HBox> heldKey = new ArrayList<>();
-        held.add(new Segment(home, Palette.PEOPLE, false, null, null, "the city's households  " + BuildScreen.pct(home), null));
-        heldKey.add(Kept.scope("held:home", () -> keyPart(Palette.PEOPLE, "the city's households", BuildScreen.pct(home))));
-        held.add(new Segment(abroad, Palette.ORE, false, null, null, "held abroad  " + BuildScreen.pct(abroad), null));
-        heldKey.add(Kept.scope("held:abroad", () -> keyPart(Palette.ORE, "held abroad", BuildScreen.pct(abroad))));
+        held.add(new Segment(home, Palette.PEOPLE, false, null, null, "Local households  " + BuildScreen.pct(home), null));
+        heldKey.add(Kept.scope("held:home", () -> keyPart(Palette.PEOPLE, "Local households", BuildScreen.pct(home))));
+        held.add(new Segment(abroad, Palette.ORE, false, null, null, "Abroad  " + BuildScreen.pct(abroad), null));
+        heldKey.add(Kept.scope("held:abroad", () -> keyPart(Palette.ORE, "Abroad", BuildScreen.pct(abroad))));
         if (desk > 0) {
-            held.add(new Segment(desk, Palette.MONEY, false, null, null, "on the bank's desk  " + BuildScreen.pct(desk), null));
-            heldKey.add(Kept.scope("held:desk", () -> keyPart(Palette.MONEY, "on the bank's desk", BuildScreen.pct(desk))));
+            held.add(new Segment(desk, Palette.MONEY, false, null, null, "Bank trading desk  " + BuildScreen.pct(desk), null));
+            heldKey.add(Kept.scope("held:desk", () -> keyPart(Palette.MONEY, "Bank trading desk", BuildScreen.pct(desk))));
         }
         javafx.scene.layout.FlowPane since = Kept.flow(18, 8);
         since.getChildren().addAll(
@@ -4490,7 +4366,7 @@ final class SectorScreen {
                 miniFigure("RAISED ABROAD", m(register.getLifetimeRaisedAbroad(company)), "since founding", Palette.TEXT_HEAD, null),
                 miniFigure("PAID AT HOME", m(register.getLifetimeDividendsHome(company)), "since founding", Palette.TEXT_HEAD, null),
                 miniFigure("PAID ABROAD", m(register.getLifetimeDividendsAbroad(company)), "since founding", Palette.TEXT_HEAD, null));
-        VBox c = card(head("WHO HOLDS IT", ownersPolicy(company), null), segmentBar(held, 1, List.of(), 0, 14), key(heldKey), since);
+        VBox c = card(head("SHAREHOLDERS", ownersPolicy(company), null), segmentBar(held, 1, List.of(), 0, 14), key(heldKey), since);
         c.setMaxWidth(StatementView.narrow() ? PanelPieces.WIDE : StatementView.TABLE / 2 + 80);
         return c;
     }
@@ -4502,13 +4378,13 @@ final class SectorScreen {
         double owed = Math.max(0, now.totalLiabilities()) / assets, owners = Math.max(0, now.equity()) / assets;
         double target = company < 0 ? Double.NaN : ui.game.getEquity().getTargetEquityShare(company);
         List<Segment> parts = List.of(
-                new Segment(owners, Palette.BUSINESS, false, null, null, "its owners  " + BuildScreen.pct(owners), null),
-                new Segment(owed, Palette.MONEY, false, null, null, "its lenders and suppliers  " + BuildScreen.pct(owed), null));
-        List<Tick> ticks = Double.isFinite(target) ? List.of(new Tick(target, Palette.TEXT_HEAD, 2, "aims for "
-                + BuildScreen.pct(target), "The equity share its register aims for, which moves with how profitable it is.")) : List.of();
-        VBox c = ratioColumn(320, 360, "HOW IT IS FINANCED", segmentBar(parts, Math.max(1, owners + owed), ticks, 0, 12),
-                key(List.of(keyPart(Palette.BUSINESS, "its owners", BuildScreen.pct(owners)),
-                        keyPart(Palette.MONEY, "its lenders and suppliers", BuildScreen.pct(owed)))));
+                new Segment(owners, Palette.BUSINESS, false, null, null, "Equity  " + BuildScreen.pct(owners), null),
+                new Segment(owed, Palette.MONEY, false, null, null, "Liabilities  " + BuildScreen.pct(owed), null));
+        List<Tick> ticks = Double.isFinite(target) ? List.of(new Tick(target, Palette.TEXT_HEAD, 2, "Target "
+                + BuildScreen.pct(target), "The target equity ratio varies with profitability.")) : List.of();
+        VBox c = ratioColumn(320, 360, "CAPITAL STRUCTURE", segmentBar(parts, Math.max(1, owners + owed), ticks, 0, 12),
+                key(List.of(keyPart(Palette.BUSINESS, "Equity", BuildScreen.pct(owners)),
+                        keyPart(Palette.MONEY, "Liabilities", BuildScreen.pct(owed)))));
         return c;
     }
 
@@ -4523,10 +4399,10 @@ final class SectorScreen {
         SectorBooks.ShareFigures f = SectorBooks.shareFigures(s, now);
         if (f == null || Equity.indexOf(sector.key()) < 0) return null;
         javafx.scene.layout.GridPane strip = PanelPieces.figures(List.of(
-                PanelPieces.Figure.of("EARNINGS A SHARE", shareWords(f.earnings(), "$"), f.earnings() < 0 ? Palette.BAD : Palette.TEXT_HEAD, "the month"),
-                PanelPieces.Figure.of("DIVIDEND A SHARE", shareWords(f.dividend(), "$"), Palette.TEXT_HEAD, "the month; " + m(s.dividend()) + " in all"),
-                PanelPieces.Figure.of("PRICE, EARNINGS", shareWords(f.priceToEarnings(), "x"), Palette.TEXT_HEAD, "a year at this month's"),
-                PanelPieces.Figure.of("PRICE, BOOK", shareWords(f.priceToBook(), "x"), Palette.TEXT_HEAD, "book " + shareWords(f.book(), "$") + " a share")));
+                PanelPieces.Figure.of("EARNINGS PER SHARE", shareWords(f.earnings(), "$"), f.earnings() < 0 ? Palette.BAD : Palette.TEXT_HEAD, "This month"),
+                PanelPieces.Figure.of("DIVIDEND PER SHARE", shareWords(f.dividend(), "$"), Palette.TEXT_HEAD, "Monthly total " + m(s.dividend())),
+                PanelPieces.Figure.of("PRICE / EARNINGS", shareWords(f.priceToEarnings(), "x"), Palette.TEXT_HEAD, "Annualised"),
+                PanelPieces.Figure.of("PRICE / BOOK", shareWords(f.priceToBook(), "x"), Palette.TEXT_HEAD, "Book value " + shareWords(f.book(), "$") + " per share")));
         strip.setId("sector.shares.figures");
         return strip;
     }
@@ -4548,8 +4424,8 @@ final class SectorScreen {
 
     /** What the share's return, yield and buy-back say under the ladder: "returns 5.0% a year at the price · yields 2.0% · bought back 0.01%"; the last is left out in a month nothing was bought back. */
     static String returnsWords(double expectedReturn, double yield, double boughtBack) {
-        return String.format("returns %.1f%% a year at the price · yields %.1f%%", unsigned0(expectedReturn * 100, 1), unsigned0(yield * 100, 1))
-                + (boughtBack > 0 ? String.format(" · bought back %.2f%%", boughtBack * 100) : "");
+        return String.format("Annual return %.1f%% · Dividend yield %.1f%%", unsigned0(expectedReturn * 100, 1), unsigned0(yield * 100, 1))
+                + (boughtBack > 0 ? String.format(" · Buybacks %.2f%%", boughtBack * 100) : "");
     }
 
     /**
@@ -4575,10 +4451,10 @@ final class SectorScreen {
             if (!detailsOpen.remove(key)) detailsOpen.add(key);
             ui.redraw();
         });
-        VBox card = card(head("ITS SHARE", ownersPolicy(company), toggle));
+        VBox card = card(head("SHARES", ownersPolicy(company), toggle));
         double volume = market.getVolume(company);
-        card.getChildren().add(Kept.scope("worth", () -> caption(m(market.marketCap(register, company)) + " at the quote · "
-                + (volume > 0 ? String.format("%,.0f shares traded this month", volume) : "none traded this month") + " · " + market.quoteWords(company),
+        card.getChildren().add(Kept.scope("worth", () -> caption(m(market.marketCap(register, company)) + " market cap · "
+                + (volume > 0 ? String.format("%,.0f shares traded this month", volume) : "No trades this month") + " · " + market.quoteWords(company),
                 Palette.TEXT_LABEL)));
 
         // The ladder.
@@ -4591,7 +4467,7 @@ final class SectorScreen {
         List<String> gone = new ArrayList<>();
         if (!(bid > 0)) gone.add("no bid");
         if (!(ask > 0)) gone.add("no ask");
-        if (!market.hasTraded(company)) gone.add("it has not traded yet");
+        if (!market.hasTraded(company)) gone.add("No trade history");
         if (!gone.isEmpty()) card.getChildren().add(Kept.scope("missing", () -> caption(String.join(" · ", gone), Palette.TEXT_MUTED)));
         Label returns = caption(returnsWords(market.expectedReturn(company, price), market.yieldAt(register, company, price),
                 register.boughtBackShare(company)), Palette.TEXT_BODY);
@@ -4602,30 +4478,27 @@ final class SectorScreen {
         double abroad = register.foreignShare(company);
         double onDesk = company == Equity.BANK ? 0 : register.deskShare(company);
         double home = Math.max(0, 1 - abroad - register.deskShare(company));
-        card.getChildren().add(Kept.scope("holders head", () -> caption("who holds it", Palette.TEXT_LABEL)));
+        card.getChildren().add(Kept.scope("holders head", () -> caption("Shareholders", Palette.TEXT_LABEL)));
         List<Segment> held = List.of(
-                new Segment(home, Palette.PEOPLE, false, null, null, "the city's households  " + BuildScreen.pct(home), null),
+                new Segment(home, Palette.PEOPLE, false, null, null, "Local households  " + BuildScreen.pct(home), null),
                 new Segment(abroad, Palette.ORE, false, null, null, "held abroad  " + BuildScreen.pct(abroad), null),
-                new Segment(onDesk, Palette.MONEY, false, null, null, "on the bank's trading desk  " + BuildScreen.pct(onDesk), null));
+                new Segment(onDesk, Palette.MONEY, false, null, null, "Bank trading desk  " + BuildScreen.pct(onDesk), null));
         card.getChildren().add(segmentBar(held, 1, List.of(), 0, 14));
         javafx.scene.layout.FlowPane heldKey = key(List.of(
-                Kept.scope("held:home", () -> keyPart(Palette.PEOPLE, "the city's households", BuildScreen.pct(home))),
+                Kept.scope("held:home", () -> keyPart(Palette.PEOPLE, "Local households", BuildScreen.pct(home))),
                 Kept.scope("held:abroad", () -> keyPart(Palette.ORE, "abroad", BuildScreen.pct(abroad))),
-                Kept.scope("held:desk", () -> keyPart(Palette.MONEY, "the bank's desk", BuildScreen.pct(onDesk)))));
+                Kept.scope("held:desk", () -> keyPart(Palette.MONEY, "Bank trading desk", BuildScreen.pct(onDesk)))));
         heldKey.setId("sector.share.held");
         card.getChildren().add(heldKey);
         // Kept (KP4): a note that comes and goes is a scope of its own, so it shifts no other note's node.
         if (!market.isOpen()) {
-            card.getChildren().add(Kept.scope("desk closed", () -> caption("The bank's desk is not posting: it has no capital to trade with. "
-                    + "Everybody else still can, and a seller with no buyer waits.", Palette.TEXT_MUTED)));
+            card.getChildren().add(Kept.scope("desk closed", () -> caption("Bank trading suspended for lack of capital. Other investors can still trade.", Palette.TEXT_MUTED)));
         }
         double split = market.getSplit(company);
         if (split > 1) {
-            card.getChildren().add(Kept.scope("split", () -> caption(String.format("Split %,.0f for one this month: every holder's count by %,.0f, "
-                    + "the price by the inverse.", split, split), Palette.TEXT_MUTED)));
+            card.getChildren().add(Kept.scope("split", () -> caption(String.format("This month's split · %,.0f for 1 · Price ÷ %,.0f", split, split), Palette.TEXT_MUTED)));
         } else if (split > 0) {
-            card.getChildren().add(Kept.scope("consolidated", () -> caption(String.format("Consolidated one for %,.0f this month: every holder's count by "
-                    + "the inverse, the price by %,.0f.", 1 / split, 1 / split), Palette.TEXT_MUTED)));
+            card.getChildren().add(Kept.scope("consolidated", () -> caption(String.format("This month's consolidation · 1 for %,.0f · Price × %,.0f", 1 / split, 1 / split), Palette.TEXT_MUTED)));
         }
 
         // The fold: every figure of the owners card, the order book and the share's history, in place.
@@ -4775,13 +4648,10 @@ final class SectorScreen {
        ===================================================================== */
 
     /** WHAT YOU CONTROL's (i): the old page's last paragraph. */
-    static final String CONTROL_INFO = "None of this is yours to set. These are private companies deciding for "
-            + "themselves — what you control is the ground they can buy, the tax they pay, the wages they compete "
-            + "against and the rate they borrow at.";
+    static final String CONTROL_INFO = "Private firms invest independently. Land, taxes, wages and interest rates affect their decisions.";
 
     /** The waiting-on-ground alert's (i). */
-    static final String WAITING_INFO = "This business wants to build and there is nowhere to put it. It is the one "
-            + "refusal on this page you can personally clear — buy a plot at the Land office and it will build next month.";
+    static final String WAITING_INFO = "Land is the only obstacle to construction next month.";
 
     void investorPage(VBox page, Sector sector, SectorBooks.SectorMonth now, BuildCard.SectorInvestors si, boolean animate) {
 
@@ -4793,17 +4663,11 @@ final class SectorScreen {
         /* ------------------------- what it decided ------------------------- */
         page.getChildren().add(Kept.scope("decision", () -> decisionCard(si, animate)));
         if (si.landBlocked()) {
-            page.getChildren().add(Kept.scope("waiting", () -> alertLine(Icons.LAND, Palette.WARN, "It is waiting on ground", WAITING_INFO,
+            page.getChildren().add(Kept.scope("waiting", () -> alertLine(Icons.LAND, Palette.WARN, "Land required", WAITING_INFO,
                     doorPill("Land office", Icons.LAND, Palette.BUILDING, () -> ui.landScreen.showLandMenu()))));
         }
         /* --------------------------- its buildings --------------------------- */
-        page.getChildren().add(Kept.scope("buildings head", () -> sectionHead("ITS BUILDINGS, AND THE FIRST GATE EACH MEETS", "Each building it can "
-                        + "put up, with the first gate investors would stop it at now - ore, a licence, staff, land, whether it pays, then whether it "
-                        + "carries the interest on its whole cost - the same answer its "
-                        + "build card gives. Value added is what one makes less what it uses at today's prices; the "
-                        + "investors' estimate is what one would make its owner a month, after wages, at the sector's "
-                        + "operating rate.",
-                hint("a row opens it on Build"))));
+        page.getChildren().add(Kept.scope("buildings head", () -> sectionHead("BUILDING CONSTRAINTS", "First unmet requirement per building. Value added excludes input costs. Estimated monthly profit also deducts wages and reflects capacity utilisation.", null)));
         page.getChildren().add(Kept.scope("buildings", () -> buildingsList(BuildCard.sectorBuildings(ui.game, sector))));
 
         /* ------------- for its shareholders, and its share (UX21; its owners' card's reads, the Bank's Owners page's still) ------------- */
@@ -4824,36 +4688,35 @@ final class SectorScreen {
         int lossMonths = plans.getLossMonths(key);
         int limit = BusinessInvestment.RETIREMENT_LOSS_MONTHS;
         boolean nothingToSell = sector.buildingsStanding() <= 0;
-        page.getChildren().add(Kept.scope("stops head", () -> sectionHead("WHAT STOPS IT", null, null)));
+        page.getChildren().add(Kept.scope("stops head", () -> sectionHead("INVESTMENT CONSTRAINTS", null, null)));
         page.getChildren().add(Kept.scope("tiles", () -> {
             boolean narrow = StatementView.narrow();
             GridPane tiles = equalColumns(narrow ? 2 : 3, Palette.GAP_LOOSE);
-            tiles.add(tile("CASH IT CAN SPEND", figure(m(now.cash()), Palette.SIZE_LEAD, now.cash() < 0 ? Palette.BAD : Palette.TEXT_HEAD),
-                    now.cash() < 0 ? "overdrawn" : "its own, before it borrows", null, null), 0, 0);
+            tiles.add(tile("AVAILABLE CASH", figure(m(now.cash()), Palette.SIZE_LEAD, now.cash() < 0 ? Palette.BAD : Palette.TEXT_HEAD),
+                    now.cash() < 0 ? "overdrawn" : null, null, null), 0, 0);
             boolean blocked = credit.isBorrowingBlocked(key);
-            tiles.add(tile("CAN IT BORROW THE REST", figure(blocked ? "no" : "yes", Palette.SIZE_LEAD, blocked ? Palette.BAD : Palette.GOOD),
-                    blocked ? "ban, " + credit.getBlockedMonths(key) + " months left" : "no ban: at its own rate, within the bank's limits",
-                    blocked ? Palette.BAD : null, null), 1, 0);
+            tiles.add(tile("BORROWING BAN", figure(borrowingBan(credit, key), Palette.SIZE_LEAD, blocked ? Palette.BAD : Palette.TEXT_HEAD),
+                    null, blocked ? Palette.BAD : null, null), 1, 0);
             String losingWords = lossMonths == 0 ? "none"
-                    : lossMonths >= limit ? (nothingToSell ? "nothing left to sell" : "selling buildings back")
+                    : lossMonths >= limit ? (nothingToSell ? "No buildings to sell" : "Selling buildings")
                     : lossMonths + " of " + limit;
             HBox pipRow = Kept.row(10, pips(Math.min(lossMonths, limit), limit,
                     lossMonths >= limit ? Palette.BAD : Palette.WARN, 12),
                     figure(lossMonths == 0 ? "none" : lossMonths + (lossMonths == 1 ? " month" : " months"), Palette.SIZE_BODY + 3,
                             lossMonths >= limit ? Palette.BAD : lossMonths > 0 ? Palette.WARN : Palette.TEXT_HEAD));
             pipRow.setAlignment(Pos.CENTER_LEFT);
-            tiles.add(tile("MONTHS LOSING MONEY", pipRow, losingWords, lossMonths >= limit ? Palette.BAD : null,
+            tiles.add(tile("CONSECUTIVE LOSSES", pipRow, losingWords, lossMonths >= limit ? Palette.BAD : null,
                     losingInfo(lossMonths, nothingToSell)), narrow ? 0 : 2, narrow ? 1 : 0);
             return tiles;
         }));
         if (lossMonths >= limit) {
             page.getChildren().add(Kept.scope("scrapping", () -> alertLine(Icons.ALERT, nothingToSell ? Palette.WARN : Palette.BAD,
-                    nothingToSell ? String.format("%d straight months of losses, and nothing standing to sell: it loses only its interest", lossMonths)
-                            : "It is scrapping buildings", losingInfo(lossMonths, nothingToSell), null)));
+                    nothingToSell ? String.format("%d months of losses · No buildings to sell · Interest costs only", lossMonths)
+                            : "Building sales underway", losingInfo(lossMonths, nothingToSell), null)));
         }
 
         /* --------------------------- the rules --------------------------- */
-        page.getChildren().add(Kept.scope("rules head", () -> sectionHead("THE RULES IT BUILDS BY", null, null)));
+        page.getChildren().add(Kept.scope("rules head", () -> sectionHead("INVESTMENT RULES", null, null)));
         page.getChildren().add(Kept.scope("rules", () -> {
             javafx.scene.layout.FlowPane rules = Kept.flow(10, 8);
             // ...each rule a scope keyed by its place in the list: the list's shape is the sector's, and the words of a rule move with the month.
@@ -4866,14 +4729,14 @@ final class SectorScreen {
         }));
 
         /* ------------------------- what you control ------------------------- */
-        page.getChildren().add(Kept.scope("control head", () -> sectionHead("WHAT YOU CONTROL", CONTROL_INFO, null)));
+        page.getChildren().add(Kept.scope("control head", () -> sectionHead("CITY POLICIES", CONTROL_INFO, null)));
         page.getChildren().add(Kept.scope("doors", () -> {
             javafx.scene.layout.FlowPane doors = Kept.flow(18, 8);
             doors.getChildren().addAll(
-                    controlDoor(Icons.LAND, "the ground it can buy: Land office", () -> ui.landScreen.showLandMenu()),
-                    controlDoor(Icons.POLICY, "the tax it pays: Policy › Taxes", () -> openPolicy("Taxes", "Everything")),
-                    controlDoor(Icons.STAFF, "the wages it competes against: Policy › Wages", () -> openPolicy("Wages", "The floor")),
-                    controlDoor(Icons.BANK, "the rate it borrows at: Bank › The dials", () -> ui.bankScreen.openCentral(CentralBankScreen.DIALS, CentralDials.RATE)));
+                    controlDoor(Icons.LAND, "Land office", () -> ui.landScreen.showLandMenu()),
+                    controlDoor(Icons.POLICY, "Policy › Taxes", () -> openPolicy("Taxes", "Everything")),
+                    controlDoor(Icons.STAFF, "Policy › Wages", () -> openPolicy("Wages", "The floor")),
+                    controlDoor(Icons.BANK, "Bank › The dials", () -> ui.bankScreen.openCentral(CentralBankScreen.DIALS, CentralDials.RATE)));
             return doors;
         }));
     }
@@ -4891,29 +4754,21 @@ final class SectorScreen {
              * against the mortgage's payment.
              */
             String mortgage = String.format(
-                    "An insured mortgage at %.2f%% for the rest, paid off over %d years: the rent it "
-                    + "would let for, less its repairs and its property tax, against the payment on the "
-                    + "loan with the insurance premium added - read at %.2f%%, the rate less the inflation "
-                    + "people expect, never under %.0f%% of it. What its till and its owners cannot put "
-                    + "down, it does not build; an order the lender will not carry is trimmed down until "
-                    + "it does, and dropped if even one would not.",
+                    "Insured mortgage %.2f%% over %d years. Net rent excludes repairs and property tax. Payments include insurance. Test rate %.2f%% after expected inflation, with a floor of %.0f%% of the nominal rate. Inadequate deposits block construction. Mortgage limits reduce or cancel orders.",
                     credit.getInsuredMortgageRate() * 100, Mortgage.MORTGAGE_AMORTIZATION_MONTHS / 12,
                     plans.realTestRate(credit.getInsuredMortgageRate()) * 100,
                     BusinessInvestment.REAL_HURDLE_FLOOR * 100);
-            out.add(new String[] {String.format("puts %.0f%% down of its own", (1 - ui.game.getBank().mortgageLoanToCost()) * 100), mortgage});
-            out.add(new String[] {String.format("rent covers the mortgage %.2f×", Mortgage.MORTGAGE_DEBT_COVERAGE), mortgage});
+            out.add(new String[] {String.format("Down payment %.0f%%", (1 - ui.game.getBank().mortgageLoanToCost()) * 100), mortgage});
+            out.add(new String[] {String.format("Net rent / mortgage payment %.2f×", Mortgage.MORTGAGE_DEBT_COVERAGE), mortgage});
         } else {
-            out.add(new String[] {String.format("earns %.2f× its interest", BusinessInvestment.PROFIT_OVER_INTEREST),
-                    String.format("At %.2f%%: this sector's own rate of %.2f%% less the inflation people expect, never "
-                            + "under %.0f%% of it, on its whole cost, whether its cash or a loan pays. A plan that fails "
-                            + "this is trimmed down until it passes, and dropped if even one unit cannot carry it.",
+            out.add(new String[] {String.format("Interest coverage %.2f×", BusinessInvestment.PROFIT_OVER_INTEREST),
+                    String.format("Test rate %.2f%% · Borrowing rate %.2f%% less expected inflation · Floor %.0f%% of nominal rate. The test covers the full cost. Failed orders shrink or cancel.",
                             plans.realTestRate(now.rate()) * 100, now.rate() * 100,
                             BusinessInvestment.REAL_HURDLE_FLOOR * 100)});
         }
-        out.add(new String[] {String.format("plans %.0f-%.0f mo ahead off a %d-mo trend",
+        out.add(new String[] {String.format("Forecast %.0f–%.0f mo · Trend %d mo",
                 BusinessInvestment.PLANNING_HORIZON, BusinessInvestment.HORIZON_MOST, BusinessInvestment.TREND_WINDOW),
-                String.format("An order is sized for the demand %.0f months past its opening, or as long past it as its "
-                        + "buildings take to build, up to %.0f.", BusinessInvestment.PLANNING_HORIZON,
+                String.format("Demand forecast after opening · %.0f months or construction time, up to %.0f months.", BusinessInvestment.PLANNING_HORIZON,
                         BusinessInvestment.HORIZON_MOST)});
         /*
          * PEOPLE A MONTH, not a percentage. getPopulationGrowth() is the average
@@ -4923,10 +4778,9 @@ final class SectorScreen {
          * number on the screen.
          */
         double trend = plans.getPopulationGrowth();
-        out.add(new String[] {(trend >= 0 ? "+" : "-") + people(Math.abs(trend)) + " people a month",
-                "Population is moving this much a month on that window, which is the demand every one of these "
-                + "plans is drawn against."});
-        out.add(new String[] {String.format("builds to %.0f%% spare", BusinessInvestment.TARGET_HEADROOM * 100), null});
+        out.add(new String[] {(trend >= 0 ? "+" : "-") + people(Math.abs(trend)) + " people/month",
+                "Monthly population change determines projected demand."});
+        out.add(new String[] {String.format("Spare capacity %.0f%%", BusinessInvestment.TARGET_HEADROOM * 100), null});
         /*
          * EVERY BUSINESS MAY BUILD AHEAD (BA1, 2026-11-02). Until BA1 the
          * landlords held at most twelve months of the builders' work on site
@@ -4937,22 +4791,16 @@ final class SectorScreen {
          */
         int orders = plans.ordersOnSite(sector.key());
         double ahead = plans.monthsAheadOf(sector.key(), ui.game.getBuildingOutputAtEveryPost());
-        out.add(new String[] {orders == 0 ? "no orders on site"
-                        : String.format("%d order%s on site · %s", orders, orders == 1 ? "" : "s",
+        out.add(new String[] {orders == 0 ? "No active orders"
+                        : String.format("%d active order%s · %s", orders, orders == 1 ? "" : "s",
                                 Double.isNaN(ahead) ? "none waiting"
                                         : ahead >= Double.MAX_VALUE ? "stalled"
-                                        : String.format("the last ≈ %.1f mo out", ahead)),
-                "No business is held to one order, or to months of the builders' work. Every order pays the price of "
-                        + "a point, which rises with the work queued - each building of an order priced on the queue "
-                        + "the ones before it leave - and has to earn the interest on its cost over the months until "
-                        + "the builders reach it. While contracts are dear, a business asks the premium of an order once "
-                        + "more before placing it, since it could wait for them to be cheap. A flood of orders makes the "
-                        + "next one dearer and later, until the orders stop."});
+                                        : String.format("Last completion in ≈ %.1f mo", ahead)),
+                "Each order raises the cost per construction point and delays later work. Investors include interest during the wait and an extra premium when contracts are expensive. No fixed order limit applies."});
         if (sector == ui.game.getSectors().construction()) {
-            out.add(new String[] {String.format("expands past %.0f months of backlog",
+            out.add(new String[] {String.format("Expansion threshold · Backlog over %.0f months",
                             BusinessInvestment.BACKLOG_MONTHS_BEFORE_EXPANDING),
-                    String.format("The builders are the exception: they expand off their order book rather than off "
-                            + "population, and only once it is more than %.0f months deep.",
+                    String.format("Construction expands when the backlog exceeds %.0f months.",
                             BusinessInvestment.BACKLOG_MONTHS_BEFORE_EXPANDING)});
         }
         return out;
@@ -4963,20 +4811,14 @@ final class SectorScreen {
         int limit = BusinessInvestment.RETIREMENT_LOSS_MONTHS;
         if (lossMonths >= limit) {
             return nothingToSell
-                    ? String.format("%d straight months of losses, so this business has stopped expanding and would be "
-                    + "selling - but nothing of it is standing, so there is nothing to sell. It loses only the interest "
-                    + "on what it owes, and a single profitable month resets the count.", limit)
-                    : String.format("%d straight months of losses, so this business has stopped expanding and started "
-                    + "selling. It sheds capacity it is not using — anything over %.0f%% slack — and never more than "
-                    + "%.0f%% of what it owns in one month, so the retreat takes a while and is visible while it happens.",
+                    ? String.format("%d consecutive monthly losses. Expansion stopped. No buildings to sell. Only interest remains. A profitable month resets the count.", limit)
+                    : String.format("%d consecutive monthly losses. Expansion stopped. Sales target spare capacity above %.0f%%, capped at %.0f%% of holdings per month.",
                     limit, BusinessInvestment.RETIREMENT_SLACK * 100, BusinessInvestment.MAX_RETIREMENT_FRACTION * 100);
         }
         if (lossMonths > 0) {
-            return String.format("At %d it stops expanding and starts selling buildings back. It is at %d. A single "
-                    + "profitable month resets the count.", limit, lossMonths);
+            return String.format("Sale threshold %d months · Current losses %d months. A profitable month resets the count.", limit, lossMonths);
         }
-        return String.format("A business that loses money for %d straight months stops expanding and starts selling its "
-                + "buildings back to the city. This one is not close.", limit);
+        return String.format("After %d consecutive monthly losses, expansion stops and building sales to the city begin.", limit);
     }
 
     /**
@@ -4995,7 +4837,7 @@ final class SectorScreen {
         card.setMinHeight(56);
         if (si.word().isEmpty()) {
             // Kept (KP4): a note that comes and goes is a scope of its own.
-            card.getChildren().add(Kept.scope("no word", () -> caption("The latest investment decision appears here after a month runs and is saved with the city.",
+            card.getChildren().add(Kept.scope("no word", () -> caption("First decision after month end",
                     Palette.TEXT_MUTED)));
         }
         return card;
@@ -5020,23 +4862,23 @@ final class SectorScreen {
         }
         // Kept (KP4): the words of a sector with nothing on the Build menu and the rows of one with buildings are each a scope of their own,
         // since the rows' box carries a style the words' does not.
-        if (shown.isEmpty()) return Kept.scope("none", () -> Kept.column(0, caption("No building of its own on the Build menu.", Palette.TEXT_MUTED)));
+        if (shown.isEmpty()) return Kept.scope("none", () -> Kept.column(0, caption("No buildings available", Palette.TEXT_MUTED)));
         return Kept.scope("rows", () -> buildingRows(shown, templates));
     }
 
     /** What a building adds and what its investors reckon, as a row's second line: "adds $3.76B a month; its investors reckon $1.07B a month"; with one of them not measured, the other alone. */
     String addsWords(BuildingsTemplate t, BuildCard.Investors inv) {
         double added = valueAddedOf(t);
-        String adds = Double.isFinite(added) ? "adds " + m(added) + " a month" : null;
-        String reckon = Double.isFinite(inv.estimate()) ? "its investors reckon " + m(inv.estimate()) + " a month" : null;
-        return adds == null ? reckon == null ? "—" : reckon : reckon == null ? adds : adds + "; " + reckon;
+        String adds = Double.isFinite(added) ? "Value added " + m(added) + "/month" : null;
+        String reckon = Double.isFinite(inv.estimate()) ? "Est. profit " + m(inv.estimate()) + "/month" : null;
+        return adds == null ? reckon == null ? "—" : reckon : reckon == null ? adds : adds + " · " + reckon;
     }
 
     /** The first gate a building fails, or that it passes every one: each a scope of its own, drawn at the right of its row. */
     private Node gateOf(BuildCard.Investors inv) {
         return Kept.scope(inv.own() == null ? "passes" : "fails", () -> {
             if (inv.own() == null) {
-                HBox ok = Kept.row(6, icon(Icons.TICK, Palette.GOOD, 13), caption("every gate", Palette.GOOD));
+                HBox ok = Kept.row(6, icon(Icons.TICK, Palette.GOOD, 13), caption("Eligible", Palette.GOOD));
                 ok.setAlignment(Pos.TOP_RIGHT);
                 ok.setId("sector.invest.gate");
                 return ok;
@@ -5192,10 +5034,7 @@ final class SectorScreen {
        ===================================================================== */
 
     /** ITS EQUIPMENT's (i): research-design 2.2's rule, in two sentences. */
-    static final String EQUIPMENT_INFO = "A piece is fitted only when it pays over its own life: what it saves a month, counted over the "
-            + "years it lasts at the sector's real rate of interest, has to cover what it costs at today's prices, and a month's saving has "
-            + "to carry the interest on its whole cost, as a new building's does. The business fits one at a time, the one that earns most "
-            + "on its cost first, and weighs it against the buildings it would put up instead.";
+    static final String EQUIPMENT_INFO = "Discounted savings must cover equipment cost. Monthly savings must cover interest on the full cost. Firms compare one upgrade at a time with new construction, starting with the highest return.";
 
     /** How a piece's card says its verdict: the word, the line under it (null for none) and the colour of both. */
     private record VerdictWords(String word, String line, String tone) { }
@@ -5207,13 +5046,13 @@ final class SectorScreen {
      */
     private static VerdictWords verdictWords(EquipmentFit.Verdict v) {
         boolean priced = Double.isFinite(v.earnsBack()) && Double.isFinite(v.cost());
-        String line = priced ? "earns back " + m(v.earnsBack()) + " of " + m(v.cost()) + " over " + BuildScreen.yearsWords(v.lifeMonths() / 12.0)
-                : "its gain cannot be had yet";
+        String line = priced ? "Savings " + m(v.earnsBack()) + " · Cost " + m(v.cost()) + " · Life " + BuildScreen.yearsWords(v.lifeMonths() / 12.0)
+                : "Savings unavailable";
         switch (v.kind()) {
-            case FITTED:  return new VerdictWords("all fitted", null, Palette.GOOD);
-            case PAYS:    return new VerdictWords("next: it pays", line, Palette.ACCENT);
-            case NOT_YET: return new VerdictWords("not worth it yet", line, Palette.WARN);
-            default:      return new VerdictWords("not known yet", null, Palette.TEXT_MUTED);
+            case FITTED:  return new VerdictWords("Fully equipped", null, Palette.GOOD);
+            case PAYS:    return new VerdictWords("Profitable upgrade", line, Palette.ACCENT);
+            case NOT_YET: return new VerdictWords("Insufficient return", line, Palette.WARN);
+            default:      return new VerdictWords("Unknown", null, Palette.TEXT_MUTED);
         }
     }
 
@@ -5227,12 +5066,12 @@ final class SectorScreen {
         ResearchView.Discovery from = row.from();
         if (from != null) {
             return from.source() == ResearchView.Source.HERE
-                    ? String.format(java.util.Locale.ROOT, "found here, %s · %.1f years before the world", CityCalendar.format(from.month()), from.yearsAhead())
-                    : "from abroad, " + CityCalendar.format(from.month());
+                    ? String.format(java.util.Locale.ROOT, "Local discovery %s · %.1f years ahead of global adoption", CityCalendar.format(from.month()), from.yearsAhead())
+                    : "Imported · " + CityCalendar.format(from.month());
         }
         Equipment piece = row.piece();
-        if (piece.isYear() && piece.knownFrom() > ResearchView.FIRST_MONTH) return "from abroad, " + CityCalendar.format(piece.knownFrom());
-        return "known since the founding";
+        if (piece.isYear() && piece.knownFrom() > ResearchView.FIRST_MONTH) return "Imported · " + CityCalendar.format(piece.knownFrom());
+        return "Since founding";
     }
 
     /** A card for each piece the rows hold, in the order the pieces first appear (a piece is the same on every kind of building that carries it). */
@@ -5289,7 +5128,7 @@ final class SectorScreen {
                 who.setWrapText(true);
                 who.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
                 VBox have = Kept.scope("have", () -> {
-                    VBox h = Kept.column(0, caption(String.format("%,d of %,d fitted", r.fitted(), r.buildings()), Palette.TEXT_BODY));
+                    VBox h = Kept.column(0, caption(String.format("%,d / %,d installed", r.fitted(), r.buildings()), Palette.TEXT_BODY));
                     if (r.onSite() > 0) h.getChildren().add(Kept.scope("on site", () -> caption(String.format("%,d on site", r.onSite()), Palette.BUILDING)));
                     return h;
                 });
@@ -5333,7 +5172,8 @@ final class SectorScreen {
         // Kept (KP4): a scope of its own, keyed by its name (the three tiles are three different shapes of figure).
         return Kept.scope("tile:" + name, () -> {
             Node top = head(name, info, null);
-            VBox t = Kept.column(4, top, figure, caption(line, Palette.TEXT_MUTED));
+            VBox t = Kept.column(4, top, figure);
+            if (line != null) t.getChildren().add(caption(line, Palette.TEXT_MUTED));
             t.setMaxWidth(Double.MAX_VALUE);
             t.setMinHeight(80);
             t.setStyle("-fx-padding: 10 14 10 14; -fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 8;"
@@ -5397,10 +5237,7 @@ final class SectorScreen {
        ===================================================================== */
 
     /** The flow's money and units: which month each is (SectorFlow's two months). */
-    static final String FLOW_INFO = "Each row's money is the month the books closed on - the Income page's - and its "
-            + "units the month the plants just ran, the figures the operations page has always shown. In a city that "
-            + "is not changing fast the two agree; a row's money is not its units times today's price. Right after a "
-            + "city is loaded the units are not counted until a month runs: they are not saved.";
+    static final String FLOW_INFO = "Payments use the last income statement. Quantities reflect current production and may differ in value at today's prices. Quantities return one month after loading.";
 
     /**
      * THE MONTH (UX21; was Operations, which stays a door to it): the picture first - every sector's (UX25: the refinery's, a materials
@@ -5449,13 +5286,12 @@ final class SectorScreen {
         if (sector instanceof LuxuryRetail counters) page.getChildren().add(Kept.scope("margin", () -> marginCard(chargesWords(counters))));
         List<Sector.Line> own = sector.ownLines(ui.game);
         if (!own.isEmpty()) {
-            page.getChildren().add(Kept.scope("own head", () -> sectionHead("ITS OWN FIGURES", "The lines this business writes about itself, as "
-                    + "figures; each note is the (i) of the line above it.", null)));
+            page.getChildren().add(Kept.scope("own head", () -> sectionHead("OPERATING DATA", null, null)));
             page.getChildren().add(Kept.scope("own figures", () -> factGrid(own, 2, SectorScreen::toneColour)));
         }
         // The fold is a scope of its own and what it opens another (made only while it is open): a fold closed lets its nodes go.
         page.getChildren().add(Kept.scope("every line", () -> details(sector.key() + ":every",
-                "every line, as the page listed them before 0.7.30", detailsOpen, ui::redraw,
+                "All operating data", detailsOpen, ui::redraw,
                 () -> Kept.scope("inside", () -> everyLine(sector)))));
     }
 
@@ -5468,25 +5304,23 @@ final class SectorScreen {
        the makers' and the offices'); a row opens its card on Build. Nothing is worked out here. */
 
     /** The (i) of WHAT HOLDS THE PLANT. */
-    static final String HOLDS_INFO = "The six things a plant is run at: its posts filled, the power, the water, the road, health and its freight. "
-            + "They multiply: the plant makes what they leave of what it could. The one that lets least through is lit, and its door is the "
-            + "way to relieve it. Hover a tile for the rate the plant has run at after it.";
+    static final String HOLDS_INFO = "Plant capacity used equals the product of all six rates. The lowest rate is highlighted.";
 
     /** What the gate that binds says, by THROTTLES' index: "Roads bind: ..." - its first word and its verb, and what its ratio is the share of. */
     private static final String[][] BINDS = {
-            {"Staffing binds", "its posts are %s filled"},
-            {"Power binds", "the grid gives it %s of the power it needs"},
-            {"Water binds", "the mains give it %s of the water it needs"},
-            {"Roads bind", "the roads let %s of its trips through"},
-            {"Health binds", "its people's health lets %s of the work through"},
-            {"Freight binds", "the freight lets %s of its goods through"}};
+            {"Staffing limit", "Jobs filled %s"},
+            {"Power limit", "Power supplied %s"},
+            {"Water limit", "Water supplied %s"},
+            {"Road limit", "Trips completed %s"},
+            {"Health limit", "Work capacity %s"},
+            {"Freight limit", "Goods transported %s"}};
 
     /** The line under the tiles: which gate binds and what it does to the plant, or that none does. */
     static String holdsWords(SectorFlow.Plant p) {
         int low = p.lowest();
-        if (low < 0 || !(p.ratios()[low] < SectorsView.GATE_SAID)) return "Nothing holds the plant back: it runs at " + BuildScreen.pct(p.rate()) + " of what it could make.";
-        return BINDS[low][0] + ": the plant makes " + BuildScreen.pct(p.rate()) + " of what it could, and "
-                + String.format(BINDS[low][1], BuildScreen.pct(p.ratios()[low])) + ".";
+        if (low < 0 || !(p.ratios()[low] < SectorsView.GATE_SAID)) return "No constraint · Plant capacity used " + BuildScreen.pct(p.rate());
+        return BINDS[low][0] + " · Plant capacity used " + BuildScreen.pct(p.rate()) + " · "
+                + String.format(BINDS[low][1], BuildScreen.pct(p.ratios()[low]));
     }
 
     /** WHAT HOLDS THE PLANT: six tiles, the binding one lit, the line that says it and its door; the staffing figure at the head's right. */
@@ -5494,7 +5328,7 @@ final class SectorScreen {
         int low = p.lowest();
         boolean binds = low >= 0 && p.ratios()[low] < SectorsView.GATE_SAID;
         boolean narrow = StatementView.narrow();
-        Node posts = p.posts() > 0 ? Kept.scope("posts", () -> caption(String.format("posts %,.0f of %,d filled", p.workers(), p.posts()), Palette.TEXT_MUTED)) : null;
+        Node posts = p.posts() > 0 ? Kept.scope("posts", () -> caption(String.format("Jobs filled %,.0f / %,d", p.workers(), p.posts()), Palette.TEXT_MUTED)) : null;
         GridPane tiles = equalColumns(narrow ? 3 : SectorFlow.THROTTLES.length, 8);
         tiles.setVgap(8);
         int across = narrow ? 3 : SectorFlow.THROTTLES.length;
@@ -5502,7 +5336,7 @@ final class SectorScreen {
             final int at = i;
             tiles.add(Kept.scope("gate:" + SectorFlow.THROTTLES[i], () -> gateTile(p, at, binds && at == low, narrow)), i % across, i / across);
         }
-        VBox card = card(head("WHAT HOLDS THE PLANT", HOLDS_INFO, posts), tiles);
+        VBox card = card(head("PRODUCTION CONSTRAINTS", HOLDS_INFO, posts), tiles);
         // The line and its door, side by side: the words wrap, the door keeps its size.
         Door door = binds ? gateDoor(low) : null;
         Label words = Kept.scope("words", () -> {
@@ -5534,8 +5368,7 @@ final class SectorScreen {
         tile.setId("sector.hold." + SectorFlow.THROTTLES[at] + (lit ? ".binds" : ""));
         tile.setStyle("-fx-padding: 8 4 8 4; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: " + (lit ? Palette.WARN : Palette.EDGE)
                 + "; -fx-background-color: " + (lit ? tint(Palette.WARN, .12) : Palette.PANEL) + ";");
-        Kept.tip(tile, SectorFlow.THROTTLES[at] + " lets " + BuildScreen.pct(r) + " through; the plant runs at " + BuildScreen.pct(p.cascade()[at])
-                + " after it.", 300);
+        Kept.tip(tile, SectorFlow.THROTTLES[at] + " " + BuildScreen.pct(r) + " · Cumulative utilisation " + BuildScreen.pct(p.cascade()[at]), 300);
         return tile;
     }
 
@@ -5556,10 +5389,8 @@ final class SectorScreen {
     VBox buildingsCard(Sector sector, List<BuildingsTemplate> mine) {
         VBox rows = Kept.column(2);
         for (BuildingsTemplate t : mine) rows.getChildren().add(Kept.scope("building:" + t.getName(), () -> buildingRow(sector, t)));
-        return card(head("ITS BUILDINGS", "One row for each building the business owns: how many stand and how many are on site, and what one adds "
-                + "to the city's output a month at today's prices where it makes something. A row opens its card on Build. In the panel "
-                + "they are lit on the map beside it, and the row under the pointer lights its own kind alone.",
-                StatementView.narrow() ? null : hint("a row opens its card on Build")), rows);
+        return card(head("BUILDINGS", "Monthly value added per building at current prices.",
+                null), rows);
     }
 
     /** One building: its icon and name, how many stand (and on site), and its value added a month. */
@@ -5578,7 +5409,7 @@ final class SectorScreen {
         HBox row = Kept.row(Palette.GAP, iconSquare(Icons.ofSector(sector), Palette.BUSINESS, 22, 12), name, count, spring());
         if (Double.isFinite(va)) {
             row.getChildren().add(Kept.scope("added", () -> {
-                Label added = figure("value added " + m(va) + "/mo", Palette.SIZE_CAPTION + 1, va > 0 ? Palette.TEXT_HEAD : Palette.TEXT_MUTED);
+                Label added = figure("Value added " + m(va) + "/mo", Palette.SIZE_CAPTION + 1, va > 0 ? Palette.TEXT_HEAD : Palette.TEXT_MUTED);
                 added.setId("sector.building.added");
                 return added;
             }));
@@ -5600,7 +5431,7 @@ final class SectorScreen {
 
     /** How many of a building stand and are on site, as a row says it: "3 standing", "none", "2 standing · 1 on site". */
     static String buildingCount(long standing, long onSite) {
-        String has = standing > 0 ? String.format("%,d standing", standing) : onSite > 0 ? "" : "none";
+        String has = standing > 0 ? String.format("%,d built", standing) : onSite > 0 ? "" : "none";
         return onSite > 0 ? (has.isEmpty() ? "" : has + " · ") + String.format("%,d on site", onSite) : has;
     }
 
@@ -5645,21 +5476,10 @@ final class SectorScreen {
        bar, as FreightView's own legs count them. */
 
     /** What the strip's (i) says. */
-    static final String TONNES_INFO = "How this business's freight went in the month billed, good by good. Tonnes it "
-            + "bought abroad come in on the long haul (the railway, the ships or the world's lorries) and then take a "
-            + "city leg to its door; tonnes it sold abroad take the city leg first; tonnes bought from a works in the "
-            + "city have a city leg alone. The city leg is Haulage's trucks, or the railway's sidings door to door "
-            + "(the port yard's part of the quay's tonnes is drawn with them). A hatched bar is paid abroad, inside "
-            + "the price of the good; a bar with a division behind it opens that division on Freight's page. A good "
-            + "carried in the business's own vans has no city leg here: a van's load is the size of a fleet, not a "
-            + "month's flow. The bill is the three lines on its Income page.";
+    static final String TONNES_INFO = "Imports and exports have local and long-distance legs. Local freight uses trucks or rail sidings. Hatching marks foreign charges included in goods prices. Own vans count as fleet capacity only.";
 
     /** The siding line's (i) is its own sentence; the plant card's. */
-    static final String PELLET_INFO = "The Pelletising Plant's city legs at nameplate - every tonne of the bulk goods it uses "
-            + "and makes, the ore in and the pellets out, plus its coal, as the card lists them - not a month's flow. On the "
-            + "left they all go by truck; on the right a siding takes its share off the trucks' city leg (the share a "
-            + "siding relieves a railed tonne of). Haulage is billed at its quote in force. The trucks are Haulage's: "
-            + "the plant owns none and needs no vans.";
+    static final String PELLET_INFO = "Ore, coal and pellets at full capacity. A siding replaces part of the local truck route. Estimates use current Haulage rates.";
 
     /** The width of a line's name column. */
     static final double MOVE_NAME = 150;
@@ -5703,11 +5523,10 @@ final class SectorScreen {
         VBox lines = Kept.column(Palette.GAP_LOOSE);
         // Kept (KP4): a scope a line, by its good and way, so one that comes or goes shifts no other line's nodes.
         for (Haulage.Move move : t.lines()) lines.getChildren().add(Kept.scope(move.good() + "/" + move.way(), () -> moveRow(move)));
-        VBox card = card(head("HOW ITS TONNES MOVE", TONNES_INFO, StatementView.narrow() ? null : hint("each good, its legs and their modes · the month billed")),
+        VBox card = card(head("MONTHLY FREIGHT", TONNES_INFO, null),
                 lines);
         if (t.lines().isEmpty()) {
-            card.getChildren().add(Kept.scope("none", () -> caption("No tonnes are on record for it this month: its freight shows after the first haul "
-                    + "that bills it.", Palette.TEXT_MUTED)));
+            card.getChildren().add(Kept.scope("none", () -> caption("No freight billed this month", Palette.TEXT_MUTED)));
         } else {
             card.getChildren().add(Kept.scope("key", () -> tonnesKey(t)));
         }
@@ -5752,18 +5571,18 @@ final class SectorScreen {
     }
 
     /** What a good with no city leg in the model says, in the panel. */
-    static final String VANS_WORDS = "city leg: in the business's own vans, not a month's flow, so not counted";
+    static final String VANS_WORDS = "Own vans · Monthly tonnage excluded";
 
     private Node longHaulCell(Haulage.Move move, boolean landed) {
-        return Kept.scope("long haul", () -> legCell(landed ? "LONG HAUL, IN" : "LONG HAUL, OUT", List.of(
+        return Kept.scope("long haul", () -> legCell(landed ? "LONG HAUL · IN" : "LONG HAUL · OUT", List.of(
                 tonnesRow(FreightView.Leg.LONG_HAUL, FreightView.Mode.RAIL, move.rail()),
                 tonnesRow(FreightView.Leg.LONG_HAUL, FreightView.Mode.SEA, move.sea()),
                 tonnesRow(FreightView.Leg.LONG_HAUL, FreightView.Mode.WORLD_LORRY, move.lorry())), move.tonnes()));
     }
 
     private Node cityCell(Haulage.Move move, boolean landed) {
-        return Kept.scope("city leg", () -> legCell(move.way().crossed() ? (landed ? "CITY LEG, TO THE DOOR" : "CITY LEG, FROM THE DOOR")
-                : "CITY LEG, FROM THE WORKS", List.of(
+        return Kept.scope("city leg", () -> legCell(move.way().crossed() ? (landed ? "LOCAL DELIVERY" : "LOCAL PICKUP")
+                : "PLANT PICKUP", List.of(
                 tonnesRow(FreightView.Leg.CITY_LEG, FreightView.Mode.TRUCK, move.truck()),
                 tonnesRow(FreightView.Leg.CITY_LEG, FreightView.Mode.SIDING, move.siding() + move.yard())), move.tonnes()));
     }
@@ -5788,7 +5607,7 @@ final class SectorScreen {
             city = Kept.scope("vans", () -> {
                 Label cap = Kept.label("CITY LEG");
                 cap.setStyle(Palette.strong(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
-                VBox vans = Kept.column(3, cap, caption("in the business's own vans: not a month's flow, so not counted",
+                VBox vans = Kept.column(3, cap, caption("Own vans · Monthly tonnage excluded",
                         Palette.TEXT_MUTED));
                 HBox.setHgrow(vans, Priority.ALWAYS);
                 vans.setMinWidth(0);
@@ -5837,7 +5656,7 @@ final class SectorScreen {
             abroad |= mode.abroad();
         }
         if (abroad) {
-            key.getChildren().add(Kept.scope("hatched", () -> figure("hatched: paid abroad, inside the price", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
+            key.getChildren().add(Kept.scope("hatched", () -> figure("Hatched · Foreign charges included", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
         }
         return key;
     }
@@ -5854,14 +5673,13 @@ final class SectorScreen {
 
     /** THE MONTH'S FREIGHT BILL, by division: a bar of the three statement lines, a row each, and the sum; null with no bill. */
     Node freightBill(FreightView.Tonnes t) {
-        Label cap = Kept.label("THE MONTH'S FREIGHT BILL");
+        Label cap = Kept.label("MONTHLY FREIGHT BILL");
         cap.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
-        Label sub = hint("paid to Freight, by division");
-        HBox top = Kept.row(Palette.GAP, cap, sub);
+        HBox top = Kept.row(Palette.GAP, cap);
         top.setAlignment(Pos.CENTER_LEFT);
         VBox box = Kept.column(6, top);
         if (!(t.bill() > 0)) {
-            box.getChildren().add(Kept.scope("nothing", () -> caption("Freight billed it nothing this month.", Palette.TEXT_MUTED)));
+            box.getChildren().add(Kept.scope("nothing", () -> caption("No freight charges this month", Palette.TEXT_MUTED)));
             return box;
         }
         box.getChildren().add(Kept.scope("split", () -> segmentBar(List.of(
@@ -5869,14 +5687,14 @@ final class SectorScreen {
                 Segment.of(t.railBill(), divisionColour(FreightView.Division.RAIL)),
                 Segment.of(t.handlingBill(), divisionColour(FreightView.Division.PORTS))), t.bill(), List.of(), 0, 10)));
         box.getChildren().add(billRow(FreightView.Division.HAULAGE, t.haulageBill(), t.haulageBill() > 0 && t.truck() > 0
-                ? RefineryView.tonnes(t.truck()) + " by truck on the city leg, billed at " + unitPrice(t.haulageRate()) + " a tonne"
-                : "the city leg"));
-        box.getChildren().add(billRow(FreightView.Division.RAIL, t.railBill(), RefineryView.tonnes(t.rail()) + " by rail on the long haul"
-                + (t.siding() > 0 ? ", " + RefineryView.tonnes(t.siding()) + " door to door" : "")));
+                ? RefineryView.tonnes(t.truck()) + " by local truck · " + unitPrice(t.haulageRate()) + "/t"
+                : "Local trucks"));
+        box.getChildren().add(billRow(FreightView.Division.RAIL, t.railBill(), RefineryView.tonnes(t.rail()) + " long haul"
+                + (t.siding() > 0 ? " · " + RefineryView.tonnes(t.siding()) + " door to door" : "")));
         box.getChildren().add(billRow(FreightView.Division.PORTS, t.handlingBill(), RefineryView.tonnes(t.sea())
-                + " by ship, handled at the quay"));
+                + " port handling"));
         box.getChildren().add(Kept.scope("sum", () -> {
-            Label all = Kept.label("All");
+            Label all = Kept.label("Total");
             all.setStyle(Palette.strong(Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD));
             HBox sum = Kept.row(Palette.GAP, all, spring(), figure(m(t.bill()), Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD));
             sum.setAlignment(Pos.CENTER_LEFT);
@@ -5915,12 +5733,12 @@ final class SectorScreen {
     Node sidingLine(FreightView.Tonnes t) {
         String words;
         if (t.hasSiding()) {
-            words = "Its siding carries " + RefineryView.tonnes(t.siding()) + " door to door: about " + m(t.sidingSaves())
-                    + " a month less haulage, at Haulage's quote of " + unitPrice(t.quote()) + " a tonne.";
+            words = "Rail siding " + RefineryView.tonnes(t.siding()) + " · Est. savings " + m(t.sidingSaves())
+                    + "/month · Haulage " + unitPrice(t.quote()) + "/t";
         } else if (t.sidingWouldSave() > 0) {
-            words = "A siding would carry " + BuildScreen.pct(t.relief()) + " of " + RefineryView.tonnes(t.truck()) + ": about "
-                    + m(t.sidingWouldSave()) + " a month less haulage, at Haulage's quote of " + unitPrice(t.quote())
-                    + " a tonne. An estimate, not a bill.";
+            words = "Potential rail share " + BuildScreen.pct(t.relief()) + " of " + RefineryView.tonnes(t.truck()) + " · Est. savings "
+                    + m(t.sidingWouldSave()) + "/month · Haulage " + unitPrice(t.quote())
+                    + "/t";
         } else {
             return null;
         }
@@ -5947,14 +5765,14 @@ final class SectorScreen {
             goods.add(line.good().label() + " " + RefineryView.tonnes(line.tonnes()) + (line.made() ? " out" : " in"));
         }
         GridPane pair = equalColumns(2, Palette.GAP_LOOSE);
-        pair.add(Kept.scope("today", () -> planHalf("TODAY · ALL BY TRUCK", plant.byTruck(), plant.tonnes())), 0, 0);
-        pair.add(Kept.scope("with a siding", () -> planHalf("WITH A SIDING · " + BuildScreen.pct(plant.relief()) + " OFF THE TRUCKS",
+        pair.add(Kept.scope("today", () -> planHalf("TRUCKS ONLY", plant.byTruck(), plant.tonnes())), 0, 0);
+        pair.add(Kept.scope("with a siding", () -> planHalf("RAIL SIDING · " + BuildScreen.pct(plant.relief()) + " LESS BY TRUCK",
                 plant.withSiding(), plant.tonnes())), 1, 0);
-        VBox card = card(head(plant.building().toUpperCase() + "'S CITY LEGS", PELLET_INFO,
-                StatementView.narrow() ? null : hint("at nameplate · before and after a siding")),
+        VBox card = card(head(plant.building().toUpperCase() + " · LOCAL FREIGHT", PELLET_INFO,
+                StatementView.narrow() ? null : hint("Full capacity")),
                 caption(String.join(" · ", goods), Palette.TEXT_MUTED), pair);
-        card.getChildren().add(caption("A siding saves about " + m(plant.saves()) + " a month of haulage here, at Haulage's quote of "
-                + unitPrice(plant.quote()) + " a tonne.", Palette.TEXT_HEAD));
+        card.getChildren().add(caption("Est. savings " + m(plant.saves()) + "/month · Haulage "
+                + unitPrice(plant.quote()) + "/t", Palette.TEXT_HEAD));
         return card;
     }
 
@@ -5970,7 +5788,7 @@ final class SectorScreen {
         lines.add(Sector.Line.of("By truck", RefineryView.tonnes(plan.truckTonnes())));
         lines.add(Sector.Line.of("By siding", RefineryView.tonnes(plan.sidingTonnes())));
         lines.add(Sector.Line.of("Drivers", n0(plan.drivers())));
-        lines.add(Sector.Line.of("A month of haulage", m(plan.haulage())));
+        lines.add(Sector.Line.of("Monthly haulage", m(plan.haulage())));
         VBox half = Kept.column(Palette.GAP, tagLabel, hero, bar, factGrid(lines, 1, SectorScreen::toneColour));
         half.setMinWidth(0);
         return half;
@@ -5994,17 +5812,11 @@ final class SectorScreen {
        page's changes; the scale is the height's, so it does not move. */
 
     /** The card's heading, its line, and what its (i) says. */
-    static final String REFINERY_HEAD = "THE REFINERY THIS MONTH";
+    static final String REFINERY_HEAD = "MONTHLY REFINERY OUTPUT";
     /** ...the line beside the heading... */
-    static final String REFINERY_SUB = "where the crude went · ribbons to scale";
+    static final String REFINERY_SUB = "Crude flows";
     /** ...and the (i)'s words: the picture read from left to right. */
-    static final String REFINERY_INFO = "The month's crude comes in on the left, from the wells, the reserve or the world. "
-            + "The column cuts it by boiling point - gas at the top, residue at the bottom. Each cut goes through a "
-            + "conversion unit, or straight to the product it is worth as it is. The tank in the middle is filled by "
-            + "product, as the month made them; under it, what was taken out of the refiners' tanks and what was "
-            + "imported, hatched. On the right is who took each product: the cars' petrol at the pump, the vans' and "
-            + "the railway's diesel, the factories' lubricants, the roads' bitumen, the tanks, the world. Every ribbon "
-            + "is to the same scale. Point at a unit for its spread and what one more would need.";
+    static final String REFINERY_INFO = "Wells, reserves and imports supply crude. Distillation separates gas through residue. Conversion units process selected fractions. Flow widths use one scale. Hatching marks imports.";
 
     /** Refining's picture and strip, or a line saying why there is nothing to draw. */
     VBox refineryCard(RefineryView.View v) {
@@ -6021,7 +5833,7 @@ final class SectorScreen {
                 top.setAlignment(Pos.CENTER_LEFT);
                 if (!v.drawn()) return card(top, Kept.scope("empty", () -> caption(RefineryView.emptyWords(v), Palette.TEXT_MUTED)));
                 return card(top, Kept.scope("strip", () -> refineryStrip(v)),
-                        Kept.scope("wide", () -> PanelPieces.openWide(ui, "The refinery as a picture", REFINERY_SUB)));
+                        Kept.scope("wide", () -> PanelPieces.openWide(ui, "Refinery flows", REFINERY_SUB)));
             });
         }
         HBox row = Kept.row(Palette.GAP, head, infoButton(REFINERY_INFO, true), sub, spring());
@@ -6433,8 +6245,8 @@ final class SectorScreen {
         cell.setStyle("-fx-padding: 6 8 7 8; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 4;"
                 + " -fx-border-color: " + Palette.EDGE + "; -fx-border-radius: 4;");
         cell.setMinWidth(0);
-        Kept.tip(cell, c.name() + ": made here " + c.made() + ", imported " + c.imported() + ", exported "
-                + c.exported() + ", into (+) or out of (−) the refiners' tanks " + c.tanks() + ", " + c.price() + " here.", 1000);
+        Kept.tip(cell, c.name() + " · Local output " + c.made() + " · Imports " + c.imported() + " · Exports "
+                + c.exported() + " · Tank change (+/−) " + c.tanks() + " · Local price " + c.price(), 1000);
         return cell;
     }
 
@@ -6456,15 +6268,7 @@ final class SectorScreen {
        shapes(), text(), hatch() - and its own icons. */
 
     /** What the materials card's (i) says: the picture read from left to right. */
-    static final String INDUSTRY_INFO = "On the left is what the month worked: a mine's fields, each a vessel filled to "
-            + "what is left of it with the bar of what it dug beside it, or the forest; a works' feeds by where they came "
-            + "from - another industry here, the city's old metal, the world (hatched). In the middle are its works, each "
-            + "kind with its run and, in a word, the gate one more would fail; one on site is dashed. Point at one for "
-            + "what the last one earns and what one more would, in the investors' own words. The tank under the "
-            + "industry's roof is filled by what left the works, product by product, and under it what was taken out of "
-            + "the warehouse. On the right is who took each product. Every ribbon is to the same scale, in tonnes - the "
-            + "forest's in cubic metres; a works' box is as tall as the larger of what went in and what came out, and "
-            + "the rest is what its process takes away.";
+    static final String INDUSTRY_INFO = "Inputs, production and buyers share a scale in tonnes or cubic metres for forestry. Hatching marks imports. Dashes mark construction. Field levels show reserves. Plant heights reflect the larger of input and output.";
 
     /** A materials industry's picture and strip, or a line saying why there is nothing to draw. */
     VBox industryCard(IndustryView.View v) {
@@ -6482,7 +6286,7 @@ final class SectorScreen {
                 top.setAlignment(Pos.CENTER_LEFT);
                 if (!v.drawn() || wide.empty()) return card(top, Kept.scope("empty", () -> caption(IndustryPicture.emptyWords(v), Palette.TEXT_MUTED)));
                 return card(top, Kept.scope("strip", () -> industryStrip(v)),
-                        Kept.scope("wide", () -> PanelPieces.openWide(ui, "The industry as a picture", IndustryPicture.subWords(v))));
+                        Kept.scope("wide", () -> PanelPieces.openWide(ui, "Industry flows", IndustryPicture.subWords(v))));
             });
         }
         HBox row = Kept.row(Palette.GAP, head, infoButton(INDUSTRY_INFO, true), sub, spring());
@@ -6688,15 +6492,7 @@ final class SectorScreen {
        model's (HousingView, HousingPicture, pure, held by HousingViewCheck);
        this paints it through Kept with the materials' painter. */
 
-    static final String HOMES_INFO = "Each form of home standing in the city, or on site, is one row: its building's "
-            + "pictogram, its name and how many buildings, and one bar of its homes, every bar to the same scale. The bar is "
-            + "split by who holds the homes and whether anyone lives there: their owners, households who own them empty, "
-            + "estates and leavers who must sell, and Real Estate's homes let and empty. What of each part is listed for "
-            + "sale is hatched inside it - a listing is a home already counted, never a door more - and what is on site is "
-            + "dashed after the bar. Under it the shared parking bays, S = I + L + V: those included with their homes (I), "
-            + "let separately (L) and free (V), with the cars that found no bay after them, and the private bays. Point at a "
-            + "part for its count, or at a form's name for what one building takes. The legend gives every part's count "
-            + "over the city; the cells and the table below are the month's figures as the model keeps them.";
+    static final String HOMES_INFO = "Bars show homes by occupancy and ownership. Hatching marks listings already counted. Dashes mark construction. Shared parking S = I + L + V (included, leased separately, vacant). Private spaces and unparked cars are separate.";
 
     /** The city's homes: the picture, the cells, the listings and the table (wide), or the cells and a door to Wide (the panel). */
     VBox housingCard(HousingView.View v) {
@@ -6713,7 +6509,7 @@ final class SectorScreen {
                 if (!v.drawn()) return card(top, Kept.scope("empty", () -> caption(HousingPicture.emptyWords(v), Palette.TEXT_MUTED)));
                 return card(top, Kept.scope("sub", () -> caption(HousingPicture.subWords(v), Palette.TEXT_MUTED)),
                         Kept.scope("strip", () -> housingStrip(HousingPicture.strip(v))),
-                        Kept.scope("wide", () -> PanelPieces.openWide(ui, "The homes as a picture", HousingPicture.subWords(v))));
+                        Kept.scope("wide", () -> PanelPieces.openWide(ui, "Housing by type", HousingPicture.subWords(v))));
             });
         }
         HBox row = Kept.row(Palette.GAP, head, infoButton(HOMES_INFO, true), sub, spring());
@@ -6764,7 +6560,7 @@ final class SectorScreen {
         head.setMinWidth(Region.USE_PREF_SIZE);
         VBox out = Kept.column(2, head);
         if (lines.isEmpty()) {
-            out.getChildren().add(Kept.scope("none", () -> caption("No home is listed for sale.", Palette.TEXT_MUTED)));
+            out.getChildren().add(Kept.scope("none", () -> caption("No listings", Palette.TEXT_MUTED)));
             return out;
         }
         for (int i = 0; i < lines.size(); i++) {
@@ -6777,7 +6573,7 @@ final class SectorScreen {
 
     /** Every class of home: a form's line (its sums) and its classes' under it, in columns, the figures in mono at the right. */
     static VBox housingTable(List<HousingPicture.TableLine> lines) {
-        Label head = Kept.label("EVERY CLASS OF HOME");
+        Label head = Kept.label("HOUSING BY TYPE");
         head.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         head.setMinWidth(Region.USE_PREF_SIZE);
         GridPane grid = Kept.grid();
@@ -6907,22 +6703,17 @@ final class SectorScreen {
        SectorPictureCheck); this paints it with the materials' painter -
        shapes(), text(), hatch() - and its own icons, and lays out nothing. */
 
-    /** What the sector card's (i) says: the picture read from left to right. */
-    static final String SECTOR_INFO = "On the left is what the month bought, by who sold it: another sector here, the households "
-            + "or the city, its own store, and the world (hatched, from the left edge). In the middle are its works, each kind "
-            + "filled to the share it ran at, amber where a gate holds it and, under it, the gate one more would fail first; one "
-            + "on site is dashed. Point at one for its recipe and its gate. The tank under the roof is what it holds at the "
-            + "month's end, good by good. On the right is who took each product, and what went abroad (hatched, to the right "
-            + "edge). Every ribbon is to one scale, written beside the heading and true to what is on show, in tonnes for the "
-            + "goods and in dollars for the shops and the services (a meal and a kilo of fish share no unit); the outlined bands "
-            + "close the books - what a recipe gains or loses, a sale out of last month's store or a good made into it, the "
-            + "value added - and a band too thin to see is drawn at the least a ribbon is. Point at a ribbon for what went "
-            + "from whom to whom; press a seller or a taker that is a sector to open it. The wheel zooms at the pointer, a "
-            + "drag moves the picture, and Fit starts again.";
+    /** The unit of the picture on show, in the city's own currency for money flows. */
+    static String flowUnit(SectorView.Form form) {
+        return form == SectorView.Form.GOODS ? "tonnes" : Money.sign();
+    }
+
+    static String flowInfo(SectorView.Form form) {
+        return "Inputs, plants and buyers share a scale in " + flowUnit(form) + ". Hatching marks trade. Amber marks constraints. Dashes mark construction. Outlines show processing changes, inventory and value added. Very small flows use a minimum width.";
+    }
 
     /** The words beside the strip's heading under a sector's picture. */
-    static final String SECTOR_STRIP_WORDS = "a works' bar its run, then what holds it · a feed's or a sale's bar the city's share "
-            + "(solid), the world's (hatched) and the store's (pale) · the tank's what it holds";
+    static final String SECTOR_STRIP_WORDS = "Solid · Local   Hatched · Foreign   Pale · Inventory";
 
     /**
      * Where a sector's picture is looked at from (UX24's camera, no camera of its own): the view's, never the model's - kept while the
@@ -6939,21 +6730,19 @@ final class SectorScreen {
         Label head = Kept.label(SectorPicture.headWords(v));
         head.setStyle(Palette.strong(Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
         head.setMinWidth(Region.USE_PREF_SIZE);
-        Label sub = Kept.label(SectorPicture.subWords(v));
-        sub.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        sub.setMinWidth(0);
+        String info = flowInfo(v.form());
         IndustryPicture.Picture wide = SectorPicture.picture(ui.game, v, PAGE_WIDE, IndustryPicture.HEIGHT);
         // ...in the panel its cells, and the picture in Wide.
         if (StatementView.narrow()) {
             return Kept.scope("panel", () -> {
-                HBox top = Kept.row(Palette.GAP, head, infoButton(SECTOR_INFO, true));
+                HBox top = Kept.row(Palette.GAP, head, infoButton(info, true));
                 top.setAlignment(Pos.CENTER_LEFT);
                 if (!v.drawn() || wide.empty()) return card(top, Kept.scope("empty", () -> caption(SectorPicture.emptyWords(v), Palette.TEXT_MUTED)));
                 return card(top, Kept.scope("strip", () -> sectorStrip(v)),
-                        Kept.scope("wide", () -> PanelPieces.openWide(ui, "The sector as a picture", SectorPicture.subWords(v))));
+                        Kept.scope("wide", () -> PanelPieces.openWide(ui, "Sector flows · " + flowUnit(v.form()), null)));
             });
         }
-        HBox row = Kept.row(Palette.GAP, head, infoButton(SECTOR_INFO, true), sub, spring());
+        HBox row = Kept.row(Palette.GAP, head, infoButton(info, true), spring());
         row.setAlignment(Pos.CENTER_LEFT);
         // Kept (KP4): what the card holds when there is nothing to draw is a scope of its own, and so is each part of what it holds when there is.
         if (!v.drawn() || wide.empty()) {
@@ -7230,34 +7019,19 @@ final class SectorScreen {
        applied through Game.fillReserve() and releaseReserve(). */
 
     /** What the oil industry's (i)s say. */
-    static final String OIL_WELLS_INFO = "The city's wells by kind. A land well lifts the ground pool - the oil under the city's dry"
-            + " ground - and loses a tenth of its lift a year; a platform's wells lift the offshore pool, hold their lift for three"
-            + " years and then lose 8.5% a year. Each wears out under ten barrels a day. The chart is what the wells standing"
-            + " would lift over the next ten years if nothing new were built: this month solid, each year ahead pale, each pool"
-            + " lifted no further than it has oil.";
+    static final String OIL_WELLS_INFO = "Land well output falls 10% annually. Offshore output holds for three years, then falls 8.5% annually. Wells close below 10 barrels/day. The ten-year forecast assumes existing wells and remaining reserves only.";
     /** ...THE REFINERY's, its units' table... */
-    static final String OIL_UNITS_INFO = "Every kind of refinery unit. Its spread is what it makes of a litre of its feed, less"
-            + " what that litre would fetch as it is, at the city's own prices - the import price for a product the city is short"
-            + " of, the export price for one it has spare. The refiners order the building that earns most on its cost and passes"
-            + " every gate - feed, ground, staff, money; the state says what stops one more. Point at a row for the whole of it.";
+    static final String OIL_UNITS_INFO = "Spread per litre equals product value less feedstock value. Local prices reflect import costs for shortages and export prices for surpluses. Refiners choose the highest eligible return.";
     /** ...PRODUCTS', crude's and the nine products' table... */
-    static final String OIL_PRODUCTS_INFO = "Every product of the refinery, and crude: its price here and the world's, the"
-            + " world's over crude's (the research's ladder), and this month's - made here, used here, imported, exported - with"
-            + " who took it, the same takers as Refining's picture.";
+    static final String OIL_PRODUCTS_INFO = "Local and world prices, world price relative to crude, and monthly production, consumption and trade by product.";
     /** ...and THE STRATEGIC RESERVE's, which the Fill and Release cards' (i)s say too. */
-    static final String OIL_RESERVE_INFO = "The city's own crude, in its Strategic Reserves' tanks. Fill orders crude for the next"
-            + " clearing - the wells' first, beside the refiners, then the world's - cut to the room left and to what the treasury"
-            + " can pay at crude's import price, paid at the next strike. Release offers that many tonnes a month to the"
-            + " refiners; what they do not take stays in the tanks. A fill stops a release; a release cancels a fill."
-            + " Both are lines of the budget: \"Crude for the reserve\" in spending, \"Crude sold from the reserve\" in revenue.";
+    static final String OIL_RESERVE_INFO = "Fill and Release cancel each other. Purchases use local supply first, then imports, subject to capacity and treasury funds at import prices. Monthly releases offer crude to refiners. Budget lines are \"Crude for the reserve\" and \"Crude sold from the reserve\".";
     /** The Fill card's caveat under its effects... */
-    static final String RESERVE_CAVEAT = "bought at the next clearing at what crude then costs; what the room cannot take lapses";
+    static final String RESERVE_CAVEAT = "Next clearing price applies. Excess orders expire.";
     /** ...and what its (i) says: an order for the next clearing, paid at the next strike. */
-    static final String RESERVE_CAVEAT_INFO = "A fill is an order for the next clearing: the wells' crude pro rata with the"
-            + " refiners, the world's for the rest, each at its price then - this reads it at today's import price. What the"
-            + " room left cannot hold lapses with the month. The treasury pays at the next strike.";
+    static final String RESERVE_CAVEAT_INFO = "Estimated at today's import price. Local supply is shared with refiners. Imports cover the rest. The treasury pays the next clearing price.";
     /** The Release card's caveat; its (i) is OIL_RESERVE_INFO. */
-    static final String RELEASE_CAVEAT = "offered to the refiners; what they do not take stays in the tanks";
+    static final String RELEASE_CAVEAT = "Unsold crude stays in reserve.";
 
     /** The lever's ladder width on its dial card. */
     static final double RESERVE_LADDER = 380;
@@ -7465,7 +7239,7 @@ final class SectorScreen {
         // Kept (KP4): the chart's shapes are the last draw's, in a scope of their own (paint() makes each kind in a scope of its own).
         chart.getChildren().setAll(Kept.scope("chart", () -> paint(v.chart(wide, OilView.CHART_HEIGHT), ui.game.getSectors())));
 
-        VBox box = oilBox(oilHead("THE WELLS", "by type", OIL_WELLS_INFO, null), cards,
+        VBox box = oilBox(oilHead("WELLS", null, OIL_WELLS_INFO, null), cards,
                 oilHead("LOCAL CRUDE · B/D", null, null, beside), under, chart);
         for (String w : OilView.drillingWords(v)) box.getChildren().add(oilWords(w, Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         return box;
@@ -7594,8 +7368,7 @@ final class SectorScreen {
             Kept.scope("unit:" + u.name(), () -> unitRow(t, u, at));
             row += 2;
         }
-        VBox box = oilBox(oilHead("THE REFINERY", "its units · spread: what a unit makes less its feed, a litre of feed, at the"
-                + " city's own prices", OIL_UNITS_INFO, null), t);
+        VBox box = oilBox(oilHead("REFINERY UNITS", "Spread per litre of feedstock", OIL_UNITS_INFO, null), t);
         String w = OilView.orderingWords(v);
         if (w != null) box.getChildren().add(oilWords(w, Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         return box;
@@ -7626,8 +7399,7 @@ final class SectorScreen {
                 return row;
             }));
         }
-        VBox box = oilBox(oilHead("THE REFINERY", "its units", OIL_UNITS_INFO, null), rows);
-        box.getChildren().add(Kept.scope("spread", () -> oilWords("spread: what a unit makes less its feed, a litre of feed, at the city's own prices", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
+        VBox box = oilBox(oilHead("REFINERY UNITS", "Spread per litre of feedstock", OIL_UNITS_INFO, null), rows);
         String w = OilView.orderingWords(v);
         if (w != null) box.getChildren().add(Kept.scope("ordering", () -> oilWords(w, Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
         return box;
@@ -7713,7 +7485,7 @@ final class SectorScreen {
             row += 2;
         }
         return oilBox(oilHead("PRODUCTS", null, OIL_PRODUCTS_INFO, null), oilWords(OilView.PRODUCTS_WORDS, Palette.SIZE_LABEL, Palette.TEXT_MUTED), t,
-                Kept.scope("wide", () -> PanelPieces.openWide(ui, "The world's prices, and where each went", null)));
+                Kept.scope("wide", () -> PanelPieces.openWide(ui, "World prices and buyers", null)));
     }
 
     /** One product's two grid rows, a rule and its cells, from grid row `row` of the table. */
@@ -7738,7 +7510,7 @@ final class SectorScreen {
     /** THE STRATEGIC RESERVE: its lines, and its two levers on dial cards; or the words that none stands. */
     VBox oilReserve(OilView.View v) {
         OilView.Reserve r = v.reserve();
-        HBox head = oilHead("THE STRATEGIC RESERVE", "the city's own crude, in its own tanks", OIL_RESERVE_INFO, null);
+        HBox head = oilHead("STRATEGIC RESERVE", null, OIL_RESERVE_INFO, null);
         if (!r.shown()) return oilBox(head, oilWords(OilView.NO_RESERVE, Palette.SIZE_LABEL + 1, Palette.TEXT_MUTED));
         GridPane facts = Kept.grid();
         facts.setHgap(24);
@@ -7770,13 +7542,13 @@ final class SectorScreen {
 
         double releaseMost = r.releaseMost();
         Ladder release = releaseMost > 0 ? ui.policyScreen.ownLadder("reserveRelease", r.release(),
-                Ladder.dimensionless(0, releaseMost, OilView.step(releaseMost)), t -> RefineryView.tonnes(t) + " a month") : null;
+                Ladder.dimensionless(0, releaseMost, OilView.step(releaseMost)), t -> RefineryView.tonnes(t) + "/month") : null;
         double releaseWant = ui.policyScreen.staged("reserveRelease", r.release());
         VBox releaseCard = Kept.scope(release != null ? "release: a dial" : "release: no dial", () -> Levers.dialCard(new Levers.DialCard(
                 Icons.DROP, Palette.ORE, "RELEASE", OIL_RESERVE_INFO, OilView.releaseReading(r), OilView.releaseStatus(r), null,
                 release, releaseWant, effects(g, x -> OilView.releaseEffects(r, x)), RELEASE_CAVEAT, OIL_RESERVE_INFO,
                 ui.policyScreen.applyFoot("reserveRelease", releaseWant > 0 ? "Release " + RefineryView.tonnes(releaseWant)
-                        + " a month" : "Stop the release", () -> g.releaseReserve(releaseWant))),
+                        + "/month" : "Stop release", () -> g.releaseReserve(releaseWant))),
                 RESERVE_LADDER, false));
         return oilBox(head, facts, fillCard, releaseCard);
     }
@@ -7829,22 +7601,13 @@ final class SectorScreen {
        Haulage's rule floor (shown as a dash). */
 
     /** What the division strip's (i) says. */
-    static final String FREIGHT_STRIP_INFO = "Freight is three businesses in one set of books: Haulage's trucks, the "
-            + "railway and the quay. All is the month's tonnes in legs, with a card a division. Each division is its "
-            + "fleet against what it needs, its quote with the rule's floor and target where the model keeps them, "
-            + "and the shippers it billed this month.";
+    static final String FREIGHT_STRIP_INFO = "Haulage, Rail and Ports share one set of accounts. Each division reports monthly freight, rates and bills.";
 
     /** The legs card's (i). */
-    static final String FREIGHT_LEGS_INFO = "Every tonne that crossed the city's boundary went the long haul by the "
-            + "world's lorries, the railway or a ship; the tonnes inside the city went the city leg by Haulage's trucks "
-            + "or the railway's sidings (the home tonnes railed door to door and the port yard's). Both bars are to "
-            + "one scale. A hatched bar is paid abroad - the world's lorries and the ships. A bar with a division "
-            + "behind it opens that division. The distribution leg - the sectors' own vans - is not a month's flow in "
-            + "the model (a van's load is the size of a fleet), so it is not drawn.";
+    static final String FREIGHT_LEGS_INFO = "Long haul covers rail, foreign trucks and ships. Local freight uses trucks, sidings and port yards. Both bars share a scale. Hatching marks foreign charges. Van capacity excludes monthly flows.";
 
     /** The shippers card's (i). */
-    static final String FREIGHT_SHIPPERS_INFO = "The shippers billed by this division this month, largest bill first: each sector's is the "
-            + "line it carries on its own input page, and the power plants' is taken from the electricity income. A sector's name opens its operations.";
+    static final String FREIGHT_SHIPPERS_INFO = "Largest bills first. Power plant charges reduce electricity income.";
 
     /** The division the Freight sector's Operations page is open on - kept while the game runs, not saved (FR4); InfrastructureScreen's doors may set it before opening the page. */
     FreightView.Division freightDivision = FreightView.Division.ALL;
@@ -7953,10 +7716,10 @@ final class SectorScreen {
         rail.add(Sector.Line.of("Quote", quoteWords(r.quote())));
         List<Sector.Line> port = new ArrayList<>();
         for (FreightView.Berth b : p.kinds()) {
-            port.add(Sector.Line.of(b.kind().label(), b.berths() == 0 ? "none standing"
+            port.add(Sector.Line.of(b.kind().label(), b.berths() == 0 ? "None built"
                     : b.berths() + " · " + BuildScreen.pct(b.use())));
         }
-        port.add(Sector.Line.of("Dues to the city", m(p.duesPaid()) + " a month"));
+        port.add(Sector.Line.of("City dues", m(p.duesPaid()) + "/month"));
         boolean narrow = StatementView.narrow();
         GridPane trio = equalColumns(narrow ? 1 : 3, Palette.GAP_LOOSE);
         // Kept (KP4): the legs card and a card a division are a scope each, the divisions keyed by their own.
@@ -7986,8 +7749,8 @@ final class SectorScreen {
 
     /** One figure of a quote in its unit. */
     static String say(FreightView.Quote q, double value) {
-        return q.unit() == FreightView.Unit.SHARE_OF_LORRY ? BuildScreen.pct(value) + " of the lorry rate"
-                : unitPrice(value) + " a tonne";
+        return q.unit() == FreightView.Unit.SHARE_OF_LORRY ? BuildScreen.pct(value) + " of truck rate"
+                : unitPrice(value) + "/t";
     }
 
     /** THE CITY'S FREIGHT THIS MONTH, IN LEGS: a bar a leg, its modes in segments, and the key. */
@@ -8000,11 +7763,11 @@ final class SectorScreen {
         rows.getChildren().add(Kept.scope("distribution", () -> {
             Label dist = Kept.label("Distribution");
             dist.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
-            VBox distName = Kept.column(2, dist, figure("the sectors' own vans", Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+            VBox distName = Kept.column(2, dist, figure("Own vans", Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
             distName.setMinWidth(LEG_NAME);
             distName.setPrefWidth(LEG_NAME);
             distName.setMaxWidth(LEG_NAME);
-            Label why = caption("not counted: a van's load is the size of a fleet, not a month's flow", Palette.TEXT_MUTED);
+            Label why = caption("Monthly tonnage excluded", Palette.TEXT_MUTED);
             HBox.setHgrow(why, Priority.ALWAYS);
             HBox distRow = Kept.row(Palette.GAP_LOOSE, distName, why);
             distRow.setAlignment(Pos.CENTER_LEFT);
@@ -8022,12 +7785,12 @@ final class SectorScreen {
                 return item;
             }));
         }
-        key.getChildren().add(Kept.scope("hatched", () -> figure("hatched: paid abroad", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
-        VBox card = card(head("THE CITY'S FREIGHT THIS MONTH, IN LEGS", FREIGHT_LEGS_INFO,
-                StatementView.narrow() ? null : hint("tonnes a month, by leg and mode")), rows, key);
+        key.getChildren().add(Kept.scope("hatched", () -> figure("Hatched · Foreign charges", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
+        VBox card = card(head("MONTHLY FREIGHT", FREIGHT_LEGS_INFO,
+                StatementView.narrow() ? null : hint("Tonnes by route and mode")), rows, key);
         if (!(scale > 0)) {
             card.getChildren().add(Kept.scope("none yet", () ->
-                    caption("No freight has been hauled yet: the bars fill after the first month.", Palette.TEXT_MUTED)));
+                    caption("No freight recorded yet", Palette.TEXT_MUTED)));
         }
         return card;
     }
@@ -8205,48 +7968,43 @@ final class SectorScreen {
     List<Node> haulagePanels(FreightView.View v) {
         FreightView.HaulagePage h = v.haulage();
         List<Sector.Line> lines = new ArrayList<>();
-        lines.add(Sector.Line.head("The fleet"));
+        lines.add(Sector.Line.head("Fleet"));
         lines.add(Sector.Line.of("Trucks", n0(h.trucks())));
-        lines.add(Sector.Line.of("Needed by the plant standing", n0(h.needed())));
-        lines.add(Sector.Line.of("Bought toward", n0(h.asked())));
-        if (h.shortBy() > 0) lines.add(Sector.Line.of("Short by", n0(h.shortBy()), Sector.Line.Tone.WARN));
-        lines.add(Sector.Line.of("Worn out this month", n0(h.worn())));
+        lines.add(Sector.Line.of("Trucks required", n0(h.needed())));
+        lines.add(Sector.Line.of("Purchase target", n0(h.asked())));
+        if (h.shortBy() > 0) lines.add(Sector.Line.of("Shortfall", n0(h.shortBy()), Sector.Line.Tone.WARN));
+        lines.add(Sector.Line.of("Monthly retirements", n0(h.worn())));
         lines.add(Sector.Line.of("Truck depots", String.valueOf(h.depots())));
-        lines.add(Sector.Line.of("Depot places", n0(h.depotRoom())));
-        lines.add(Sector.Line.of("Spare places", n0(h.spareRoom())));
-        if (h.onStreet() > 0) lines.add(Sector.Line.of("Parked on the street", n0(h.onStreet()), Sector.Line.Tone.WARN));
-        lines.add(Sector.Line.head("The month"));
-        lines.add(Sector.Line.of("City-leg tonnes", RefineryView.tonnes(h.legTonnes())));
-        lines.add(Sector.Line.of("Carried by the trucks", RefineryView.tonnes(h.carried())));
+        lines.add(Sector.Line.of("Depot spaces", n0(h.depotRoom())));
+        lines.add(Sector.Line.of("Spare spaces", n0(h.spareRoom())));
+        if (h.onStreet() > 0) lines.add(Sector.Line.of("Street parking", n0(h.onStreet()), Sector.Line.Tone.WARN));
+        lines.add(Sector.Line.head("This month"));
+        lines.add(Sector.Line.of("Local freight", RefineryView.tonnes(h.legTonnes())));
+        lines.add(Sector.Line.of("Truck freight", RefineryView.tonnes(h.carried())));
         lines.add(Sector.Line.of("Loads", n0(h.loads()) + " of " + n0(ham.citybuildersim.sectors.Haulage.TONNES_A_LOAD) + " t"));
-        lines.add(Sector.Line.of("Share of the need the trucks can carry", BuildScreen.pct(h.share())));
-        lines.add(Sector.Line.of("Share the fleet could not reach", BuildScreen.pct(h.tightness()),
+        lines.add(Sector.Line.of("Demand covered", BuildScreen.pct(h.share())));
+        lines.add(Sector.Line.of("Unmet demand", BuildScreen.pct(h.tightness()),
                 h.tightness() > 0 ? Sector.Line.Tone.WARN : Sector.Line.Tone.NONE));
-        lines.add(Sector.Line.of("Diesel burned", m(h.diesel())));
-        lines.add(Sector.Line.of("What the month had to bring in", m(h.allowed())));
-        lines.add(Sector.Line.of("Billed to the shippers", m(h.bill())));
+        lines.add(Sector.Line.of("Diesel cost", m(h.diesel())));
+        lines.add(Sector.Line.of("Required revenue", m(h.allowed())));
+        lines.add(Sector.Line.of("Shipper charges", m(h.bill())));
         String fleetWords = n0(h.trucks()) + " of " + n0(h.needed()) + " needed";
-        String fleetNote = h.shortBy() > 0 ? n0(h.shortBy()) + " short" : "enough for the plant standing";
+        String fleetNote = h.shortBy() > 0 ? n0(h.shortBy()) + " short" : "Sufficient fleet";
         // Kept (KP4): the three cards are a scope each.
         return List.of(
-                Kept.scope("fleet", () -> fleetCard("TRUCKS AGAINST WHAT THE CITY SHIPS", FREIGHT_TRUCKS_INFO, "the city leg",
+                Kept.scope("fleet", () -> fleetCard("TRUCK FLEET", FREIGHT_TRUCKS_INFO, "Local freight",
                         h.trucks(), h.needed(), h.asked(), modeColour(FreightView.Mode.TRUCK), fleetWords, fleetNote,
                         h.shortBy() > 0 ? Palette.WARN : Palette.GOOD, lines)),
-                Kept.scope("quote", () -> quoteCard("ITS PRICE", FREIGHT_HAULAGE_QUOTE_INFO, "a tonne, on the city leg", h.quote(),
-                        "running cost", "cost + return")),
+                Kept.scope("quote", () -> quoteCard("HAULAGE RATE", FREIGHT_HAULAGE_QUOTE_INFO, "Per local tonne", h.quote(),
+                        "Cost", "Cost + return")),
                 Kept.scope("shippers", () -> shippersCard(v, FreightView.Shipper::haulage, h.bill())));
     }
 
     /** Haulage's fleet card's (i). */
-    static final String FREIGHT_TRUCKS_INFO = "The trucks Haulage owns against the trucks the plant standing asks for to "
-            + "carry the city leg. Trucks past the depots' places park on the street. The bar stands the fleet against "
-            + "what the plant needs, marked.";
+    static final String FREIGHT_TRUCKS_INFO = "Existing plants determine local truck demand. Trucks exceeding depot capacity park on streets.";
 
     /** Haulage's price card's (i). */
-    static final String FREIGHT_HAULAGE_QUOTE_INFO = "What a tonne's city leg costs the shipper. The rule: Haulage's running "
-            + "cost plus a return on its trucks, depots and ground, more when the fleet is short of what is asked; the "
-            + "quote moves part of the way to the target each month. The model keeps the target, not the floor (the "
-            + "running cost alone), which reads as a dash.";
+    static final String FREIGHT_HAULAGE_QUOTE_INFO = "The monthly quote approaches operating cost plus a return on trucks, depots and land. Shortages raise the target. The operating cost floor is unavailable.";
 
     /** A fleet card: its words, a bar against what is needed, and the fact grid under. */
     VBox fleetCard(String title, String info, String sub, double have, double need, double asked, String colour,
@@ -8278,7 +8036,7 @@ final class SectorScreen {
         SegmentBar bar = segmentBar(List.of(Segment.of(q.quote(), Palette.ACCENT)), top > 0 ? top * 1.25 : 1, ticks, 0, 8);
         VBox[] three = { quoteTile("FLOOR", floorIs, q.floor().isPresent() ? say(q, floor) : "—"),
                 quoteTile("TARGET", targetIs, q.target().isPresent() ? say(q, target) : "—"),
-                quoteTile("QUOTE", q.known() ? "in force" : "estimated: no month has struck it", say(q, q.quote())) };
+                quoteTile("QUOTE", q.known() ? "Current" : "Estimated", say(q, q.quote())) };
         // ...one under the other in the panel (UX10): "99% of the lorry rate" three times over is 700 px.
         if (StatementView.narrow()) return card(head(title, info, hint(sub)), bar, Kept.scope("under", () -> Kept.column(6, three)));
         return card(head(title, info, hint(sub)), bar, Kept.row(Palette.GAP_SECTION, three));
@@ -8288,10 +8046,9 @@ final class SectorScreen {
     static VBox quoteTile(String name, String is, String figure) {
         // Kept (KP4): a scope a tile, by its name.
         return Kept.scope("tile:" + name, () -> {
-            Label cap = Kept.label(name);
+            Label cap = Kept.label(name + " · " + is);
             cap.setStyle(Palette.strong(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
-            return Kept.column(2, cap, figure(figure, Palette.SIZE_LEAD, Palette.TEXT_HEAD),
-                    figure(is, Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+            return Kept.column(2, cap, figure(figure, Palette.SIZE_LEAD, Palette.TEXT_HEAD));
         });
     }
 
@@ -8312,10 +8069,10 @@ final class SectorScreen {
         // Kept (KP4): a scope a shipper, by its sector, so one that comes or goes shifts no other row's nodes.
         for (FreightView.Shipper s : rows) list.getChildren().add(Kept.scope("shipper:" + s.sector(), () -> shipperRow(s, part, widest)));
         if (rows.isEmpty()) {
-            list.getChildren().add(Kept.scope("nothing", () -> caption("nothing billed to a shipper this month", Palette.TEXT_MUTED)));
+            list.getChildren().add(Kept.scope("nothing", () -> caption("No shippers billed this month", Palette.TEXT_MUTED)));
         } else {
             list.getChildren().add(Kept.scope("sum", () -> {
-                Label what = Kept.label("These " + rows.size());
+                Label what = Kept.label("Shippers " + rows.size());
                 what.setStyle(Palette.strong(Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD));
                 HBox foot = Kept.row(Palette.GAP, what, spring(), figure(m(all), Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD));
                 foot.setAlignment(Pos.CENTER_LEFT);
@@ -8323,7 +8080,7 @@ final class SectorScreen {
                 return foot;
             }));
         }
-        return card(head("SHIPPERS BILLED", FREIGHT_SHIPPERS_INFO, hint("this month · " + m(total) + " in all")), list);
+        return card(head("SHIPPERS BILLED", FREIGHT_SHIPPERS_INFO, hint("Monthly total  " + m(total))), list);
     }
 
     /** One shipper's row: its name (a door to its operations where it is a sector), its bar and its bill. */
@@ -8350,56 +8107,50 @@ final class SectorScreen {
     List<Node> railPanels(FreightView.View v) {
         FreightView.RailPage r = v.rail();
         List<Sector.Line> lines = new ArrayList<>();
-        lines.add(Sector.Line.head("The track"));
-        lines.add(Sector.Line.of("Track laid", tShort(r.track()) + " a month"));
-        lines.add(Sector.Line.of("Stations sort", tShort(r.stations()) + " a month"));
-        lines.add(Sector.Line.of("Sidings standing", tShort(r.sidings()) + " a month"));
-        lines.add(Sector.Line.of("Could carry", tShort(r.capacity())));
-        lines.add(Sector.Line.of("Posts filled", BuildScreen.pct(r.staffed()),
+        lines.add(Sector.Line.head("Network"));
+        lines.add(Sector.Line.of("Track capacity", tShort(r.track()) + "/month"));
+        lines.add(Sector.Line.of("Station capacity", tShort(r.stations()) + "/month"));
+        lines.add(Sector.Line.of("Siding capacity", tShort(r.sidings()) + "/month"));
+        lines.add(Sector.Line.of("Capacity", tShort(r.capacity())));
+        lines.add(Sector.Line.of("Jobs filled", BuildScreen.pct(r.staffed()),
                 r.staffed() < .9 ? Sector.Line.Tone.WARN : Sector.Line.Tone.NONE));
-        lines.add(Sector.Line.of("A lorry charges", unitPrice(r.lorryRate()) + " a tonne"));
-        lines.add(Sector.Line.head("The month"));
-        lines.add(Sector.Line.of("The city traded", RefineryView.tonnes(r.traded())));
-        lines.add(Sector.Line.of("Offered to the railway", RefineryView.tonnes(r.offered())));
-        lines.add(Sector.Line.of("Went by sea", RefineryView.tonnes(r.bySea())));
+        lines.add(Sector.Line.of("Truck rate", unitPrice(r.lorryRate()) + "/t"));
+        lines.add(Sector.Line.head("This month"));
+        lines.add(Sector.Line.of("Total trade", RefineryView.tonnes(r.traded())));
+        lines.add(Sector.Line.of("Offered to rail", RefineryView.tonnes(r.offered())));
+        lines.add(Sector.Line.of("By sea", RefineryView.tonnes(r.bySea())));
         lines.add(Sector.Line.of("Carried", RefineryView.tonnes(r.carried())));
-        lines.add(Sector.Line.of("Offer it could not carry", BuildScreen.pct(r.tightness()),
+        lines.add(Sector.Line.of("Unmet rail demand", BuildScreen.pct(r.tightness()),
                 r.tightness() > 0 ? Sector.Line.Tone.WARN : Sector.Line.Tone.NONE));
-        lines.add(Sector.Line.of("City tonnes offered the sidings", RefineryView.tonnes(r.homeOffered())));
-        lines.add(Sector.Line.of("Sidings carried door to door", RefineryView.tonnes(r.homeRailed())
+        lines.add(Sector.Line.of("Local siding demand", RefineryView.tonnes(r.homeOffered())));
+        lines.add(Sector.Line.of("Door-to-door rail", RefineryView.tonnes(r.homeRailed())
                 + " · " + BuildScreen.pct(r.homeShare())));
-        lines.add(Sector.Line.of("Port yard carried", r.portYard() ? RefineryView.tonnes(r.quayRailed())
-                + " · " + BuildScreen.pct(r.quayShare()) : "no yard standing"));
-        lines.add(Sector.Line.of("Diesel burned", m(r.fuel())));
+        lines.add(Sector.Line.of("Port yard freight", r.portYard() ? RefineryView.tonnes(r.quayRailed())
+                + " · " + BuildScreen.pct(r.quayShare()) : "No port yard"));
+        lines.add(Sector.Line.of("Diesel cost", m(r.fuel())));
         if (r.moneyKnown()) {
             lines.add(Sector.Line.of("Running cost", m(r.runningCost())));
-            lines.add(Sector.Line.of("What the month had to bring in", m(r.allowedRevenue())));
+            lines.add(Sector.Line.of("Required revenue", m(r.allowedRevenue())));
         }
-        lines.add(Sector.Line.of("Billed to the shippers", m(r.billed())));
-        lines.add(Sector.Line.of("...of it on home and quay tonnes", m(r.homeBill())));
+        lines.add(Sector.Line.of("Shipper charges", m(r.billed())));
+        lines.add(Sector.Line.of("Local and port charges", m(r.homeBill())));
         String words = n0(r.sets()) + " of " + n0(r.setsNeeded());
         boolean short_ = r.sets() < r.setsNeeded();
         return List.of(
-                Kept.scope("fleet", () -> fleetCard("WAGON SETS AGAINST WHAT THE TRACK NEEDS", FREIGHT_RAIL_INFO, "today's railway, with its sidings",
+                Kept.scope("fleet", () -> fleetCard("WAGON SETS", FREIGHT_RAIL_INFO, "Track and sidings",
                         r.sets(), r.setsNeeded(), r.setsNeeded(), modeColour(FreightView.Mode.RAIL), words,
-                        short_ ? "short of what the track needs" : "enough for the track",
+                        short_ ? "Shortage" : "Sufficient",
                         short_ ? Palette.WARN : Palette.GOOD, lines)),
-                Kept.scope("quote", () -> quoteCard("ITS PRICE", FREIGHT_RAIL_QUOTE_INFO, "a share of the lorry rate", r.quote(),
-                        "the least it charges", "not kept")),
+                Kept.scope("quote", () -> quoteCard("RAIL RATE", FREIGHT_RAIL_QUOTE_INFO, "Share of truck rate", r.quote(),
+                        "Minimum", "Unavailable")),
                 Kept.scope("shippers", () -> shippersCard(v, FreightView.Shipper::rail, r.billed())));
     }
 
     /** The railway's fleet card's (i). */
-    static final String FREIGHT_RAIL_INFO = "The wagon sets the railway owns against the sets its track standing needs. "
-            + "The track, the stations and the sidings set what it could carry; the posts filled set how much of that "
-            + "it does. Of the tonnes the city traded, the berths that go first take theirs, the railway is offered the "
-            + "rest, and what it cannot carry goes by lorry. The sidings carry the city's own bulk door to door, and "
-            + "the port yard the quay's.";
+    static final String FREIGHT_RAIL_INFO = "Track, stations and sidings determine capacity. Staffing limits service. Priority berths take freight first, then rail, then trucks. Sidings and port yards handle local freight.";
 
     /** The railway's price card's (i). */
-    static final String FREIGHT_RAIL_QUOTE_INFO = "What the railway charges a tonne, as a share of what a lorry charges the "
-            + "same tonne. The rule sets it from what the month has to bring in (the running cost and the return on the "
-            + "track) over what it carries, never under its floor.";
+    static final String FREIGHT_RAIL_QUOTE_INFO = "Rail rates cover operating costs and the return on track per tonne, subject to a minimum. Rates are relative to truck charges.";
 
     /* ----------------------------------- PORTS ----------------------------------- */
 
@@ -8407,30 +8158,27 @@ final class SectorScreen {
     List<Node> portsPanels(FreightView.View v) {
         FreightView.PortsPage p = v.ports();
         List<Sector.Line> lines = new ArrayList<>();
-        lines.add(Sector.Line.head("The quay"));
-        lines.add(Sector.Line.of("Berths standing", String.valueOf(p.berths())));
-        lines.add(Sector.Line.of("Could handle", tShort(p.capacity()) + " a month"));
+        lines.add(Sector.Line.head("Port"));
+        lines.add(Sector.Line.of("Berths", String.valueOf(p.berths())));
+        lines.add(Sector.Line.of("Capacity", tShort(p.capacity()) + "/month"));
         lines.add(Sector.Line.of("Handled", RefineryView.tonnes(p.tonnes())));
         lines.add(Sector.Line.of("Ship calls", n0(p.calls())));
-        lines.add(Sector.Line.head("The money"));
-        lines.add(Sector.Line.of("Handling billed to the shippers", m(p.handlingBilled())));
-        lines.add(Sector.Line.of("Dues paid to the city", m(p.duesPaid())));
-        lines.add(Sector.Line.of("The dues dial", String.format("%.2f× the default", p.dial())));
+        lines.add(Sector.Line.head("Revenue and dues"));
+        lines.add(Sector.Line.of("Handling charges", m(p.handlingBilled())));
+        lines.add(Sector.Line.of("City dues", m(p.duesPaid())));
+        lines.add(Sector.Line.of("Dues multiplier", String.format("%.2f× default", p.dial())));
         // Kept (KP4): the two cards are a scope each, and a berth kind's row one more, by its kind.
         VBox berths = Kept.scope("berths", () -> {
             VBox rows = Kept.column(Palette.GAP_LOOSE);
             for (FreightView.Berth b : p.kinds()) rows.getChildren().add(Kept.scope(berthScope(b), () -> berthRow(b)));
-            return card(head("BERTHS BY KIND", FREIGHT_PORTS_INFO, hint("the city's quays, worked by Freight")), rows,
+            return card(head("BERTHS BY TYPE", FREIGHT_PORTS_INFO, null), rows,
                     factGrid(lines, 2, SectorScreen::toneColour));
         });
         return List.of(berths, Kept.scope("shippers", () -> shippersCard(v, FreightView.Shipper::handling, p.handlingBilled())));
     }
 
     /** The berths card's (i). */
-    static final String FREIGHT_PORTS_INFO = "The terminals standing by kind, the tonnes each kind handled this month "
-            + "against what its berths can handle (a bar, amber over nine tenths), the handling a tonne costs the "
-            + "shipper and the due a tonne pays the city, which the Policy dial scales. Dues are the floor of the "
-            + "handling; the target is what the rule would charge.";
+    static final String FREIGHT_PORTS_INFO = "Amber indicates utilisation above 90%. Handling charges per tonne cannot fall below city dues. Policy sets the dues multiplier.";
 
     /**
      * The scope a berth kind's row is made in (KP2b): its kind, and another for a kind with no berth standing - its quote's second line says
@@ -8458,11 +8206,11 @@ final class SectorScreen {
                             1, List.of(), 0, 8)),
                     caption(tShort(b.tonnes()) + " of " + tShort(b.capacity()) + " · " + BuildScreen.pct(b.use()), Palette.TEXT_MUTED));
         } else {
-            fill.getChildren().add(caption("no berth standing", Palette.TEXT_MUTED));
+            fill.getChildren().add(caption("No berth", Palette.TEXT_MUTED));
         }
         HBox.setHgrow(fill, Priority.ALWAYS);
         FreightView.Quote q = b.quote();
-        VBox quote = Kept.column(2, figure(b.berths() > 0 && q.known() ? unitPrice(q.quote()) + " a tonne" : "—",
+        VBox quote = Kept.column(2, figure(b.berths() > 0 && q.known() ? unitPrice(q.quote()) + "/t" : "—",
                 Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD),
                 caption(b.berths() > 0 ? "due " + unitPrice(b.dueRate()) + (q.target().isPresent() ? " · target " + unitPrice(q.target().getAsDouble()) : "")
                         : "", Palette.TEXT_MUTED));
@@ -8497,61 +8245,64 @@ final class SectorScreen {
         return String.format("%.0f%%", speed * 100);
     }
 
+    /** Retail records orders in whole baskets at the sale price. A null result means supply fell short. */
+    static String groceryOrders(Retail r) {
+        if (!r.isSaleCounted()) return "Sales available one month after loading.";
+        if (r.getWantedDemand() == 0) return "No orders at this price";
+        return r.getProductsSold() >= r.getWantedDemand() ? "All orders filled" : null;
+    }
+
     ShelfWords shelfWords(Retail r) {
         boolean counted = r.isSaleCounted();
         double shelf = r.getStoreSellPrice(), floor = r.getFloorPrice(), cap = r.getCapPrice(), clearing = r.getClearingPrice();
         boolean slack = r.isSlack(), past = r.clearsPastTheCap();
         boolean empty = !(r.getDemandAtPrice() > 0) && !(r.getSupplyBaskets() > 0);
         boolean drawn = counted && !empty && !slack && clearing <= 2 * cap;
-        String tag = counted && !empty && !slack && clearing > 2 * cap ? "clears at " + unitPrice(clearing) + " ›" : null;
-        String shelfLine = "the shelf " + unitPrice(shelf) + " · " + Formats.times(r.shelfOverFloor()) + " its floor"
-                + " · moves " + wayWords(Retail.CLEAR_SPEED) + " of the way a month";
+        String tag = counted && !empty && !slack && clearing > 2 * cap ? "Clearing price " + unitPrice(clearing) + " ›" : null;
+        String shelfLine = "Price " + unitPrice(shelf) + " · " + Formats.times(r.shelfOverFloor()) + " floor · Adjustment " + wayWords(Retail.CLEAR_SPEED) + "/month";
         double opening = r.getOpeningSellPrice();
         // The level this month's constants are struck at (B2, 0.7.47): Retail's
         // expected level is the one the next month strikes at, a month ahead.
         double struck = ui.game.getExpectations().getStruckLevel();
         String floorLine = Math.abs(floor - opening) <= 1e-12 * Math.max(ui.game.getDenomination().money(1e-12), opening)
-                ? String.format("the floor is the opening price struck at %s this month", Formats.factor(struck))
-                : String.format("the floor is its stock's cost × %.1f - over the opening price, %s struck at %s",
+                ? String.format("Floor = opening price · Price level %s", Formats.factor(struck))
+                : String.format("Floor = inventory cost × %.1f · Above opening price %s at %s",
                         Retail.RETAIL_MARKUP, unitPrice(opening), Formats.factor(struck));
         String clearingLine, clearingTone = Palette.TEXT_LABEL;
         if (!counted) {
-            clearingLine = "the price that clears it: not counted yet - a month has to run after a load";
+            clearingLine = "Clearing price available one month after loading.";
         } else if (empty) {
             // A city with nobody asking and nothing to hand over: the bisection's top is no price either.
-            clearingLine = "nothing to clear: nobody asked for a basket and the shops had none to hand over";
+            clearingLine = "No demand or supply";
         } else if (slack) {
-            clearingLine = "clears on its floor: the shops could hand over more than is asked for";
+            clearingLine = "Excess supply at the price floor";
         } else if (past) {
-            clearingLine = "a price cannot fix this: even at the cap "
-                    + people(ui.game.getHouseholdBalance().groceriesWanted(cap)) + " are asked for against "
+            clearingLine = "Shortage at cap · Demand "
+                    + people(ui.game.getHouseholdBalance().groceriesWanted(cap)) + " · Supply "
                     + people(r.getSupplyBaskets());
             clearingTone = handedTone(r);
         } else {
-            clearingLine = "clears at " + unitPrice(clearing) + ": the shelf moves toward it, at most to the cap";
+            clearingLine = "Clearing price " + unitPrice(clearing) + " · Subject to cap";
         }
         SectorFlow.Plant plant = SectorFlow.plant(r);
-        String limit, door = null;
-        if (!counted) {
-            limit = "not counted yet: a month has to run after a load";
-        } else if (r.getProductsSold() >= Math.floor(r.getDemandAtPrice())) {
-            limit = "every basket asked for at the price was handed over";
-        } else if (r.isShelfBound()) {
-            limit = "the shelf ran out: it bought what its cash and credit reached";
-            door = "Cash & debt";
-        } else if (!plant.none() && plant.rate() < .995) {
-            int low = plant.lowest();
-            limit = "the shops run at " + BuildScreen.pct(plant.rate()) + " of the " + people(r.getStoreCoverage())
-                    + " they can serve: " + SectorFlow.THROTTLES[low] + " " + BuildScreen.pct(plant.ratios()[low]);
-            door = throttleCategory(plant);
-        } else {
-            limit = "the shops can serve no more";
-            door = BuildCard.categoryOf(ui.game, r);
+        String limit = groceryOrders(r), door = null;
+        if (limit == null) {
+            if (r.isShelfBound()) {
+                limit = "Sold out · Cash and credit limit";
+                door = "Cash & debt";
+            } else if (!plant.none() && plant.rate() < .995) {
+                int low = plant.lowest();
+                limit = "Utilisation " + BuildScreen.pct(plant.rate()) + " · Capacity " + people(r.getStoreCoverage())
+                        + " · " + SectorFlow.THROTTLES[low] + " " + BuildScreen.pct(plant.ratios()[low]);
+                door = throttleCategory(plant);
+            } else {
+                limit = "At capacity";
+                door = BuildCard.categoryOf(ui.game, r);
+            }
         }
         SupplierCredit credit = r.supplierCredit();
         String creditLine = credit.boughtTotal() > 0 || credit.owedTotal() > 0
-                ? "bought " + m(credit.boughtTotal()) + " of its stock on its suppliers' credit, to be paid from this month's"
-                  + " takings · may owe up to " + m(credit.getLimit()) + " (a month of the stock it expects to sell, at cost)"
+                ? "Supplier credit " + m(credit.boughtTotal()) + " · Due from monthly sales · Limit " + m(credit.getLimit()) + " · One month's forecast sales at cost"
                 : null;
         return new ShelfWords(counted, shelf, floor, cap, clearing, drawn, tag, shelfLine, floorLine, clearingLine,
                 clearingTone, r.getBasketsNeeded(), r.getDemandAtPrice(), r.getUnaffordableDemand(), r.getHandOver(),
@@ -8571,11 +8322,7 @@ final class SectorScreen {
     }
 
     /** THE SHELF's (i). */
-    static final String SHELF_INFO = "A basket is one person's groceries for a month. The shelf moves a sixth of the way "
-            + "a month toward the price that would clear the sale - where what the households ask for meets what the "
-            + "shops can hand over - never under its floor and never past its cap, half again over the floor. Under "
-            + "the floor the price that clears is no price at all: the shops have more than is asked for. Past the cap "
-            + "no price the shelf will charge clears it, and only more baskets will.";
+    static final String SHELF_INFO = "One basket covers one person's monthly groceries. Price adjusts by one sixth of the gap to the clearing price each month. The cap is 50% above the floor. Shortages at the cap require more supply.";
 
     /** THE SHELF: what a basket costs, beside the baskets and what limited them. */
     VBox shelfCard(Retail r) {
@@ -8583,40 +8330,38 @@ final class SectorScreen {
         double scale = Math.max(w.shelf(), w.cap()) * 1.1;
         if (w.clearingDrawn()) scale = Math.max(scale, w.clearing() * 1.1);
         List<Rule> rules = new ArrayList<>();
-        rules.add(new Rule(w.floor(), Palette.TEXT_MUTED, true, "floor " + unitPrice(w.floor()), "The floor: " + w.floorLine(), null));
-        rules.add(new Rule(w.cap(), Palette.TEXT_MUTED, true, "cap " + unitPrice(w.cap()), "The most the shelf goes to", null));
+        rules.add(new Rule(w.floor(), Palette.TEXT_MUTED, true, "floor " + unitPrice(w.floor()), "Floor · " + w.floorLine(), null));
+        rules.add(new Rule(w.cap(), Palette.TEXT_MUTED, true, "cap " + unitPrice(w.cap()), "Maximum price", null));
         if (w.clearingDrawn()) {
-            rules.add(new Rule(w.clearing(), Palette.TEXT_LABEL, true, "clears " + unitPrice(w.clearing()),
-                    "The price that would clear the last sale", null));
+            rules.add(new Rule(w.clearing(), Palette.TEXT_LABEL, true, "Clearing " + unitPrice(w.clearing()),
+                    "Last sale's clearing price", null));
         }
-        ScaleRow cost = ScaleRow.of("a basket", unitPrice(w.shelf()), List.of(Run.of(0, w.shelf(), Palette.BUSINESS)
-                .tip("The shelf price " + unitPrice(w.shelf()))));
+        ScaleRow cost = ScaleRow.of("Per basket", unitPrice(w.shelf()), List.of(Run.of(0, w.shelf(), Palette.BUSINESS)
+                .tip("Shelf price " + unitPrice(w.shelf()))));
         if (w.clearsTag() != null) cost = cost.tag(w.clearsTag(), Palette.TEXT_LABEL);
         final double costScale = scale;
         final ScaleRow costRow = cost;
         // Kept (KP4): the two halves are a scope each, and what the right one shows only sometimes a scope of its own.
-        VBox left = Kept.scope("left", () -> Kept.column(Palette.GAP, head("WHAT A BASKET COSTS", SHELF_INFO, null),
+        VBox left = Kept.scope("left", () -> Kept.column(Palette.GAP, head("BASKET PRICE", SHELF_INFO, null),
                 scaleRows(List.of(costRow), costScale, rules, 80, 90, 12),
                 caption(w.shelfLine(), Palette.TEXT_LABEL), caption(w.floorLine(), Palette.TEXT_MUTED),
                 caption(w.clearingLine(), w.clearingTone())));
 
         double most = Math.max(Math.max(w.needed(), w.asked()), Math.max(w.supply(), w.sold()));
         List<ScaleRow> rows = List.of(
-                ScaleRow.of("needed, one a head", people(w.needed()), List.of(Run.of(0, w.needed(), Palette.PEOPLE_LIGHT))),
-                ScaleRow.of("asked for at the price", people(w.asked()), List.of(Run.of(0, w.asked(), Palette.PEOPLE)))
+                ScaleRow.of("Need · 1 per person", people(w.needed()), List.of(Run.of(0, w.needed(), Palette.PEOPLE_LIGHT))),
+                ScaleRow.of("Demand at price", people(w.asked()), List.of(Run.of(0, w.asked(), Palette.PEOPLE)))
                         .tag(w.pricedOut() > 0 ? "priced out " + people(w.pricedOut()) : null, Palette.TEXT_MUTED),
-                ScaleRow.of("the shops could hand over", people(w.supply()), List.of(Run.of(0, w.supply(), Palette.BUSINESS_LIGHT))),
+                ScaleRow.of("Available", people(w.supply()), List.of(Run.of(0, w.supply(), Palette.BUSINESS_LIGHT))),
                 ScaleRow.of("sold", people(w.sold()), List.of(Run.of(0, w.sold(), Palette.BUSINESS))));
         VBox right = Kept.scope("right", () -> {
-            VBox box = Kept.column(Palette.GAP, head("THE BASKETS", "The month's sale, in baskets: what the households "
-                            + "needed, a basket a head; what they asked for at the shelf price; what the shops could hand over "
-                            + "- their reach at the operating rate, or the shelf if it ran out first; and what they sold.", null),
+            VBox box = Kept.column(Palette.GAP, head("MONTHLY BASKETS", "Supply is limited by operating capacity and inventory.", null),
                     scaleRows(rows, Math.max(1, most), List.of(), StatementView.narrow() ? 170 : 150, 80, 10),
                     caption(w.limit(), Palette.TEXT_LABEL));
             if (w.limitDoor() != null) {
                 String where = w.limitDoor();
                 box.getChildren().add(Kept.scope("door:" + where, () -> "Cash & debt".equals(where)
-                        ? doorPill("Its cash & debt", Icons.COIN, Palette.BUSINESS, () -> open("Cash & debt"))
+                        ? doorPill("Cash & debt", Icons.COIN, Palette.BUSINESS, () -> open("Cash & debt"))
                         : doorPill("Build · " + where, Icons.BUILD, Palette.BUILDING, () -> ui.buildScreen.openCategory(where))));
             }
             if (w.creditLine() != null) box.getChildren().add(Kept.scope("credit", () -> caption(w.creditLine(), Palette.TEXT_LABEL)));
@@ -8630,9 +8375,9 @@ final class SectorScreen {
         HBox.setHgrow(left, narrow ? null : Priority.ALWAYS);
         HBox.setHgrow(right, narrow ? null : Priority.ALWAYS);
         // ...one under the other in the panel (UX10).
-        if (narrow) return card(head("THE SHELF", null, null), Kept.scope("under", () -> Kept.column(Palette.GAP_LOOSE, left, right)));
+        if (narrow) return card(head("GROCERIES", null, null), Kept.scope("under", () -> Kept.column(Palette.GAP_LOOSE, left, right)));
         HBox both = Kept.row(24, left, right);
-        return card(head("THE SHELF", null, null), both);
+        return card(head("GROCERIES", null, null), both);
     }
 
     /* ------------------------- WHAT IT CHARGES (0.7.45) -------------------------
@@ -8649,40 +8394,40 @@ final class SectorScreen {
      * the month's flows, not saved), and that is not a month that served nothing.
      */
     static String served(double served, double reach, double wanted) {
-        return served <= 0 && (reach > 0 || wanted > 0) ? "served nothing this month: the index holds its last price" : null;
+        return served <= 0 && (reach > 0 || wanted > 0) ? "No sales this month. The index retains the last price." : null;
     }
 
     static ChargesWords chargesWords(Restaurants k) {
         return new ChargesWords(Restaurants.MARGIN_FLOOR, Restaurants.MARGIN_CEILING, k.getMargin(), k.getTargetMargin(),
-                String.format("charges %s the food in a plate · aiming at %s · moves %s of the way a month",
+                String.format("Food cost multiple %s · Target %s · Adjustment %s/month",
                         Formats.times(k.getMargin()), Formats.times(k.getTargetMargin()), wayWords(Restaurants.MARGIN_SPEED)),
                 served(k.getServed(), k.getSeats(), k.getWanted()),
-                "What a meal costs over the food in it. The kitchens aim higher the fuller their seats, between "
-                + String.format("%.0f× and %.0f×", Restaurants.MARGIN_FLOOR, Restaurants.MARGIN_CEILING)
-                + ", and the menu moves a sixth of the way there a month: a price that sticks, as a menu's does.");
+                "Higher occupancy raises the target price relative to food cost. Range  "
+                + String.format("%.0f× to %.0f×", Restaurants.MARGIN_FLOOR, Restaurants.MARGIN_CEILING)
+                + " · Monthly adjustment 1/6");
     }
 
     static ChargesWords chargesWords(LuxuryRetail l) {
         return new ChargesWords(LuxuryRetail.MARGIN_FLOOR, LuxuryRetail.MARGIN_CEILING, l.getMargin(), l.getTargetMargin(),
-                String.format("charges %s what a piece lands at · aiming at %s · moves %s of the way a month",
+                String.format("Landed cost multiple %s · Target %s · Adjustment %s/month",
                         Formats.times(l.getMargin()), Formats.times(l.getTargetMargin()), wayWords(LuxuryRetail.MARGIN_SPEED)),
                 served(l.getServed(), l.getCoverage(), l.getWanted()),
-                "What a piece costs over what it lands at. The counters aim higher the more is wanted against what they "
-                + String.format("can serve, between %.2f× and %.1f×", LuxuryRetail.MARGIN_FLOOR, LuxuryRetail.MARGIN_CEILING)
-                + ", and the price moves a sixth of the way there a month.");
+                "Higher demand relative to capacity raises the target price. Range  "
+                + String.format("%.2f× to %.1f×", LuxuryRetail.MARGIN_FLOOR, LuxuryRetail.MARGIN_CEILING)
+                + " · Monthly adjustment 1/6");
     }
 
     /** WHAT IT CHARGES: the margin as a run from its floor to its ceiling, the target a dashed rule. */
     VBox marginCard(ChargesWords w) {
         double span = Math.max(1e-9, w.ceiling() - w.floor());
         List<Rule> rules = List.of(
-                new Rule(0, Palette.TEXT_MUTED, false, Formats.times(w.floor()), "The least it charges", null),
+                new Rule(0, Palette.TEXT_MUTED, false, Formats.times(w.floor()), "Minimum", null),
                 new Rule(Math.max(0, Math.min(span, w.target() - w.floor())), Palette.TEXT_LABEL, true,
-                        "aims at " + Formats.times(w.target()), "What it aims at", null),
-                new Rule(span, Palette.TEXT_MUTED, false, String.format("%.0f×", w.ceiling()), "The most it charges", null));
+                        "Target " + Formats.times(w.target()), "Target price", null),
+                new Rule(span, Palette.TEXT_MUTED, false, String.format("%.0f×", w.ceiling()), "Maximum", null));
         ScaleRow row = ScaleRow.of("charged", Formats.times(w.charged()),
                 List.of(Run.of(0, Math.max(0, Math.min(span, w.charged() - w.floor())), Palette.BUSINESS)));
-        VBox c = card(head("WHAT IT CHARGES", w.info(), null), scaleRows(List.of(row), span, rules, 80, 70, 12),
+        VBox c = card(head("PRICE MULTIPLE", w.info(), null), scaleRows(List.of(row), span, rules, 80, 70, 12),
                 caption(w.line(), Palette.TEXT_LABEL));
         // Kept (KP4): drawn only when a month served nothing, so a scope of its own.
         if (w.served() != null) c.getChildren().add(Kept.scope("served", () -> caption(w.served(), Palette.TEXT_MUTED)));
@@ -8729,7 +8474,7 @@ final class SectorScreen {
         outs.setMinWidth(narrow ? 0 : 320);
         HBox.setHgrow(outs, narrow ? null : Priority.ALWAYS);
         Node uncounted = flow.counted() ? null : Kept.scope("uncounted",
-                () -> caption("units not counted yet: a month has to run after a load", Palette.TEXT_MUTED));
+                () -> caption("Quantities available one month after loading.", Palette.TEXT_MUTED));
         // ...in the panel one under the other (UX10), what goes in over the plant over what comes out: beside each other they are 900 px wide.
         Node rows = narrow ? Kept.scope("down", () -> Kept.column(Palette.GAP_LOOSE, ins, plant, outs))
                 : Kept.scope("across", () -> {
@@ -8737,7 +8482,7 @@ final class SectorScreen {
                     row.setAlignment(Pos.TOP_LEFT);
                     return row;
                 });
-        VBox c = card(head(narrow ? "WHAT GOES IN, WHAT COMES OUT" : "WHAT GOES IN, WHAT THE PLANT MAKES OF IT, WHAT COMES OUT", FLOW_INFO,
+        VBox c = card(head(narrow ? "INPUTS AND OUTPUTS" : "INPUTS, PRODUCTION AND OUTPUTS", FLOW_INFO,
                 narrow ? null : uncounted));
         if (narrow && uncounted != null) c.getChildren().add(uncounted);
         c.getChildren().add(rows);
@@ -8749,14 +8494,14 @@ final class SectorScreen {
 
     /** WHAT GOES IN: each good bought - the city's part and the world's - and each service, by name. */
     VBox inputsColumn(Sector sector, SectorFlow.Flow flow) {
-        VBox col = Kept.column(6, head("IN", null, figure(m(flow.inputsMoney()), Palette.SIZE_BODY + 2, Palette.TEXT_HEAD)));
+        VBox col = Kept.column(6, head("INPUTS", null, figure(m(flow.inputsMoney()), Palette.SIZE_BODY + 2, Palette.TEXT_HEAD)));
         List<SectorFlow.In> goods = new ArrayList<>(), others = new ArrayList<>();
         for (SectorFlow.In i : flow.inputs()) {
             if (i.service() || i.good() == Good.VANS || i.good() == Good.TRUCKS) others.add(i); else goods.add(i);
         }
         goods.sort((a, b) -> Double.compare(b.money(), a.money()));
         if (goods.isEmpty() && others.isEmpty()) {
-            col.getChildren().add(Kept.scope("buys nothing", () -> caption("buys nothing it makes anything from", Palette.TEXT_MUTED)));
+            col.getChildren().add(Kept.scope("buys nothing", () -> caption("No purchases", Palette.TEXT_MUTED)));
             return col;
         }
         if (goods.size() > FOLD_PAST) {
@@ -8779,7 +8524,7 @@ final class SectorScreen {
                     ui.redraw();
                 });
                 return Kept.column(3, rowHead(toggle, null, m(total)), split,
-                        caption((total > 0 ? BuildScreen.pct(homeShare / total) : "—") + " of the money to the city's suppliers",
+                        caption((total > 0 ? BuildScreen.pct(homeShare / total) : "—") + " of spending on local suppliers",
                                 Palette.TEXT_MUTED));
             }));
             if (opened) {
@@ -8816,14 +8561,14 @@ final class SectorScreen {
         name.setWrapText(true);
         name.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_BODY));
         if (i.service()) {
-            return Kept.column(2, rowHead(name, null, m(i.money())), caption("a service: no units", Palette.TEXT_MUTED));
+            return Kept.column(2, rowHead(name, null, m(i.money())), caption("Service · No units", Palette.TEXT_MUTED));
         }
         String info = null;
         if (Double.isFinite(i.priceHere())) {
             info = Double.isFinite(i.priceLanded())
-                    ? String.format("Here %s a %s; landed %s. Both work; one keeps the margin here.",
+                    ? String.format("Local %s/%s · Landed %s",
                             f.amount(i.priceHere()), i.good().unit(), f.amount(i.priceLanded()))
-                    : String.format("Here %s a %s; it cannot be landed.", f.amount(i.priceHere()), i.good().unit());
+                    : String.format("Local %s/%s · Imports unavailable", f.amount(i.priceHere()), i.good().unit());
         }
         VBox row = Kept.column(3, rowHead(name, info, m(i.money())));
         if (!counted) {
@@ -8832,8 +8577,8 @@ final class SectorScreen {
         }
         if (i.units() > 0) {
             row.getChildren().add(Kept.scope("bar", () -> segmentBar(List.of(
-                    new Segment(i.fromCity(), Palette.BUSINESS, false, null, null, "from the city  " + f.units(i.fromCity(), i.good()), null),
-                    new Segment(i.imported(), Palette.RAMP_REST, false, null, null, "landed  " + f.units(i.imported(), i.good()), null)),
+                    new Segment(i.fromCity(), Palette.BUSINESS, false, null, null, "Local  " + f.units(i.fromCity(), i.good()), null),
+                    new Segment(i.imported(), Palette.RAMP_REST, false, null, null, "Landed  " + f.units(i.imported(), i.good()), null)),
                     0, List.of(), 220, 8)));
         }
         row.getChildren().add(caption(inputWords(i), Palette.TEXT_MUTED));
@@ -8843,17 +8588,17 @@ final class SectorScreen {
     /** A good bought, in words: "82,647 t · 7% from the city · on hand 3,478 vans". */
     static String inputWords(SectorFlow.In i) {
         Formats f = Formats.INSTANCE;
-        if (i.service()) return "a service: no units";
+        if (i.service()) return "Service · No units";
         if (!Double.isFinite(i.fromCity())) {
-            return "units not counted yet" + (Double.isFinite(i.onHand()) ? " · on hand " + f.units(i.onHand(), i.good()) : "");
+            return "Quantities pending" + (Double.isFinite(i.onHand()) ? " · on hand " + f.units(i.onHand(), i.good()) : "");
         }
         String words = i.units() > 0
-                ? units(i.units(), i.good()) + " · " + BuildScreen.pct(i.cityShare()) + " from the city"
-                : i.wanted() > 0 ? units(i.wanted(), i.good()) + " wanted, none bought"
+                ? units(i.units(), i.good()) + " · " + BuildScreen.pct(i.cityShare()) + " local"
+                : i.wanted() > 0 ? units(i.wanted(), i.good()) + " requested · None bought"
                 // Bought, and no units on its production row: the builders' material, bought as the
                 // sites draw it and never counted there (B12, for Jerus).
-                : i.money() != 0 ? "bought as it was drawn: no units on its row this month"
-                : "none bought";
+                : i.money() != 0 ? "Purchased as used · Units unavailable"
+                : "None bought";
         if (Double.isFinite(i.onHand())) words += " · on hand " + units(i.onHand(), i.good());
         return words;
     }
@@ -8872,8 +8617,8 @@ final class SectorScreen {
      */
     VBox plantCard(Sector sector, SectorFlow.Flow flow, boolean animate) {
         SectorFlow.Plant p = flow.plant();
-        Label count = Kept.label(p.none() ? "nothing standing"
-                : String.format("%,d %s standing", p.standing(), Double.isFinite(p.let()) ? "buildings" : p.standing() == 1 ? "plant" : "plants"));
+        Label count = Kept.label(p.none() ? "None built"
+                : String.format("%,d %s built", p.standing(), Double.isFinite(p.let()) ? "buildings" : p.standing() == 1 ? "plant" : "plants"));
         count.setWrapText(true);
         count.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
         VBox counts = Kept.column(1, count);
@@ -8891,7 +8636,7 @@ final class SectorScreen {
             card.getChildren().addAll(Kept.scope("none", () -> {
                 List<Node> out = new ArrayList<>();
                 out.add(centred(ring(0, Palette.TEXT_SPENT, 96, 10, "—", 20)));
-                out.add(centred(caption("no plant standing", Palette.TEXT_MUTED)));
+                out.add(centred(caption("No plant", Palette.TEXT_MUTED)));
                 return out;
             }));
         } else if (Double.isFinite(p.let())) {
@@ -8899,9 +8644,9 @@ final class SectorScreen {
                 List<Node> out = new ArrayList<>();
                 Region r = ring(p.let(), Palette.BUSINESS, 96, 10, BuildScreen.pct(p.let()), 20);
                 out.add(centred(animate ? sweep(r) : r));
-                out.add(centred(caption("of the homes it owns are let", Palette.TEXT_LABEL)));
+                out.add(centred(caption("Occupancy", Palette.TEXT_LABEL)));
                 if (sector instanceof ham.citybuildersim.sectors.RealEstate homes) {
-                    out.add(centred(caption(String.format("%,.0f of %,d homes let", homes.getOccupiedHomes(), homes.getHomes()),
+                    out.add(centred(caption(String.format("%,.0f / %,d homes let", homes.getOccupiedHomes(), homes.getHomes()),
                             Palette.TEXT_MUTED)));
                 }
                 return out;
@@ -8913,7 +8658,7 @@ final class SectorScreen {
                 Node turned = animate ? sweep(r) : r;
                 // The six throttles and the posts are WHAT HOLDS THE PLANT's now (UX21): the ring stays.
                 out.add(centred(turned));
-                out.add(centred(caption("of what its plants could make", Palette.TEXT_LABEL)));
+                out.add(centred(caption("Plant capacity used", Palette.TEXT_LABEL)));
                 return out;
             }));
         }
@@ -8936,18 +8681,21 @@ final class SectorScreen {
         });
     }
 
+    /** Construction uses a share of the work points left for sites after repairs. */
+    static String constructionOutput(double points, double busy) {
+        return Formats.INSTANCE.count(points) + " building points/month · Available work points used " + BuildScreen.pct(busy);
+    }
+
     /** WHAT COMES OUT: each good made against what it could make - sold here, shipped, into stock, idled - its price and cost; and work billed. */
     VBox outputsColumn(SectorFlow.Flow flow) {
-        Formats f = Formats.INSTANCE;
-        VBox col = Kept.column(8, head("OUT", null, figure(m(flow.revenueMoney()), Palette.SIZE_BODY + 2, Palette.TEXT_HEAD)));
+        VBox col = Kept.column(8, head("OUTPUTS", null, figure(m(flow.revenueMoney()), Palette.SIZE_BODY + 2, Palette.TEXT_HEAD)));
         if (Double.isFinite(flow.points())) {
-            col.getChildren().add(Kept.scope("points", () -> caption(String.format("%s building points a month · busy %s",
-                    f.count(flow.points()), BuildScreen.pct(flow.busy())), Palette.TEXT_LABEL)));
+            col.getChildren().add(Kept.scope("points", () -> caption(constructionOutput(flow.points(), flow.busy()), Palette.TEXT_LABEL)));
         }
         String rail = railWords(flow.note(), flow.counted());
         if (rail != null) col.getChildren().add(Kept.scope("rail", () -> caption(rail, Palette.TEXT_LABEL)));
         if (flow.outputs().isEmpty()) {
-            col.getChildren().add(Kept.scope("nothing", () -> caption("made and sold nothing this month", Palette.TEXT_MUTED)));
+            col.getChildren().add(Kept.scope("nothing", () -> caption("No output or sales this month", Palette.TEXT_MUTED)));
             return col;
         }
         // Kept (KP4): a scope a good made, by its name, so one that comes or goes shifts no other row's nodes.
@@ -8964,10 +8712,10 @@ final class SectorScreen {
         HBox top = rowHead(name, null, m(o.money()));
         if (Double.isFinite(o.price())) {
             Label price = Kept.scope("price", () -> {
-                Label chip = chip(f.amount(o.price()) + (Double.isFinite(o.cost()) ? " · costs " + f.amount(o.cost()) : ""),
+                Label chip = chip(f.amount(o.price()) + (Double.isFinite(o.cost()) ? " · Unit cost " + f.amount(o.cost()) : ""),
                         o.underwater() ? Palette.BAD : Palette.TEXT_LABEL);
-                Kept.tip(chip, o.underwater() ? "It costs more to make one than the city pays for it."
-                        : "The city's price of one today, and what one costs to make.", 1000);
+                Kept.tip(chip, o.underwater() ? "Unit cost exceeds the local price."
+                        : "Local price and production cost per unit.", 1000);
                 return chip;
             });
             top.getChildren().add(2, price);
@@ -8986,11 +8734,11 @@ final class SectorScreen {
                 Math.max(o.made() + o.idled(), o.soldHome() + o.exported() + o.intoStock()));
         if (scale > 0) {
             List<Segment> parts = new ArrayList<>();
-            parts.add(new Segment(o.soldHome(), Palette.BUSINESS, false, null, null, "sold here  " + f.units(o.soldHome(), o.good()), null));
-            parts.add(new Segment(o.exported(), Palette.BUSINESS_LIGHT, false, null, null, "shipped  " + f.units(o.exported(), o.good()), null));
+            parts.add(new Segment(o.soldHome(), Palette.BUSINESS, false, null, null, "Local sales  " + f.units(o.soldHome(), o.good()), null));
+            parts.add(new Segment(o.exported(), Palette.BUSINESS_LIGHT, false, null, null, "Exports  " + f.units(o.exported(), o.good()), null));
             if (!seller) {
-                parts.add(new Segment(o.intoStock(), Palette.BUSINESS_DARK, false, null, null, "into stock  " + f.units(o.intoStock(), o.good()), null));
-                parts.add(new Segment(o.idled(), Palette.RAMP_REST, true, null, null, "idled  " + f.units(o.idled(), o.good()), null));
+                parts.add(new Segment(o.intoStock(), Palette.BUSINESS_DARK, false, null, null, "Inventory additions  " + f.units(o.intoStock(), o.good()), null));
+                parts.add(new Segment(o.idled(), Palette.RAMP_REST, true, null, null, "Idle  " + f.units(o.idled(), o.good()), null));
             }
             row.getChildren().add(Kept.scope("bar", () -> segmentBar(parts, scale, List.of(), 300, 10)));
         }
@@ -9001,31 +8749,31 @@ final class SectorScreen {
     /** A good made, in words: "made 78,615 t of 203,400 · 32,018 here · 46,598 shipped"; a seller-priced one against the Build note's capacity. */
     static String outputWords(SectorFlow.Out o, BuildCard.Note note) {
         Formats f = Formats.INSTANCE;
-        if (o.work()) return SectorFlow.POWER_SOLD.equals(o.name()) ? SectorFlow.POWER_SOLD_WORDS : "billed: work, not a good";
+        if (o.work()) return SectorFlow.POWER_SOLD.equals(o.name()) ? SectorFlow.POWER_SOLD_WORDS : "Billed services";
         boolean seller = !o.good().traded();
         if (!Double.isFinite(o.made())) {
-            if (o.good() == Good.HOUSING) return "rent on the homes let, a month";
-            return "units not counted yet" + (Double.isFinite(o.capacity()) && o.capacity() > 0
-                    ? (seller ? " ·" + coverWords(note) + " " + f.count(o.capacity()) : " · could make " + f.units(o.capacity(), o.good())) : "");
+            if (o.good() == Good.HOUSING) return "Monthly rent on occupied homes";
+            return "Quantities pending" + (Double.isFinite(o.capacity()) && o.capacity() > 0
+                    ? (seller ? " ·" + coverWords(note) + " " + f.count(o.capacity()) : " · Capacity " + f.units(o.capacity(), o.good())) : "");
         }
         StringBuilder w = new StringBuilder();
         if (o.good() == Good.HOUSING) {
             // Housing is billed per head of capacity, not per home: its units are not doors.
-            w.append("rent on the homes let, a month");
+            w.append("Monthly rent on occupied homes");
         } else if (seller) {
             w.append(o.good() == Good.GROCERIES ? f.count(o.soldHome()) + " baskets" : f.units(o.soldHome(), o.good())).append(" sold");
             if (Double.isFinite(o.capacity()) && o.capacity() > 0) w.append(" ·").append(coverWords(note)).append(' ').append(f.count(o.capacity()));
         } else {
-            w.append("made ").append(f.units(o.made(), o.good()));
+            w.append("Output ").append(f.units(o.made(), o.good()));
             if (o.capacity() > 0) w.append(" of ").append(f.count(o.capacity()));
-            w.append(" · ").append(f.count(o.soldHome())).append(" here");
-            if (o.exported() > 0) w.append(" · ").append(f.count(o.exported())).append(" shipped");
-            if (o.fromStock() > 0) w.append(" · ").append(f.count(o.fromStock())).append(" out of stock");
-            if (o.idled() > 0) w.append(" · ").append(f.count(o.idled())).append(" idled");
+            w.append(" · ").append(f.count(o.soldHome())).append(" local sales");
+            if (o.exported() > 0) w.append(" · ").append(f.count(o.exported())).append(" exported");
+            if (o.fromStock() > 0) w.append(" · ").append(f.count(o.fromStock())).append(" from inventory");
+            if (o.idled() > 0) w.append(" · ").append(f.count(o.idled())).append(" idle");
         }
-        if (o.withheld() > 0) w.append(" · held back ").append(f.count(o.withheld()));
-        if (o.spoiled() > 0) w.append(" · spoiled ").append(f.count(o.spoiled()));
-        if (Double.isFinite(o.stock())) w.append(" · in the warehouse ").append(f.count(o.stock()));
+        if (o.withheld() > 0) w.append(" · Withheld ").append(f.count(o.withheld()));
+        if (o.spoiled() > 0) w.append(" · Spoiled ").append(f.count(o.spoiled()));
+        if (Double.isFinite(o.stock())) w.append(" · Inventory ").append(f.count(o.stock()));
         return w.toString();
     }
 
@@ -9033,9 +8781,9 @@ final class SectorScreen {
     static String coverWords(BuildCard.Note note) {
         if (note == null) return "";
         switch (note.kind()) {
-            case SHOPS:  return " the shops can serve";
-            case LUXURY: return " the counters can serve";
-            case MEALS:  return " the kitchens can seat";
+            case SHOPS:  return " Shop capacity";
+            case LUXURY: return " Retail capacity";
+            case MEALS:  return " Seats";
             default:     return "";
         }
     }
@@ -9044,8 +8792,8 @@ final class SectorScreen {
     static String railWords(BuildCard.Note note, boolean counted) {
         if (note == null || note.kind() != BuildCard.NoteKind.RAIL) return null;
         Formats f = Formats.INSTANCE;
-        return (counted ? f.count(note.a()) + " t a month cross the boundary" : "the tonnes that cross: not counted yet")
-                + " · track for " + f.count(note.b()) + " t a month";
+        return (counted ? f.count(note.a()) + " t/month traded" : "Trade volume pending")
+                + " · Track capacity " + f.count(note.b()) + " t/month";
     }
 
     /**

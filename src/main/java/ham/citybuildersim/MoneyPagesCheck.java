@@ -2882,14 +2882,14 @@ public class MoneyPagesCheck {
     /* ===== 8. Trade's figures and its doors ===== */
 
     /** Where each of the Overview's four figures leads (UX22: five stood over every page until then, THE CURRENCY and IN THE VAULT among them). */
-    static final String[][] FIVE = {{"SOLD ABROAD", MoneyBench.GOODS}, {"BOUGHT ABROAD", MoneyBench.GOODS}, {"THE MONTH", MoneyBench.MONTH}, {"THE $", MoneyBench.VAULT}};
+    static final String[][] FIVE = {{"SOLD ABROAD", MoneyBench.GOODS}, {"BOUGHT ABROAD", MoneyBench.GOODS}, {"BALANCE", MoneyBench.MONTH}, {"EXCHANGE RATE", MoneyBench.VAULT}};
 
     /** What each "Open wide" of the two tabs opens on the wide page: its page, how its line starts, and how the fold's own line starts when it is open ("" where the table is under no fold); # is the count the line starts with. */
     static final String[][] WIDE = {
-        {MoneyBench.MONTH, "The balance of payments", "details ▾  the balance of payments"}, {MoneyBench.GOODS, "What the world pays", "details ▾  what the world pays"},
-        {MoneyBench.GOODS, "Each good's gap", "details ▾  each good's gap"}, {MoneyBench.PARTNERS, "Each nation's money", ""}, {MoneyBench.THE_RATE, "The rule the rate follows", "details ▾  the rule the rate follows"},
-        {MoneyBench.RESERVES, "The move this month", "details ▾  the eight over the years"}, {MoneyBench.RESERVES, "The two claims", "details ▾  the two claims"},
-        {"trade/nation", "# more goods, and each good's bars", "details ▾  # more goods"}, 
+        {MoneyBench.MONTH, "Balance of payments", "details ▾  Balance of payments"}, {MoneyBench.GOODS, "World prices", "details ▾  World prices"},
+        {MoneyBench.GOODS, "Price spread by product", "details ▾  Price spread by product"}, {MoneyBench.PARTNERS, "Currencies, rates, tonnage and distance", ""}, {MoneyBench.THE_RATE, "Exchange rate policy", "details ▾  Exchange rate policy"},
+        {MoneyBench.RESERVES, "Monthly changes, policy rates, debt by currency and charts", "details ▾  Exchange and policy rate history"}, {MoneyBench.RESERVES, "Reserve coverage", "details ▾  Reserve coverage"},
+        {"trade/nation", "# more goods and charts", "details ▾  # more goods"},
         {"bank/Lending", "Borrowers, risk and bonds", "details ▾  Corporate bond holdings"},
         {"bank/Funding", "Funding and branches", "details ▾  Funding and branches"},
         {"bank/Its books/statement", "Capital, payouts and ownership", "details ▾  Capital, payouts and ownership"}, {"bank/Its books", "Order book · Bids and asks", ""},
@@ -2938,7 +2938,7 @@ public class MoneyPagesCheck {
             double held = fx.getReserves();
             change(() -> vault(fx.monthlyImports() * ForeignAccounts.THIN_COVER / 2));
             check("fixture: the vault would last less than " + ForeignAccounts.THIN_COVER + " months of imports", fx.importCover() < ForeignAccounts.THIN_COVER && fx.monthlyImports() > 0, String.valueOf(fx.importCover()));
-            for (String[] d : new String[][] {{"trade/Overview", "IMPORT COVER", MoneyBench.COVER}, {"trade/Overview", "BACKING FOR THE MONEY", MoneyBench.LEAVE}}) {
+            for (String[] d : new String[][] {{"trade/Overview", "IMPORT COVER", MoneyBench.COVER}, {"trade/Overview", "FOREIGN DEPOSIT COVER", MoneyBench.LEAVE}}) {
                 b.open(d[0]);
                 if (wide) b.wide();
                 check(d[1] + " opens the reserves with its card in view" + form, b.press(d[1]) && MoneyBench.RESERVES.equals(b.tradeAt()) && b.tradeInView(d[2]), b.tradeAt());
@@ -2980,6 +2980,10 @@ public class MoneyPagesCheck {
                 String fold = w[2].replace("#", n);
                 check("...it opens the page wide" + (fold.isEmpty() ? "" : ", its table on show"), shut && opened && (fold.isEmpty() || words.stream().anyMatch(x -> x.startsWith(fold))),
                         words.stream().filter(x -> x.startsWith("details")).toList().toString());
+                if (w[1].equals("Reserve coverage"))
+                    check("WRD1-C 24 the open reserve table shows all three claims and the deductions", words.containsAll(List.of("City debt abroad",
+                            "Withdrawable foreign deposits", "Local wholesale bank debt",
+                            "Treasury position is reserves less city debt abroad. Net reserves also deduct withdrawable foreign deposits and local wholesale bank debt.")), words.toString());
                 if (page.equals("bank/Lending"))
                     check("pricing assumptions stay visible beside the quote table", words.contains("Prime term")
                             && words.contains(Bank.PRIME_TERM_MONTHS + " months") && words.contains("Loss given default")
@@ -2993,9 +2997,9 @@ public class MoneyPagesCheck {
                 b.panel();
             }
         }
-        check("the lines there are to open: " + met.size() + " of " + WIDE.length + ", those of every page of Trade among them", met.containsAll(List.of(MoneyBench.MONTH + "/The balance of payments",
-                MoneyBench.GOODS + "/What the world pays", MoneyBench.GOODS + "/Each good's gap", MoneyBench.PARTNERS + "/Each nation's money", MoneyBench.THE_RATE + "/The rule the rate follows",
-                MoneyBench.RESERVES + "/The move this month", MoneyBench.RESERVES + "/The two claims", "trade/nation/# more goods, and each good's bars")), met.toString());
+        check("the lines there are to open: " + met.size() + " of " + WIDE.length + ", those of every page of Trade among them", met.containsAll(List.of(MoneyBench.MONTH + "/Balance of payments",
+                MoneyBench.GOODS + "/World prices", MoneyBench.GOODS + "/Price spread by product", MoneyBench.PARTNERS + "/Currencies, rates, tonnage and distance", MoneyBench.THE_RATE + "/Exchange rate policy",
+                MoneyBench.RESERVES + "/Monthly changes, policy rates, debt by currency and charts", MoneyBench.RESERVES + "/Reserve coverage", "trade/nation/# more goods and charts")), met.toString());
 
         out.println("--- 8. the map's door ---");
         b.open("bank/Overview");
@@ -3041,26 +3045,32 @@ public class MoneyPagesCheck {
         });
         b.open(MoneyBench.RESERVES);
         check("fixture: the vault holds something and money is parked against it", fx.getReserves() > 0 && hot.getStock() > 0);
-        check("the parked money has its line", b.words().contains("parked in the bank, free to leave"));
-        List<javafx.scene.Node> own = b.nodesOf("the treasury's position");
+        List<String> claims = b.words();
+        check("WRD1-C 24 withdrawable deposits have a key and a row", java.util.Collections.frequency(claims, "Withdrawable foreign deposits") == 2, claims.toString());
+        int net = claims.lastIndexOf("Net reserves");
+        check("WRD1-C 24 the reserve card shows the city's net reserves", net >= 0 && net + 1 < claims.size()
+                && claims.get(net + 1).startsWith(b.tradeD(g.getOwnReserves())), claims.toString());
+        List<javafx.scene.Node> own = b.nodesOf("Treasury position");
         change(() -> hot.setStockForTest(0));
-        check("...and none when there is none", !b.words().contains("parked in the bank, free to leave"));
-        check("...and the lines that stay are the nodes they were", own.size() == 1 && b.nodesOf("the treasury's position").equals(own));
+        check("...and none when there is none", !b.words().contains("Withdrawable foreign deposits"));
+        check("...and the lines that stay are the nodes they were", own.size() == 1 && b.nodesOf("Treasury position").equals(own));
         change(() -> hot.restore(flows));
         String said = owe("CHF");
         double owes = g.getDebtManager().getForeignPrincipalIn("CHF");
         int k = ForeignAccounts.moneyIndex("CHF");
         check("fixture: the city owes francs (" + owes + ") and holds none (it said \"" + said + "\")", owes > 0 && fx.getHolding(k) == 0);
         b.open(MoneyBench.RESERVES);
-        check("the vault's card in the panel says what is owed in a money it has none of", b.words().stream().anyMatch(w -> w.startsWith("Owed, with none of it in the vault")), b.words().toString());
+        check("WRD1-C 24 the key and row include franc debt in city debt abroad", fx.getForeignDebt() > 0
+                && java.util.Collections.frequency(b.words(), "City debt abroad") == 2, b.words().toString());
+        check("the vault's card in the panel says what is owed in a money it has none of", b.words().stream().anyMatch(w -> w.startsWith("Debt in currencies with no reserves")), b.words().toString());
         change(() -> vault(0));
         check("fixture: the vault is empty", fx.getReserves() == 0);
         b.open(MoneyBench.RESERVES);
-        check("...and has the door to the wide table with the vault empty", b.words().contains("The vault holds nothing yet.") && b.wideLines().stream().anyMatch(l -> l.startsWith("The move this month")), b.wideLines().toString());
+        check("...and has the door to the wide table with the vault empty", b.words().contains("No reserves") && b.wideLines().stream().anyMatch(l -> l.startsWith("Monthly changes, policy rates, debt by currency and charts")), b.wideLines().toString());
         String usdSaid = owe("USD");
         check("fixture: the city owes dollars too (it said \"" + usdSaid + "\"), and holds none", g.getDebtManager().getForeignPrincipalIn("USD") > 0 && fx.getHolding(0) == 0);
         b.open(MoneyBench.RESERVES);
-        String owedLine = b.words().stream().filter(w -> w.startsWith("Owed, with none of it in the vault")).findFirst().orElse("");
+        String owedLine = b.words().stream().filter(w -> w.startsWith("Debt in currencies with no reserves")).findFirst().orElse("");
         check("...and the dollars owed are said once, with no bracket of themselves", owedLine.contains("US$") && repeats(owedLine) == 0, owedLine);
     }
 
@@ -3069,7 +3079,21 @@ public class MoneyPagesCheck {
     /** A button of the floor card pressed where the form has it: docked beside the panel, or in the wide page's column. */
     static boolean floor(String starts) throws Exception { return b.pressFloor(starts); }
 
+    /** The labels on each shock card, independent of the explanatory tooltip and the other gauges on the vault page. */
+    static void shockLimits(List<String> words, String page) {
+        check("WRD1-C 5 the import warning and both limits are on " + page, words.contains(String.format(
+                "IMPORT COVER · crisis pricing\nLimits %.0f, %.0f months", ForeignAccounts.THIN_COVER, ForeignAccounts.COMFORTABLE_COVER)), words.toString());
+        String run = String.format("\nRun risk <%.0f%%", CapitalFlows.PANIC_BACKING * 100);
+        check("WRD1-C 5 the run limit is on " + page, words.stream().anyMatch(w -> w.startsWith("FOREIGN DEPOSIT COVER") && w.endsWith(run)), words.toString());
+        String parity = String.format("\nLimits %.0f%%, %.0f%%", ForeignAccounts.PARITY_WATCH * 100, ForeignAccounts.PARITY_FAR * 100);
+        check("WRD1-C 5 both parity limits are on " + page, words.stream().anyMatch(w -> w.startsWith("FROM PARITY") && w.endsWith(parity)), words.toString());
+    }
+
     static void tradeOverviewAndVault() throws Exception {
+        FollowBench.fx(() -> {
+            MoneyBench.tradeReadings(MoneyPagesCheck::check);
+            return null;
+        });
         found(MONTHS);
         ForeignAccounts fx = g.getForeignAccounts();
         CapitalFlows hot = g.getCapitalFlows();
@@ -3091,6 +3115,7 @@ public class MoneyPagesCheck {
             b.open("trade/Overview");
             if (wide) b.wide();
             List<String[]> gauges = b.gauges();
+            shockLimits(b.words(), "the Overview" + form);
             int cover = ForeignAccounts.coverLevel(fx.importCover());
             check("the cover gauge is red under " + ForeignAccounts.THIN_COVER + " months, as the model's coverLevel reads it" + form,
                     cover == 2 && MoneyBench.BAD.equals(gauges.get(0)[2]) && b.words().contains(gauges.get(0)[0]), gauges.get(0)[2] + " " + gauges.get(0)[0]);
@@ -3111,13 +3136,13 @@ public class MoneyPagesCheck {
             if (wide) b.panel();
 
             // The four doors land on their pages (The month on its statement, wide).
-            for (String[] d : new String[][] {{"each good, who sold", MoneyBench.GOODS, "What we trade"}, {"where the next kilo", MoneyBench.PARTNERS, "Partners"}, {"and the $: ", MoneyBench.VAULT, "The vault"}, {"the statement, and what each holds", MoneyBench.MONTH, "The month"}}) {
+            for (String[] d : new String[][] {{"What we trade", MoneyBench.GOODS, "What we trade"}, {"Partners", MoneyBench.PARTNERS, "Partners"}, {"The vault", MoneyBench.VAULT, "The vault"}, {"The month", MoneyBench.MONTH, "The month"}}) {
                 b.open("trade/Overview");
                 if (wide) b.wide();
-                boolean pressed = b.press(d[0]);
+                boolean pressed = b.pressTradeDoor(d[0]);
                 boolean statement = d[2].equals("The month");
                 check("the Overview's door \"" + d[2] + "\" (its line \"" + d[0] + "\") lands on " + d[1] + (statement ? ", wide, with the statement open" : "") + form,
-                        pressed && d[1].equals(b.tradeAt()) && (!statement || !b.inPanel() && b.words().stream().anyMatch(w -> w.startsWith("details ▾  the balance of payments"))), b.tradeAt());
+                        pressed && d[1].equals(b.tradeAt()) && (!statement || !b.inPanel() && b.words().stream().anyMatch(w -> w.startsWith("details ▾  Balance of payments"))), b.tradeAt());
                 b.panel();
             }
 
@@ -3138,16 +3163,20 @@ public class MoneyPagesCheck {
             b.open(MoneyBench.VAULT);
             if (wide) b.wide();
             List<String> words = b.words();
+            shockLimits(words, "the vault page" + form);
+            String thresholds = b.tradeThresholds();
             check("on the vault page the cover's lines stand at THIN_COVER and COMFORTABLE_COVER" + form,
                     words.contains(String.format("%.0f months", ForeignAccounts.THIN_COVER)) && words.contains(String.format("%.0f months", ForeignAccounts.COMFORTABLE_COVER))
-                            && words.stream().anyMatch(w -> w.endsWith(String.format("lines at %.0f and %.0f months", ForeignAccounts.THIN_COVER, ForeignAccounts.COMFORTABLE_COVER))), words.toString());
+                            && thresholds.lines().anyMatch(String.format("Thresholds %.0f and %.0f months", ForeignAccounts.THIN_COVER, ForeignAccounts.COMFORTABLE_COVER)::equals), words + " " + thresholds);
+            check("the deposit cover warning uses PANIC_BACKING" + form,
+                    thresholds.lines().anyMatch(String.format("Run risk below %.0f%%", CapitalFlows.PANIC_BACKING * 100)::equals), thresholds);
             check("...with the exchange's own steps to each: " + b.tradeSigned(fx.toCover(ForeignAccounts.THIN_COVER)) + " and " + b.tradeSigned(fx.toCover(ForeignAccounts.COMFORTABLE_COVER)) + form,
                     words.contains(String.format("to %.0f months  %s", ForeignAccounts.THIN_COVER, b.tradeSigned(fx.toCover(ForeignAccounts.THIN_COVER))))
                             && words.contains(String.format("to %.0f months  %s", ForeignAccounts.COMFORTABLE_COVER, b.tradeSigned(fx.toCover(ForeignAccounts.COMFORTABLE_COVER)))), words.toString());
             check("the rate's lines stand at PARITY_WATCH and PARITY_FAR" + form,
-                    words.stream().anyMatch(w -> w.endsWith(String.format("lines at %.0f%% and %.0f%%", ForeignAccounts.PARITY_WATCH * 100, ForeignAccounts.PARITY_FAR * 100))), words.toString());
+                    thresholds.lines().anyMatch(String.format("Thresholds %.0f%% and %.0f%%", ForeignAccounts.PARITY_WATCH * 100, ForeignAccounts.PARITY_FAR * 100)::equals), thresholds);
             check("the vault page's four figures are the model's" + form, figuresAre(b.vaultFigures(), wide));
-            check("the ten years and whose it is are on the page" + form, words.contains("THE RATE OVER TIME") && words.contains("WHOSE IT IS"), words.toString());
+            check("the ten years and whose it is are on the page" + form, words.contains("THE RATE OVER TIME") && words.contains("RESERVE OWNERSHIP"), words.toString());
             check("\"how it is set: The dials\" opens the central bank's dials on the currency's row" + form,
                     b.press("how it is set") && MoneyBench.DIALS.equals(b.bankAt()) && b.dialInView(MoneyBench.CURRENCY_DIAL), b.bankAt());
             if (wide) b.panel();
@@ -3236,17 +3265,17 @@ public class MoneyPagesCheck {
             whole("What we trade by partner" + form);
             List<String> words = b.words();
             check("the chip is Month | This year, with This year on, and the year's foot says what it counts" + form, !b.tradeMonth() && words.contains("Month") && words.contains("This year")
-                    && words.stream().anyMatch(w -> w.startsWith("Bought ") && w.contains(" this year so far")), words.toString());
+                    && words.stream().anyMatch(w -> w.startsWith("Bought ") && w.endsWith(" this year · Goods only")), words.toString());
             check("today's figures stay on the page: the month's goods as bars, the ten years and the record since founding" + form,
-                    words.contains("WHAT WE TRADE THIS MONTH") && words.contains("THE LAST TEN YEARS") && words.contains("SINCE FOUNDING"), words.toString());
+                    words.contains("MONTHLY TRADE") && words.contains("THE LAST TEN YEARS") && words.contains("SINCE FOUNDING"), words.toString());
 
             // The month: the partners' month on its own sums, said so.
             check("the chip's Month is pressed" + form, b.pageChip("Month") && b.tradeMonth());
             List<Sankey> then = b.sankeys(false);
             check("Month draws TradeFlow.byPartnerMonth, and the river beside it is as it was" + form, then.size() == 2 && sameFlow(then.get(0), month) && sameFlow(then.get(1), river), String.valueOf(then.size()));
             check("...a line under it says the partners' month is held to its own sums and does not foot to the balance of payments yet" + form,
-                    b.words().stream().anyMatch(w -> w.startsWith("By partner the month comes to ") && w.contains("do not foot yet")), b.words().toString());
-            check("...and the goods to the edge, off the businesses' own books, are still the bars on the page" + form, b.words().contains("WHAT WE TRADE THIS MONTH"));
+                    b.words().stream().anyMatch(w -> w.startsWith("Goods · ") && w.contains("Different totals and scales")), b.words().toString());
+            check("...and the goods to the edge, off the businesses' own books, are still the bars on the page" + form, b.words().contains("MONTHLY TRADE"));
             check("...no name wraps in the month's drawing" + form, b.sankeyWraps().isEmpty(), b.sankeyWraps().toString());
             whole("What we trade by partner, the month" + form);
             month();

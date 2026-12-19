@@ -1,6 +1,6 @@
 # StandingThroughputCheck.java - 224 lines · 18 methods · 7 constants · harnesses
 
-`ham/citybuildersim/StandingThroughputCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/StandingThroughputCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The same kiln at unchanged prices and crew-fill, with only completed physical production different.
 

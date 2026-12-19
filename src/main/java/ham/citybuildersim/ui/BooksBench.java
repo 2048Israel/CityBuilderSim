@@ -1,6 +1,9 @@
 package ham.citybuildersim.ui;
 
 import ham.citybuildersim.Game;
+import ham.citybuildersim.SectorView;
+import ham.citybuildersim.sectors.Construction;
+import ham.citybuildersim.sectors.Retail;
 import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -28,6 +31,106 @@ import java.util.List;
  * <p>The window is SteadyBench's: the game's own, at 1920x1080, transparent and off the screen.
  */
 public final class BooksBench {
+
+    /** A zero securities book need not mean zero debt. Debt gains can even change the sign of the result. */
+    public static void governmentReadings(java.util.function.BiConsumer<String, Boolean> check) {
+        check.accept("WRD1-C 11 advances are outside the buyback book",
+                GovernmentScreen.buybackLabel(0).equals("No debt eligible for buyback")
+                && GovernmentScreen.buybackLabel(10).equals("Debt buyback"));
+        var accounts = new ham.citybuildersim.NationalAccounts();
+        String formula = "Budget balance = revenue − spending + debt gains − debt losses.";
+        check.accept("WRD1-C 12 balanced means neither surplus nor deficit",
+                GovernmentScreen.balanceName(accounts.getBalance()).equals("Balanced")
+                && GovernmentScreen.balanceInfo(accounts.getBalance()).equals(formula));
+        accounts.setCentralBankLines(0, 1);
+        accounts.setDebtBooks(0, 2);
+        check.accept("WRD1-C 12 a debt gain can turn a shortfall into a surplus",
+                accounts.getTotalRevenue() < accounts.getTotalExpenses()
+                && GovernmentScreen.balanceName(accounts.getBalance()).equals("Surplus")
+                && GovernmentScreen.balanceInfo(accounts.getBalance()).startsWith(formula));
+        accounts.setCentralBankLines(1, 0);
+        accounts.setDebtExchangeGain(-4);
+        check.accept("WRD1-C 12 a debt loss can outweigh net receipts",
+                accounts.getTotalRevenue() > accounts.getTotalExpenses()
+                && GovernmentScreen.balanceName(accounts.getBalance()).equals("Deficit")
+                && GovernmentScreen.balanceInfo(accounts.getBalance()).startsWith(formula));
+        check.accept("WRD1-C 18 a missing year differs from a year without revenue",
+                GovernmentScreen.wealthWait(Double.NaN).equals(" · Band after 12 months")
+                && GovernmentScreen.wealthWait(0).equals(" · No revenue")
+                && GovernmentScreen.wealthWait(10).isEmpty());
+        check.accept("WRD1-C 18 principal repayments this month",
+                GovernmentScreen.principalHeading(0).endsWith("No principal repaid this month")
+                && GovernmentScreen.principalHeading(1).equals("By debt type"));
+        check.accept("WRD1-C 25 no increase at the caps, even with recipients",
+                GovernmentScreen.transferLabel(null).equals("No transfer increase available")
+                && GovernmentScreen.transferLabel("pensions").equals("Raise pensions by 5 points"));
+    }
+
+    /** Cases the stocked town need not reach, including a closed lender and a grocery sale with every shopper priced out. */
+    public static void sectorReadings(java.util.function.BiConsumer<String, Boolean> check) {
+        var builders = new Construction();
+        String key = builders.key();
+        var credit = new ham.citybuildersim.BusinessDebtManager();
+        credit.setAssets(key, 500);
+        double open = credit.projectLoanRoom(key, 100);
+        credit.setLendingOpen(false);
+        check.accept("WRD1-C 4 no borrowing ban even though the bank refuses the loan",
+                open > 0 && !credit.isBorrowingBlocked(key) && !credit.isLendingOpen() && credit.projectLoanRoom(key, 100) == 0
+                && SectorScreen.borrowingBan(credit, key).equals("None"));
+        credit.setLendingOpen(true);
+        credit.restoreCreditRecord(null, java.util.Map.of(key, 3));
+        check.accept("WRD1-C 4 a borrowing ban states the remaining months",
+                credit.isBorrowingBlocked(key) && credit.projectLoanRoom(key, 100) == 0
+                && SectorScreen.borrowingBan(credit, key).equals("3 months left"));
+
+        var kr = new ham.citybuildersim.Currency("krona", "kronor", "SEK", "kr", "SEK", true);
+        ham.citybuildersim.Currency.using(kr, () -> {
+            check.accept("WRD1-C 9 profit and loss as a percentage of revenue, omitted without revenue",
+                    SectorScreen.marginCaption(5, 40).equals(" · Profit 12.5% of revenue")
+                    && SectorScreen.marginCaption(-1, 40).equals(" · Loss 2.5% of revenue")
+                    && SectorScreen.marginCaption(-1, 0).isEmpty());
+            var money = SectorView.formOf(builders);
+            check.accept("WRD1-C 9 Construction uses the local currency and goods retain their physical scale",
+                    money == SectorView.Form.MONEY && SectorScreen.flowUnit(money).equals("kr")
+                    && SectorScreen.flowInfo(money).contains("scale in kr.")
+                    && SectorScreen.flowInfo(SectorView.Form.GOODS).contains("scale in tonnes."));
+            return null;
+        });
+
+        check.accept("WRD1-C 19 finance costs exceed operating profit below 1×, distinct from thin cover",
+                SectorScreen.coverHeading(.9).equals("Interest cover · Shortfall")
+                && SectorScreen.coverHeading(1).equals("Interest cover")
+                && SectorScreen.coverHeading(1.2).equals("Interest cover")
+                && SectorScreen.coverHeading(Double.NaN).equals("Interest cover")
+                && SectorScreen.COVER_INFO.contains("Below 1×, operating profit cannot cover finance costs."));
+        builders.recogniseWork(0, 0, 100);
+        check.accept("WRD1-C 20 idle sites use none of the available work points",
+                SectorScreen.constructionOutput(120, builders.getUtilisation()).equals("120 building points/month · Available work points used 0%"));
+        builders.recogniseWork(0, 25, 100);
+        check.accept("WRD1-C 20 points used are relative to site capacity after repairs",
+                SectorScreen.constructionOutput(120, builders.getUtilisation()).equals("120 building points/month · Available work points used 25%"));
+        check.accept("WRD1-C 23 Construction gives one short warning instead of the old description",
+                SectorScreen.activity(builders).equals("Fewer builders can delay public and private projects."));
+
+        var shops = new Retail();
+        var sale = new ham.citybuildersim.SectorState();
+        check.accept("WRD1-C 26 an uncounted sale has no result yet",
+                SectorScreen.groceryOrders(shops).equals("Sales available one month after loading."));
+        sale.extras.put("basketsNeeded", 15.0);
+        shops.restore(sale);
+        check.accept("WRD1-C 26 all 15 priced out and none sold",
+                shops.getUnaffordableDemand() == 15 && shops.getProductsSold() == 0
+                && SectorScreen.groceryOrders(shops).equals("No orders at this price"));
+        sale.extras.put("demandAtPrice", 12.5);
+        sale.extras.put("wantedDemand", 12.0);
+        sale.extras.put("productsSold", 12.0);
+        shops.restore(sale);
+        check.accept("WRD1-C 26 all whole orders filled even with three baskets priced out",
+                shops.getUnaffordableDemand() == 3 && SectorScreen.groceryOrders(shops).equals("All orders filled"));
+        sale.extras.put("productsSold", 11.0);
+        shops.restore(sale);
+        check.accept("WRD1-C 26 a short delivery still needs its supply constraint", SectorScreen.groceryOrders(shops) == null);
+    }
 
     /** Words may lie over others by this much before it is a fault (px): a line's own leading, which holds no ink. */
     static final double OVER_WIDE = 2, OVER_TALL = 4;
@@ -643,7 +746,7 @@ public final class BooksBench {
     /** A building's value added a month as its row says it, or null where the row says none. */
     public String valueAddedWords(ham.citybuildersim.BuildingsTemplate t) throws Exception {
         double va = FollowBench.fx(() -> ui.sectorScreen.valueAddedOf(t));
-        return Double.isFinite(va) ? "value added " + SectorScreen.m(va) + "/mo" : null;
+        return Double.isFinite(va) ? "Value added " + SectorScreen.m(va) + "/mo" : null;
     }
 
     /** The business whose books are open (its key), or null on the list. */

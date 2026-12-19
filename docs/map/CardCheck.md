@@ -1,6 +1,6 @@
 # CardCheck.java - 602 lines · 16 methods · 0 constants · harnesses
 
-`ham/citybuildersim/CardCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CardCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > Cards inside a household cell: shapes, shocks, minimums, arrears, and the bank (HC1).
 > WHY: a cell average used to discharge all its neighbours and conceal thin buffers.

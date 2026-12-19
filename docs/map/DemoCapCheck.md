@@ -1,6 +1,6 @@
 # DemoCapCheck.java - 340 lines · 7 methods · 5 constants · harnesses
 
-`ham/citybuildersim/DemoCapCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/DemoCapCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > CAP1's harness: the demo build's clock stops at January 1950, in the real window on a played city
 > on scratch, and the paid build plays on, a save made at the cap included.
