@@ -86,7 +86,7 @@ final class AlertRow {
         }
     };
 
-    /** The row's shrink from its left corner, 1 while its marks fit (GDV2). */
+    /** The row's shrink across from its left corner, 1 while its marks fit (GDV2). */
     private final Scale shrink = new Scale(1, 1, 0, 0);
 
     /** The card a mark opened, over everything on the stage. */
@@ -279,16 +279,17 @@ final class AlertRow {
         if (row.getMaxWidth() != room) row.setMaxWidth(room);
     }
 
-    /** Past the room even compact, the whole row shrinks from its left until its last mark meets the room fit() gave it (the marks' own widths outweigh that maximum): no mark is cut or dropped at any count of reds (GDV2). */
+    /**
+     * Past the room even compact, the whole row shrinks across from its left until its last mark meets the room fit() gave it (the marks'
+     * own widths outweigh that maximum): no mark is cut or dropped at any count of reds (GDV2). Across only: each mark keeps the compact
+     * side's height, a click's whole target, where shrinking both ways took a red mark below it past a twentieth over (REV-GDV2 9).
+     */
     private void shrinkToFit() {
         double right = 0;
         for (Node n : row.getChildren()) if (n.isManaged()) right = Math.max(right, n.getLayoutX() + n.getLayoutBounds().getMaxX());
         double room = row.getMaxWidth();
         double s = room > 0 && right > room ? room / right : 1;
-        if (shrink.getX() != s) {
-            shrink.setX(s);
-            shrink.setY(s);
-        }
+        if (shrink.getX() != s) shrink.setX(s);
     }
 
     private void drawMarks() {
