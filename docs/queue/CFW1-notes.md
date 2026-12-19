@@ -34,3 +34,126 @@ off at founding and on older saves. A mayor who set the fees to finance
 care keeps that budget until choosing to cover them. Even in the same
 status a household may have savings, as the first run shows. The waiver
 covers the whole treatment fee for those groups regardless of savings.
+
+## The bill
+
+★ The city already pays payroll and upkeep in full. The waiver reduces
+what it recovers from patients. There is no second expense or transfer
+to a household. The check values every place treated at its fee and
+requires that amount to equal patient receipts plus the city's share.
+When somebody previously went without treatment, the city uses capacity
+it already paid for. Patient receipts need not fall.
+
+* At settlement an eligible household with cover faces a zero fee in
+  affordCare. At the clinics Game counts eligible heads using the same
+  needs, dependants and census as access. Healthcare multiplies their
+  share by the places offered by kind. Their places count as served.
+  Only other patients pay. Staffing, mortality rules, premiums and
+  funeral fees retain their existing rules.
+* ★ The statement settles last month's service, even if the switch has
+  since changed. HouseholdAccounts separates the treatment part from
+  the funeral levy. In the mixed out-of-work row only the households
+  still on EI can owe the treatment part of a covered bill. The same
+  split goes to housing budgets, cash settlement and load-time planning.
+  If that part goes unpaid it belongs entirely to the city. The other
+  charges still follow people and their existing seller shares.
+* ★ One setting at the tail of TaxPolicy's array travels through
+  DataSave.taxPolicyState and Game's existing write and restore calls.
+  Older arrays read off even over a moved policy. DataSave.healthcare
+  also carries the month's eligible places by kind and the scale used
+  for a waiver, so the bill survives a switch, a new price and a load.
+  The old 19-value bill reads as entirely patient-paid with no recorded
+  waiver estimate until a new month runs. Predecessor lengths still
+  load. Format and floor stay at 69.
+* ★ Policy > Transfers > Health shows the cost at current fees even
+  before choosing On. The info button explains eligibility. The setting
+  has its own Apply. The monthly figure comes through PolicyPreview
+  from the service's eligible places. Fee, premium, break-even and
+  combined budget previews allow for the waiver at full service, as
+  the other fee comparisons do. No change to shared UI helpers.
+
+## Checks
+
+* **HealthCheck** passed. The final twins keep the insured wage and set
+  the benefit rate to a third in both towns, giving the same small
+  positive benefit as the initial reproduction. At the normal rate the
+  insured could pay, so they would not detect a waiver extended to
+  everybody out of work. Sections 14 and 15 retain the previous laws
+  with the waiver off, including their tolerances.
+
+  | Month 68 | Off | On |
+  |---|---:|---:|
+  | Priced out | 573.44658995 | 554.00718414 |
+  | EI exhausted and lost-home access | 0% | 100% |
+  | Insured control access | 0% | 0% |
+  | Patient treatment receipts | 1.9066189148 | 1.9066189148 |
+  | City-paid fees | 0 | 0.0101090868 |
+  | Audit residual | −6.1391e−12 | −6.3665e−12 |
+
+  The quote equalled the city's payment. Free treatment gave a zero
+  estimate. Twice the fee doubled the waiver, including in the staged
+  budget. A hundredfold currency reform scaled the bill with it.
+  In the separate solvent twin the saved city share was 0.0226. A new
+  fee left 5.6435 of prior receipts intact by kind. This check uses the
+  loaded service at the city's price level. A bare service at founding
+  prices had valued 1.9066 of the poor twin's receipts at 1.7632.
+
+  After repeal in month 69 the statement charged 6.1120 including
+  funerals, with zero new waiver. Hires initially emptied the eligible
+  cells by billing. The check splits the claims again and requires all
+  three groups present. Each group's charge and their total match to
+  1e−12. The check takes household sizes at opening because housing
+  updates dependants after settlement. Using closing sizes missed all
+  three charges even though the row and audit balanced.
+* **One-site mutations** at HouseholdBalance's covered decision, each
+  restored before the next. Replacing careWaiver with false left both
+  eligible groups at zero access with the switch on. Replacing it with
+  true served both with the switch off. Each run failed six assertions
+  (exit 4). The unmutated check passed on the box and laptop.
+* **SaveFileCheck** passed, including the policy inventory, the bill
+  quote, both settlements and LoadConservation. The extra dial first
+  advanced the shared fixture by a month. The subsequent currency reform
+  quote then differed on the bank fill alone, 0.0689936635301649 loaded
+  versus 0.06899366353016488 live. An extra month with the waiver off
+  produced the identical discrepancy. The waiver replay now uses the
+  existing reloaded fee city so every original fixture keeps its month.
+  No comparison changed. A later laptop run timed out at 7,200 seconds
+  during bank checks with the box unreachable. The retry passed in
+  5,571 seconds, including all 23 waiver lines. The box run had passed
+  before the final change to retain the completed scale.
+* **PolicyPagesCheck** passed 1,552 assertions, including the estimate,
+  selecting before Apply and applying both settings in a young and a
+  large city. **PolicyOpenCheck, PolicyPreviewCheck, ReadPathCheck,
+  HouseholdCheck** and **--fast** passed. Stale had zero firm findings.
+  Maps regenerated, date-only churn outside the touched maps omitted.
+* **LongPlaytest** passed on the laptop on main 6ed91a2b4 and CFW1
+  fe9021ab3. The separate MoneyCheck name is retired (exit 2), folded
+  into LongPlaytest.MoneyFixtures, which passed. Every month audited,
+  every reload matched, month 2405 population 2,897,129. With
+  `-Dplaytest.trace=target/CFW1-main` and `-Dplaytest.trace=target/CFW1-final`,
+  cmp matched each raw CSV, 9,873,066 bytes per set. In bank, bonds,
+  borrow, build, house, labour, month, pop order both concatenations hash
+  to SHA-256 `ff78d50163600ef5125ec62cce11d99c73cebdb22dc4c7646a8a89ee002a6252`.
+  Through main 4184dde10 only documents changed on main. The later
+  48f1efc60 billing fix uses the saved fee scale only for a waived
+  service. Off still multiplies the nonnegative served count by the
+  current fee. The other changes were a tooltip and stronger tests.
+  No default trace change or ensemble. The box outage put further
+  laptop playtests on hold.
+
+## Helpers
+
+* Orientation found the trace files, compared the raw bytes and confirmed the final check results.
+* Ledger traced both sides of the lagged bill, including the mixed row and unpaid sellers.
+* Premise diagnosed the empty and funded cells and the opening versus closing household sizes.
+* Save located the inventory and traced the extra-month reform quote with its off control.
+* Gemini 1218-183059-2203062 added the doubled fee and currency tests in HealthCheck. Reviewed and accepted unchanged, green.
+
+## For the manual
+
+In **Policy > Transfers > Health**, select **On** under **Care fee
+waiver** and apply it. The city covers treatment fees for unemployed
+households without EI, including those who have lost their home. The
+monthly estimate uses the current fees and available care. Clinics
+still need staff and space. Funeral fees stay the same. Turning the
+waiver off leaves the previous month's bill unchanged.
