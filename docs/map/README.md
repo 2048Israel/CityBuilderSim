@@ -1,10 +1,10 @@
 # The code map
 
-Generated 2026-12-18 by `ham.citybuildersim.tools.CodeMap` - do not edit; regenerate with `Regenerate maps.bat` (or `Maps`).
+Generated 2026-12-19 by `ham.citybuildersim.tools.CodeMap` - do not edit; regenerate with `Regenerate maps.bat` (or `Maps`).
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 891 files, 976,608 lines, 46,466 methods, 9,664 constants. `GameVersion.VERSION` is "0.9.359", `SAVE_FORMAT` 69.
+**The tree:** 891 files, 976,627 lines, 46,466 methods, 9,664 constants. `GameVersion.VERSION` is "0.9.359", `SAVE_FORMAT` 69.
 
 ## model (370 files)
 
@@ -152,7 +152,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [GridOffers.java](GridOffers.md) | 356 | 28 | The city's offers on the block grid: on each of its four sides six places, left to right facing out, and in each place one standing offer - a recta... | 11 |
 | [HarbourYard.java](HarbourYard.md) | 508 | 31 | The picture of one work on the shore at the near view (HB2, 2026-11-09): its open cargo yard by what it handles, the stock on it at a level, and th... | 4 |
 | [Health.java](Health.md) | 450 | 27 | How much of the workforce is off sick this month. | 32 |
-| [Healthcare.java](Healthcare.md) | 1,042 | 62 | The city's healthcare service: what it costs, what it collects, and what it does with the dead. | 36 |
+| [Healthcare.java](Healthcare.md) | 1,044 | 62 | The city's healthcare service: what it costs, what it collects, and what it does with the dead. | 36 |
 | [HistoryGrapher.java](HistoryGrapher.md) | 115 | 1 |  | 1 |
 | [HistoryInstallFailure.java](HistoryInstallFailure.md) | 127 | 11 | Save-check fixture: obstruct the final history rename after the coherent predecessor was staged. | 2 |
 | [HistorySave.java](HistorySave.md) | 2,883 | 126 | Every month the city has ever lived, one number at a time. | 81 |
@@ -698,7 +698,7 @@ Generated 2026-12-18 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [GroundInputCheck.java](GroundInputCheck.md) | 371 | 17 | A works the ground limits buys the inputs of what its ground gives it, not of its plant (NG1). | 1 |
 | [GroundSkipCheck.java](GroundSkipCheck.md) | 352 | 13 | The test player's ground across its long skips (LP-G1): a growing town whose ground holds the look's BuildAdvice.HORIZON months but not the skip af... | 0 |
 | [HaulageCheck.java](HaulageCheck.md) | 1,867 | 49 | Freight's trucks, held to FR2's brief: the city leg of every bulk tonne is billed once, by Haulage, at a quote the trucks' own books set, and the v... | 9 |
-| [HealthCheck.java](HealthCheck.md) | 2,172 | 12 | Sickness: what it moves, and - much more importantly - what it does not. | 0 |
+| [HealthCheck.java](HealthCheck.md) | 2,189 | 12 | Sickness: what it moves, and - much more importantly - what it does not. | 0 |
 | [HeldQuotesCheck.java](HeldQuotesCheck.md) | 1,009 | 30 | The quotes one reading of the advice holds are the bare ones, to the bit, and are let go at its end (AP10, 2026-12-01; docs/queue/AP10-notes.md). | 2 |
 | [HistoricalLicenceCheck.java](HistoricalLicenceCheck.md) | 873 | 28 | R2d's independent discoveries meet R2c's captured patent service. | 14 |
 | [HistoricalRecipeCheck.java](HistoricalRecipeCheck.md) | 989 | 36 | Each sourced 1900 undo runs before its entry, knowledge alone does not fit equipment, independent pieces compose, and the default city stays modern. | 17 |

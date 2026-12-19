@@ -647,10 +647,12 @@ public class Healthcare {
         return care == null || care.ordinal() >= served.length ? 0 : served[care.ordinal()];
     }
 
-    /** ...and what they were charged for it - the people who paid, at today's scaled fee. */
+    /** Patient receipts. On a waived bill use the same completed scale as the city's share, even after a dial change. */
     public double feesFrom(CareType care) {
-        double covered = waiverApplied() && care != null ? eligiblePlaces[care.ordinal()] : 0;
-        return Math.max(0, getServed(care) - covered) * feeNow(care);
+        if (waiverApplied() && care != null && care.servesTheLiving()) {
+            return Math.max(0, getServed(care) - eligiblePlaces[care.ordinal()]) * (feeAtOne(care) * waiverScale);
+        }
+        return getServed(care) * feeNow(care);
     }
 
     /**

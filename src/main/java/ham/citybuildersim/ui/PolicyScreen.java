@@ -7339,12 +7339,12 @@ final class PolicyScreen {
         };
         HBox options = Kept.row(Palette.GAP_TIGHT, choiceChip("Off", !want, () -> pick.accept(false)),
                 choiceChip("On", want, () -> pick.accept(true)));
-        boolean offer = !live || want;
-        double cost = PolicyPreview.careWaiverCost(ui.game, policy.getHealthFeeScale(), offer);
+        boolean showOffer = !live && !want;
+        double cost = PolicyPreview.careWaiverCost(ui.game, policy.getHealthFeeScale(), showOffer || want);
         VBox box = card(cardHead(Icons.HEALTH, Palette.MONEY, "CARE FEE WAIVER",
-                "The city pays treatment fees for unemployed households whose EI has ended or who have lost their home. "
+                "The city pays treatment fees for unemployed households without EI, including those who lost their home. "
                 + "The estimate uses this month's available care and current fees. Funeral fees stay the same.", options),
-                cardLine(offer && !want ? "Monthly cost if enabled" : "Monthly cost", moneyFull(cost), null));
+                cardLine(showOffer ? "Monthly cost if enabled" : "Monthly cost", moneyFull(cost), null));
         box.getChildren().addAll(applyFoot(key, want ? "Enable fee waiver" : "Disable fee waiver",
                 () -> policy.setCareFeeWaiver(want)));
         return box;

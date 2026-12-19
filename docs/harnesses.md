@@ -1,8 +1,8 @@
 # The harnesses
 
-Generated 2026-12-18 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-19 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**330 harness files, 43,286 labelled assertions.** AllChecks runs 330 of them.
+**330 harness files, 43,287 labelled assertions.** AllChecks runs 330 of them.
 
 ## Which harnesses read which class
 
@@ -20363,7 +20363,7 @@ _(no printed sections or labelled assertions found)_
   - L1859 ...the power plants' fuel first and whole, then the smallest standing demands first and whole: the plants and every sector but the largest keep a literal 1 a...
   - L1862 ...and the largest is cut by the whole shortfall: its share is what it was carried less the shortfall, over what it asks
 
-## HealthCheck.java - 267 labelled assertions
+## HealthCheck.java - 268 labelled assertions
 
 > Sickness: what it moves, and - much more importantly - what it does not.
 > 
@@ -20379,302 +20379,303 @@ _(no printed sections or labelled assertions found)_
 > That rule has been earned five separate times in this codebase: an assertion
 > ...
 
-- **L63 1. the buildings know what they treat**
-  - L76 a hospital is general care
-  - L77 a childcare centre is childcare
-  - L78 a nursing home is senior care
-  - L79 a house treats nobody
-  - L86 \"Small Childcare Centre\" and \"Community Health Centre\" are not the same care
-  - L95 something in the catalogue does
-- **L100 care capacity**
-  - L109 a new city has the doctor it was founded with
-  - L112 ...and a churchyard
-  - L115 ...but nobody founds a city with a crematorium
-  - L132 the childcare endowment is the pyramid's own share of the founding city, at CareType's weights
-  - L150 ...and senior care's, weighted across both retired bands
-  - L153 an elder needs a whole place and a senior a fraction of one
-  - L157 ...both less than general care, which serves everybody
-  - L175 two hospitals, on top of it
-  - L178 ...and the childcare centres are not counted with them
-  - L184 a hospital under construction treats nobody
-- **L187 2. coverage sets the baseline**
-  - L192 no beds at all
-  - L196 beds for everybody
-  - L200 half covered is halfway between
-  - L206 surplus beds do not go below the floor
-  - L212 a city with nobody in it is fully covered
-  - L213 ...and is not mid-plague
-- **L215 3. outbreaks actually happen**
-- **L221 outbreaks, over three hundred years**
-  - L238 outbreaks happen at all
-  - L242 ...about as often as the chance says (
-  - L244 ...and each one lasts more than a month
-  - L246 ...but none of them is permanent
-  - L247 no month ever loses more than the cap
-- **L251 an outbreak ends**
-  - L259 found an outbreak to follow
-  - L276 it ended
-  - L277 ...after more than one month
-  - L278 and the city is back to its baseline
-- **L282 what coverage buys**
-  - L294 coverage takes the edge off an outbreak
-  - L295 ...but does not prevent one
-  - L296 ...by exactly the mitigation it claims
-- **L299 4. the same month rolls the same way**
-- **L306 not save-scummable**
-  - L315 two cities living the same months get the same illness
-  - L322 saving mid-outbreak
-  - L325 the save was accepted
-  - L326 the outbreak came back
-  - L328 ...and so did the rate the month was throttled by
-  - L334 a malformed array is refused
-  - L335 ...and nothing was half-read
-  - L336 a save from before sickness is refused too, not read at an offset
-- **L339 5. THE POINT: output falls, nobody does**
-  - L374 a city with no clinics is already ill
-  - L412 fixture: the shops sold something at full health
-  - L422 the workforce is unchanged
-  - L423 the population is unchanged
-  - L424 the wage bill is unchanged
-  - L425 the employer still pays the full payroll
-  - L451 fixture: the shelf held more than the shops could hand over at full health
-  - L453 ...and the shops can hand over fewer baskets by exactly the sick rate
-  - L457 ...and hand over what was wanted at the price or what they could, whichever is less
-  - L461 the mills run slower by the same share
-  - L477 the sites were not moved by the economy's ratio
-  - L489 beds for everybody speeds the sites up
-  - L493 ...by exactly the difference in the sick rate
-- **L497 a city, played and reloaded**
-  - L521 clinics gave the city some coverage
-  - L522 ...so it is healthier than an untreated one
-  - L524 ...but not perfectly healthy
-  - L531 the sick rate came back
-  - L533 ...and the outbreak with it
-  - L535 ...and the coverage the month was priced at
-  - L544 and the sectors were told about it on the load path
-  - L551 ...including the statement it struck under it
-- **L555 6. an unstaffed hospital treats nobody**
-  - L570 fully staffed, a hospital treats its whole capacity
-  - L577 with nobody at all, only the founding doctor is left
-  - L588 ...and losing only its doctors costs it exactly their share of the posts
-- **L595 7. what care does to mortality**
-  - L605 half-covered is exactly today's rate:
-  - L609 no childcare at all
-  - L611 childcare for everybody
-  - L620 no general care at all leaves the adults' rate alone
-  - L622 ...and so does general care for everybody
-  - L624 ...and the teenagers' the same
-  - L626 no senior care at all
-  - L633 children are the drastic ones
-  - L635 ...and seniors are the gentlest
-  - L639 general care does not also treat babies
-  - L641 ...nor seniors
-  - L647 
-  - L652 no childcare, no bonus
-  - L653 childcare for everybody doubles it
-  - L674 ...and the pyramid gets that many more babies
-  - L695 a city with childcare loses far fewer infants
-  - L697 ...and has far more of them
-  - L705 a cared-for city keeps more of its babies
-  - L707 ...and more of its seniors
-- **L710 8. death care**
-  - L718 with savings and plots, everybody is buried
-  - L719 ...and nobody is cremated
-  - L720 ...and the plots are gone for good
-  - L721 ...and the city collected the burial fee
-  - L727 with no savings, everybody is cremated
-  - L728 ...and the ground is untouched
-  - L729 ...which is the cheaper funeral
-  - L735 a full cemetery sends the rest to the oven
-  - L736 ...which takes them
-  - L737 ...and nobody is left waiting
-  - L741 a busy crematorium sends the rest to the ground
-  - L743 ...even though nobody could afford a plot
-  - L744 ...and nobody is left waiting
-  - L749 with neither, they all wait
-  - L750 ...and nothing was collected
-  - L754 a new cemetery clears the backlog and the month together
-  - L756 ...leaving nobody
-  - L761 a city that never builds one stops counting after two years
-- **L765 and it makes people ill**
-  - L772 leaving them where they fell costs output
-  - L773 ...by the weight it claims
-  - L778 however many there are, it is capped
-- **L781 9. senior care draws people in**
-  - L784 no senior care, no bonus
-  - L785 full coverage, the full draw
-  - L805 fixture: both cities have the rent and crime pulls at 1, so only senior care differs between them
-  - L809 senior care raises the target by the homes' draw x the pull: the homes' weight x their capacity x SENIOR_CARE_PULL
-  - L812 ...and what is left of the caring target, the jobs' half, is the plain city's jobs' draw: senior care adds nothing to it
-- **L816 10. and somebody pays for all of it**
-  - L880 the service costs something
-  - L881 ...most of which is wages
-  - L897 ...and it is a NET DEFICIT business, per the spec
-  - L899 ...with fees nowhere near funding it
-  - L902 the treasury is billed for it
-  - L904 ...and it is on the city's expenditure list
-  - L906 ...and the fees are on its revenue list
-  - L914 and the households paid exactly what the city collected a month ago
-  - L916 ...which is not the same as this month's, so the test means something
-  - L923 ...and the seven tiers add back up to it
-  - L927 healthcare is counted as government output
-  - L938 a bigger bill is a smaller surplus, penny for penny
-  - L950 the graves came back
-  - L952 ...and the backlog
-  - L954 ...and the bill the city was paying
-  - L957 a save from before healthcare had books is refused whole
-- **L960 11. a skip cannot hide an epidemic**
-- **L968 a skip reports what it lived through**
-  - L984 the skip noticed the epidemics
-  - L985 ...and counted every month of them
-  - L987 ...and kept the worst month, which the endpoints cannot show
-  - L989 an untreated city is below full every single month
-  - L994 a healthy month reports no outbreak
-  - L995 ...and nothing left unburied
-- **L997 12. the fee has a dial, and the funerals do not**
-- **L1006 the price at the door: the fee scale**
-  - L1010 the scale multiplies general care's fee
-  - L1012 ...and childcare's
-  - L1014 ...and senior care's
-  - L1016 ...and NOT the burial fee
-  - L1017 ...nor the cremation fee
-  - L1018 the founding fee is still the founding fee, unscaled
-  - L1021 the dial stops at its ceiling
-  - L1023 ...and at nothing
-  - L1025 a new city charges the founding fee
-  - L1027 ...and no premium
-  - L1029 the policy clamps the scale to the same ceiling
-  - L1032 ...and the premium to its own
-  - L1046 at 0 nobody pays for treatment
-  - L1047 ...and everybody is still treated
-  - L1048 ...and the funerals still charge
-  - L1049 ...so the fees are the funerals alone
-  - L1050 ...and nobody was priced out by a fee of nothing
-  - L1062 the break-even scale is the gross cost over the fees at 1x
-  - L1063 ...and this ward's is inside the dial
-  - L1066 at the break-even scale the fees meet the gross cost
-  - L1068 ...and the net cost is nothing
-  - L1071 below it the service loses money
-  - L1072 ...half the fees, at half the scale
-  - L1075 above it, it is a business
-  - L1076 ...and the recovery rate says so
-  - L1085 fixture: the city's break-even is inside the dial
-  - L1095 the policy's scale reached the service
-  - L1096 at the city's break-even the fees at full service are within a month's drift of the cost they were struck on
-  - L1101 ...at half of it the service loses money
-  - L1102 ...by about half the cost
-- **L1112 13. who can afford the clinic**
-- **L1125 who can afford the clinic**
-  - L1137 a household with room pays its whole care bill
-  - L1139 ...and skips nothing
-  - L1143 ...and so does one whose room is exactly the bill
-  - L1151 a household short of a basket pays only what fits after eating
-  - L1153 ...which is the share of its people the clinic will see
-  - L1154 ...and the rest of the bill is what it eats instead
-  - L1156 ...so the bill it does pay leaves the basket whole
-  - L1162 a household with nothing pays nothing
-  - L1163 ...and none of its people are served
-  - L1164 ...whatever the fee
-  - L1166 ...and with a fee of nothing it is served in full
-  - L1175 a household that skipped last month's bill is judged on the full one
-  - L1180 ...and settles where it pays what it can, month after month
-  - L1183 ...rather than swinging between served and starving
-  - L1459 WN3: the bank stays shut through every native month, including the next plan
-  - L1461 fixture: the bisection leaves the original wallet's cash target under its retained-buffer formula
-  - L1467 fixture: every twin held a place at a clinic for every one of its people in every month
-  - L1469 fixture: at the dial's top the fee turns away a material share of the care the founding fee serves
-  - L1471 at a high fee a poor city serves a smaller share of its people than at the founding fee
-  - L1497 fixture: so the beds are not what differs: at the dial's top they take no larger a share by more than the fee turns away
-  - L1499 ...and the coverage the month reads, what the fee leaves of the beds, is lower at the dial's top
-  - L1501 ...and its baseline sick rate, which coverage sets, is higher for it
-  - L1524 ...and it buries more of its people over the run
-  - L1525 ...its old first, whom a fee on senior care turns away
-  - L1526 with the fee at nothing the same city is served in full, every month
-  - L1528 ...every kind of care
-  - L1534 ...and the households who skipped a bill ate with it: over the last year the dear city is no hungrier than the free one by more than the price of care
-  - L1540 
-  - L1542 ...and the served are the offered times the share who could pay
-  - L1550 the treatment fees are charged on the people treated
-  - L1567 ...which is less than the same beds would raise at full service, in every month the fee turned somebody away
-  - L1580 the buildings' upkeep is the same at a dear fee as at the founding fee, in founding money
-  - L1583 ...and the service still costs money to run
-- **L1586 14. the unchanged case, at zero tolerance**
-- **L1612 the unchanged case, at zero tolerance**
-  - L1638 in a city that can pay, every household but the out of work with no income paid its whole care bill
-  - L1639 ...and those of them who paid less could not pay: they pay what fits after eating, their money under their basket and their bill:
-  - L1655 ...and the served are the offered, exactly
-  - L1656 ...and nobody was priced out of it
-  - L1665 ...and the served are the offered at the share the clinics were handed, exactly
-  - L1671 ...and the fees charged are the fees at full service less the turned away's
-  - L1673 ...and the households were billed exactly what the city collected a month ago, as before
-  - L1675 ...and nobody was priced out but from the care the out of work with no income need
-  - L1677 ...and no bill was skipped but theirs, exactly
-- **L1679 15. the premium**
-- **L1687 the premium**
-  - L1695 the premium raises exactly the rate times the wage bill
-  - L1697 fixture: which is money
-  - L1698 ...on the same base as the EI premium
-  - L1700 ...and it is on the government's revenue list
-  - L1703 ...inside the revenue total
-  - L1707 ...and reaches the treasury's cash, penny for penny
-  - L1715 the households' statement shows the premium the city collected a month ago
-  - L1721 ...and the rows add back up to it
-  - L1722 ...off the wages, so the retired pay none
-  - L1724 ...and it comes off take-home, like the EI premium
-  - L1730 the money audit saw it as a household-to-treasury flow
-  - L1768 
-  - L1773 ...and the insured city priced nobody out
-  - L1784 in the fee-funded city every cell of half a household or more pays its whole care bill, but the out of work with no income (section 14, MED2)
-  - L1786 ...and each cell that does not has its money under its basket and its bill:
-  - L1798 the insured city charged no treatment fee
-  - L1799 ...and the fee-funded one did
-  - L1800 the insured city's wage earners paid a premium
-  - L1802 ...and the fee-funded city's paid none
-  - L1803 the gross cost is the same either way: a ward is paid for whether or not its patients are
-- **L1809 care fee waiver, with and without EI**
-  - L1836 those on EI receive a benefit
-  - L1846 patient receipts by kind add up
-  - L1847 the city covers exactly the waived part of treatment
-  - L1850 the money audit balances to the cent
-  - L1853 off, the city waives nothing
-  - L1854 on, patients previously turned away receive care
-  - L1859 the cost quoted in advance on the same patients is the bill the city covers
-  - L1861 the staged budget includes the waiver once
-  - L1865 waiver cost doubles at twice the default fee scale
-  - L1870 staged budget includes doubled waiver with fee rise
-  - L1874 restored waiver state loads with positive bill
-  - L1878 currency reform scales waived fees
-  - L1881 free care has no waiver cost
-  - L1882 other patients pay the same
-- **L1883 16. both dials survive a save, and a reform**
-  - L1895 the fee scale came back
-  - L1896 ...and the premium
-  - L1897 ...and the care fee waiver
-  - L1898 the city share of the fees came back
-  - L1899 the saved city covered a positive bill
-  - L1902 a pre-waiver save returns to the founding policy
-  - L1906 the old service bill still loads, entirely patient-paid
-  - L1909 ...and the service charges at the reloaded scale
-  - L1910 ...and the full-service bill the next strike reads came back
-  - L1918 a save from before the dials is still read
-  - L1919 ...at the founding fee
-  - L1920 ...with no premium
-  - L1923 ...and so is the service's state from before the full-service bill
-  - L1925 ...which reads the bill it charged as the bill at full service
-  - L1927 ...and a coverage of 1 until a month strikes it
-  - L1932 ...and the state from before the coverages were kept
-  - L1933 ...which reads the full bill at 1x it carried
-  - L1934 the reloaded service kept the coverage the month read
-  - L1936 ...which is the figure the sick rate read, not the beds
-  - L1943 the household statement charges only last month's patient receipts
-  - L1948 the mixed row includes a treatment bill for those on EI
-  - L1957 the mixed row pays its exact total
-  - L1958 the next settlement balances to the cent
-  - L1959 the new month's treatment is no longer waived
-  - L1965 a currency reform leaves the fee scale alone
-  - L1966 ...and the premium
-  - L1970 ...and the service's scale
-  - L1971 ...while its fees move with the money
+- **L64 1. the buildings know what they treat**
+  - L77 a hospital is general care
+  - L78 a childcare centre is childcare
+  - L79 a nursing home is senior care
+  - L80 a house treats nobody
+  - L87 \"Small Childcare Centre\" and \"Community Health Centre\" are not the same care
+  - L96 something in the catalogue does
+- **L101 care capacity**
+  - L110 a new city has the doctor it was founded with
+  - L113 ...and a churchyard
+  - L116 ...but nobody founds a city with a crematorium
+  - L133 the childcare endowment is the pyramid's own share of the founding city, at CareType's weights
+  - L151 ...and senior care's, weighted across both retired bands
+  - L154 an elder needs a whole place and a senior a fraction of one
+  - L158 ...both less than general care, which serves everybody
+  - L176 two hospitals, on top of it
+  - L179 ...and the childcare centres are not counted with them
+  - L185 a hospital under construction treats nobody
+- **L188 2. coverage sets the baseline**
+  - L193 no beds at all
+  - L197 beds for everybody
+  - L201 half covered is halfway between
+  - L207 surplus beds do not go below the floor
+  - L213 a city with nobody in it is fully covered
+  - L214 ...and is not mid-plague
+- **L216 3. outbreaks actually happen**
+- **L222 outbreaks, over three hundred years**
+  - L239 outbreaks happen at all
+  - L243 ...about as often as the chance says (
+  - L245 ...and each one lasts more than a month
+  - L247 ...but none of them is permanent
+  - L248 no month ever loses more than the cap
+- **L252 an outbreak ends**
+  - L260 found an outbreak to follow
+  - L277 it ended
+  - L278 ...after more than one month
+  - L279 and the city is back to its baseline
+- **L283 what coverage buys**
+  - L295 coverage takes the edge off an outbreak
+  - L296 ...but does not prevent one
+  - L297 ...by exactly the mitigation it claims
+- **L300 4. the same month rolls the same way**
+- **L307 not save-scummable**
+  - L316 two cities living the same months get the same illness
+  - L323 saving mid-outbreak
+  - L326 the save was accepted
+  - L327 the outbreak came back
+  - L329 ...and so did the rate the month was throttled by
+  - L335 a malformed array is refused
+  - L336 ...and nothing was half-read
+  - L337 a save from before sickness is refused too, not read at an offset
+- **L340 5. THE POINT: output falls, nobody does**
+  - L375 a city with no clinics is already ill
+  - L413 fixture: the shops sold something at full health
+  - L423 the workforce is unchanged
+  - L424 the population is unchanged
+  - L425 the wage bill is unchanged
+  - L426 the employer still pays the full payroll
+  - L452 fixture: the shelf held more than the shops could hand over at full health
+  - L454 ...and the shops can hand over fewer baskets by exactly the sick rate
+  - L458 ...and hand over what was wanted at the price or what they could, whichever is less
+  - L462 the mills run slower by the same share
+  - L478 the sites were not moved by the economy's ratio
+  - L490 beds for everybody speeds the sites up
+  - L494 ...by exactly the difference in the sick rate
+- **L498 a city, played and reloaded**
+  - L522 clinics gave the city some coverage
+  - L523 ...so it is healthier than an untreated one
+  - L525 ...but not perfectly healthy
+  - L532 the sick rate came back
+  - L534 ...and the outbreak with it
+  - L536 ...and the coverage the month was priced at
+  - L545 and the sectors were told about it on the load path
+  - L552 ...including the statement it struck under it
+- **L556 6. an unstaffed hospital treats nobody**
+  - L571 fully staffed, a hospital treats its whole capacity
+  - L578 with nobody at all, only the founding doctor is left
+  - L589 ...and losing only its doctors costs it exactly their share of the posts
+- **L596 7. what care does to mortality**
+  - L606 half-covered is exactly today's rate:
+  - L610 no childcare at all
+  - L612 childcare for everybody
+  - L621 no general care at all leaves the adults' rate alone
+  - L623 ...and so does general care for everybody
+  - L625 ...and the teenagers' the same
+  - L627 no senior care at all
+  - L634 children are the drastic ones
+  - L636 ...and seniors are the gentlest
+  - L640 general care does not also treat babies
+  - L642 ...nor seniors
+  - L648 
+  - L653 no childcare, no bonus
+  - L654 childcare for everybody doubles it
+  - L675 ...and the pyramid gets that many more babies
+  - L696 a city with childcare loses far fewer infants
+  - L698 ...and has far more of them
+  - L706 a cared-for city keeps more of its babies
+  - L708 ...and more of its seniors
+- **L711 8. death care**
+  - L719 with savings and plots, everybody is buried
+  - L720 ...and nobody is cremated
+  - L721 ...and the plots are gone for good
+  - L722 ...and the city collected the burial fee
+  - L728 with no savings, everybody is cremated
+  - L729 ...and the ground is untouched
+  - L730 ...which is the cheaper funeral
+  - L736 a full cemetery sends the rest to the oven
+  - L737 ...which takes them
+  - L738 ...and nobody is left waiting
+  - L742 a busy crematorium sends the rest to the ground
+  - L744 ...even though nobody could afford a plot
+  - L745 ...and nobody is left waiting
+  - L750 with neither, they all wait
+  - L751 ...and nothing was collected
+  - L755 a new cemetery clears the backlog and the month together
+  - L757 ...leaving nobody
+  - L762 a city that never builds one stops counting after two years
+- **L766 and it makes people ill**
+  - L773 leaving them where they fell costs output
+  - L774 ...by the weight it claims
+  - L779 however many there are, it is capped
+- **L782 9. senior care draws people in**
+  - L785 no senior care, no bonus
+  - L786 full coverage, the full draw
+  - L806 fixture: both cities have the rent and crime pulls at 1, so only senior care differs between them
+  - L810 senior care raises the target by the homes' draw x the pull: the homes' weight x their capacity x SENIOR_CARE_PULL
+  - L813 ...and what is left of the caring target, the jobs' half, is the plain city's jobs' draw: senior care adds nothing to it
+- **L817 10. and somebody pays for all of it**
+  - L881 the service costs something
+  - L882 ...most of which is wages
+  - L898 ...and it is a NET DEFICIT business, per the spec
+  - L900 ...with fees nowhere near funding it
+  - L903 the treasury is billed for it
+  - L905 ...and it is on the city's expenditure list
+  - L907 ...and the fees are on its revenue list
+  - L915 and the households paid exactly what the city collected a month ago
+  - L917 ...which is not the same as this month's, so the test means something
+  - L924 ...and the seven tiers add back up to it
+  - L928 healthcare is counted as government output
+  - L939 a bigger bill is a smaller surplus, penny for penny
+  - L951 the graves came back
+  - L953 ...and the backlog
+  - L955 ...and the bill the city was paying
+  - L958 a save from before healthcare had books is refused whole
+- **L961 11. a skip cannot hide an epidemic**
+- **L969 a skip reports what it lived through**
+  - L985 the skip noticed the epidemics
+  - L986 ...and counted every month of them
+  - L988 ...and kept the worst month, which the endpoints cannot show
+  - L990 an untreated city is below full every single month
+  - L995 a healthy month reports no outbreak
+  - L996 ...and nothing left unburied
+- **L998 12. the fee has a dial, and the funerals do not**
+- **L1007 the price at the door: the fee scale**
+  - L1011 the scale multiplies general care's fee
+  - L1013 ...and childcare's
+  - L1015 ...and senior care's
+  - L1017 ...and NOT the burial fee
+  - L1018 ...nor the cremation fee
+  - L1019 the founding fee is still the founding fee, unscaled
+  - L1022 the dial stops at its ceiling
+  - L1024 ...and at nothing
+  - L1026 a new city charges the founding fee
+  - L1028 ...and no premium
+  - L1030 the policy clamps the scale to the same ceiling
+  - L1033 ...and the premium to its own
+  - L1047 at 0 nobody pays for treatment
+  - L1048 ...and everybody is still treated
+  - L1049 ...and the funerals still charge
+  - L1050 ...so the fees are the funerals alone
+  - L1051 ...and nobody was priced out by a fee of nothing
+  - L1063 the break-even scale is the gross cost over the fees at 1x
+  - L1064 ...and this ward's is inside the dial
+  - L1067 at the break-even scale the fees meet the gross cost
+  - L1069 ...and the net cost is nothing
+  - L1072 below it the service loses money
+  - L1073 ...half the fees, at half the scale
+  - L1076 above it, it is a business
+  - L1077 ...and the recovery rate says so
+  - L1086 fixture: the city's break-even is inside the dial
+  - L1096 the policy's scale reached the service
+  - L1097 at the city's break-even the fees at full service are within a month's drift of the cost they were struck on
+  - L1102 ...at half of it the service loses money
+  - L1103 ...by about half the cost
+- **L1113 13. who can afford the clinic**
+- **L1126 who can afford the clinic**
+  - L1138 a household with room pays its whole care bill
+  - L1140 ...and skips nothing
+  - L1144 ...and so does one whose room is exactly the bill
+  - L1152 a household short of a basket pays only what fits after eating
+  - L1154 ...which is the share of its people the clinic will see
+  - L1155 ...and the rest of the bill is what it eats instead
+  - L1157 ...so the bill it does pay leaves the basket whole
+  - L1163 a household with nothing pays nothing
+  - L1164 ...and none of its people are served
+  - L1165 ...whatever the fee
+  - L1167 ...and with a fee of nothing it is served in full
+  - L1176 a household that skipped last month's bill is judged on the full one
+  - L1181 ...and settles where it pays what it can, month after month
+  - L1184 ...rather than swinging between served and starving
+  - L1460 WN3: the bank stays shut through every native month, including the next plan
+  - L1462 fixture: the bisection leaves the original wallet's cash target under its retained-buffer formula
+  - L1468 fixture: every twin held a place at a clinic for every one of its people in every month
+  - L1470 fixture: at the dial's top the fee turns away a material share of the care the founding fee serves
+  - L1472 at a high fee a poor city serves a smaller share of its people than at the founding fee
+  - L1498 fixture: so the beds are not what differs: at the dial's top they take no larger a share by more than the fee turns away
+  - L1500 ...and the coverage the month reads, what the fee leaves of the beds, is lower at the dial's top
+  - L1502 ...and its baseline sick rate, which coverage sets, is higher for it
+  - L1525 ...and it buries more of its people over the run
+  - L1526 ...its old first, whom a fee on senior care turns away
+  - L1527 with the fee at nothing the same city is served in full, every month
+  - L1529 ...every kind of care
+  - L1535 ...and the households who skipped a bill ate with it: over the last year the dear city is no hungrier than the free one by more than the price of care
+  - L1541 
+  - L1543 ...and the served are the offered times the share who could pay
+  - L1551 the treatment fees are charged on the people treated
+  - L1568 ...which is less than the same beds would raise at full service, in every month the fee turned somebody away
+  - L1581 the buildings' upkeep is the same at a dear fee as at the founding fee, in founding money
+  - L1584 ...and the service still costs money to run
+- **L1587 14. the unchanged case, at zero tolerance**
+- **L1613 the unchanged case, at zero tolerance**
+  - L1639 in a city that can pay, every household but the out of work with no income paid its whole care bill
+  - L1640 ...and those of them who paid less could not pay: they pay what fits after eating, their money under their basket and their bill:
+  - L1656 ...and the served are the offered, exactly
+  - L1657 ...and nobody was priced out of it
+  - L1666 ...and the served are the offered at the share the clinics were handed, exactly
+  - L1672 ...and the fees charged are the fees at full service less the turned away's
+  - L1674 ...and the households were billed exactly what the city collected a month ago, as before
+  - L1676 ...and nobody was priced out but from the care the out of work with no income need
+  - L1678 ...and no bill was skipped but theirs, exactly
+- **L1680 15. the premium**
+- **L1688 the premium**
+  - L1696 the premium raises exactly the rate times the wage bill
+  - L1698 fixture: which is money
+  - L1699 ...on the same base as the EI premium
+  - L1701 ...and it is on the government's revenue list
+  - L1704 ...inside the revenue total
+  - L1708 ...and reaches the treasury's cash, penny for penny
+  - L1716 the households' statement shows the premium the city collected a month ago
+  - L1722 ...and the rows add back up to it
+  - L1723 ...off the wages, so the retired pay none
+  - L1725 ...and it comes off take-home, like the EI premium
+  - L1731 the money audit saw it as a household-to-treasury flow
+  - L1769 
+  - L1774 ...and the insured city priced nobody out
+  - L1785 in the fee-funded city every cell of half a household or more pays its whole care bill, but the out of work with no income (section 14, MED2)
+  - L1787 ...and each cell that does not has its money under its basket and its bill:
+  - L1799 the insured city charged no treatment fee
+  - L1800 ...and the fee-funded one did
+  - L1801 the insured city's wage earners paid a premium
+  - L1803 ...and the fee-funded city's paid none
+  - L1804 the gross cost is the same either way: a ward is paid for whether or not its patients are
+- **L1810 care fee waiver, with and without EI**
+  - L1837 those on EI receive a benefit
+  - L1847 patient receipts by kind add up
+  - L1848 the city covers exactly the waived part of treatment
+  - L1851 the money audit balances to the cent
+  - L1854 off, the city waives nothing
+  - L1855 on, patients previously turned away receive care
+  - L1860 the cost quoted in advance on the same patients is the bill the city covers
+  - L1862 the staged budget includes the waiver once
+  - L1866 waiver cost doubles at twice the default fee scale
+  - L1871 staged budget includes doubled waiver with fee rise
+  - L1875 restored waiver state loads with positive bill
+  - L1879 currency reform scales waived fees
+  - L1882 free care has no waiver cost
+  - L1883 other patients pay the same
+- **L1884 16. both dials survive a save, and a reform**
+  - L1896 the fee scale came back
+  - L1897 ...and the premium
+  - L1898 ...and the care fee waiver
+  - L1899 the city share of the fees came back
+  - L1900 the saved city covered a positive bill
+  - L1903 a pre-waiver save returns to the founding policy
+  - L1907 the old service bill still loads, entirely patient-paid
+  - L1910 ...and the service charges at the reloaded scale
+  - L1916 a new fee leaves the saved patient receipts intact by kind
+  - L1918 ...and the full-service bill the next strike reads came back
+  - L1926 a save from before the dials is still read
+  - L1927 ...at the founding fee
+  - L1928 ...with no premium
+  - L1931 ...and so is the service's state from before the full-service bill
+  - L1933 ...which reads the bill it charged as the bill at full service
+  - L1935 ...and a coverage of 1 until a month strikes it
+  - L1940 ...and the state from before the coverages were kept
+  - L1941 ...which reads the full bill at 1x it carried
+  - L1942 the reloaded service kept the coverage the month read
+  - L1944 ...which is the figure the sick rate read, not the beds
+  - L1958 the household statement charges only last month's patient receipts
+  - L1963 the mixed row includes a treatment bill for those on EI
+  - L1974 the mixed row pays its exact total
+  - L1975 the next settlement balances to the cent
+  - L1976 the new month's treatment is no longer waived
+  - L1982 a currency reform leaves the fee scale alone
+  - L1983 ...and the premium
+  - L1987 ...and the service's scale
+  - L1988 ...while its fees move with the money
 
 ## HeldQuotesCheck.java - 79 labelled assertions
 

@@ -36,7 +36,8 @@ import java.nio.file.Path;
  * (14) a city that can pay is served exactly as it was, at zero tolerance;
  * (15) the premium raises rate times the wage bill into the treasury, shows on
  * the households' statement, and fees 0 with a premium serves the same people
- * as fees 1x without one; (16) both dials survive a save and a reform.
+ * as fees 1x without one. The city covers the two no-income cells only with
+ * the waiver on. (16) The dials and the outstanding bill survive a save and a reform.
  */
 public class HealthCheck {
 
@@ -1596,7 +1597,7 @@ public class HealthCheck {
          * rule of the harness notes.
          */
         /*
-         * ...FOR EVERY HOUSEHOLD BUT THE OUT OF WORK WITH NO INCOME (MED2, 2026-12-03). An out-of-work household whose EI has
+         * WITH THE WAIVER OFF (MED2, 2026-12-03). An out-of-work household whose EI has
          * run out lives on what is left of its savings and credit, and one evicted has no rent and nothing (UnemployedHousehold's
          * OFF_EI and UNHOUSED): neither has an income. Once its money is under its basket it has nothing to pay a fee out of,
          * in a rich city as in a poor one, and Household.affordCare() serves it what fits after eating, which is nothing:
@@ -1907,6 +1908,13 @@ public class HealthCheck {
                 beforeWaiver.restore(java.util.Arrays.copyOf(without.getState(), Healthcare.STATE_BEFORE_WAIVER))
                 && !beforeWaiver.waiverApplied() && beforeWaiver.getTreatmentFees() == without.getTreatmentFees());
         check("...and the service charges at the reloaded scale", dialed.getHealthcare().getFeeScale(), 2.25, 0);
+        // The loaded service has the saved city's price level as well as its billing history.
+        Healthcare savedService = dialed.getHealthcare();
+        savedService.setFeeScale(0);
+        double byKind = 0;
+        for (CareType care : CareType.values()) if (care.servesTheLiving()) byKind += savedService.feesFrom(care);
+        check("a new fee leaves the saved patient receipts intact by kind", byKind, pc.getTreatmentFees(), 1e-12);
+        savedService.setFeeScale(dialsBack.getHealthFeeScale());
         check("...and the full-service bill the next strike reads came back",
                 dialed.getHealthcare().fullTreatmentFees(), pc.fullTreatmentFees(), 1e-9);
         // The array as a save from before the two health dials wrote it: cut
@@ -1937,6 +1945,13 @@ public class HealthCheck {
                 Math.abs(pc.getCoverage(CareType.GENERAL) - paid.getHealth().getCoverage()) < 1e-9);
         // Repealing the waiver after load must not rebill last month's patients.
         dialsBack.setCareFeeWaiver(false);
+        // The month's hires can empty both eligible cells. Require all three at billing too.
+        splitClaims(dialed.getUnemployment());
+        // Bills use the opening family sizes. The housing market updates dependants after settlement.
+        var sizes = new java.util.IdentityHashMap<Household, Double>();
+        for (Household c : dialed.getHouseholdBalance().cells()) if (c instanceof UnemployedHousehold) {
+            sizes.put(c, c.headcount());
+        }
         System.setOut(quiet);
         try { dialed.simulateMonths(1); } finally { System.setOut(out); }
         HouseholdAccounts statement = dialed.getHouseholds();
@@ -1946,12 +1961,14 @@ public class HealthCheck {
                 + statement.getRowFares(row) + statement.getRowFuel(row) + statement.getRowHomeFuel(row);
         double heads = 0, billed = 0;
         assertTrue("the mixed row includes a treatment bill for those on EI", statement.getRowCareBilled(row) > 0);
-        for (Household c : dialed.getHouseholdBalance().cells()) if (c.row() == row) heads += c.people();
-        for (Household c : dialed.getHouseholdBalance().cells()) if (c.row() == row && c.households() > 0) {
+        for (Household c : dialed.getHouseholdBalance().cells()) if (c.row() == row) heads += sizes.get(c) * c.households();
+        for (Household c : dialed.getHouseholdBalance().cells()) if (c.row() == row) {
+            assertTrue(c.label() + " is present at settlement", c.households() > 0);
+            if (!(c.households() > 0)) continue;
             double charge = c.allocation.sharedFees() * c.households();
             billed += charge;
             check(c.label() + " pays only its share of other bills plus any unwaived treatment", charge,
-                    (bills - statement.getRowCareBilled(row)) * c.people() / heads
+                    (bills - statement.getRowCareBilled(row)) * sizes.get(c) * c.households() / heads
                             + (withNoIncome(c) ? 0 : statement.getRowCareBilled(row)), 1e-12);
         }
         check("the mixed row pays its exact total", billed, bills, 1e-12);
