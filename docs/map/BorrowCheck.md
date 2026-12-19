@@ -1,6 +1,6 @@
-# BorrowCheck.java - 843 lines · 34 methods · 6 constants · harnesses
+# BorrowCheck.java - 844 lines · 34 methods · 6 constants · harnesses
 
-`ham/citybuildersim/BorrowCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BorrowCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The model behind the borrow screen (Borrowing): what it offers, what it quotes, what it says the quote does to the city, and the one
 > door that books it.
@@ -69,7 +69,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 39 | 805 | **type** `public final class BorrowCheck` | The model behind the borrow screen (Borrowing): what it offers, what it quotes, what it says the quote does to the city, and the one door that books it. |
+| 39 | 806 | **type** `public final class BorrowCheck` | The model behind the borrow screen (Borrowing): what it offers, what it quotes, what it says the quote does to the city, and the one door that books it. |
 | 64 | 5 | `static void check(String label, boolean ok)` |  |
 | 71 | 6 | `static void cent(String label, double actual, double expected)` | Equal to the cent, the figures printed where they are not. |
 | 79 | 6 | `static void bit(String label, double actual, double expected)` | Equal to the last bit. |
@@ -96,13 +96,13 @@
 | 257 | 9 | `static void allSell(String label, Game g, List<Borrowing.Ask> asks)` | Every one of these sold, the ones that went wrong named. |
 | 267 | 336 | `public static void main(String[] args)` |  |
 | 604 | 3 | `static boolean why(Borrowing.Choice c)` |  |
-| 609 | 5 | `static double[] liveMarket(Game g)` | The five closing figures in marketToSave() order, read live without repricing. |
-| 615 | 85 | `static void closingMarket(Game g, Auction.Cap fill)` |  |
-| 701 | 65 | `static void payrollMarket(Game g, Borrowing.Ask ask)` |  |
-| 768 | 34 | `static void savedPayrollMarket(Game g, Borrowing.Ask ask)` | Reuse the staffed town from the closing-market checks, founded on GameFiles.scratch. |
-| 803 | 8 | `static void payrollChange(Game g, String dial, Runnable move)` |  |
-| 812 | 5 | `static void leavesPostedMarket(DebtManager ledger, double[] sentinel, String label, Runnable read)` |  |
-| 819 | 3 | `static double ledgerFace(Game g, String money)` | What is owed in a money, in its own units. |
-| 823 | 4 | `static Borrowing.Preset preset(Game g, Borrowing.Ask a, String key)` |  |
-| 829 | 14 | `static void presets(Game g, Borrowing.Ask a)` | Each preset against the getter it is, in the ask's money. |
+| 609 | 6 | `static double[] liveMarket(Game g)` | The five closing figures in marketToSave() order, read live without repricing. |
+| 616 | 85 | `static void closingMarket(Game g, Auction.Cap fill)` |  |
+| 702 | 65 | `static void payrollMarket(Game g, Borrowing.Ask ask)` |  |
+| 769 | 34 | `static void savedPayrollMarket(Game g, Borrowing.Ask ask)` | Reuse the staffed town from the closing-market checks, founded on GameFiles.scratch. |
+| 804 | 8 | `static void payrollChange(Game g, String dial, Runnable move)` |  |
+| 813 | 5 | `static void leavesPostedMarket(DebtManager ledger, double[] sentinel, String label, Runnable read)` |  |
+| 820 | 3 | `static double ledgerFace(Game g, String money)` | What is owed in a money, in its own units. |
+| 824 | 4 | `static Borrowing.Preset preset(Game g, Borrowing.Ask a, String key)` |  |
+| 830 | 14 | `static void presets(Game g, Borrowing.Ask a)` | Each preset against the getter it is, in the ask's money. |
 

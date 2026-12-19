@@ -1,6 +1,6 @@
-# PartnersCheck.java - 1,040 lines · 25 methods · 7 constants · harnesses
+# PartnersCheck.java - 1,047 lines · 26 methods · 7 constants · harnesses
 
-`ham/citybuildersim/PartnersCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PartnersCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The model the Trade screen's Partners board, a nation's page and The reserves read (batch WN6, "Nations: the screens"; docs/studies/spec-nations.md 8,
 > boards 2 and 3, 9, D29): each good's curve at the city's site (WorldMarket.Curve), the partners table and a nation's page (PartnersView), and the
@@ -40,7 +40,7 @@
 >      before's afterTheStrike in the month's money (a reform between them scales it); the timing fires, the two months do not foot as they stand, and the
 >      services and the city's own goods both count alike are counted. bridgeFails() is the law LongPlaytest keeps on the playtest's young town and its big city too.
 
-**Uses:** [PartnersView](PartnersView.md) (51), [WorldMarket](WorldMarket.md) (30), [Game](Game.md) (22), [Good](Good.md) (18), [TradeFoot](TradeFoot.md) (17), [ForeignAccounts](ForeignAccounts.md) (17), [VaultView](VaultView.md) (11), [PartnerTrade](PartnerTrade.md) (10), [Nations](Nations.md) (9), [LandNationsCheck](LandNationsCheck.md) (9), [NationsMap](NationsMap.md) (7), [WorldData](WorldData.md) (6), [LongPlaytest](LongPlaytest.md) (5), [Founding](Founding.md) (2), [PolicyRates](PolicyRates.md) (2), [GameFiles](GameFiles.md) (2), [EarthProj](EarthProj.md) (2), [LandSellers](LandSellers.md) (2), [LandFactors](LandFactors.md) (2), [DebtMoneysCheck](DebtMoneysCheck.md) (2), [DebtManager](DebtManager.md) (2), [HistorySave](HistorySave.md) (2), [EarthSite](EarthSite.md) (2), [RealDollarCheck](RealDollarCheck.md) (1), [GoodsMarket](GoodsMarket.md) (1), [Sectors](Sectors.md) (1)
+**Uses:** [PartnersView](PartnersView.md) (51), [WorldMarket](WorldMarket.md) (30), [Game](Game.md) (23), [ForeignAccounts](ForeignAccounts.md) (18), [Good](Good.md) (18), [TradeFoot](TradeFoot.md) (17), [VaultView](VaultView.md) (11), [PartnerTrade](PartnerTrade.md) (10), [Nations](Nations.md) (9), [LandNationsCheck](LandNationsCheck.md) (9), [NationsMap](NationsMap.md) (7), [WorldData](WorldData.md) (6), [LongPlaytest](LongPlaytest.md) (5), [Founding](Founding.md) (2), [PolicyRates](PolicyRates.md) (2), [GameFiles](GameFiles.md) (2), [EarthProj](EarthProj.md) (2), [LandSellers](LandSellers.md) (2), [LandFactors](LandFactors.md) (2), [DebtMoneysCheck](DebtMoneysCheck.md) (2), [DebtManager](DebtManager.md) (2), [HistorySave](HistorySave.md) (2), [EarthSite](EarthSite.md) (2), [RealDollar](RealDollar.md) (1), [RealDollarCheck](RealDollarCheck.md) (1), [GoodsMarket](GoodsMarket.md) (1), [Sectors](Sectors.md) (1)
 
 **Used by (2):** [LongPlaytest](LongPlaytest.md), [PlantFreightCheck](PlantFreightCheck.md)
 
@@ -48,16 +48,16 @@
 
 | line | section |
 |---:|---|
-| 107 | · 9, the law (section 9 and LongPlaytest keep it) |
-| 276 | · 1 |
-| 449 | · 2 |
-| 487 | · 3 |
-| 591 | · 4 |
-| 717 | · 5 |
-| 806 | · 6 |
-| 876 | · 8 |
-| 950 | · 7 |
-| 988 | · 9 |
+| 113 | · 9, the law (section 9 and LongPlaytest keep it) |
+| 282 | · 1 |
+| 455 | · 2 |
+| 493 | · 3 |
+| 597 | · 4 |
+| 723 | · 5 |
+| 812 | · 6 |
+| 882 | · 8 |
+| 957 | · 7 |
+| 995 | · 9 |
 
 ## Constants
 
@@ -66,10 +66,10 @@
 | 59 | `PartnersCheck.out` | `System.out` |  |
 | 60 | `PartnersCheck.quiet` | `new PrintStream(OutputStream.nullOutputStream())` |  |
 | 63 | `PartnersCheck.MONTHS` | `14` | The months the city plays before the sections look: past a January, so a year has finished and the history holds it. |
-| 110 | `PartnersCheck.CENT` | `1e-5` | A cent, in the thousands the city's money is kept in. |
-| 113 | `PartnersCheck.YOUNG_MONTHS` | `150` | The young town section 9 plays, the playtest's own, from its founding to this month (TPF1). |
-| 116 | `PartnersCheck.MONTHS_ASKED` | `100` | The months section 9's law has to have been asked of, or the section has proved nothing. |
-| 119 | `PartnersCheck.REFORM_FACTOR` | `1000` | The reform section 9 puts between two months, to see the law read the money's unit: the city's money divided by this (Game.reformCurrency()). |
+| 116 | `PartnersCheck.CENT` | `1e-5` | A cent, in the thousands the city's money is kept in. |
+| 119 | `PartnersCheck.YOUNG_MONTHS` | `150` | The young town section 9 plays, the playtest's own, from its founding to this month (TPF1). |
+| 122 | `PartnersCheck.MONTHS_ASKED` | `100` | The months section 9's law has to have been asked of, or the section has proved nothing. |
+| 125 | `PartnersCheck.REFORM_FACTOR` | `1000` | The reform section 9 puts between two months, to see the law read the money's unit: the city's money divided by this (Game.reformCurrency()). |
 
 ## Fields (state)
 
@@ -78,22 +78,22 @@
 | 58 | `static int fails` |  |
 | 77 | `int n, bad` |  |
 | 78 | `String first` |  |
-| 167 | `int read, held, failed, across, rescaled, unread` | Months read, held and failed; the months the law across months was asked of, and those of them across a reform; months with no record to read. |
-| 169 | `int timing, services, own, apart` | Months in which, on either side: the month's afterTheStrike and lastMonthsLate part; services were not nothing; the city's own goods, in both, were not nothing; the accounts and the partners parted. |
-| 171 | `int servicesFailed, ownFailed` | Of the months services and the city's own fired, those the bridge failed in. |
-| 173 | `double worstGap, worstAcross` | The worst gap() in any month either side, the worst miss across months, and the month of the first failure (-1 none). |
-| 174 | `int firstFailure` |  |
-| 176 | `int gapFailed, acrossFailed, soldAcrossFailed, boughtAcrossFailed, acrossBelow` | Months the month's own gap() failed in; months the law across months failed in, on either side, on the sold side, on the bought side, and of those with a side whose lastMonthsLate was under last month's afterTheStrike. |
-| 178 | `String worstAcrossTerms` | Every term of the side and the two months of the worst miss across months. |
-| 180 | `final List<String> failures` | The first three failures, every term. |
-| 181 | `private TradeFoot last` |  |
-| 182 | `private double lastUnit` |  |
+| 173 | `int read, held, failed, across, rescaled, unread` | Months read, held and failed; the months the law across months was asked of, and those of them across a reform; months with no record to read. |
+| 175 | `int timing, services, own, apart` | Months in which, on either side: the month's afterTheStrike and lastMonthsLate part; services were not nothing; the city's own goods, in both, were not nothing; the accounts and the partners parted. |
+| 177 | `int servicesFailed, ownFailed` | Of the months services and the city's own fired, those the bridge failed in. |
+| 179 | `double worstGap, worstAcross` | The worst gap() in any month either side, the worst miss across months, and the month of the first failure (-1 none). |
+| 180 | `int firstFailure` |  |
+| 182 | `int gapFailed, acrossFailed, soldAcrossFailed, boughtAcrossFailed, acrossBelow` | Months the month's own gap() failed in; months the law across months failed in, on either side, on the sold side, on the bought side, and of those with a side whose lastMonthsLate was under last month's afterTheStrike. |
+| 184 | `String worstAcrossTerms` | Every term of the side and the two months of the worst miss across months. |
+| 186 | `final List<String> failures` | The first three failures, every term. |
+| 187 | `private TradeFoot last` |  |
+| 188 | `private double lastUnit` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 56 | 985 | **type** `public class PartnersCheck` | The model the Trade screen's Partners board, a nation's page and The reserves read (batch WN6, "Nations: the screens"; docs/studies/spec-nations.md 8, boards 2 and 3, 9, D29): each good's curve at the city's site (Wor... |
+| 56 | 992 | **type** `public class PartnersCheck` | The model the Trade screen's Partners board, a nation's page and The reserves read (batch WN6, "Nations: the screens"; docs/studies/spec-nations.md 8, boards 2 and 3, 9, D29): each good's curve at the city's site (Wor... |
 | 65 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 71 | 3 | `static void close(String label, double got, double want, double tol)` | A figure the arithmetic gives, judged to a tolerance (relative to the larger, with an absolute floor of the tolerance). |
 | 76 | 12 | **type** `static final class Tally` | Figures compared one by one, reported as one line: every one has to agree, and at least one has to have been read. |
@@ -102,73 +102,74 @@
 | 96 | 5 | `static void quietly(Runnable work)` |  |
 | 102 | 1 | `static void play(Game city)` |  |
 | 105 | 1 | `static boolean same(double a, double b)` | Two figures the same to the bit (NaN is NaN). |
+| 108 | 4 | `static double yearOfRealGdp(Game city)` | A year of the city's real GDP in whole 2015 US$, as the check reads it (GDV2): the month over the last twelve at realGdp2015Usd()'s divisors, times 12 and 1,000. |
 
-### 9, the law (section 9 and LongPlaytest keep it) (lines 107-275)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 122 | 3 | `static double tolerance(TradeFoot.Side s)` | What one side's terms may be off by: a cent, or a part in a million million of the largest of them. |
-| 127 | 4 | `static String terms(String side, int month, TradeFoot.Side s)` | One side's every term, for a line that says what failed. |
-| 133 | 1 | `static String bridgeFails(TradeFoot now, TradeFoot last)` | The bridge's law with no reform between the months: bridgeFails(now, last, 1). |
-| 140 | 20 | `static String bridgeFails(TradeFoot now, TradeFoot last, double r)` | TradeFoot's bridge held, or what failed (null when it held, every term of the side that failed when not). |
-| 165 | 84 | **type** `static final class Bridge` | The law kept over months, read one at a time, and what it counted: both harnesses make one and read the counts the same way. |
-| 185 | 53 | `void see(TradeFoot now, double unit)` _(in PartnersCheck.Bridge)_ | The month's record (null with no world market: counted, and the chain of months broken) and the money's unit it was struck in. |
-| 240 | 8 | `String counts()` _(in PartnersCheck.Bridge)_ | The counts as one line. |
-| 250 | 25 | `public static void main(String[] args)` |  |
-
-### 1 (lines 276-448)
+### 9, the law (section 9 and LongPlaytest keep it) (lines 113-281)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 279 | 4 | `static double[][] volumes(double lastOut, double lastIn, double use)` | The volumes a good is asked at: last month's, none, one side alone, and shares of the world's use up to all of it (game units a month). |
-| 290 | 18 | `static int widenTheTrade(Game city)` | Gives the city's tally of the month a trade with many nations, the condition the board needs: a town of five hundred houses sells and buys at the nation next door and nowhere else (the first sink takes it all), so a f... |
-| 309 | 139 | `static void theCurveIsTheBand(Game city)` |  |
+| 128 | 3 | `static double tolerance(TradeFoot.Side s)` | What one side's terms may be off by: a cent, or a part in a million million of the largest of them. |
+| 133 | 4 | `static String terms(String side, int month, TradeFoot.Side s)` | One side's every term, for a line that says what failed. |
+| 139 | 1 | `static String bridgeFails(TradeFoot now, TradeFoot last)` | The bridge's law with no reform between the months: bridgeFails(now, last, 1). |
+| 146 | 20 | `static String bridgeFails(TradeFoot now, TradeFoot last, double r)` | TradeFoot's bridge held, or what failed (null when it held, every term of the side that failed when not). |
+| 171 | 84 | **type** `static final class Bridge` | The law kept over months, read one at a time, and what it counted: both harnesses make one and read the counts the same way. |
+| 191 | 53 | `void see(TradeFoot now, double unit)` _(in PartnersCheck.Bridge)_ | The month's record (null with no world market: counted, and the chain of months broken) and the money's unit it was struck in. |
+| 246 | 8 | `String counts()` _(in PartnersCheck.Bridge)_ | The counts as one line. |
+| 256 | 25 | `public static void main(String[] args)` |  |
 
-### 2 (lines 449-486)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 451 | 35 | `static Game aLoadedCityHasItsCurves(Game city)` |  |
-
-### 3 (lines 487-590)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 489 | 101 | `static void theTableFoots(Game city)` |  |
-
-### 4 (lines 591-716)
+### 1 (lines 282-454)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 593 | 123 | `static void aNationsPage(Game city, Path file)` |  |
+| 285 | 4 | `static double[][] volumes(double lastOut, double lastIn, double use)` | The volumes a good is asked at: last month's, none, one side alone, and shares of the world's use up to all of it (game units a month). |
+| 296 | 18 | `static int widenTheTrade(Game city)` | Gives the city's tally of the month a trade with many nations, the condition the board needs: a town of five hundred houses sells and buys at the nation next door and nowhere else (the first sink takes it all), so a f... |
+| 315 | 139 | `static void theCurveIsTheBand(Game city)` |  |
 
-### 5 (lines 717-805)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 719 | 86 | `static void theVaultInEight(Game city)` |  |
-
-### 6 (lines 806-875)
+### 2 (lines 455-492)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 808 | 67 | `static void aPublishedCurveNeverChanges(Game city, Game back)` |  |
+| 457 | 35 | `static Game aLoadedCityHasItsCurves(Game city)` |  |
 
-### 8 (lines 876-949)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 878 | 71 | `static void aGoodsBoard(Game city)` |  |
-
-### 7 (lines 950-987)
+### 3 (lines 493-596)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 952 | 35 | `static void anEarthCity()` |  |
+| 495 | 101 | `static void theTableFoots(Game city)` |  |
 
-### 9 (lines 988-1040)
+### 4 (lines 597-722)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 990 | 50 | `static void theMonthAndTheServices()` |  |
+| 599 | 123 | `static void aNationsPage(Game city, Path file)` |  |
+
+### 5 (lines 723-811)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 725 | 86 | `static void theVaultInEight(Game city)` |  |
+
+### 6 (lines 812-881)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 814 | 67 | `static void aPublishedCurveNeverChanges(Game city, Game back)` |  |
+
+### 8 (lines 882-956)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 884 | 72 | `static void aGoodsBoard(Game city)` |  |
+
+### 7 (lines 957-994)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 959 | 35 | `static void anEarthCity()` |  |
+
+### 9 (lines 995-1047)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 997 | 50 | `static void theMonthAndTheServices()` |  |
 

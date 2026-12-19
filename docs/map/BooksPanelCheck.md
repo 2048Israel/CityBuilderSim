@@ -1,6 +1,6 @@
-# BooksPanelCheck.java - 2,037 lines · 78 methods · 15 constants · harnesses
+# BooksPanelCheck.java - 2,043 lines · 78 methods · 15 constants · harnesses
 
-`ham/citybuildersim/BooksPanelCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BooksPanelCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > Sectors and Government hold in the panel: what a business keeps and what the government takes in are read there, every
 > headline is the sum of the rows under it, and nothing runs out, is cut or is written over.
@@ -52,7 +52,7 @@
 > 
 > {@code -Dpanel.only=1,4} runs the named sections alone.
 
-**Uses:** [BooksBench](BooksBench.md) (167), [SectorStatements](SectorStatements.md) (56), [SectorsView](SectorsView.md) (49), [Sector](Sector.md) (29), [ChainView](ChainView.md) (29), [FollowBench](FollowBench.md) (21), [SectorBooks](SectorBooks.md) (21), [SectorFlow](SectorFlow.md) (15), [BudgetLines](BudgetLines.md) (15), [BuildingsTemplate](BuildingsTemplate.md) (10), [OrderBook](OrderBook.md) (10), [Sankey](Sankey.md) (9), [NationalAccounts](NationalAccounts.md) (8), [BuildCard](BuildCard.md) (7), [Currency](Currency.md) (6), [Equity](Equity.md) (5), [Game](Game.md) (4), [Sectors](Sectors.md) (3), [TaxPolicy](TaxPolicy.md) (3), [Investor](Investor.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [Formats](Formats.md) (2), [Retail](Retail.md) (2), [BuildingsStacks](BuildingsStacks.md) (2), [FreightView](FreightView.md) (2), [EconomyManager](EconomyManager.md) (1), [OutwardInvestment](OutwardInvestment.md) (1), [LongPlaytest](LongPlaytest.md) (1), [Auction](Auction.md) (1)... and 5 more
+**Uses:** [BooksBench](BooksBench.md) (165), [SectorStatements](SectorStatements.md) (56), [SectorsView](SectorsView.md) (49), [Sector](Sector.md) (29), [ChainView](ChainView.md) (29), [FollowBench](FollowBench.md) (21), [SectorBooks](SectorBooks.md) (21), [SectorFlow](SectorFlow.md) (15), [BudgetLines](BudgetLines.md) (15), [BuildingsTemplate](BuildingsTemplate.md) (10), [OrderBook](OrderBook.md) (10), [Sankey](Sankey.md) (9), [NationalAccounts](NationalAccounts.md) (8), [BuildCard](BuildCard.md) (7), [Currency](Currency.md) (6), [Equity](Equity.md) (5), [Game](Game.md) (4), [Sectors](Sectors.md) (3), [TaxPolicy](TaxPolicy.md) (3), [Investor](Investor.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [Formats](Formats.md) (2), [Retail](Retail.md) (2), [Money](Money.md) (2), [BuildingsStacks](BuildingsStacks.md) (2), [FreightView](FreightView.md) (2), [EconomyManager](EconomyManager.md) (1), [OutwardInvestment](OutwardInvestment.md) (1), [LongPlaytest](LongPlaytest.md) (1)... and 6 more
 
 ## Sections
 
@@ -62,15 +62,15 @@
 | 531 | · the chain, under its tab |
 | 793 | 2. the government's headlines |
 | 895 | · UX20: what Government's new pages and Sectors' The economy say, against the model |
-| 1233 | 3. the tone |
-| 1273 | 4. GDP |
-| 1299 | 5. one business |
-| 1438 | 5. Investors (S5c) |
-| 1721 | 6. the Statement view carries every line |
-| 1794 | 7. the Picture |
-| 1890 | 6. it fits |
-| 1963 | 7. wide |
-| 2011 | 8. a draw |
+| 1238 | 3. the tone |
+| 1278 | 4. GDP |
+| 1305 | 5. one business |
+| 1444 | 5. Investors (S5c) |
+| 1727 | 6. the Statement view carries every line |
+| 1800 | 7. the Picture |
+| 1896 | 6. it fits |
+| 1969 | 7. wide |
+| 2017 | 8. a draw |
 
 ## Constants
 
@@ -90,7 +90,7 @@
 | 795 | `BooksPanelCheck.SHARE_OF_GDP` | `Pattern.compile("([−-]?[0-9.]+)% of(?:annual \|annualised)?GDP")` |  |
 | 939 | `BooksPanelCheck.RATE` | `Pattern.compile("[0-9]+\\.[0-9]{2}%")` | A tax's rate as a row writes it: two decimals and a per cent, and nothing else in the cell. |
 | 1055 | `BooksPanelCheck.GDP_FIELDS` | `{ "consumptionGoods", "consumptionHousing", "investmentConstruction", "invest...` | The private figures of the accounts that make GDP and its imports, by their field's names. |
-| 1302 | `BooksPanelCheck.DOORS` | `{ { "Operations", "The month", null }, { "Income", "The books", "Income" }, {...` | Today's five page names, which stay doors, and where each lands: the page of the three, and the statement of The books it lands at (null for none). |
+| 1308 | `BooksPanelCheck.DOORS` | `{ { "Operations", "The month", null }, { "Income", "The books", "Income" }, {...` | Today's five page names, which stay doors, and where each lands: the page of the three, and the statement of The books it lands at (null for none). |
 
 ## Fields (state)
 
@@ -106,7 +106,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 65 | 1973 | **type** `public class BooksPanelCheck` | Sectors and Government hold in the panel: what a business keeps and what the government takes in are read there, every headline is the sum of the rows under it, and nothing runs out, is cut or is written over. |
+| 65 | 1979 | **type** `public class BooksPanelCheck` | Sectors and Government hold in the panel: what a business keeps and what the government takes in are read there, every headline is the sum of the rows under it, and nothing runs out, is cut or is written over. |
 | 103 | 29 | `public static void main(String[] args) throws Exception` |  |
 | 133 | 1 | `static void check(String label, boolean ok)` |  |
 | 135 | 4 | `static void check(String label, boolean ok, String detail)` |  |
@@ -160,7 +160,7 @@
 | 797 | 4 | `static double shareIn(String words)` |  |
 | 802 | 92 | `static void theHeadlines() throws Exception` |  |
 
-### UX20: what Government's new pages and Sectors' The economy say, against the model (lines 895-1232)
+### UX20: what Government's new pages and Sectors' The economy say, against the model (lines 895-1237)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -171,83 +171,83 @@
 | 1033 | 14 | `static void debtSays() throws Exception` | THE DEBT as a statement: what is owed, and the month's cost in lines that come to the budget's interest line. |
 | 1049 | 4 | `static String figureAfter(List<String> cells, String caption)` | The words after one entry of a node's cells, or a note of what is missing. |
 | 1059 | 7 | `static double account(String field, double value) throws Exception` | A figure of the accounts put as a case needs it, and the figure that stood there. |
-| 1072 | 52 | `static void theEconomy() throws Exception` | Sectors' The economy: its four tiles are the accounts' four parts and their parts are theirs, the four come to GDP, the month's bar and the imports are the accounts' too, and the two alarms stand by their conditions: ... |
-| 1126 | 10 | `static boolean inOrder(String[] buyers, double[] bought, List<String> rows)` | Whether the buyers stand in the rows from the biggest figure down (a tie in either order). |
-| 1138 | 36 | `static void alarms() throws Exception` | Four months of output made to order, each a way the two alarms are on or off; the accounts' own month put back after. |
-| 1176 | 5 | `static double readField(String field) throws Exception` | One of the accounts' private figures. |
-| 1183 | 33 | `static void listed(String page, double total, String verb) throws Exception` | One of the two lists: its headline, its rows, its total, the Overview's head and the flow card's. |
-| 1218 | 8 | `static boolean nextTo(String words, String figure) throws Exception` | Whether words stand on the page with a figure within the next two after them. |
-| 1228 | 4 | `static String said(String start) throws Exception` | The first line on the page that starts so. |
+| 1072 | 57 | `static void theEconomy() throws Exception` | Sectors' The economy: its four tiles are the accounts' four parts and their parts are theirs, the four come to GDP, the month's bar and the imports are the accounts' too, and the two alarms stand by their conditions: ... |
+| 1131 | 10 | `static boolean inOrder(String[] buyers, double[] bought, List<String> rows)` | Whether the buyers stand in the rows from the biggest figure down (a tie in either order). |
+| 1143 | 36 | `static void alarms() throws Exception` | Four months of output made to order, each a way the two alarms are on or off; the accounts' own month put back after. |
+| 1181 | 5 | `static double readField(String field) throws Exception` | One of the accounts' private figures. |
+| 1188 | 33 | `static void listed(String page, double total, String verb) throws Exception` | One of the two lists: its headline, its rows, its total, the Overview's head and the flow card's. |
+| 1223 | 8 | `static boolean nextTo(String words, String figure) throws Exception` | Whether words stand on the page with a figure within the next two after them. |
+| 1233 | 4 | `static String said(String start) throws Exception` | The first line on the page that starts so. |
 
-### 3. the tone (lines 1233-1272)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1235 | 37 | `static void theTone() throws Exception` |  |
-
-### 4. GDP (lines 1273-1298)
+### 3. the tone (lines 1238-1277)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1275 | 23 | `static void gdp() throws Exception` |  |
+| 1240 | 37 | `static void theTone() throws Exception` |  |
 
-### 5. one business (lines 1299-1437)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1305 | 132 | `static void oneBusiness() throws Exception` |  |
-
-### 5. Investors (S5c) (lines 1438-1720)
+### 4. GDP (lines 1278-1304)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1446 | 182 | `static void investors() throws Exception` | Investors, in the panel and wide, for every business with a month on its books: the word at the page's head with its Construction door, a row for each of BuildCard.sectorBuildings() with its gate in both forms, the fo... |
-| 1630 | 1 | `static boolean near(double a, double c)` | Two figures are the same to rounding, or both nothing (NaN). |
-| 1633 | 4 | `static int indexStarting(List<String> words, String start)` | The first line of words that starts so, or -1. |
-| 1639 | 7 | `static double othersLeast(Sector s)` | The least of a plant's gates other than the roads' (the road is the fourth of the six); 0 for a business with no plant standing, and for the landlords, whose ring is their homes let. |
-| 1648 | 5 | `static List<BuildingsTemplate> buildingsOf(Sector s)` | The building templates a business owns, as the model says it (Sectors.ownerOf()), in the catalogue's order. |
-| 1655 | 14 | `static String figuresOf(Sector s, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, String page) throws Exception` | What is wrong with the four figures on the page on show for a business, in the getters' words (empty when nothing is). |
-| 1671 | 11 | `static String headOf(Sector s) throws Exception` | What is wrong with a business's head on the page on show: its name, its family where it has one, the group "as on Build" and the Build door. |
-| 1684 | 26 | `static String monthOf(Sector s) throws Exception` | What is wrong with The month's six tiles and its building rows on the page on show for a business. |
-| 1713 | 7 | `static String booksOf(Sector s, String landed) throws Exception` | What is wrong with The books on the page on show, in the Picture: its three cards in their order, and the scroll landed where the door said. |
+| 1280 | 24 | `static void gdp() throws Exception` |  |
 
-### 6. the Statement view carries every line (lines 1721-1793)
+### 5. one business (lines 1305-1443)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1724 | 4 | `static void books(String city) throws Exception` | Sections 6 and 7 on one city: the Statement view's lines (6), then the Picture (7). |
-| 1730 | 7 | `static boolean says(List<String> parts, String label, String now, String then)` | Whether a row's parts, as drawn, say its label, then this month's figure and then last month's. |
-| 1739 | 24 | `static String linesOf(Sector s, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, int[] count) throws Exception` | What is missing on the page from the four statements of a business: every row that is shown() and not left off, under its label with the figures StatementView writes. |
-| 1764 | 29 | `static void statements(String city) throws Exception` |  |
+| 1311 | 132 | `static void oneBusiness() throws Exception` |  |
 
-### 7. the Picture (lines 1794-1889)
+### 5. Investors (S5c) (lines 1444-1726)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1796 | 1 | `static boolean near(double a, double b, double of)` |  |
-| 1798 | 91 | `static void thePicture(String city) throws Exception` |  |
+| 1452 | 182 | `static void investors() throws Exception` | Investors, in the panel and wide, for every business with a month on its books: the word at the page's head with its Construction door, a row for each of BuildCard.sectorBuildings() with its gate in both forms, the fo... |
+| 1636 | 1 | `static boolean near(double a, double c)` | Two figures are the same to rounding, or both nothing (NaN). |
+| 1639 | 4 | `static int indexStarting(List<String> words, String start)` | The first line of words that starts so, or -1. |
+| 1645 | 7 | `static double othersLeast(Sector s)` | The least of a plant's gates other than the roads' (the road is the fourth of the six); 0 for a business with no plant standing, and for the landlords, whose ring is their homes let. |
+| 1654 | 5 | `static List<BuildingsTemplate> buildingsOf(Sector s)` | The building templates a business owns, as the model says it (Sectors.ownerOf()), in the catalogue's order. |
+| 1661 | 14 | `static String figuresOf(Sector s, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, String page) throws Exception` | What is wrong with the four figures on the page on show for a business, in the getters' words (empty when nothing is). |
+| 1677 | 11 | `static String headOf(Sector s) throws Exception` | What is wrong with a business's head on the page on show: its name, its family where it has one, the group "as on Build" and the Build door. |
+| 1690 | 26 | `static String monthOf(Sector s) throws Exception` | What is wrong with The month's six tiles and its building rows on the page on show for a business. |
+| 1719 | 7 | `static String booksOf(Sector s, String landed) throws Exception` | What is wrong with The books on the page on show, in the Picture: its three cards in their order, and the scroll landed where the door said. |
 
-### 6. it fits (lines 1890-1962)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1892 | 55 | `static void itFits() throws Exception` |  |
-| 1948 | 3 | `static void fits(String what) throws Exception` |  |
-| 1952 | 5 | `static String faultsOf(String page) throws Exception` |  |
-| 1958 | 4 | `static String faults() throws Exception` |  |
-
-### 7. wide (lines 1963-2010)
+### 6. the Statement view carries every line (lines 1727-1799)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1965 | 39 | `static void wide() throws Exception` |  |
-| 2005 | 5 | `static String over(String page) throws Exception` |  |
+| 1730 | 4 | `static void books(String city) throws Exception` | Sections 6 and 7 on one city: the Statement view's lines (6), then the Picture (7). |
+| 1736 | 7 | `static boolean says(List<String> parts, String label, String now, String then)` | Whether a row's parts, as drawn, say its label, then this month's figure and then last month's. |
+| 1745 | 24 | `static String linesOf(Sector s, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, int[] count) throws Exception` | What is missing on the page from the four statements of a business: every row that is shown() and not left off, under its label with the figures StatementView writes. |
+| 1770 | 29 | `static void statements(String city) throws Exception` |  |
 
-### 8. a draw (lines 2011-2037)
+### 7. the Picture (lines 1800-1895)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2013 | 11 | `static void aDraw() throws Exception` |  |
-| 2025 | 7 | `static void claims(String when, boolean fold) throws Exception` |  |
-| 2033 | 4 | `static String foldSaying(String word) throws Exception` |  |
+| 1802 | 1 | `static boolean near(double a, double b, double of)` |  |
+| 1804 | 91 | `static void thePicture(String city) throws Exception` |  |
+
+### 6. it fits (lines 1896-1968)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1898 | 55 | `static void itFits() throws Exception` |  |
+| 1954 | 3 | `static void fits(String what) throws Exception` |  |
+| 1958 | 5 | `static String faultsOf(String page) throws Exception` |  |
+| 1964 | 4 | `static String faults() throws Exception` |  |
+
+### 7. wide (lines 1969-2016)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1971 | 39 | `static void wide() throws Exception` |  |
+| 2011 | 5 | `static String over(String page) throws Exception` |  |
+
+### 8. a draw (lines 2017-2043)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2019 | 11 | `static void aDraw() throws Exception` |  |
+| 2031 | 7 | `static void claims(String when, boolean fold) throws Exception` |  |
+| 2039 | 4 | `static String foldSaying(String word) throws Exception` |  |
 

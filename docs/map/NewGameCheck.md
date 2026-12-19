@@ -1,6 +1,6 @@
 # NewGameCheck.java - 2,140 lines · 43 methods · 10 constants · harnesses
 
-`ham/citybuildersim/NewGameCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/NewGameCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > Does "Start New Game" actually start a new game?
 > 
@@ -66,7 +66,7 @@
 
 **Uses:** [Game](Game.md) (197), [Founding](Founding.md) (174), [Currency](Currency.md) (50), [WorldEconomy](WorldEconomy.md) (28), [SaveFileCheck](SaveFileCheck.md) (17), [ForeignAccounts](ForeignAccounts.md) (14), [Nations](Nations.md) (14), [World](World.md) (13), [Denomination](Denomination.md) (13), [GameFiles](GameFiles.md) (10), [FoundingName](FoundingName.md) (10), [TaxPolicy](TaxPolicy.md) (9), [Rollover](Rollover.md) (7), [MoneyAudit](MoneyAudit.md) (6), [EarthData](EarthData.md) (6), [SavedHistory](SavedHistory.md) (6), [DebtQuote](DebtQuote.md) (5), [SavedTimeline](SavedTimeline.md) (5), [Auction](Auction.md) (4), [EarthCheck](EarthCheck.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [Sector](Sector.md) (3), [WorldData](WorldData.md) (3), [FoundingMoney](FoundingMoney.md) (3), [LongTermBond](LongTermBond.md) (3), [EarthSite](EarthSite.md) (3), [MoneyReform](MoneyReform.md) (3), [DataSave](DataSave.md) (3), [UserInterface](UserInterface.md) (3), [Good](Good.md) (2)... and 27 more
 
-**Used by (7):** [FirstHourCheck](FirstHourCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [LicenceFeesCheck](LicenceFeesCheck.md), [MapHooksCheck](MapHooksCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md)
+**Used by (8):** [FirstHourCheck](FirstHourCheck.md), [GdpOverYearCheck](GdpOverYearCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [LicenceFeesCheck](LicenceFeesCheck.md), [MapHooksCheck](MapHooksCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Sections
 

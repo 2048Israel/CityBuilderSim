@@ -1,6 +1,6 @@
 # BondMarket.java - 2,490 lines · 208 methods · 17 constants · model
 
-`ham/citybuildersim/BondMarket.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BondMarket.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The corporate bond market: every bond the city's businesses have issued,
 > who holds each, the order book each trades on, and the rule each
@@ -225,7 +225,7 @@
 | 227 | 1 | `double depositRate()` _(in BondMarket.Readings)_ | What the bank pays savers. |
 | 229 | 1 | `double worldRate()` _(in BondMarket.Readings)_ | What the world pays (DebtManager.worldRate(): the US's policy rate where the city has the world file, XR4). |
 | 231 | 1 | `double countryPremium()` _(in BondMarket.Readings)_ | What the world charges this city for its risk (DebtManager.countryPremium()). |
-| 233 | 1 | `double monthlyGdp()` _(in BondMarket.Readings)_ | A month's output. |
+| 233 | 1 | `double monthlyGdp()` _(in BondMarket.Readings)_ | A month of output over the last twelve (EconomyManager.getMonthGdpOverYear(), GDV2): a year's over twelve, never one month's. |
 | 235 | 1 | `double localPerUsd()` _(in BondMarket.Readings)_ | Local money per dollar. |
 | 237 | 1 | `boolean worldRunning()` _(in BondMarket.Readings)_ | True while hot money is running (CapitalFlows.isStopped()). |
 | 239 | 1 | `double unit()` _(in BondMarket.Readings)_ | The currency's unit (Denomination.getUnit()), for the underwriter's fixed fee. |

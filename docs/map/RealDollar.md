@@ -1,6 +1,6 @@
 # RealDollar.java - 137 lines · 9 methods · 1 constants · model
 
-`ham/citybuildersim/RealDollar.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/RealDollar.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The real US dollar, constant 2015 dollars, and what the city's money is against it (WN4, D29): the D$ per real US$, the city's real GDP in it, and
 > the real effective rate (and, since WN6, the chain that carries a partner's rate across a change of its money). Pure functions of their inputs, and
@@ -24,7 +24,7 @@
 
 **Uses:** [Nations](Nations.md) (7), [PriceLevel](PriceLevel.md) (2), [Rankings](Rankings.md) (1), [CityCalendar](CityCalendar.md) (1), [WorldMoneys](WorldMoneys.md) (1)
 
-**Used by (6):** [Game](Game.md), [PriceLevelCheck](PriceLevelCheck.md), [Rankings](Rankings.md), [RankingsCheck](RankingsCheck.md), [RealDollarCheck](RealDollarCheck.md), [TradeScreen](TradeScreen.md)
+**Used by (7):** [Game](Game.md), [PartnersCheck](PartnersCheck.md), [PriceLevelCheck](PriceLevelCheck.md), [Rankings](Rankings.md), [RankingsCheck](RankingsCheck.md), [RealDollarCheck](RealDollarCheck.md), [TradeScreen](TradeScreen.md)
 
 ## Constants
 
