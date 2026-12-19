@@ -171,6 +171,8 @@ their shores included. Rerun on the branch's last classes (items 1 to 12,
 | M13 | (review 1) a let-go share not read back | LandmassCheck 2b, the twin's kept-against-bare beside the island square, and on (7) |
 | M14 | (review 1) the sweep of every book back, its scan counted | LandmassCheck 2b, "touches two landmass books" (3) |
 | M15 | (review 1) the old loop over the fill's tiles and ring, counting each tile it examines | LandmassCheck 2b, the one-plot purchase (9 tiles) and the square one tile wider (110 against 3k + 2 = 26) |
+| M16 | (review 1) `CityMap.roomBehind()` always false | LandmassCheck, the map after purchases 1 and 2 gives no tile detail where they reach (0 of 1 refused, each) |
+| M17 | (review 1) `Game.cityMapCaughtUp()` without its reconcile | LandmassCheck, the map caught up after purchases 1 and 2 (room 0,0 257/235 against 289/267, then 321/299) |
 
 M11 first dropped the walk outright: that moves the bare count too (the same
 class), so only "the salt purchase adds exactly one shore plot" went red; the
@@ -387,14 +389,28 @@ untouched by every mend; no dial, gate or hold for planet size.
    bit inside the region's lock. Red first: "a second reader that found the
    tile unwritten draws it and writes nothing" (1 written on the unmended
    class).
-7. **No map handed out behind its land** (P2). `Game.getCityMap()` reconciles
-   a map with a purchase it has not seen (`mapLandDirty`) before handing it
-   out, as `fillSave()` already did. Red first: "after purchase 1 (and 2)
-   every district's room is a fresh count's and its tiles' free plots add up
-   to it" (room 0,0 257/235 against 289/267: a probe found the map had seen
-   none of four purchases). For a player: the city map catches up with a
-   purchase when it is next drawn, not at the month's end; the model reads no
-   map.
+7. **No tile detail behind the land** (P2). The finding: after a purchase a
+   map behind its land mixes two grounds, a cold `tileFreeOf()` measuring the
+   new grid under the old room while a warm one keeps the old. The first mend
+   caught the map up in `Game.getCityMap()`, as `fillSave()` does; the pick
+   ALL found it was SAVE1's regression put back (12-16, `43e084d67`: on the
+   screen's thread a warm read after a purchase reconciles and blocks on the
+   Earth; MapCheck's "a warm map read after a purchase leaves the existing map
+   and its change counter untouched" and MapWaitCheck's office purchase, its
+   screen thread timed out, both red). So the warm read stays free, and
+   instead `CityMap.tileFree()` gives no detail of a district a purchase the
+   map has not measured reaches (`roomBehind()`: the land drawn again since,
+   or a purchase past `purchasesSeen` reaching the district, `syncLand()`'s
+   own rule for what it recounts), warm or cold, and every other district's
+   as before; `Game.cityMapCaughtUp()` catches the map up first, for a
+   harness, a probe or a tool, never the screen. Only checks read tile detail
+   (`tileFreeOf()`, LandmassCheck alone). Red first, each alone: the guard
+   (M16, "...gives no tile detail of a district the purchase reaches, and
+   every other's": 0 of 1 refused) and the getter's reconcile (M17, "...the
+   map caught up has every district's room a fresh count's...": room 0,0
+   257/235 against 289/267, the figures of the original red, a probe having
+   found the map saw none of four purchases). For a player: nothing; the
+   screen's map catches up at the month's end or the save, as since SAVE1.
 
 ### The measures again, on the mends' classes (`c3866c199`)
 
