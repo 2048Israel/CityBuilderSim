@@ -210,3 +210,51 @@ tile once each, the same blocks. `EarthTerrain`'s region ids sit in a
 `BridgeSurvey.everySeedForTest` is a check's switch, set and read on
 BridgeCheck's own thread, volatile so no other thread reads it stale; the
 game never sets it.
+
+## The probe on the branch's last classes (items 1 to 12): done means
+
+Laptop, the same driver and seed as Step 0, the classes of `6da3e49bb` (the
+branch's source since), 2026-12-19 11:02-11:54 UTC, the box back and the
+laptop's builders on it (committed 60-71%). Main's column is Step 0's.
+
+| step | owned km2 after | draft s | buy s | the 3 months, ms | heap GB | save s | load s | first map ms | step s | main's step s |
+|---|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|
+| city | 0.7776 | - | - | 703 / 429 / 319 | 0.150 | 12.7 | 6.2 | 5.3 | 35.5 | 26.6 |
+| x10 | 8.2944 | 0.05 | 0.02 | 403 / 464 / 287 | 0.179 | 11.3 | 4.0 | 2.5 | 20.9 | 19.3 |
+| x100 | 74.6496 | 0.04 | 0.02 | 211 / 3,138 / 168 | 0.194 | 10.4 | 4.2 | 3.0 | 24.5 | 20.9 |
+| x1e3 | 829.44 | 0.40 | 0.36 | 427 / 239 / 243 | 0.216 | 11.5 | 2.6 | 49 | 19.1 | 19.0 |
+| x1e4 | 7,136.87 | 1.4 | 1.4 | 371 / 119 / 116 | 0.249 | 7.7 | 3.1 | 219 | 17.0 | 26.6 |
+| country | 15,099.49 | 0.3 | 2.9 | 259 / 123 / 129 | 0.278 | 12.2 | 5.1 | 468 | 26.9 | 30.3 |
+| c1e1 | 159,488.41 | 10.5 | 12.7 | 1,297 / 2,882 / 116 | 0.321 | 9.2 | 9.2 | 1,583 | 51.2 | 190.7 |
+| c1e2 | 1,509,949.44 | 196.1 | 224.7 | 302,801 / 4,113 / 5,612 | 0.895 | 16.7 | 260.7 | 35,660 | **1,052** | cap in the buy |
+| continent | 7,308,155 target | 1,687.0 | cap | - | - | - | - | - | cap at 1,800 s in the buy | - |
+
+Heap is after the step's months and a collection; the peak inside c1e2 was
+2.30 GB (JFR's heap summaries), against 4.6 GB at the cap before items 9 to 12;
+inside the continent's draft 2.41 GB. The c1e2 step finishes in 17.5 minutes
+of its 30, purchase, three months, save, load and first map; the first month
+after the purchase is 1.3 s at c1e1 (main 63 s), and the later months are
+main's, 0.1-0.5 s, to c1e1 and 4-6 s at c1e2 (nearly all a mine's search for a
+free site, `ExtractionSector.plan` through `LandManager.freeSites`, each
+piece's landmass read from its tile's ground).
+
+**The next first breaks**, by the recordings (`target/pln2/final-*-stats.txt`):
+
+- **The continent's draft, 28 minutes for 7.3 million km2**: two thirds of it
+  draws each tile's ground once for its figures (`TileGround.fill`), about 7.9
+  million tiles, past `TileGround`'s 4.2 million kept, so the sea test
+  (`LandSellers.hasSea`) and the split draw the far half twice; the buy then
+  meets the cap. The draw per tile is the floor: a continent drawn once is
+  about 16 minutes on this laptop.
+- **At c1e2, the load, 261 s**: the city's landmass books are recounted whole
+  on a load (`Landmasses.recount` from `LandManager.install`), each owned tile's
+  salt edges and relief drawn again, and `HydroSites.recount` beside it; the
+  purchase's recount is by changed tiles (item 3), the load's has no earlier
+  count to change.
+- **At c1e2, the first month after the purchase, 303 s**: 69% the bridge
+  survey (`Inbox.takeIslands`, from Great Britain's owned shore), now seeded
+  from the shore alone (item 10) but searching the sea within a bridge's reach
+  of it; the rest is the map's reconcile. The second and third months are 4-6 s.
+
+None is this batch's to mend: they are the planet-scale study's, when he
+asks for it (his word of 12-18).
