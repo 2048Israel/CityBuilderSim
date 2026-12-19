@@ -48,7 +48,9 @@ import java.util.function.Predicate;
  *      twin bound to TIGHT_SHARES shares lets shares go and reads them back from the ground before a fill and agrees too; a
  *      one-plot purchase looks at five tiles and touches only its tiles' own landmass books; a square bought again one tile
  *      wider looks at its strip and the tiles beside it (3k + 2), not the square. A tile's kept figures (TileGround) are
- *      written once, however many readers drew them; the map the game hands out after a purchase stands on the land as it is.
+ *      written once, however many readers drew them. The map a warm read hands out after a purchase (SAVE1: the purchase
+ *      left to the month's end or the save) gives no tile detail of a district the purchase reaches, and every other's;
+ *      caught up (Game.cityMapCaughtUp()), it stands on the land as it is.
  *   3. FREE GROUND IS LINKED ONLY. A city with the island square and its twin without it have the same free ground,
  *      share used, zone size and overFull within FREE_SLACK; what fits city-wide is refused; the unlinked free ground is
  *      the square's dry plots; the investors' refusal ends with the clause, word for word. The relief and the forest law are of the
@@ -1058,9 +1060,13 @@ public class LandmassCheck {
         tight = null;
     }
 
-    /** (PLN2 review) A map drawn, then the offers by the centre bought through the game one after another: the map it hands out after each stands on the land as it is. */
+    /**
+     * (PLN2 review) A map drawn, then the offers by the centre bought through the game one after another. A warm read hands out
+     * the map before the purchase (SAVE1: MapCheck asserts it), which gives no tile detail of a district the purchase reaches
+     * and still gives every other's; caught up (Game.cityMapCaughtUp()), the map stands on the land as it is.
+     */
     static void mapAfterPurchase(Fixtures f) {
-        out.println("\n--- the map the game hands out after a purchase stands on the land as it is (PLN2) ---");
+        out.println("\n--- the map after a purchase: no tile detail of ground it has not measured; caught up, it stands on the land as it is (PLN2) ---");
         City c = new City("landmass-map-bought", f.key, 0);
         quietly(() -> c.g.setCashForTest(1e13));
         quietly(() -> c.g.getCityMap());
@@ -1070,16 +1076,40 @@ public class LandmassCheck {
             LandParcel p = listed.get(k);
             boolean[] got = new boolean[1];
             quietly(() -> got[0] = c.g.buyLandParcel(p.getId()));
-            CityMap m = c.g.getCityMap();
+            CityMap warm = c.g.getCityMap();
+            int reached = 0, refused = 0, others = 0, answered = 0;
+            for (CityMap.District d : warm.districts()) {
+                if (d.tileFree != null && d.tileSiteKey == null) continue;   // a site's district, given no room of its own until its ground is measured (roomAstray()'s rule)
+                long x0 = (warm.baseDX() + d.dx) * CityMap.DISTRICT, y0 = (warm.baseDY() + d.dy) * CityMap.DISTRICT;
+                boolean reaches = p.getX1() > x0 && p.getX0() < x0 + CityMap.DISTRICT && p.getY1() > y0 && p.getY0() < y0 + CityMap.DISTRICT;
+                boolean gave;
+                try {
+                    warm.tileFreeOf(d);
+                    gave = true;
+                } catch (IllegalStateException e) {
+                    gave = false;
+                }
+                if (reaches) { reached++; if (!gave) refused++; } else { others++; if (gave) answered++; }
+            }
+            check("premise: purchase " + (k + 1) + " was bought and reaches a district already on the map", got[0] && reached > 0);
+            report("after purchase " + (k + 1) + " the map a warm read hands out gives no tile detail of a district the purchase reaches, and every other's",
+                    reached > 0 && refused == reached && answered == others,
+                    refused + " of " + reached + " reached refused, " + answered + " of " + others + " others answered");
+            CityMap m = c.g.cityMapCaughtUp();
             String detail = null;
             for (CityMap.District d : m.districts()) {
                 if (d.tileFree != null && d.tileSiteKey == null) continue;   // a site's district, given no room of its own until its ground is measured (roomAstray()'s rule)
                 int sum = 0;
-                for (short n : m.tileFreeOf(d)) sum += n;
+                try {
+                    for (short n : m.tileFreeOf(d)) sum += n;
+                } catch (IllegalStateException e) {
+                    if (detail == null) detail = "refused: " + e.getMessage();
+                    continue;
+                }
                 if (sum != d.owned && detail == null) detail = d.dx + "," + d.dy + " tiles " + sum + " against room " + d.owned;
             }
             String astray = m.roomAstray();
-            report("after purchase " + (k + 1) + " every district's room is a fresh count's and its tiles' free plots add up to it",
+            report("...and the map caught up (Game.cityMapCaughtUp()) has every district's room a fresh count's and its tiles' free plots adding up to it",
                     got[0] && astray == null && detail == null, !got[0] ? "not bought" : astray != null ? "room " + astray : detail != null ? detail : "every district agrees");
         }
     }

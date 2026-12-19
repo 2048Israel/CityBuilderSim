@@ -3123,10 +3123,6 @@ public class Game {
     /** The city map: drawn canonically the first time it is asked for, then kept up month by month. */
     public CityMap getCityMap() {
         boolean restored = restorePendingMap();
-        // (PLN2 review) A purchase since the map last caught up: caught up now, as a save does (fillSave()), so no reader is handed a
-        // map behind its land - its rooms the old ground's while a tile's detail measured on demand (CityMap.tileFree()) reads the new.
-        // A failure drops the map, drawn again below.
-        if (cityMap != null && mapLandDirty) reconcileMap();
         if (cityMap == null) {
             long t0 = System.nanoTime();
             cityMap = drawMap();
@@ -3143,6 +3139,18 @@ public class Game {
             cityMap.bridgePicture(getBridgePicture());
         }
         return cityMap;
+    }
+
+    /**
+     * (PLN2 review) The city map caught up with every purchase, reconciled first when one is waiting, as a save catches it up
+     * (fillSave()): for a harness, a probe or a tool that reads the map against its land, never the screen's thread. A warm
+     * getCityMap() leaves a purchase to the month's end or the save (SAVE1: a reconcile there blocks the screen on the Earth),
+     * and the map gives no tile detail of a district a purchase it has not measured reaches (CityMap.tileFree()).
+     */
+    public CityMap cityMapCaughtUp() {
+        getCityMap();
+        if (mapLandDirty) reconcileMap();
+        return getCityMap();
     }
 
     /** Whether the map's oil at sea is to be handed over again before it is next read (0.7.97): set by a draw and a load. */

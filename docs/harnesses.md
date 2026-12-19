@@ -2,7 +2,7 @@
 
 Generated 2026-12-19 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**330 harness files, 43,315 labelled assertions.** AllChecks runs 330 of them.
+**330 harness files, 43,317 labelled assertions.** AllChecks runs 330 of them.
 
 ## Which harnesses read which class
 
@@ -30435,7 +30435,7 @@ _(no printed sections or labelled assertions found)_
   - L792 A CITY SAVED AND RELOADED READS THE SAME QUOTES, TONNES AND BILLS, to the bit
   - L794 ...the same dues paid and handling billed, the treasury's tax take line and the national accounts' line, and the dial
 
-## LandmassCheck.java - 422 labelled assertions
+## LandmassCheck.java - 424 labelled assertions
 
 > The city's ground counted by landmass, and the island rule, checked (ET5; the ET5 design): a landmass is read from the
 > Earth's data at every plot, the city's books are kept by landmass, ground on a landmass the city has not linked is owned,
@@ -30451,455 +30451,457 @@ _(no printed sections or labelled assertions found)_
 > figure worked out again from the model's constants and getters, never typed.
 > ...
 
-- **L271 the fixture**
-  - L273 EarthCheck's fixture is beside the classes (
-- **L426 0. a generated world has no landmasses**
-  - L432 a generated world reads no landmass: hasLandmasses() false, every plot of a tile 0, no ids near a tile, none at a plot
-  - L449 a land of three holdings far apart on a generated world: one landmass, nothing read, nothing unlinked, every offer's figure 0
-  - L453 ...its free ground, share used, zone size and the unlinked figures the old expressions written out inline
-  - L453 three holdings
-  - L465 default
-  - L466 the default seed after 120 months: one landmass, nothing read, no offer with a figure, the old expressions for the free ground, the share used, the coast (fi...
-- **L502 1. the reader: a plot's landmass, and the nearest land cell for a dry plot on a cell with none**
-  - L505 the Earth fixture's world has landmasses to read
-  - L556 tileLandmass() is landmassAt() at every plot of
-  - L557 premise: dry plots on a cell the layer calls no land exist, and some resolve to the island, some to the mainland
-  - L559 every land plot is the nearest land cell's id (a brute-force loop over the data's own landmassAt(), the lowest id on a tie)
-  - L560 premise: tiles exist whose plots resolve to an id none of the tile's own cells holds, only a cell within the reach does
-  - L561 idsNear() holds every id the tile's plots resolve to, the reach's included (the gate reads a tile whose idsNear() is home's alone as all home's)
-  - L574 two worlds of one key agree on a window of tiles (the reader is a pure function of the key)
-  - L579 home is the id the founding card reads at the snapped site: Afro-Eurasia's, 1
-  - L602 the card's landmass is the reader's at the snapped site, for each window of the fixture
-- **L619 the fixture cities: Rotterdam with the island square (A) and without it (B), the squares found by search**
-  - L627 fixture: an island square with dry ground of 648 and salt beside it (the island's north-west tip), pure
-  - L629 fixture: an island square of 648 with no salt in it (Overflakkee's fresh Haringvliet side), pure
-  - L631 fixture: a home square with salt beside its dry ground, pure
-  - L636 the founded Rotterdam city, a single landmass: its free ground, share used, coast and overFull are the old expressions written out inline
-  - L637 rotterdam
-- **L681 1 (continued). the 1-degree gate: a box it calls home's alone holds no other landmass, out to the margins**
-  - L682 fixtures were found
-  - L703 a scan of
-  - L709 a city at Paris, whose 1-degree tiles hold home's landmass alone: the gate says so for its ground, the books read no plot, it is one landmass, and no plot of...
-  - L722 premise: the 1-degree tile (51, 5) and the tiles about it but the west one hold home's landmass alone, and the tile (51, 4) west of the 5th meridian holds th...
-  - L723 a box 6.5 km east of the tile that holds the island is refused (the plots' margin and the degrees' together reach 8.3 km, either alone 4.8 or 3.5) and one 22...
-- **L766 2. the books by landmass: counted plot by plot, adding up to the land's dry ground, named, and the linked set**
-  - L767 fixtures were found
-  - L772 premise: the founded Rotterdam twin owns nothing near another landmass - its tiles hold no landmass but home's - and reads no plot
-  - L780 each landmass's dry plots by relief, forest, shore and first holding equal a brute-force count over every owned plot
-  - L785 the landmasses' dry plots, home's included, add up to the land's dry ground to the plot - and to the dry plots the grid owns
-  - L789 premise: the island square's dry plots are on the island, and its shore is on it
-  - L796 a recount after a purchase is a fresh recount: the same rows, the same unlinked ground
-  - L799 the city that owns the island read plots (it had to); the founded twin read none
-  - L804 names: home is \"Home\", an island the data leaves unnamed is \"Island 2\" (N from 2 in the order the city first owned them)
-  - L808 ...rows() lists home first, the island's row linked false, home's linked
-  - L809 the island is unlinked (no port stands): home and 'no land' (0) are linked, 648 is not; the linked set is home
-  - L811 the unlinked sums are the island's: dry, by relief, forest, in square feet
-  - L836 no ports: the closure is home alone
-  - L837 a port on an island and none at home links nothing: two ports make a route, one makes none
-  - L838 a port at home and one on the island link the island
-  - L839 ...and a port on a third landmass is linked by home's port with the island's, whatever they number
-  - L840 two islands each with a port, and none at home, link nothing
-  - L841 a landmass whose ports are all gone (count 0) is not linked by them
-  - L842 a join reaches from a linked landmass to the ones it joins, and on from those (ET6's slot): 1 to 77 to 88
-  - L843 ...and a port on a landmass the joins reach links every landmass with one
-- **L861 kept recounts and offer splits over purchases**
-  - L863 kept recount fixtures were found
-  - L874 premise: the kept recount is begun on home's ground alone, every owned tile looked at, nothing off home counted
-  - L881 an unchanged recount reuses every tile it read
-  - L886 PLN2 review: the twin, having let the island tiles' shares go, reads back the share of the island tile beside the plot from the ground before it and takes it...
-  - L893 the draft has dry ground on the unlinked island
-  - L899 the home coast fixture has an unowned dry plot and unowned salt across its tile edge
-  - L905 a distant purchase keeps some previously counted tiles
-  - L906 PLN2: a one-plot purchase looks at and reads again at most its own tile and the four beside it, whatever the city owns
-  - L912 the distant purchase keeps the draft's split
-  - L918 the salt purchase adds exactly one shore plot across the tile edge
-  - L921 the overlapping draft has three adjoining dry plots in one tile
-  - L927 an overlapping purchase replaces the draft's split
-  - L937 the purchase in a kept tile adds one dry plot to the island's books
-  - L938 PLN2 review: premise, the tile is the only owned one of the five the purchase looks at; and the recount touches two landmass books, the island's taken off wi...
-  - L942 the second overlapping purchase removes another dry plot from the draft's split
-  - L953 rehearsal restores the island offer's price and hits the warm split on identical copied land
-  - L965 an overlapping fill in rehearsal invalidates its split for another copy
-  - L970 the rehearsal itself recalculates the split after its overlapping fill
-  - L973 the rehearsal leaves the live grid, offer and landmass reads alone
-  - L977 rehearsal leaves the live offer's kept split in place
-  - L985 the same land has a new grid with as many fills, keeping the draft tile but owning another plot there
-  - L990 the redraw keeps home and the linked set and adds one dry plot to the island's books
-  - L995 the replacement grid invalidates the draft's split even at the same fill count
-  - L1000 rehearsal rejects a warm split from the grid before the redraw and agrees with the bare split bit for bit
-  - L1010 linking the island replaces the draft's split without a purchase
-  - L1019 rehearsal rejects a warm split from before the island was linked
-  - L1028 premise: the city read back from its save is a new land and grid on the same ground
-  - L1039 forgetting the kept recount makes the next count read every tile the bare one reads
-  - L1048 premise: the square of
-  - L1054 PLN2 review: the square bought again one tile wider looks at its new strip of
-  - L1056 PLN2 review: the kept recount bound to
-- **L1063 the map the game hands out after a purchase stands on the land as it is (PLN2)**
-  - L1068 premise: the market lists offers to buy
-  - L1082 after purchase
-- **L1089 a tile's kept figures are written once, however many readers drew it (PLN2)**
-  - L1095 a second reader that found the tile unwritten draws it and writes nothing: the figures the first wrote stand
-  - L1128 ...and the twin bound to
-  - L1134 kept and bare recounts agree after
-  - L1203 a successful fill appends one half-open rectangle whose copy cannot change the log
-  - L1205 fill queries include the last owned plot and exclude plots just outside every edge
-  - L1209 repeated and empty fills leave the mark unchanged and invalid marks require a reread
-  - L1213 a later fill is found from the old mark, while the old fill is skipped from the new mark
-  - L1235 a block of home's coast beside the island: the books equal the brute-force count, the recount after it and a fresh recount
-  - L1238 ...and the tiles wholly owned with wholly owned neighbours are read once: the next recount reads fewer plots than the one that bought them
-  - L1290 premise: a dry plot of home's with salt across the edge of its tile exists on each side of a tile, near the coast (found by search)
-  - L1302 a dry plot at a tile's edge beside owned salt across it is shore though its own tile holds none: one more shore plot for each of the four pairs, as the brute...
-- **L1318 3. free ground is linked only: the island is owned and priced, and no room for anyone**
-  - L1319 fixtures were found
-  - L1323 premise: A owns the island's ground and B does not - A's owned ground is B's and the island's, priced as ever
-  - L1327 the free ground is the same with the island and without it: getAvailableSqFt, the free ground and the buildable ground
-  - L1336 ...for each use of the ground, the zoned sector's and anyone's: freeFor and freeForAnyone
-  - L1337 ...and a works's: freeForAnyone(true) and a run's
-  - L1338 the share used, the utilisation and the zone's size are the same: the island is not in them
-  - L1341 the linked ground is the owned less the island's: getLinkedOwnedSqFt, getLinkedAllocatedSqFt
-  - L1349 premise: a plot past B's free ground fits A's owned less built ground (the island would hold it)
-  - L1352 canAllocate(B's free ground and one plot) is refused on A as it is on B - for anyone and for the zoned sector - and B's whole free ground is allowed on both
-  - L1359 AutoBuilder.overFull() sees the linked ground: 5,000 sq ft built past it is over full though the island is unbuilt
-  - L1362 ...and the twins' overFull is 0 both (nothing built past the linked ground)
-  - L1367 getUnlinkedFreeSqFt() is the square's dry plots in square feet (the island's, nothing built on it)
-  - L1376 the plots the investors see for a House, fed by the month's own refreshLand(), are the same with the island and without it - and are some
-  - L1380 the investors' refusal ends with the clause, word for word: \"...; N km2 is free on Island 2, which no port links\"
-  - L1382 ...and the clause names the island and says no port links it
-- **L1407 3 (continued). the relief and the forest law are of the linked ground: a city with home's foothill and an island of forest, against its t...**
-  - L1408 fixtures were found
-  - L1412 fixture: a square of home's ground with foothill in it (pure), and the island square with forest on it and no foothill
-  - L1430 premise: A owns the island and B does not; the island is forest and flat (no foothill, no steep), home has the foothill, so neither city is flat-only
-  - L1439 the foothill to prepare for a building is the twin's - and is some: the island's flat ground does not dilute the foothill's share of what is built
-  - L1441 ...and the slope share, the idle steep ground, the runs on the foothill, the share used and the free and buildable ground are the twin's
-  - L1444 the forest the law keeps is of the linked forest: the protected, the working and the open forest are the twin's, with the island's forest owned and out of them
-  - L1466 home filled by the same
-- **L1531 4. only a port on unlinked ground: a House past the linked free ground, and a works on a field across the water**
-  - L1537 premise: the island would hold the order -
-  - L1541 a House order past the linked free ground gets NO_LAND on A though the island would hold it
-  - L1544 ...and an order that fits the linked ground is placed (SUCCESS): the refusal is the island's, not the order's
-  - L1548 fixture: a city founded on Goeree-Overflakkee whose mainland across the water holds a field of iron (found by search)
-  - L1559 premise: the square holds the mainland's field whole, and the field is centred on a dry plot of a landmass that is not home's
-  - L1563 premise: the books hold the field's sites (the land owns them), and the model counts none of them as a site a mine may stand on
-  - L1566 getSites(), getSites(r, true) and getSites(r, type) all leave the field out
-  - L1570 a works on a field centred on an unlinked plot gets NO_DEPOSIT
-  - L1574 control: a field of iron on the home landmass is a deposit - its sites count, and the same works is not refused for a deposit
-  - L1579 ...and the order is placed or wants only money or land, never NO_DEPOSIT
-  - L1598 both cities have the same affordable Earth field offer
-  - L1607 a missing second offer leaves the first bought and both site summaries refreshed once
-  - L1609 the partial batch buys the same ground at the same price as a single click, with the same receipt and replacement offers
-  - L1620 after a partial batch the Earth hydro and resource sites agree with a single click
-- **L1629 8. the pickers: an island offer is never the best for room, a shortfall or a deposit**
-  - L1630 fixtures were found
-  - L1640 fixture: two squares of home's ground, each with less dry ground than the island square, for the shelf
-  - L1648 premise: the shelf holds an all-island offer and two offers of home's ground; the island's is split as unlinked, home's are not
-  - L1652 the island offer is all on the island: its unlinked dry ground is its dry ground, its largest landmass 648, and its price is as listed (priced as today)
-  - L1654 it has no buildable ground: buildableKm2() and buildableSqFt() are 0, and a home offer has some
-  - L1658 ranked by the buildable ground a dollar, the island offer is worth nothing; by dry ground a dollar, nothing
-  - L1678 premise: without its split the island offer would be the best for room (at both cash levels) and the best value - its buildable ground a dollar beats every h...
-  - L1681 ...and the split is back: the island offer is unlinked again
-  - L1689 bestValue() is a home offer, never the island's
-  - L1691 premise: only the island's dry ground would cover this shortfall - the island offer is the only one whose dry ground does
-  - L1694 bestOffer(SHORTFALL) of it is not the island's - its dry ground is no ground a building could stand on
-  - L1698 buying what the shortfall's picker offered buys no island: the offer is bought, and the city still owns ground on one landmass
-  - L1702 ISLAND is tagged for the island offer and for no offer of home's ground
-  - L1710 ISLAND is tagged when the unlinked share reaches ISLAND_TAG_SHARE of the offer's dry ground, not below it, and never at 0
-  - L1714 fixture: a city on the island with a field across the water for the DEPOSIT picker
-  - L1721 premise: the one offer holds the mainland's field of iron and is split as unlinked (the city is on the island)
-  - L1723 bestOffer(DEPOSIT iron) passes over the offer with a field across the water: nothing to buy
-  - L1724 ...and so does richest() (the test player buys its oil with it): no works stands on a field across the water
-  - L1730 ...and with a field on the home landmass beside it, the deposit picker takes that one
-- **L1745 8 (continued). a shelf of nothing but ground across the water: the test player buys no room from it**
-  - L1746 fixtures were found
-  - L1767 premise: home is full (
-  - L1772 the pickers still answer it (a city on a spit has a best), and hasLinkedDry() says it is no room where an offer of home's ground is
-  - L1776 premise: the room-to-grow move is called for (roomToGrow() prices a loss) at this share used
-  - L1778 keepGroundAhead() buys none of it: the ground kept ahead, the city's owned ground and the shelf are as they were
-  - L1782 ...nor does the playtest's whole look (its room-to-grow move buys the best value): no room bought, the owned ground and the shelf unchanged
-- **L1794 8 (continued). the test player's water rule asks the model whether the city has a coast**
-  - L1795 fixtures were found
-  - L1802 fixture: a desalination plant in the catalogue
-  - L1804 premise: the island city owns sea (the island's) and its plant is refused for its coast; the twin owns home's sea and its plant is not
-  - L1807 the twin's rule has a coast for a desalination plant (it owns home's sea), and the island city's has none (a plant refused NO_COAST every month, no coast bou...
-- **L1841 4b. a field centred on a lake plot of an island is on the island: the works gate reads the plot's cell, not the plot**
-  - L1842 fixtures were found
-  - L1862 the plot's cell reader agrees with landmassAt() at every dry plot of the island squares, and puts the fresh water plots about the island on the island (landm...
-  - L1864 premise: a fresh water plot of the island was found to centre a field on
-  - L1876 premise: the lake plot is not the sea's, its plot reads landmass 0 and its cell the island, which the city owns and no port links; there is a sea plot and a ...
-  - L1885 a field centred on a lake plot of the unlinked island gives no site to a works: the gate reads the plot's cell, which landmassAt() gives home's
-  - L1886 ...as a field centred on a dry plot of the island gives none
-  - L1887 ...while a field centred on a dry plot of home gives its sites, and a field in the sea gives its own
-  - L1899 premise: the square holds the field whole, its centre is a water plot that is not the sea's, the plot reads landmass 0 (home) and its cell the island, which ...
-  - L1904 the land owns the field, and no dry site counts it: getSites(r, true) is as it was before the purchase
-- **L2050 5. two ports link: a terminal for the island takes the island's room, links nothing alone or on site, and with home's standing links it**
-  - L2051 fixtures were found
-  - L2059 premise: the city owns the island square - shore on it, none at home - with room on it for several terminals, and nothing is placed or linked
-  - L2062 by the rule alone the order is NO_COAST: home owns no shore, and the rule never takes an island no port links
-  - L2066 the card offers the landmasses the city owns shore on: the island alone (home owns none); nothing for a building that is no terminal
-  - L2069 with the island chosen the coast test passes - by the choice, not by the rule
-  - L2074 the quote's free ground is the island's room, not the linked pool's
-  - L2075 the order is placed (SUCCESS) with the card's pick, which it spends
-  - L2076 it takes the island's room: the room fell by exactly one terminal's land and the allocated ground rose by it, but the ground the linked buildings stand on, t...
-  - L2081 it is on site, not standing, and a terminal on site links nothing: the island holds none of the city's standing terminals
-  - L2085 the terminal stands within twice the builders' work owed on site when it was ordered
-  - L2086 standing alone on the island it links nothing: one port makes no sea route, and it is counted on the island
-  - L2091 premise: the city now owns shore at home
-  - L2092 by the rule the order is home's now: the coast test passes without a pick
-  - L2093 a terminal for home is placed (SUCCESS) and is on site: the island is not linked while it is
-  - L2102 the island stayed unlinked every month the home terminal was on site
-  - L2103 the month it stood the island was linked: the linked set moved once, nothing is unlinked, each landmass holds its terminal
-  - L2113 premise: the island's ground is all flat or foothill (no steep ground to sit idle) and home owns shore
-  - L2115 a terminal built at once for the island stands and links nothing
-  - L2119 one built at home at once links the island, the moment it stands (the same order)
-  - L2121 the free ground rose by the island's unbuilt ground less the terminal built at home: the island's buildable ground less its own terminal, less the home one
-  - L2128 the island's terminal is ordered and stopped the same month: its site is a shell on the island, nothing on site
-  - L2132 ...a stopped order is a shell of one, nothing is on site, nothing stands
-  - L2133 a terminal at home then stands (built at once)
-  - L2135 a shell never links (the island's stopped terminal is not a standing one): one terminal stands, it is home's, and the island is unlinked; the saved row names...
-  - L2139 the shell restarted is on site for the island again, oldest first, and the island is still unlinked
-  - L2142 ...and when it stands the island is linked
-  - L2154 premise: the city owns a third landmass, with shore on it; none is linked and no terminal stands
-  - L2156 a terminal on the island and one at home link the island
-  - L2158 ...and one terminal on the third landmass links it (a linked landmass has a port standing): the closure is home, the island and the third
-  - L2163 linking both islands together
-  - L2164 linking both islands together
-  - L2170 short of cash the order is NEEDS_FUNDING, and the card's pick waits for the money (it survives the funding page)
-  - L2173 ...funded, the same order lands on the island
-  - L2181 an order past the island's room is NO_LAND, and nothing is placed
-  - L2183 premise: the island holds several bulk terminals, the linked pool not even two - so what is placed on the island below was admitted by the island's room, not...
-  - L2192 premise: each order alone fits the island, together they do not
-  - L2195 runAhead() counts both against the island's room: the first order passes (the pool could not hold it), the second is NO_LAND
-  - L2200 premise:
-  - L2203 ...a run that fits the island passes whole
-  - L2206 premise: the linked pool is full
-  - L2207 a house at home is NO_LAND; a terminal for the island is placed (the island's room is the gate)
-  - L2214 an order of every bulk terminal the island's room holds is placed (SUCCESS) though the linked pool is full: the island's room, and it alone, is asked
-  - L2238 fixture: a paid depot stands to staff the demolition city's future repair load
-  - L2243 fixture: staffed site output covers all three terminals' future repairs with work left for demolition
-  - L2246 fixture: every private sector and bank branch is held before the demolition's fixed-queue wait
-- **L2253 6. demolition: the port that links an island cannot be demolished; an island's port keeps its ground until its demolition is done**
-  - L2254 fixtures were found
-  - L2263 premise: a terminal stands on the island and one at home, and they link it
-  - L2265 neither may be demolished: demolishable() leaves both out (the island's would unlink it, and so would home's)
-  - L2267 demolish() is refused with the words \"it is the port that links Island 2\", and puts nothing on site
-  - L2270 a spare at home and a second on the island are built at once
-  - L2272 the two newest may go, the older pair may not: demolishable() is 2, and asking for 3 is refused
-  - L2277 demolishing one takes the newest unit whose loss unlinks nothing - the island's second - and keeps it among the units leaving, by the demolition's id
-  - L2282 ...it holds its ground on the island while it is demolished: the island's room is as it was, the island still linked
-  - L2287 saved and read back with the demolition on site, the same units are leaving, by the same id, and the island's room is the same
-  - L2293 the demolition finishes: the ground is released and the island's room returns by exactly one terminal's land; nothing is leaving
-  - L2299 premise: a lone terminal stands on the island, which it links nothing
-  - L2301 it may be demolished (it links nothing)
-  - L2302 ...the ground it holds is the island's still while the demolition is on site: the unlinked sums, the linked allocated ground and the room are as they were
-  - L2306 ...when it is done the terminal's ground is released from the island: the unlinked terminals hold none, the built ground the linked view takes off is none, t...
-  - L2315 an island terminal ordered and stopped is a shell on the island, holding its ground
-  - L2318 ...the shell's ground is the island's (the room is less than whole)
-  - L2322 demolishing the shell keeps its units leaving by the demolition's id, holding the island's ground until it is done
-  - L2327 ...and when it is done the room is whole again and nothing is placed
-- **L2339 6 (continued). saved between a hand demolition and the month's settle: the row that has become all home is not written, and the resave is...**
-  - L2340 fixtures were found
-  - L2343 premise: a lone terminal stands on the island, and the hand demolition of it is ordered
-  - L2348 its row is all home now (nothing stands, nothing is on site) and is not written; the demolition's leave, holding the island's unit, is
-  - L2357 premise: an island terminal ordered and stopped, its shell demolished; the row is all home, the leave holds the island's unit
-  - L2377 ...read back and written again (
-- **L2398 7. the choice: the card's pick is one order's, the rule never takes an island no port links**
-  - L2399 fixtures were found
-  - L2406 the card offers the landmasses the city owns shore on, home first: home, then the island
-  - L2407 by the rule the terminal is home's - home owns shore - and a card's pick of the island is read by CHOSEN alone
-  - L2410 a pick is read: CHOSEN is the island, RULE is still home
-  - L2411 an order by the rule (the automatic builder's, the advice's) lands on home though the card picked the island, and the pick is spent
-  - L2415 a pick not used is forgotten at the month's settle
-  - L2417 a pick of a landmass the city owns no shore on is passed over: the rule answers
-  - L2419 a pick by an order for the island lands there
-  - L2420 the rule's answer for a landmass named: an id with shore is itself, an id without is none
-  - L2424 with the island's shore owned and none at home, the rule is none, however it is asked, until a port links the island
-  - L2441 the rule's second leg: home owns no shore but the island, linked by the pair, does - the answer is the linked island with shore
-  - L2446 ...and with one terminal at home the island is unlinked, and the answer is none
-  - L2451 the island with no salt in the square owns no shore: a terminal chosen for it is NO_COAST (the pick is passed over, the rule has none)
-  - L2461 a desalination plant needs shore on a LINKED landmass: the island's shore alone (unlinked) is NO_COAST, home's shore or a linked island's passes
-  - L2470 premise: with the island picked, the card's quote stands on the island's room and the rule's on home's free ground, and the two rooms are not one figure
-  - L2473 quoteBuildOn() asks for what the order is for: the island's is the card's quote with the island picked, and the rule's is home's whatever is picked
-  - L2478 an order by the rule with the pick standing is placed and is charged its own quote, the rule's
-  - L2480 ...and it takes home's ground and nothing of the island's (no terminal is placed off home), and the pick is spent
-- **L2489 9. the save: the placements under one key, absent for a city on one landmass; read back, resaved, played on; a save without the key reads...**
-  - L2490 fixtures were found
-  - L2502 fixture: standing [island, home, home, island], a shell of the island's, and the newest island terminal being demolished - the island linked
-  - L2508 the save carries the key \"landmasses\": a row for the terminal's template and the demolition leaving
-  - L2512 a city on one landmass writes no such key (its save is the old bytes)
-  - L2517 read back: the same placements, the same landmasses linked, the same rooms and unlinked ground
-  - L2529 ...and written again every figure agrees with its exact loaded child and conserved archives
-  - L2532 a reload equals the city played on: loaded into a second game and both played a month and two, every figure of the save and of the history is the same
-  - L2544 a save without the key loads - it is not refused - and reads every terminal at home: none placed, none on the island, the island unlinked
-  - L2563 a bad row is passed over, not refused: a template that is no terminal is skipped, a list shorter than the buildings' count is made up with home's
-  - L2584 fixture: the island city is saved
-  - L2757 AP4 premise: the real map has laid runs before the picture changes
-  - L2771 AP4 premise: the map and its full-measure twin start with the same districts, runs and sidecar
-  - L2778 AP4 premise: the two maps start with the same warm ground and site index
-  - L2839 PLN2
-  - L2850 AP4
-  - L2853 AP4 the pending home purchase is measured before reconcile
-  - L2856 AP4
-  - L2859 AP4
-  - L2861 AP4
-  - L2866 PLN2
-  - L2868 AP4
-  - L2878 AP4
-  - L2892 AP4 premise: a pending purchase adds a buildable plot inside the warm founding district
-  - L2896 AP4 premise: a pending purchase adds a buildable plot inside the warm founding district
-- **L2900 10. the map: a real CityMap of the two-landmass city draws nothing on ground no port links, and measures it again when it is linked**
-  - L2901 fixtures were found
-  - L2905 fixture: a square of home's open coast with shore beside salt water, pure
-  - L2920 premise: the city owns the island unlinked, the game has handed the map a picture of its landmasses, and the island is not in its linked set
-  - L2930 premise: the owned dry ground of the island is the square's, by a loop over its plots and the books' count: ground the map must leave unbuilt
-  - L2946 unlinkedRuns() is the owned dry plots of the unlinked landmasses, each once, in rows, a run ending where the landmass or the city's ground does, by a loop ov...
-  - L2959 unlinkedChips() has one chip for the island: its owned dry plots, and the mean of the middles of the tiles that hold them
-  - L2965 premise: the island has buildable ground a map that did not know landmasses would count as room
-  - L2967 the map's districts hold the free plots of the linked ground and none of the island's (a loop over every owned plot)
-  - L2969 no building box, no street, no plot of the runs and no siding is drawn on an unlinked plot (every plot of the island, the painter's own inputs)
-  - L2976 no piece of ground holds an unlinked plot: CL5's pieces are home's, the island's tiles are in none
-  - L2979 premise: every owned dry plot of the island lies in a district the map holds (a district with owned ground the rule masks stays on the map), so each is a plo...
-  - L2981 the plans' ground and the runs' ground hold none of the island: no plot of it is owned in a district plan's input (planInputHere()) and none is read by the r...
-  - L2985 a terminal ordered for the island by the card's path is placed, and the month goes on
-  - L2999 the terminal's work stands on the island's shore - its shore plot reads 648, its whole box is owned dry ground of 648, its quay is owned salt water - and the...
-  - L3003 the district holding the island's ground stays on the map though it has no room, so that the shore reaches it
-  - L3004 the free plots the districts hold are still the linked ground's alone
-  - L3010 with the terminal's work laid, still nothing else is drawn on the island and no piece holds a plot of it
-  - L3019 a terminal at home, built at once, links the island
-  - L3023 after the link the map's districts are measured again: they hold the island's buildable ground as well, to the plot (every owned plot looked at)
-  - L3039 a piece holds the island's tiles now: each of the square's tiles is in a piece exactly when one of its samples is owned dry ground the terminal's work does n...
-  - L3042 after the link the plans' ground and the runs' ground hold the whole island: every plot is owned in its district plan's input, and the runs read every plot b...
-  - L3045 the site index is built again at the link, and the terminal's work stays where it was laid
-  - L3048 the sidecar's land stamp differs between the two linked sets (the purchases the same), and a map read back under the picture it was written under is the map;...
-  - L3061 the terminal at home has its work on home's coast and the island's stays where it is: one work of the type on each landmass, the shore short of nothing
-  - L3075 a generated city's map holds no picture, its sidecar's land stamp is the land's own and a sidecar read back writes the same bytes
-  - L3081 fixture: a city on the island with a field across the water
-  - L3090 premise: the island city owns a field of
-  - L3098 the map's site index counts exactly the sites the model's works gate leaves (every sited resource): no field centred across the water is a site on the map
-  - L3105 no works is drawn on a site of the field across the water (every site of it, as the map lists them)
-  - L3108 control: the iron mine ordered stands on the island's own field - the first works is drawn on the sites the model allows, though the field across the water w...
-  - L3121 link
-  - L3134 handed a picture that links the mainland, the pieces of ground are read from the start: the mainland square's tiles were in no piece and are land now, tile b...
-  - L3136 ...and the map counts the sites across the water, holds the mainland square's buildable ground, and its site index is built again
-  - L3139 link
-  - L3140 unlink
-  - L3141 ...and handed the first picture back it is as it was
-  - L3142 unlink
-  - L3143 clearing the picture
-  - L3144 clearing the picture
-  - L3145 restoring the picture
-  - L3146 restoring the picture
-  - L3151 fixture: a city on the island whose own landmass holds a field of iron to buy in the month of a link
-  - L3163 premise: a field of the island's own landmass is bought after the map was drawn and not yet given to it, and the picture that links the mainland is ready to ...
-  - L3166 link with pending purchases
-  - L3169 AP4 the full-measure twin reconciles the pending purchases
-  - L3170 link with pending purchases
-  - L3178 the link and a purchase in the same month: every site is counted once - the map's sites are those of a map drawn canonically from the same land and picture (...
-  - L3180 ...and, every landmass the land lies on being linked in that picture, they are the land's own sites: nothing counted twice and nothing left out
-  - L3190 premise: the island's shore is owned ground a terminal counted on the island finds (the search for landmass 648), the island unlinked and the map holding the...
-  - L3207 the shore's other works (the tank farm and the strategic reserve, asked for no landmass) are laid on none of the island's shore while no port links it
-  - L3227 four terminals counted two at home and two on the island are laid two on each landmass, on its own shore, and the shore is short of nothing
-  - L3235 a unit leaving the island (the picture shows one fewer standing there, the model's count is as it was) keeps its work: no work is taken or laid until the cou...
-  - L3246 the count falling takes the newest work on the landmass the unit left, the island's, and moves nothing else: the older island work and both of home's stand w...
-  - L3261 home filled to what the model allows with the island unlinked:
-- **L3279 11. the words: every LandmassView string rebuilt from getters; the notice's key, body and button; the card's three link sentences**
-  - L3280 fixtures were found
-  - L3292 premise: the city owns home and Island 2 (648), the island unlinked, and no terminal stands on either
-  - L3300 the names: an owned landmass is 'Home' or 'Island 2'; one the city owns nothing on is 'another landmass'
-  - L3303 ordinals read 1st 2nd 3rd 4th 11th 12th 13th 21st 22nd 101st 111th
-  - L3309 the table's heads, widths and alignment are one set of five columns: landmass, dry owned, free, ports, linked
-  - L3312 the table is drawn at two landmasses and not at one: the twin on one landmass, a bare books and the generated world's have none
-  - L3317 home's row: its name, its dry ground from the books, the linked ground's one free figure, no terminal, 'home' in green
-  - L3321 the island's row: its dry ground, its own unbuilt ground and 'only a port', and in amber why it is not linked - no port here and none at home
-  - L3326 ...and its tooltip reads as one sentence to its end: '... no works on its fields, until a port links it (needs a port here and one at home).'
-  - L3336 fixture: a square of home's ground for an offer
-  - L3342 premise: the city owns nothing off home (single), and its shelf holds an offer wholly on the island and one of home's ground
-  - L3348 an offer wholly on a landmass the city owns nothing on is worded 'On another landmass', and one of home's ground has no line
-  - L3350 room: an island offer adds its size less its unlinked dry ground, which is less than its size; an offer of home's ground adds exactly its size
-  - L3357 an offer partly on the island says how much: '4.00 km2 of its dry ground is on Island 2, which no port links', and its receipt the same share as a sentence o...
-  - L3361 ...and one wholly on it says 'On Island 2' and its receipt 'It lies on Island 2, which no port links.'
-  - L3364 several picks: the map card's line says 'Their dry ground is on Island 2' for picks wholly on it, how much of it for a mixed set, and nothing for picks of ho...
-  - L3369 an offer with no unlinked ground has no line, no clause and the tag is not its
-  - L3376 premise: the island offer was bought, and the city now owns Island 2 unlinked
-  - L3377 the island offer's receipt ends with the clause as a sentence of its own, 'It lies on Island 2, which no port links.', and the clause names it from the books...
-  - L3381 an offer of home's ground is bought with the receipt it always had: no clause
-  - L3383 ...and the offer line names the island once the city owns it: 'On Island 2, which no port links ...'
-  - L3387 the strip has a line for the landmass no port links: its name, what the city owns of it, what is free, and that only a port may be built
-  - L3390 ...its striped segment's tip and key, and no line at all for the twin on one landmass
-  - L3395 the not-enough-land page has the investors' clause and the way to link: none for the twin
-  - L3400 the playtest's line after ITS GROUND AT THE END lists the landmasses, the unlinked one marked, and the terminals off home
-  - L3402 ...and a city on one landmass prints nothing of it: the line is null for the twin, a bare books, null books and the founded single city (a one-landmass city'...
-  - L3416 premise: a plot of owned dry ground on the island, and one chip for the island
-  - L3423 the hover over owned ground on the island has one line more, under whose it is: 'On Island 2, which no port links: only a port can be built here'
-  - L3428 ...none over home's ground, none for books of a city on one landmass or no books, and the old five-argument card is the card with no books
-  - L3431 the chip says the landmass, what the city owns of it and why it is not linked, in the model's words: 'Island 2 · <its area> · not linked: needs a port here a...
-  - L3434 ...drawn in two lines (MT1, BK1-L): the name and area, then why it is not linked, each about half the one line's 70 characters, and the one line is the two j...
-  - L3440 the legend has one entry while a landmass is unlinked, 'Not linked: only a port' in the warning amber, and none for a city on one landmass or none
-  - L3449 premise: the island holds forest, so the forest on linked ground is less than the city's whole forest
-  - L3452 the zoning view's forest figures are the forest on linked ground (LandManager.getLinkedForestSqFt()); the twin's are the city's whole forest to the bit
-  - L3461 ...and the cleared forest is worked out on linked ground, never past it (the island's forest is no forest the city can clear); the twin's is the old expressi...
-  - L3468 the chooser's chips are the landmasses with shore, home first, the island marked while no port links it; home is the one lit by default and the island once p...
-  - L3472 ...once the card picks the island, its chip is the one lit
-  - L3473 a terminal on the island with no port standing anywhere links nothing: 'links nothing until home has a port too'; at home it links nothing yet
-  - L3482 a month on, one notice stands for the island: key 'island:648', its title and body the view's, in lines of at most
-  - L3486 its body says what the city owns there and what links it, in the books' own figures
-  - L3489 its button is 'Build a port there ›', the key's id is read back, and no other key is an island's
-  - L3494 the button opens the General Cargo Terminal's card (the first terminal of that kind in the catalogue); no terminal in the catalogue is none
-  - L3500 a city on one landmass raises no island notice, ever
-  - L3504 a terminal ordered for the island by the card's path is placed there
-  - L3505 the island has a port and no linked landmass has one: 'no: it has a port, and needs one at home', and a terminal at home 'links Island 2, which has a port'
-  - L3510 a terminal at home is placed by the rule and links the island
-  - L3512 linked, the island's row says 'yes' in green and shares the linked free ground's one figure with home; the chooser no longer marks it; nothing more is linked...
-  - L3524 the month a port links the island its notice is settled, and no island notice stands for a landmass that is linked
-  - L3527 ...and it stays settled, none raised again while the island is linked
-  - L3532 a terminal at home is placed and stands
-  - L3534 with home's port standing the island is unlinked still, 'no: needs a port here (home has one)', and a terminal there 'Island 2 becomes the city's 2nd linked ...
-  - L3547 premise: the city owns the island's ground with no shore and none at home, so a terminal is refused for its coast
-  - L3553 a refused terminal names where: 'No shore owned' with no pick, 'No shore on Island 2' with the island picked, the quote line the same in lower case; a plant ...
-  - L3558 a city on one landmass keeps the old words: no title, no quote, no paragraph, no clause on the terminal's description
-  - L3561 on more than one landmass the NO COAST page adds its paragraph and the terminal's description its clause: the shore is on the landmass it serves
-  - L3566 a notice for an island the city owns no shore on says so and its button goes to the Land office; one with shore keeps the port card's door and says nothing o...
-  - L3574 premise: the city owns shore on the island and none at home, so the rule finds no landmass for a terminal and the verdict is NO_COAST
-  - L3578 the chooser is shown for the island alone (a card with no pick could never order there), not for home alone and not for none
-  - L3581 with no pick the refusal says 'No shore on linked ground' (the city owns shore, on an island no port links), the quote the same; a city that owns none says '...
-  - L3586 ...and once the island is picked the terminal has a landmass to stand on, the island's room is the ground it measures, and the link sentence warns that it li...
-  - L3590 an order is an island-port order only for a sea terminal on an island no port links: not a house, not a terminal of the twin's on one landmass
-  - L3593 a desalination plant refused for its coast is the same verdict, and the words say linked ground
-- **L3687 12 (continued). the audit sees books gone stale: ground bought and the books never told**
-  - L3688 fixtures were found
-  - L3690 premise: the city that owns the island square passes its own audit (the books by landmass are a fresh recount's)
-  - L3698 a second island square added to the land and the books never told: the audit says the books are not a fresh recount's
-  - L3700 ...and told, the books are the recount's again and the audit is clean
-- **L3711 12. grown across landmasses: 24 months with the island owned and unlinked, the two terminals by the card's path, then 480 months, the boo...**
-  - L3712 fixtures were found
-  - L3766 premise: the 24 months moved the city - ground was allocated and buildings stand that did not
-  - L3771 AL1: the auto-builder orders the island's link only in a pass that met an order short of ground (the fixture's strait: ports), and every link it ordered in t...
-  - L3823 24 months with the island owned and no terminal: it stays unlinked, owned and counted, and no investor's refusal hides it
-  - L3824 the two terminals by the card's path (the island's, then home's) are placed, and the island is linked once both stand
-  - L3832 the grown city's map, which measured every district again in the month
-  - L3834 home filled by a fixture (
-  - L3840 fixture: a city on the island with a field across the water
-  - L3866 premise: the island city owns the mainland's field across the water - sites no works may use - and its 24 months moved it: ground allocated, buildings standi...
-  - L3877 the map of the island city, kept up the 24 months: its site index is the model's sites (every sited resource), nothing is drawn on the mainland's ground acro...
-- **L3893 12 (continued, AL1). grown short of ground: the auto-builder orders the island's link, which links it once both terminals stand**
-  - L3894 fixtures were found
-  - L3911 the pass that met an order short of ground ordered the island's link: ports, the island's terminal and one at home, on site
-  - L3914 ...until a terminal stands the island stays unlinked, owned and counted: its ground is in the books, the free ground of it is no room, and nothing more is or...
-  - L3929 ...and once both terminals stand it is linked, nothing is unlinked, and the books were consistent at every one of the
-  - L3973 the Rotterdam delta's islands read Rotterdam's landmass in the model's own reader: Voorne-Putten, Rozenburg, IJsselmonde, the Hoeksche Waard
-  - L3974 ...and Goeree-Overflakkee does not
-  - L3976 Prince Edward Island is a landmass of its own (101), apart from the mainland across the strait
-  - L3977 Halifax and Dartmouth are one landmass; Medellin is on the Americas (2)
-  - L4022 the run played its months and found nothing: every month passed the playtest's audit,
-- **L4064 14. a tile's landmass ids are kept, the same as read from the cells (AP2)**
-  - L4067 the Earth fixture's world has landmasses to read
-  - L4081 fixture: tiles in the window hold one landmass id or more, and two or more
-  - L4083 every tile's ids, kept, are the ids read from the cells
-  - L4084 ...and a second ask is the same array, not a read again
-  - L4085 a tile off the world holds no ids
-  - L4095 a keep that has filled to IDS_KEPT and been cleared reads the first tile's ids again, the same
-  - L4097 ...as a new array, the old one let go with the rest, and then kept again
-  - L4102 ...and every tile of the first window still reads as the cells give it
-  - L4125 (PLN2) a region's window, read as one, never says a tile's window holds one landmass alone where the tile's own holds another
-  - L4127 ...and it answers for the tiles: some told home's alone without their own windows read
+- **L273 the fixture**
+  - L275 EarthCheck's fixture is beside the classes (
+- **L428 0. a generated world has no landmasses**
+  - L434 a generated world reads no landmass: hasLandmasses() false, every plot of a tile 0, no ids near a tile, none at a plot
+  - L451 a land of three holdings far apart on a generated world: one landmass, nothing read, nothing unlinked, every offer's figure 0
+  - L455 ...its free ground, share used, zone size and the unlinked figures the old expressions written out inline
+  - L455 three holdings
+  - L467 default
+  - L468 the default seed after 120 months: one landmass, nothing read, no offer with a figure, the old expressions for the free ground, the share used, the coast (fi...
+- **L504 1. the reader: a plot's landmass, and the nearest land cell for a dry plot on a cell with none**
+  - L507 the Earth fixture's world has landmasses to read
+  - L558 tileLandmass() is landmassAt() at every plot of
+  - L559 premise: dry plots on a cell the layer calls no land exist, and some resolve to the island, some to the mainland
+  - L561 every land plot is the nearest land cell's id (a brute-force loop over the data's own landmassAt(), the lowest id on a tie)
+  - L562 premise: tiles exist whose plots resolve to an id none of the tile's own cells holds, only a cell within the reach does
+  - L563 idsNear() holds every id the tile's plots resolve to, the reach's included (the gate reads a tile whose idsNear() is home's alone as all home's)
+  - L576 two worlds of one key agree on a window of tiles (the reader is a pure function of the key)
+  - L581 home is the id the founding card reads at the snapped site: Afro-Eurasia's, 1
+  - L604 the card's landmass is the reader's at the snapped site, for each window of the fixture
+- **L621 the fixture cities: Rotterdam with the island square (A) and without it (B), the squares found by search**
+  - L629 fixture: an island square with dry ground of 648 and salt beside it (the island's north-west tip), pure
+  - L631 fixture: an island square of 648 with no salt in it (Overflakkee's fresh Haringvliet side), pure
+  - L633 fixture: a home square with salt beside its dry ground, pure
+  - L638 the founded Rotterdam city, a single landmass: its free ground, share used, coast and overFull are the old expressions written out inline
+  - L639 rotterdam
+- **L683 1 (continued). the 1-degree gate: a box it calls home's alone holds no other landmass, out to the margins**
+  - L684 fixtures were found
+  - L705 a scan of
+  - L711 a city at Paris, whose 1-degree tiles hold home's landmass alone: the gate says so for its ground, the books read no plot, it is one landmass, and no plot of...
+  - L724 premise: the 1-degree tile (51, 5) and the tiles about it but the west one hold home's landmass alone, and the tile (51, 4) west of the 5th meridian holds th...
+  - L725 a box 6.5 km east of the tile that holds the island is refused (the plots' margin and the degrees' together reach 8.3 km, either alone 4.8 or 3.5) and one 22...
+- **L768 2. the books by landmass: counted plot by plot, adding up to the land's dry ground, named, and the linked set**
+  - L769 fixtures were found
+  - L774 premise: the founded Rotterdam twin owns nothing near another landmass - its tiles hold no landmass but home's - and reads no plot
+  - L782 each landmass's dry plots by relief, forest, shore and first holding equal a brute-force count over every owned plot
+  - L787 the landmasses' dry plots, home's included, add up to the land's dry ground to the plot - and to the dry plots the grid owns
+  - L791 premise: the island square's dry plots are on the island, and its shore is on it
+  - L798 a recount after a purchase is a fresh recount: the same rows, the same unlinked ground
+  - L801 the city that owns the island read plots (it had to); the founded twin read none
+  - L806 names: home is \"Home\", an island the data leaves unnamed is \"Island 2\" (N from 2 in the order the city first owned them)
+  - L810 ...rows() lists home first, the island's row linked false, home's linked
+  - L811 the island is unlinked (no port stands): home and 'no land' (0) are linked, 648 is not; the linked set is home
+  - L813 the unlinked sums are the island's: dry, by relief, forest, in square feet
+  - L838 no ports: the closure is home alone
+  - L839 a port on an island and none at home links nothing: two ports make a route, one makes none
+  - L840 a port at home and one on the island link the island
+  - L841 ...and a port on a third landmass is linked by home's port with the island's, whatever they number
+  - L842 two islands each with a port, and none at home, link nothing
+  - L843 a landmass whose ports are all gone (count 0) is not linked by them
+  - L844 a join reaches from a linked landmass to the ones it joins, and on from those (ET6's slot): 1 to 77 to 88
+  - L845 ...and a port on a landmass the joins reach links every landmass with one
+- **L863 kept recounts and offer splits over purchases**
+  - L865 kept recount fixtures were found
+  - L876 premise: the kept recount is begun on home's ground alone, every owned tile looked at, nothing off home counted
+  - L883 an unchanged recount reuses every tile it read
+  - L888 PLN2 review: the twin, having let the island tiles' shares go, reads back the share of the island tile beside the plot from the ground before it and takes it...
+  - L895 the draft has dry ground on the unlinked island
+  - L901 the home coast fixture has an unowned dry plot and unowned salt across its tile edge
+  - L907 a distant purchase keeps some previously counted tiles
+  - L908 PLN2: a one-plot purchase looks at and reads again at most its own tile and the four beside it, whatever the city owns
+  - L914 the distant purchase keeps the draft's split
+  - L920 the salt purchase adds exactly one shore plot across the tile edge
+  - L923 the overlapping draft has three adjoining dry plots in one tile
+  - L929 an overlapping purchase replaces the draft's split
+  - L939 the purchase in a kept tile adds one dry plot to the island's books
+  - L940 PLN2 review: premise, the tile is the only owned one of the five the purchase looks at; and the recount touches two landmass books, the island's taken off wi...
+  - L944 the second overlapping purchase removes another dry plot from the draft's split
+  - L955 rehearsal restores the island offer's price and hits the warm split on identical copied land
+  - L967 an overlapping fill in rehearsal invalidates its split for another copy
+  - L972 the rehearsal itself recalculates the split after its overlapping fill
+  - L975 the rehearsal leaves the live grid, offer and landmass reads alone
+  - L979 rehearsal leaves the live offer's kept split in place
+  - L987 the same land has a new grid with as many fills, keeping the draft tile but owning another plot there
+  - L992 the redraw keeps home and the linked set and adds one dry plot to the island's books
+  - L997 the replacement grid invalidates the draft's split even at the same fill count
+  - L1002 rehearsal rejects a warm split from the grid before the redraw and agrees with the bare split bit for bit
+  - L1012 linking the island replaces the draft's split without a purchase
+  - L1021 rehearsal rejects a warm split from before the island was linked
+  - L1030 premise: the city read back from its save is a new land and grid on the same ground
+  - L1041 forgetting the kept recount makes the next count read every tile the bare one reads
+  - L1050 premise: the square of
+  - L1056 PLN2 review: the square bought again one tile wider looks at its new strip of
+  - L1058 PLN2 review: the kept recount bound to
+- **L1069 the map after a purchase: no tile detail of ground it has not measured; caught up, it stands on the land as it is (PLN2)**
+  - L1074 premise: the market lists offers to buy
+  - L1094 premise: purchase
+  - L1095 after purchase
+  - L1112 ...and the map caught up (Game.cityMapCaughtUp()) has every district's room a fresh count's and its tiles' free plots adding up to it
+- **L1119 a tile's kept figures are written once, however many readers drew it (PLN2)**
+  - L1125 a second reader that found the tile unwritten draws it and writes nothing: the figures the first wrote stand
+  - L1158 ...and the twin bound to
+  - L1164 kept and bare recounts agree after
+  - L1233 a successful fill appends one half-open rectangle whose copy cannot change the log
+  - L1235 fill queries include the last owned plot and exclude plots just outside every edge
+  - L1239 repeated and empty fills leave the mark unchanged and invalid marks require a reread
+  - L1243 a later fill is found from the old mark, while the old fill is skipped from the new mark
+  - L1265 a block of home's coast beside the island: the books equal the brute-force count, the recount after it and a fresh recount
+  - L1268 ...and the tiles wholly owned with wholly owned neighbours are read once: the next recount reads fewer plots than the one that bought them
+  - L1320 premise: a dry plot of home's with salt across the edge of its tile exists on each side of a tile, near the coast (found by search)
+  - L1332 a dry plot at a tile's edge beside owned salt across it is shore though its own tile holds none: one more shore plot for each of the four pairs, as the brute...
+- **L1348 3. free ground is linked only: the island is owned and priced, and no room for anyone**
+  - L1349 fixtures were found
+  - L1353 premise: A owns the island's ground and B does not - A's owned ground is B's and the island's, priced as ever
+  - L1357 the free ground is the same with the island and without it: getAvailableSqFt, the free ground and the buildable ground
+  - L1366 ...for each use of the ground, the zoned sector's and anyone's: freeFor and freeForAnyone
+  - L1367 ...and a works's: freeForAnyone(true) and a run's
+  - L1368 the share used, the utilisation and the zone's size are the same: the island is not in them
+  - L1371 the linked ground is the owned less the island's: getLinkedOwnedSqFt, getLinkedAllocatedSqFt
+  - L1379 premise: a plot past B's free ground fits A's owned less built ground (the island would hold it)
+  - L1382 canAllocate(B's free ground and one plot) is refused on A as it is on B - for anyone and for the zoned sector - and B's whole free ground is allowed on both
+  - L1389 AutoBuilder.overFull() sees the linked ground: 5,000 sq ft built past it is over full though the island is unbuilt
+  - L1392 ...and the twins' overFull is 0 both (nothing built past the linked ground)
+  - L1397 getUnlinkedFreeSqFt() is the square's dry plots in square feet (the island's, nothing built on it)
+  - L1406 the plots the investors see for a House, fed by the month's own refreshLand(), are the same with the island and without it - and are some
+  - L1410 the investors' refusal ends with the clause, word for word: \"...; N km2 is free on Island 2, which no port links\"
+  - L1412 ...and the clause names the island and says no port links it
+- **L1437 3 (continued). the relief and the forest law are of the linked ground: a city with home's foothill and an island of forest, against its t...**
+  - L1438 fixtures were found
+  - L1442 fixture: a square of home's ground with foothill in it (pure), and the island square with forest on it and no foothill
+  - L1460 premise: A owns the island and B does not; the island is forest and flat (no foothill, no steep), home has the foothill, so neither city is flat-only
+  - L1469 the foothill to prepare for a building is the twin's - and is some: the island's flat ground does not dilute the foothill's share of what is built
+  - L1471 ...and the slope share, the idle steep ground, the runs on the foothill, the share used and the free and buildable ground are the twin's
+  - L1474 the forest the law keeps is of the linked forest: the protected, the working and the open forest are the twin's, with the island's forest owned and out of them
+  - L1496 home filled by the same
+- **L1561 4. only a port on unlinked ground: a House past the linked free ground, and a works on a field across the water**
+  - L1567 premise: the island would hold the order -
+  - L1571 a House order past the linked free ground gets NO_LAND on A though the island would hold it
+  - L1574 ...and an order that fits the linked ground is placed (SUCCESS): the refusal is the island's, not the order's
+  - L1578 fixture: a city founded on Goeree-Overflakkee whose mainland across the water holds a field of iron (found by search)
+  - L1589 premise: the square holds the mainland's field whole, and the field is centred on a dry plot of a landmass that is not home's
+  - L1593 premise: the books hold the field's sites (the land owns them), and the model counts none of them as a site a mine may stand on
+  - L1596 getSites(), getSites(r, true) and getSites(r, type) all leave the field out
+  - L1600 a works on a field centred on an unlinked plot gets NO_DEPOSIT
+  - L1604 control: a field of iron on the home landmass is a deposit - its sites count, and the same works is not refused for a deposit
+  - L1609 ...and the order is placed or wants only money or land, never NO_DEPOSIT
+  - L1628 both cities have the same affordable Earth field offer
+  - L1637 a missing second offer leaves the first bought and both site summaries refreshed once
+  - L1639 the partial batch buys the same ground at the same price as a single click, with the same receipt and replacement offers
+  - L1650 after a partial batch the Earth hydro and resource sites agree with a single click
+- **L1659 8. the pickers: an island offer is never the best for room, a shortfall or a deposit**
+  - L1660 fixtures were found
+  - L1670 fixture: two squares of home's ground, each with less dry ground than the island square, for the shelf
+  - L1678 premise: the shelf holds an all-island offer and two offers of home's ground; the island's is split as unlinked, home's are not
+  - L1682 the island offer is all on the island: its unlinked dry ground is its dry ground, its largest landmass 648, and its price is as listed (priced as today)
+  - L1684 it has no buildable ground: buildableKm2() and buildableSqFt() are 0, and a home offer has some
+  - L1688 ranked by the buildable ground a dollar, the island offer is worth nothing; by dry ground a dollar, nothing
+  - L1708 premise: without its split the island offer would be the best for room (at both cash levels) and the best value - its buildable ground a dollar beats every h...
+  - L1711 ...and the split is back: the island offer is unlinked again
+  - L1719 bestValue() is a home offer, never the island's
+  - L1721 premise: only the island's dry ground would cover this shortfall - the island offer is the only one whose dry ground does
+  - L1724 bestOffer(SHORTFALL) of it is not the island's - its dry ground is no ground a building could stand on
+  - L1728 buying what the shortfall's picker offered buys no island: the offer is bought, and the city still owns ground on one landmass
+  - L1732 ISLAND is tagged for the island offer and for no offer of home's ground
+  - L1740 ISLAND is tagged when the unlinked share reaches ISLAND_TAG_SHARE of the offer's dry ground, not below it, and never at 0
+  - L1744 fixture: a city on the island with a field across the water for the DEPOSIT picker
+  - L1751 premise: the one offer holds the mainland's field of iron and is split as unlinked (the city is on the island)
+  - L1753 bestOffer(DEPOSIT iron) passes over the offer with a field across the water: nothing to buy
+  - L1754 ...and so does richest() (the test player buys its oil with it): no works stands on a field across the water
+  - L1760 ...and with a field on the home landmass beside it, the deposit picker takes that one
+- **L1775 8 (continued). a shelf of nothing but ground across the water: the test player buys no room from it**
+  - L1776 fixtures were found
+  - L1797 premise: home is full (
+  - L1802 the pickers still answer it (a city on a spit has a best), and hasLinkedDry() says it is no room where an offer of home's ground is
+  - L1806 premise: the room-to-grow move is called for (roomToGrow() prices a loss) at this share used
+  - L1808 keepGroundAhead() buys none of it: the ground kept ahead, the city's owned ground and the shelf are as they were
+  - L1812 ...nor does the playtest's whole look (its room-to-grow move buys the best value): no room bought, the owned ground and the shelf unchanged
+- **L1824 8 (continued). the test player's water rule asks the model whether the city has a coast**
+  - L1825 fixtures were found
+  - L1832 fixture: a desalination plant in the catalogue
+  - L1834 premise: the island city owns sea (the island's) and its plant is refused for its coast; the twin owns home's sea and its plant is not
+  - L1837 the twin's rule has a coast for a desalination plant (it owns home's sea), and the island city's has none (a plant refused NO_COAST every month, no coast bou...
+- **L1871 4b. a field centred on a lake plot of an island is on the island: the works gate reads the plot's cell, not the plot**
+  - L1872 fixtures were found
+  - L1892 the plot's cell reader agrees with landmassAt() at every dry plot of the island squares, and puts the fresh water plots about the island on the island (landm...
+  - L1894 premise: a fresh water plot of the island was found to centre a field on
+  - L1906 premise: the lake plot is not the sea's, its plot reads landmass 0 and its cell the island, which the city owns and no port links; there is a sea plot and a ...
+  - L1915 a field centred on a lake plot of the unlinked island gives no site to a works: the gate reads the plot's cell, which landmassAt() gives home's
+  - L1916 ...as a field centred on a dry plot of the island gives none
+  - L1917 ...while a field centred on a dry plot of home gives its sites, and a field in the sea gives its own
+  - L1929 premise: the square holds the field whole, its centre is a water plot that is not the sea's, the plot reads landmass 0 (home) and its cell the island, which ...
+  - L1934 the land owns the field, and no dry site counts it: getSites(r, true) is as it was before the purchase
+- **L2080 5. two ports link: a terminal for the island takes the island's room, links nothing alone or on site, and with home's standing links it**
+  - L2081 fixtures were found
+  - L2089 premise: the city owns the island square - shore on it, none at home - with room on it for several terminals, and nothing is placed or linked
+  - L2092 by the rule alone the order is NO_COAST: home owns no shore, and the rule never takes an island no port links
+  - L2096 the card offers the landmasses the city owns shore on: the island alone (home owns none); nothing for a building that is no terminal
+  - L2099 with the island chosen the coast test passes - by the choice, not by the rule
+  - L2104 the quote's free ground is the island's room, not the linked pool's
+  - L2105 the order is placed (SUCCESS) with the card's pick, which it spends
+  - L2106 it takes the island's room: the room fell by exactly one terminal's land and the allocated ground rose by it, but the ground the linked buildings stand on, t...
+  - L2111 it is on site, not standing, and a terminal on site links nothing: the island holds none of the city's standing terminals
+  - L2115 the terminal stands within twice the builders' work owed on site when it was ordered
+  - L2116 standing alone on the island it links nothing: one port makes no sea route, and it is counted on the island
+  - L2121 premise: the city now owns shore at home
+  - L2122 by the rule the order is home's now: the coast test passes without a pick
+  - L2123 a terminal for home is placed (SUCCESS) and is on site: the island is not linked while it is
+  - L2132 the island stayed unlinked every month the home terminal was on site
+  - L2133 the month it stood the island was linked: the linked set moved once, nothing is unlinked, each landmass holds its terminal
+  - L2143 premise: the island's ground is all flat or foothill (no steep ground to sit idle) and home owns shore
+  - L2145 a terminal built at once for the island stands and links nothing
+  - L2149 one built at home at once links the island, the moment it stands (the same order)
+  - L2151 the free ground rose by the island's unbuilt ground less the terminal built at home: the island's buildable ground less its own terminal, less the home one
+  - L2158 the island's terminal is ordered and stopped the same month: its site is a shell on the island, nothing on site
+  - L2162 ...a stopped order is a shell of one, nothing is on site, nothing stands
+  - L2163 a terminal at home then stands (built at once)
+  - L2165 a shell never links (the island's stopped terminal is not a standing one): one terminal stands, it is home's, and the island is unlinked; the saved row names...
+  - L2169 the shell restarted is on site for the island again, oldest first, and the island is still unlinked
+  - L2172 ...and when it stands the island is linked
+  - L2184 premise: the city owns a third landmass, with shore on it; none is linked and no terminal stands
+  - L2186 a terminal on the island and one at home link the island
+  - L2188 ...and one terminal on the third landmass links it (a linked landmass has a port standing): the closure is home, the island and the third
+  - L2193 linking both islands together
+  - L2194 linking both islands together
+  - L2200 short of cash the order is NEEDS_FUNDING, and the card's pick waits for the money (it survives the funding page)
+  - L2203 ...funded, the same order lands on the island
+  - L2211 an order past the island's room is NO_LAND, and nothing is placed
+  - L2213 premise: the island holds several bulk terminals, the linked pool not even two - so what is placed on the island below was admitted by the island's room, not...
+  - L2222 premise: each order alone fits the island, together they do not
+  - L2225 runAhead() counts both against the island's room: the first order passes (the pool could not hold it), the second is NO_LAND
+  - L2230 premise:
+  - L2233 ...a run that fits the island passes whole
+  - L2236 premise: the linked pool is full
+  - L2237 a house at home is NO_LAND; a terminal for the island is placed (the island's room is the gate)
+  - L2244 an order of every bulk terminal the island's room holds is placed (SUCCESS) though the linked pool is full: the island's room, and it alone, is asked
+  - L2268 fixture: a paid depot stands to staff the demolition city's future repair load
+  - L2273 fixture: staffed site output covers all three terminals' future repairs with work left for demolition
+  - L2276 fixture: every private sector and bank branch is held before the demolition's fixed-queue wait
+- **L2283 6. demolition: the port that links an island cannot be demolished; an island's port keeps its ground until its demolition is done**
+  - L2284 fixtures were found
+  - L2293 premise: a terminal stands on the island and one at home, and they link it
+  - L2295 neither may be demolished: demolishable() leaves both out (the island's would unlink it, and so would home's)
+  - L2297 demolish() is refused with the words \"it is the port that links Island 2\", and puts nothing on site
+  - L2300 a spare at home and a second on the island are built at once
+  - L2302 the two newest may go, the older pair may not: demolishable() is 2, and asking for 3 is refused
+  - L2307 demolishing one takes the newest unit whose loss unlinks nothing - the island's second - and keeps it among the units leaving, by the demolition's id
+  - L2312 ...it holds its ground on the island while it is demolished: the island's room is as it was, the island still linked
+  - L2317 saved and read back with the demolition on site, the same units are leaving, by the same id, and the island's room is the same
+  - L2323 the demolition finishes: the ground is released and the island's room returns by exactly one terminal's land; nothing is leaving
+  - L2329 premise: a lone terminal stands on the island, which it links nothing
+  - L2331 it may be demolished (it links nothing)
+  - L2332 ...the ground it holds is the island's still while the demolition is on site: the unlinked sums, the linked allocated ground and the room are as they were
+  - L2336 ...when it is done the terminal's ground is released from the island: the unlinked terminals hold none, the built ground the linked view takes off is none, t...
+  - L2345 an island terminal ordered and stopped is a shell on the island, holding its ground
+  - L2348 ...the shell's ground is the island's (the room is less than whole)
+  - L2352 demolishing the shell keeps its units leaving by the demolition's id, holding the island's ground until it is done
+  - L2357 ...and when it is done the room is whole again and nothing is placed
+- **L2369 6 (continued). saved between a hand demolition and the month's settle: the row that has become all home is not written, and the resave is...**
+  - L2370 fixtures were found
+  - L2373 premise: a lone terminal stands on the island, and the hand demolition of it is ordered
+  - L2378 its row is all home now (nothing stands, nothing is on site) and is not written; the demolition's leave, holding the island's unit, is
+  - L2387 premise: an island terminal ordered and stopped, its shell demolished; the row is all home, the leave holds the island's unit
+  - L2407 ...read back and written again (
+- **L2428 7. the choice: the card's pick is one order's, the rule never takes an island no port links**
+  - L2429 fixtures were found
+  - L2436 the card offers the landmasses the city owns shore on, home first: home, then the island
+  - L2437 by the rule the terminal is home's - home owns shore - and a card's pick of the island is read by CHOSEN alone
+  - L2440 a pick is read: CHOSEN is the island, RULE is still home
+  - L2441 an order by the rule (the automatic builder's, the advice's) lands on home though the card picked the island, and the pick is spent
+  - L2445 a pick not used is forgotten at the month's settle
+  - L2447 a pick of a landmass the city owns no shore on is passed over: the rule answers
+  - L2449 a pick by an order for the island lands there
+  - L2450 the rule's answer for a landmass named: an id with shore is itself, an id without is none
+  - L2454 with the island's shore owned and none at home, the rule is none, however it is asked, until a port links the island
+  - L2471 the rule's second leg: home owns no shore but the island, linked by the pair, does - the answer is the linked island with shore
+  - L2476 ...and with one terminal at home the island is unlinked, and the answer is none
+  - L2481 the island with no salt in the square owns no shore: a terminal chosen for it is NO_COAST (the pick is passed over, the rule has none)
+  - L2491 a desalination plant needs shore on a LINKED landmass: the island's shore alone (unlinked) is NO_COAST, home's shore or a linked island's passes
+  - L2500 premise: with the island picked, the card's quote stands on the island's room and the rule's on home's free ground, and the two rooms are not one figure
+  - L2503 quoteBuildOn() asks for what the order is for: the island's is the card's quote with the island picked, and the rule's is home's whatever is picked
+  - L2508 an order by the rule with the pick standing is placed and is charged its own quote, the rule's
+  - L2510 ...and it takes home's ground and nothing of the island's (no terminal is placed off home), and the pick is spent
+- **L2519 9. the save: the placements under one key, absent for a city on one landmass; read back, resaved, played on; a save without the key reads...**
+  - L2520 fixtures were found
+  - L2532 fixture: standing [island, home, home, island], a shell of the island's, and the newest island terminal being demolished - the island linked
+  - L2538 the save carries the key \"landmasses\": a row for the terminal's template and the demolition leaving
+  - L2542 a city on one landmass writes no such key (its save is the old bytes)
+  - L2547 read back: the same placements, the same landmasses linked, the same rooms and unlinked ground
+  - L2559 ...and written again every figure agrees with its exact loaded child and conserved archives
+  - L2562 a reload equals the city played on: loaded into a second game and both played a month and two, every figure of the save and of the history is the same
+  - L2574 a save without the key loads - it is not refused - and reads every terminal at home: none placed, none on the island, the island unlinked
+  - L2593 a bad row is passed over, not refused: a template that is no terminal is skipped, a list shorter than the buildings' count is made up with home's
+  - L2614 fixture: the island city is saved
+  - L2787 AP4 premise: the real map has laid runs before the picture changes
+  - L2801 AP4 premise: the map and its full-measure twin start with the same districts, runs and sidecar
+  - L2808 AP4 premise: the two maps start with the same warm ground and site index
+  - L2869 PLN2
+  - L2880 AP4
+  - L2883 AP4 the pending home purchase is measured before reconcile
+  - L2886 AP4
+  - L2889 AP4
+  - L2891 AP4
+  - L2896 PLN2
+  - L2898 AP4
+  - L2908 AP4
+  - L2922 AP4 premise: a pending purchase adds a buildable plot inside the warm founding district
+  - L2926 AP4 premise: a pending purchase adds a buildable plot inside the warm founding district
+- **L2930 10. the map: a real CityMap of the two-landmass city draws nothing on ground no port links, and measures it again when it is linked**
+  - L2931 fixtures were found
+  - L2935 fixture: a square of home's open coast with shore beside salt water, pure
+  - L2950 premise: the city owns the island unlinked, the game has handed the map a picture of its landmasses, and the island is not in its linked set
+  - L2960 premise: the owned dry ground of the island is the square's, by a loop over its plots and the books' count: ground the map must leave unbuilt
+  - L2976 unlinkedRuns() is the owned dry plots of the unlinked landmasses, each once, in rows, a run ending where the landmass or the city's ground does, by a loop ov...
+  - L2989 unlinkedChips() has one chip for the island: its owned dry plots, and the mean of the middles of the tiles that hold them
+  - L2995 premise: the island has buildable ground a map that did not know landmasses would count as room
+  - L2997 the map's districts hold the free plots of the linked ground and none of the island's (a loop over every owned plot)
+  - L2999 no building box, no street, no plot of the runs and no siding is drawn on an unlinked plot (every plot of the island, the painter's own inputs)
+  - L3006 no piece of ground holds an unlinked plot: CL5's pieces are home's, the island's tiles are in none
+  - L3009 premise: every owned dry plot of the island lies in a district the map holds (a district with owned ground the rule masks stays on the map), so each is a plo...
+  - L3011 the plans' ground and the runs' ground hold none of the island: no plot of it is owned in a district plan's input (planInputHere()) and none is read by the r...
+  - L3015 a terminal ordered for the island by the card's path is placed, and the month goes on
+  - L3029 the terminal's work stands on the island's shore - its shore plot reads 648, its whole box is owned dry ground of 648, its quay is owned salt water - and the...
+  - L3033 the district holding the island's ground stays on the map though it has no room, so that the shore reaches it
+  - L3034 the free plots the districts hold are still the linked ground's alone
+  - L3040 with the terminal's work laid, still nothing else is drawn on the island and no piece holds a plot of it
+  - L3049 a terminal at home, built at once, links the island
+  - L3053 after the link the map's districts are measured again: they hold the island's buildable ground as well, to the plot (every owned plot looked at)
+  - L3069 a piece holds the island's tiles now: each of the square's tiles is in a piece exactly when one of its samples is owned dry ground the terminal's work does n...
+  - L3072 after the link the plans' ground and the runs' ground hold the whole island: every plot is owned in its district plan's input, and the runs read every plot b...
+  - L3075 the site index is built again at the link, and the terminal's work stays where it was laid
+  - L3078 the sidecar's land stamp differs between the two linked sets (the purchases the same), and a map read back under the picture it was written under is the map;...
+  - L3091 the terminal at home has its work on home's coast and the island's stays where it is: one work of the type on each landmass, the shore short of nothing
+  - L3105 a generated city's map holds no picture, its sidecar's land stamp is the land's own and a sidecar read back writes the same bytes
+  - L3111 fixture: a city on the island with a field across the water
+  - L3120 premise: the island city owns a field of
+  - L3128 the map's site index counts exactly the sites the model's works gate leaves (every sited resource): no field centred across the water is a site on the map
+  - L3135 no works is drawn on a site of the field across the water (every site of it, as the map lists them)
+  - L3138 control: the iron mine ordered stands on the island's own field - the first works is drawn on the sites the model allows, though the field across the water w...
+  - L3151 link
+  - L3164 handed a picture that links the mainland, the pieces of ground are read from the start: the mainland square's tiles were in no piece and are land now, tile b...
+  - L3166 ...and the map counts the sites across the water, holds the mainland square's buildable ground, and its site index is built again
+  - L3169 link
+  - L3170 unlink
+  - L3171 ...and handed the first picture back it is as it was
+  - L3172 unlink
+  - L3173 clearing the picture
+  - L3174 clearing the picture
+  - L3175 restoring the picture
+  - L3176 restoring the picture
+  - L3181 fixture: a city on the island whose own landmass holds a field of iron to buy in the month of a link
+  - L3193 premise: a field of the island's own landmass is bought after the map was drawn and not yet given to it, and the picture that links the mainland is ready to ...
+  - L3196 link with pending purchases
+  - L3199 AP4 the full-measure twin reconciles the pending purchases
+  - L3200 link with pending purchases
+  - L3208 the link and a purchase in the same month: every site is counted once - the map's sites are those of a map drawn canonically from the same land and picture (...
+  - L3210 ...and, every landmass the land lies on being linked in that picture, they are the land's own sites: nothing counted twice and nothing left out
+  - L3220 premise: the island's shore is owned ground a terminal counted on the island finds (the search for landmass 648), the island unlinked and the map holding the...
+  - L3237 the shore's other works (the tank farm and the strategic reserve, asked for no landmass) are laid on none of the island's shore while no port links it
+  - L3257 four terminals counted two at home and two on the island are laid two on each landmass, on its own shore, and the shore is short of nothing
+  - L3265 a unit leaving the island (the picture shows one fewer standing there, the model's count is as it was) keeps its work: no work is taken or laid until the cou...
+  - L3276 the count falling takes the newest work on the landmass the unit left, the island's, and moves nothing else: the older island work and both of home's stand w...
+  - L3291 home filled to what the model allows with the island unlinked:
+- **L3309 11. the words: every LandmassView string rebuilt from getters; the notice's key, body and button; the card's three link sentences**
+  - L3310 fixtures were found
+  - L3322 premise: the city owns home and Island 2 (648), the island unlinked, and no terminal stands on either
+  - L3330 the names: an owned landmass is 'Home' or 'Island 2'; one the city owns nothing on is 'another landmass'
+  - L3333 ordinals read 1st 2nd 3rd 4th 11th 12th 13th 21st 22nd 101st 111th
+  - L3339 the table's heads, widths and alignment are one set of five columns: landmass, dry owned, free, ports, linked
+  - L3342 the table is drawn at two landmasses and not at one: the twin on one landmass, a bare books and the generated world's have none
+  - L3347 home's row: its name, its dry ground from the books, the linked ground's one free figure, no terminal, 'home' in green
+  - L3351 the island's row: its dry ground, its own unbuilt ground and 'only a port', and in amber why it is not linked - no port here and none at home
+  - L3356 ...and its tooltip reads as one sentence to its end: '... no works on its fields, until a port links it (needs a port here and one at home).'
+  - L3366 fixture: a square of home's ground for an offer
+  - L3372 premise: the city owns nothing off home (single), and its shelf holds an offer wholly on the island and one of home's ground
+  - L3378 an offer wholly on a landmass the city owns nothing on is worded 'On another landmass', and one of home's ground has no line
+  - L3380 room: an island offer adds its size less its unlinked dry ground, which is less than its size; an offer of home's ground adds exactly its size
+  - L3387 an offer partly on the island says how much: '4.00 km2 of its dry ground is on Island 2, which no port links', and its receipt the same share as a sentence o...
+  - L3391 ...and one wholly on it says 'On Island 2' and its receipt 'It lies on Island 2, which no port links.'
+  - L3394 several picks: the map card's line says 'Their dry ground is on Island 2' for picks wholly on it, how much of it for a mixed set, and nothing for picks of ho...
+  - L3399 an offer with no unlinked ground has no line, no clause and the tag is not its
+  - L3406 premise: the island offer was bought, and the city now owns Island 2 unlinked
+  - L3407 the island offer's receipt ends with the clause as a sentence of its own, 'It lies on Island 2, which no port links.', and the clause names it from the books...
+  - L3411 an offer of home's ground is bought with the receipt it always had: no clause
+  - L3413 ...and the offer line names the island once the city owns it: 'On Island 2, which no port links ...'
+  - L3417 the strip has a line for the landmass no port links: its name, what the city owns of it, what is free, and that only a port may be built
+  - L3420 ...its striped segment's tip and key, and no line at all for the twin on one landmass
+  - L3425 the not-enough-land page has the investors' clause and the way to link: none for the twin
+  - L3430 the playtest's line after ITS GROUND AT THE END lists the landmasses, the unlinked one marked, and the terminals off home
+  - L3432 ...and a city on one landmass prints nothing of it: the line is null for the twin, a bare books, null books and the founded single city (a one-landmass city'...
+  - L3446 premise: a plot of owned dry ground on the island, and one chip for the island
+  - L3453 the hover over owned ground on the island has one line more, under whose it is: 'On Island 2, which no port links: only a port can be built here'
+  - L3458 ...none over home's ground, none for books of a city on one landmass or no books, and the old five-argument card is the card with no books
+  - L3461 the chip says the landmass, what the city owns of it and why it is not linked, in the model's words: 'Island 2 · <its area> · not linked: needs a port here a...
+  - L3464 ...drawn in two lines (MT1, BK1-L): the name and area, then why it is not linked, each about half the one line's 70 characters, and the one line is the two j...
+  - L3470 the legend has one entry while a landmass is unlinked, 'Not linked: only a port' in the warning amber, and none for a city on one landmass or none
+  - L3479 premise: the island holds forest, so the forest on linked ground is less than the city's whole forest
+  - L3482 the zoning view's forest figures are the forest on linked ground (LandManager.getLinkedForestSqFt()); the twin's are the city's whole forest to the bit
+  - L3491 ...and the cleared forest is worked out on linked ground, never past it (the island's forest is no forest the city can clear); the twin's is the old expressi...
+  - L3498 the chooser's chips are the landmasses with shore, home first, the island marked while no port links it; home is the one lit by default and the island once p...
+  - L3502 ...once the card picks the island, its chip is the one lit
+  - L3503 a terminal on the island with no port standing anywhere links nothing: 'links nothing until home has a port too'; at home it links nothing yet
+  - L3512 a month on, one notice stands for the island: key 'island:648', its title and body the view's, in lines of at most
+  - L3516 its body says what the city owns there and what links it, in the books' own figures
+  - L3519 its button is 'Build a port there ›', the key's id is read back, and no other key is an island's
+  - L3524 the button opens the General Cargo Terminal's card (the first terminal of that kind in the catalogue); no terminal in the catalogue is none
+  - L3530 a city on one landmass raises no island notice, ever
+  - L3534 a terminal ordered for the island by the card's path is placed there
+  - L3535 the island has a port and no linked landmass has one: 'no: it has a port, and needs one at home', and a terminal at home 'links Island 2, which has a port'
+  - L3540 a terminal at home is placed by the rule and links the island
+  - L3542 linked, the island's row says 'yes' in green and shares the linked free ground's one figure with home; the chooser no longer marks it; nothing more is linked...
+  - L3554 the month a port links the island its notice is settled, and no island notice stands for a landmass that is linked
+  - L3557 ...and it stays settled, none raised again while the island is linked
+  - L3562 a terminal at home is placed and stands
+  - L3564 with home's port standing the island is unlinked still, 'no: needs a port here (home has one)', and a terminal there 'Island 2 becomes the city's 2nd linked ...
+  - L3577 premise: the city owns the island's ground with no shore and none at home, so a terminal is refused for its coast
+  - L3583 a refused terminal names where: 'No shore owned' with no pick, 'No shore on Island 2' with the island picked, the quote line the same in lower case; a plant ...
+  - L3588 a city on one landmass keeps the old words: no title, no quote, no paragraph, no clause on the terminal's description
+  - L3591 on more than one landmass the NO COAST page adds its paragraph and the terminal's description its clause: the shore is on the landmass it serves
+  - L3596 a notice for an island the city owns no shore on says so and its button goes to the Land office; one with shore keeps the port card's door and says nothing o...
+  - L3604 premise: the city owns shore on the island and none at home, so the rule finds no landmass for a terminal and the verdict is NO_COAST
+  - L3608 the chooser is shown for the island alone (a card with no pick could never order there), not for home alone and not for none
+  - L3611 with no pick the refusal says 'No shore on linked ground' (the city owns shore, on an island no port links), the quote the same; a city that owns none says '...
+  - L3616 ...and once the island is picked the terminal has a landmass to stand on, the island's room is the ground it measures, and the link sentence warns that it li...
+  - L3620 an order is an island-port order only for a sea terminal on an island no port links: not a house, not a terminal of the twin's on one landmass
+  - L3623 a desalination plant refused for its coast is the same verdict, and the words say linked ground
+- **L3717 12 (continued). the audit sees books gone stale: ground bought and the books never told**
+  - L3718 fixtures were found
+  - L3720 premise: the city that owns the island square passes its own audit (the books by landmass are a fresh recount's)
+  - L3728 a second island square added to the land and the books never told: the audit says the books are not a fresh recount's
+  - L3730 ...and told, the books are the recount's again and the audit is clean
+- **L3741 12. grown across landmasses: 24 months with the island owned and unlinked, the two terminals by the card's path, then 480 months, the boo...**
+  - L3742 fixtures were found
+  - L3796 premise: the 24 months moved the city - ground was allocated and buildings stand that did not
+  - L3801 AL1: the auto-builder orders the island's link only in a pass that met an order short of ground (the fixture's strait: ports), and every link it ordered in t...
+  - L3853 24 months with the island owned and no terminal: it stays unlinked, owned and counted, and no investor's refusal hides it
+  - L3854 the two terminals by the card's path (the island's, then home's) are placed, and the island is linked once both stand
+  - L3862 the grown city's map, which measured every district again in the month
+  - L3864 home filled by a fixture (
+  - L3870 fixture: a city on the island with a field across the water
+  - L3896 premise: the island city owns the mainland's field across the water - sites no works may use - and its 24 months moved it: ground allocated, buildings standi...
+  - L3907 the map of the island city, kept up the 24 months: its site index is the model's sites (every sited resource), nothing is drawn on the mainland's ground acro...
+- **L3923 12 (continued, AL1). grown short of ground: the auto-builder orders the island's link, which links it once both terminals stand**
+  - L3924 fixtures were found
+  - L3941 the pass that met an order short of ground ordered the island's link: ports, the island's terminal and one at home, on site
+  - L3944 ...until a terminal stands the island stays unlinked, owned and counted: its ground is in the books, the free ground of it is no room, and nothing more is or...
+  - L3959 ...and once both terminals stand it is linked, nothing is unlinked, and the books were consistent at every one of the
+  - L4003 the Rotterdam delta's islands read Rotterdam's landmass in the model's own reader: Voorne-Putten, Rozenburg, IJsselmonde, the Hoeksche Waard
+  - L4004 ...and Goeree-Overflakkee does not
+  - L4006 Prince Edward Island is a landmass of its own (101), apart from the mainland across the strait
+  - L4007 Halifax and Dartmouth are one landmass; Medellin is on the Americas (2)
+  - L4052 the run played its months and found nothing: every month passed the playtest's audit,
+- **L4094 14. a tile's landmass ids are kept, the same as read from the cells (AP2)**
+  - L4097 the Earth fixture's world has landmasses to read
+  - L4111 fixture: tiles in the window hold one landmass id or more, and two or more
+  - L4113 every tile's ids, kept, are the ids read from the cells
+  - L4114 ...and a second ask is the same array, not a read again
+  - L4115 a tile off the world holds no ids
+  - L4125 a keep that has filled to IDS_KEPT and been cleared reads the first tile's ids again, the same
+  - L4127 ...as a new array, the old one let go with the rest, and then kept again
+  - L4132 ...and every tile of the first window still reads as the cells give it
+  - L4155 (PLN2) a region's window, read as one, never says a tile's window holds one landmass alone where the tile's own holds another
+  - L4157 ...and it answers for the tiles: some told home's alone without their own windows read
 
 ## LargeExposureCheck.java - 106 labelled assertions
 

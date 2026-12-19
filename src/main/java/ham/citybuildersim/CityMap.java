@@ -1224,8 +1224,15 @@ public final class CityMap {
     /** A district's tiles' free plots (a copy), counted if they were not: for a harness and a probe. */
     public short[] tileFreeOf(District d) { return tileFree(d).clone(); }
 
-    /** A district's tiles' free plots, counted if they were not (after a sidecar is read, or for a harness's square city); its room stands as it was. */
+    /**
+     * A district's tiles' free plots, counted if they were not (after a sidecar is read, for a harness's square city, or after
+     * measureRoom()); its room stands as it was. None of a district a purchase the map has not measured reaches (PLN2 review):
+     * its room is the ground before the purchase, and its tiles counted now would be the ground after, or kept from before.
+     */
     short[] tileFree(District d) {
+        if (roomBehind(d))
+            throw new IllegalStateException("district " + d.dx + "," + d.dy + "'s room predates a purchase the map has not measured:"
+                    + " Game.cityMapCaughtUp() catches it up");
         if (d.tileFree == null || d.tileInner == null || d.tileSiteKey == null) {
             int owned = d.owned, inner = d.inner;
             measure(d, ownership(d.dx, d.dy));
@@ -1233,6 +1240,14 @@ public final class CityMap {
             d.inner = inner;
         }
         return d.tileFree;
+    }
+
+    /** (PLN2 review) Whether a district's room predates its ground: the land drawn again since the map measured it, or a purchase syncLand() has not yet measured reaching it (the districts it recounts). */
+    private boolean roomBehind(District d) {
+        if (!measured) return false;
+        List<CityLand.Purchase> bought = land.purchases();
+        if (land.centreStamp() != centreSeen || bought.size() < purchasesSeen) return true;
+        return bought.size() > purchasesSeen && extendsInto(d, bought.subList(purchasesSeen, bought.size()));
     }
 
     /* =====================================================================
