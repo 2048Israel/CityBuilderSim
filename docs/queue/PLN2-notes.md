@@ -293,3 +293,18 @@ before and after it, nothing else.
 - **The month's cost on the laptop** (SSP1's line, months 2000-2400): branch
   498.9 ms, 23.43 yardsticks; main 500.1 ms, 24.48 yardsticks. The gate box's
   dry run records the measured pair (below).
+
+## The checks at mends
+
+- `./batch-check.sh --fast` on the merged tree (main at `382f13793`, WRD1-C):
+  compile OK, maps regenerated (the three indexes main's merge changed,
+  committed; the rest date lines only, restored), Stale 0 firm, tree clean.
+- `./batch-check.sh --pick` on the gate box, the pick ALL (330 harnesses, a
+  simulation diff) with the nightly tier's nine the diff reads (BridgeMapCheck,
+  CopperRefiningCheck, GatewayCheck, GlobeCheck, IslandLinkCheck, KeptCheck,
+  LandmassCheck, MainLineCheck, TruckRouteCheck): exit 3, known red only, nine
+  harnesses, all main's (PowerPlanCheck, HousingDoorCheck, OrderDoorCheck,
+  RoadCheck, DenominationCheck, KeptCheck, SectorStatementCheck,
+  Village1900Check, GroundSkipCheck); 6 timing assertions soft (SaveSlotCheck 1,
+  MapCheck 5), 3 path assertions observed (AutoBuildCheck 1, PriceLevelCheck 2).
+- `sh tools/known-reds.sh PLN2 docs/queue/PLN2-ship.md`: exit 0.
