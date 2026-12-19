@@ -258,3 +258,38 @@ piece's landmass read from its tile's ground).
 
 None is this batch's to mend: they are the planet-scale study's, when he
 asks for it (his word of 12-18).
+
+## Normal play, and the trace
+
+LongPlaytest's own run, default flags, 2,400 months, on main's classes and the
+branch's at once on the laptop (the same load on both), 2026-12-19 11:57-12:45
+UTC, through a driver (`target/pln2/src/play/.../PlnPlay.java`, never
+committed) that sets the harness's `passiveObserver` to time each month's
+iteration on the model thread and read `LandManager.getBlocksPurchased()`
+before and after it, nothing else.
+
+- **The trace**, `-Dplaytest.trace`: all eight files byte for byte the same
+  on both trees (month, house, pop, bank, bonds, build and labour 2,405 lines
+  each, borrow 30). The playtest's path does not move; no 80 is owed.
+- **Purchases**: 363 over the run on both, 15.1 a hundred months (290 offers
+  kept ahead, 196 km2 dry; the city ends with about 3,300 km2 of sea and lake
+  beside it, between the probe's x1e3 and x1e4 steps).
+- **The month after a purchase against its steady neighbours** (the steady
+  months within 12 either side, no purchase near; `target/pln2/play.awk`):
+
+  | the month | months | main | branch |
+  |---|---:|---:|---:|
+  | after the advisor bought between months | 142 | 1.325x, +337 ms | 1.301x, +324 ms |
+  | with a purchase inside it | 32 | 1.166x, +82 ms | 1.167x, +77 ms |
+  | after a month with one inside | 27 | 1.006x | 1.005x |
+
+  Steady months 426.5 ms (main) and 425.2 ms (branch) of CPU, the harness's
+  audit included. At the playtest's size a purchase was already cheap on main
+  (PLN1's x1e3 step, a first month of 0.5 s), and the 1.3x follows the advisor's
+  whole look (its builds as well as its land) and is the same on both trees; the
+  branch's gain is at the larger steps, where main's first month grew with the
+  land owned. The worst month, 1799 (40 s), is the harness's money-reform
+  twin, on both.
+- **The month's cost on the laptop** (SSP1's line, months 2000-2400): branch
+  498.9 ms, 23.43 yardsticks; main 500.1 ms, 24.48 yardsticks. The gate box's
+  dry run records the measured pair (below).
