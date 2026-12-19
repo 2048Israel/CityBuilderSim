@@ -1,6 +1,6 @@
 # MoneyText.java - 348 lines · 56 methods · 4 constants · model
 
-`ham/citybuildersim/MoneyText.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MoneyText.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > Formats figures in the city's current money, including amounts in saved prose.
 > WHY (MKT1): currency reform changes the unit in which earlier decisions and reports are read.

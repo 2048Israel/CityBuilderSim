@@ -1,6 +1,6 @@
 # Fittings.java - 157 lines · 15 methods · 0 constants · model
 
-`ham/citybuildersim/Fittings.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Fittings.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The fittings on site: pieces of equipment ordered for a standing building and not yet worked, first ordered first worked.
 > 

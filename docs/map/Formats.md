@@ -1,6 +1,6 @@
 # Formats.java - 391 lines · 43 methods · 8 constants · model
 
-`ham/citybuildersim/Formats.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Formats.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The formats the game's figures are written in, without the toolkit: money,
 > a percentage, a count with its unit, an axis's tick, a factor.

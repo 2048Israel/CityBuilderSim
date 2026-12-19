@@ -1,4 +1,4 @@
-# SectorScreen.java - 9,081 lines · 422 methods · 106 constants · interface
+# SectorScreen.java - 8,829 lines · 431 methods · 105 constants · interface
 
 `ham/citybuildersim/ui/SectorScreen.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
@@ -21,7 +21,7 @@
 > one line with each building's first gate. The statements stay, whole, and
 > still open into their parts; every paragraph is behind an (i).
 
-**Uses:** [Palette](Palette.md) (1100), [Kept](Kept.md) (966), [Sector](Sector.md) (226), [SectorStatements](SectorStatements.md) (143), [FreightView](FreightView.md) (128), [OilView](OilView.md) (122), [Icons](Icons.md) (107), [SectorBooks](SectorBooks.md) (100), [StatementView](StatementView.md) (98), [RefineryView](RefineryView.md) (90), [BuildCard](BuildCard.md) (76), [BuildScreen](BuildScreen.md) (61), [SectorsView](SectorsView.md) (57), [IndustryPicture](IndustryPicture.md) (53), [SectorFlow](SectorFlow.md) (39), [Formats](Formats.md) (36), [ChainView](ChainView.md) (27), [Money](Money.md) (23), [HousingPicture](HousingPicture.md) (23), [PanelPieces](PanelPieces.md) (22), [SankeyPane](SankeyPane.md) (22), [BusinessDebtManager](BusinessDebtManager.md) (20), [BuildingsTemplate](BuildingsTemplate.md) (19), [BusinessInvestment](BusinessInvestment.md) (18), [ResearchView](ResearchView.md) (17), [Equity](Equity.md) (15), [Game](Game.md) (15), [Pieces](Pieces.md) (13), [BuildAdvice](BuildAdvice.md) (13), [SectorPicture](SectorPicture.md) (13)... and 50 more
+**Uses:** [Palette](Palette.md) (1089), [Kept](Kept.md) (963), [Sector](Sector.md) (227), [SectorStatements](SectorStatements.md) (143), [FreightView](FreightView.md) (128), [OilView](OilView.md) (122), [Icons](Icons.md) (107), [SectorBooks](SectorBooks.md) (100), [StatementView](StatementView.md) (96), [RefineryView](RefineryView.md) (90), [BuildCard](BuildCard.md) (76), [BuildScreen](BuildScreen.md) (61), [SectorsView](SectorsView.md) (58), [IndustryPicture](IndustryPicture.md) (53), [SectorFlow](SectorFlow.md) (39), [Formats](Formats.md) (35), [Sectors](Sectors.md) (32), [ChainView](ChainView.md) (27), [Money](Money.md) (24), [HousingPicture](HousingPicture.md) (23), [PanelPieces](PanelPieces.md) (22), [SankeyPane](SankeyPane.md) (22), [BusinessDebtManager](BusinessDebtManager.md) (21), [BuildingsTemplate](BuildingsTemplate.md) (19), [BusinessInvestment](BusinessInvestment.md) (18), [ResearchView](ResearchView.md) (16), [Equity](Equity.md) (15), [Game](Game.md) (15), [Pieces](Pieces.md) (13), [BuildAdvice](BuildAdvice.md) (13)... and 51 more
 
 **Used by (20):** [BankScreen](BankScreen.md), [BooksBench](BooksBench.md), [BuildScreen](BuildScreen.md), [CentralBankScreen](CentralBankScreen.md), [EconomyPage](EconomyPage.md), [Frame](Frame.md), [FundScreen](FundScreen.md), [HistoryScreen](HistoryScreen.md), [KeptBench](KeptBench.md), [KeptTextBench](KeptTextBench.md), [LandScreen](LandScreen.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [MapLenses](MapLenses.md), [PagePictures](PagePictures.md), [SankeyPane](SankeyPane.md), [SectorPanel](SectorPanel.md), [StatementView](StatementView.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md)
 
@@ -31,48 +31,48 @@
 |---:|---|
 | 89 | THE SECTOR ECONOMY. |
 | 355 | · THE LIST (0.7.30) |
-| 946 | · UXM1: the row under the pointer lights its buildings on the map |
-| 1134 | · THE INVESTORS' WORD, IN A KIND (0.7.30) |
-| 1299 | ONE BUSINESS, THREE PAGES |
-| 1392 | THE BOOKS (UX21, S5b): TWO VIEWS, THE SWITCH AT ITS TOP |
-| 2001 | · the screen's own pieces |
-| 2257 | A STATEMENT LINE THAT OPENS |
-| 2346 | · THE INCOME STATEMENT |
-| 2348 | · what the two big lines open into |
-| 2448 | · INCOME · THE SHIPPERS BY DIVISION (FR4, 2026-10-20) |
-| 2801 | INCOME (0.7.30; 0.7.74): A WATERFALL, IN SHORT, AND THE STATEMENT |
-| 2927 | THE BALANCE SHEET'S RATIOS (0.7.30; UX21) |
-| 3301 | CASH AND CREDIT (0.7.30; UX21): THE BRIDGE ITS PICTURE DRAWS, AND WHAT |
-| 3665 | STATEMENT VIEWS (0.7.74): A SUMMARY AND A STATEMENT |
-| 3791 | · Income |
-| 3830 | · Balance sheet |
-| 3884 | · Cash & debt |
-| 4119 | · Investors |
-| 4760 | THE INVESTORS (0.7.30): WHY ISN'T IT BUILDING, AND WHAT WOULD LET IT? |
-| 4793 | · · what it decided |
-| 4799 | · · its buildings |
-| 4809 | · · for its shareholders, and its share (UX21; its owners' card's reads, the Bank's Owners page's still) |
-| 4815 | · · its equipment (R5) |
-| 4823 | · · and what stops it |
-| 4855 | · · the rules |
-| 4868 | · · what you control |
-| 5177 | ITS EQUIPMENT (R5, slice B2; research-design 2.2 and 5.5, mockup 4) |
-| 5376 | OPERATIONS (0.7.30): INPUTS → THE PLANT → OUTPUTS |
-| 5462 | · THE MONTH · WHAT HOLDS THE PLANT, AND ITS BUILDINGS (UX21) |
-| 5607 | · OPERATIONS · HOW ITS TONNES MOVE (FR4, 2026-10-20) |
-| 5941 | · ...and Iron & Steel's Pelletising Plant, before and after a siding |
-| 5979 | · OPERATIONS · THE REFINERY (0.7.95) |
-| 6441 | · OPERATIONS · THE MATERIALS INDUSTRIES (0.7.143) |
-| 6676 | · THE MONTH · THE HOMES (REU1) |
-| 6895 | · THE MONTH · EVERY OTHER SECTOR'S PICTURE (UX25) |
-| 7215 | · OPERATIONS· THE OIL INDUSTRY (0.7.96) |
-| 7798 | · OPERATIONS · FREIGHT (FR4, 2026-10-19) |
-| 7936 | · ALL |
-| 8202 | · HAULAGE |
-| 8347 | · RAIL |
-| 8404 | · PORTS |
-| 8477 | · THE SHELF (0.7.45) |
-| 8638 | · WHAT IT CHARGES (0.7.45) |
+| 928 | · UXM1: the row under the pointer lights its buildings on the map |
+| 1111 | · THE INVESTORS' WORD, IN A KIND (0.7.30) |
+| 1275 | ONE BUSINESS, THREE PAGES |
+| 1368 | THE BOOKS (UX21, S5b): TWO VIEWS, THE SWITCH AT ITS TOP |
+| 1995 | · the screen's own pieces |
+| 2251 | A STATEMENT LINE THAT OPENS |
+| 2340 | · THE INCOME STATEMENT |
+| 2342 | · what the two big lines open into |
+| 2441 | · INCOME · THE SHIPPERS BY DIVISION (FR4, 2026-10-20) |
+| 2780 | INCOME (0.7.30; 0.7.74): A WATERFALL, IN SHORT, AND THE STATEMENT |
+| 2907 | THE BALANCE SHEET'S RATIOS (0.7.30; UX21) |
+| 3264 | CASH AND CREDIT (0.7.30; UX21): THE BRIDGE ITS PICTURE DRAWS, AND WHAT |
+| 3608 | STATEMENT VIEWS (0.7.74): A SUMMARY AND A STATEMENT |
+| 3716 | · Income |
+| 3746 | · Balance sheet |
+| 3784 | · Cash & debt |
+| 4003 | · Investors |
+| 4633 | THE INVESTORS (0.7.30): WHY ISN'T IT BUILDING, AND WHAT WOULD LET IT? |
+| 4663 | · · what it decided |
+| 4669 | · · its buildings |
+| 4673 | · · for its shareholders, and its share (UX21; its owners' card's reads, the Bank's Owners page's still) |
+| 4679 | · · its equipment (R5) |
+| 4687 | · · and what stops it |
+| 4718 | · · the rules |
+| 4731 | · · what you control |
+| 5019 | ITS EQUIPMENT (R5, slice B2; research-design 2.2 and 5.5, mockup 4) |
+| 5216 | OPERATIONS (0.7.30): INPUTS → THE PLANT → OUTPUTS |
+| 5298 | · THE MONTH · WHAT HOLDS THE PLANT, AND ITS BUILDINGS (UX21) |
+| 5438 | · OPERATIONS · HOW ITS TONNES MOVE (FR4, 2026-10-20) |
+| 5759 | · ...and Iron & Steel's Pelletising Plant, before and after a siding |
+| 5797 | · OPERATIONS · THE REFINERY (0.7.95) |
+| 6253 | · OPERATIONS · THE MATERIALS INDUSTRIES (0.7.143) |
+| 6480 | · THE MONTH · THE HOMES (REU1) |
+| 6691 | · THE MONTH · EVERY OTHER SECTOR'S PICTURE (UX25) |
+| 7004 | · OPERATIONS· THE OIL INDUSTRY (0.7.96) |
+| 7570 | · OPERATIONS · FREIGHT (FR4, 2026-10-19) |
+| 7699 | · ALL |
+| 7965 | · HAULAGE |
+| 8104 | · RAIL |
+| 8155 | · PORTS |
+| 8225 | · THE SHELF (0.7.45) |
+| 8383 | · WHAT IT CHARGES (0.7.45) |
 
 ## Constants
 
@@ -91,99 +91,98 @@
 | 199 | `SectorScreen.COUNT_MILLIS` | `400` | How long a figure takes to count from last month's to this month's (0.7.30). |
 | 202 | `SectorScreen.SWEEP_MILLIS` | `700` | ...and the plant's ring to sweep up from nothing (0.7.30). |
 | 350 | `SectorScreen.BOUND_TO_FRAME` | `"sector.frame", BOUND_TO_SCROLLER = "sector.scroller"` | The key in a kept scroller's properties for the frame its height is bound to, and in a kept page's for the scroller its width is bound to (frameOver()). |
-| 360 | `SectorScreen.LIST_INFO` | `"What the city's businesses kept this month, after tax - a row each for the b...` | What the list's (i) holds. |
-| 368 | `SectorScreen.NOTHING_YET_LIST` | `"The sector books are written when a month closes.This city has not " + "clos...` | The empty books' sentence (the old list's alert). |
-| 372 | `SectorScreen.NOTHING_YET_SECTOR` | `"This city has not closed a month since it was loaded, so there is no " + "st...` | ...and a business's (the old page's alert). |
-| 376 | `SectorScreen.TOP_PAGES` | `{ "The economy", "The list", "The chain" }` | Sectors' three tabs, the chips at the head of every form: The economy (UX20's page, Government's Output moved here), the list, the chain. |
-| 379 | `SectorScreen.TOP_ICONS` | `{ Icons.REPORTS, Icons.SECTOR, Icons.LINKED }` | Each tab's icon on its chip: the report's line, the sectors' mark, a link. |
-| 382 | `SectorScreen.ORDER_WORDS` | `{ "By family", "By what it kept", "By what it runs at" }` | The words on the list's three sorts' chips, in SectorsView.Order's order, and what the list says under them of the one on. |
-| 383 | `SectorScreen.ORDER_SAYS` | `{ "Build's families, the sectors in its market order", "the biggest first; th...` |  |
-| 388 | `SectorScreen.ROW_BAR_WIDE` | `120, ROW_BAR_HIGH = 4` | The width and height of the bar under a row's name (px). |
-| 391 | `SectorScreen.GATE_ICONS` | `{ Icons.STAFF, Icons.UTILITIES, Icons.DROP, Icons.ROADS, Icons.HEALTH, Icons....` | The icon of each gate in SectorFlow.THROTTLES' order, on the line that says it. |
-| 463 | `SectorScreen.BOUGHT_INFO` | `"Everything the city's businesses bought this month, goods and services alike...` | BOUGHT ABROAD's (i). |
-| 467 | `SectorScreen.SOLD_INFO` | `"Everything the city's businesses sold this month, goods and work alike, and ...` | SOLD ABROAD's (i). |
-| 471 | `SectorScreen.CHAIN_INFO` | `"Every sector in its place in the chain, from the ground to the shops: to the...` | What the chain's head says of itself, behind its (i). |
-| 478 | `SectorScreen.CHAIN_VIEWS` | `{ "Picture", "By stage" }` | The combined Picture opens first (UX26); UX21's By stage stays beside it. |
-| 485 | `SectorScreen.CHAIN_BAR_WIDE` | `84, CHAIN_BAR_HIGH = 6, CHAIN_MID_WIDE = 168` | The width and height of the bar of a chain row (px), the width of the middle where the sector stands, and the two tones of a bar. |
-| 486 | `SectorScreen.CITY_TONE` | `Palette.PEOPLE, ABROAD_TONE = Palette.TEXT_LABEL` |  |
-| 489 | `SectorScreen.STAGE_ICONS` | `{ Icons.FARMS, Icons.INDUSTRY, Icons.GEAR, Icons.SHOPS }` | The Icons mark of each stage of the chain, in ChainView.Stage's order. |
-| 1103 | `SectorScreen.RUNNING_INFO` | `"How much of what its plants could make each business made this month: its " ...` | RUNNING AT's (i). |
-| 1410 | `SectorScreen.STATEMENT_CHIPS` | `{ "Profit or loss", "Financial position", "Cash flows", "Changes in equity", ...` | The Statement view's chips, in the page's order, and the part of the page each lands the scroll on: the old page names for the first three (what a door lands at), then the equity statement and the notes. |
-| 1413 | `SectorScreen.CHANGES` | `"Changes in equity", NOTES = "Notes"` | The two parts of the Statement view that are no old page's: the equity statement and the notes. |
-| 1416 | `SectorScreen.CHIP_TARGETS` | `{ STATEMENTS [ 0 ], STATEMENTS [ 1 ], STATEMENTS [ 2 ], CHANGES, NOTES }` | What each chip lands on, by STATEMENT_CHIPS' order. |
-| 1419 | `SectorScreen.MONEY_INFO` | `"The month's money, left to right: what it sold, by good, abroad and in the t...` | The money card's (i). |
-| 1424 | `SectorScreen.OWNS_INFO` | `"One scale for both bars: what it owns above, its lenders' claim and its owne...` | The sheet card's (i). |
-| 1428 | `SectorScreen.BRIDGE_INFO` | `"The cash it started the month with and ended it with, at the ends; between t...` | The cash card's (i). |
-| 1962 | `SectorScreen.MARGIN_NOTE` | `"of what it takes"` | MARGIN's note. |
-| 2465 | `SectorScreen.SHIPPER_COLUMN` | `80` | The width of one figure column of the shippers table. |
-| 2468 | `SectorScreen.SHIPPER_HEADS` | `{ ham.citybuildersim.sectors.Haulage.BILLED_AS, FreightView.RAIL_BILLED_AS, h...` | The shippers table's column heads: the lines the bills are raised under, then the sum. |
-| 2818 | `SectorScreen.OPERATING_INFO` | `"What the business made from trading, after its sales tax and the ground it "...` | The operating line's (i): what it is, and the model's own operating income, which is before the ground and the sales tax (D4, D5). |
-| 2822 | `SectorScreen.REFUND_INFO` | `"The sales tax line is a REFUND this month: the credit on what this sector " ...` | The sales tax refund's (i). |
-| 2837 | `SectorScreen.RATIO` | `"cbs.ratio"` | A ratio row's mark, for ratioColumn(): its name and its (i) when there is none of it this month, else "". |
-| 3542 | `SectorScreen.WATCHED` | `"Past this the bank watches the sector's loans.", OWES_ALL = "Leverage 1: it ...` | What the gauge's two marks are. |
-| 3692 | `SectorScreen.INCOME` | `"income", SHEET = "sheet", EQUITY = "equity", CASH = "cash"` | Each statement's key in a business's open set: an open note on one is "income:note:5" in linesOpen(). |
-| 3695 | `SectorScreen.OUTSIDE_INFO` | `"Money that reached its books outside its trading: the city's subsidy and the...` | Note 6, and the equity statement's outside line: what the outside lines are (F1). |
-| 3704 | `SectorScreen.DERIVED_INFO` | `"Derived when the city was loaded: its save was made before share capital was...` | Share capital's line and note, when a save from before 0.7.75 was loaded (R3). |
-| 3710 | `SectorScreen.CAPITAL_INFO` | `"What its owners put in: the book its founders' shares were issued against, a...` | Share capital's line and note (R3). |
-| 3715 | `SectorScreen.STOCK_WORDS` | `"Stock is held at what it would fetch today, so a price collapse shrinks this...` | Note 7: the stock. |
-| 3719 | `SectorScreen.LAND_WORDS` | `"Its land at today's prices, by the ground it stands on: a share of the city'...` | Note 11 (ET3, spec-earth2-terrain 5.3): its land by the ground it stands on. |
-| 3737 | `SectorScreen.ABROAD_WORDS` | `"What it has sent abroad for the world's rate, in the city's money at the rat...` | Note 9: what it holds abroad. |
-| 3742 | `SectorScreen.DUE_WORDS` | `"What its loans, bonds and mortgages ask at the twelve settles ahead: a loan ...` | What falls due within a year (R2), behind its line's and its card's (i). |
-| 3747 | `SectorScreen.NOT_SPLIT_WORDS` | `"When it falls due is counted at the next month's books: a load keeps the deb...` | The month after a load, R2's line. |
-| 3833 | `SectorScreen.EQUITY_HEADS` | `{ "share capital", "kept, revalued", "total" }` | The equity statement's columns (R3). |
-| 3836 | `SectorScreen.REVALUED_INFO` | `"Whatever else moved its equity, worked out as what is left: a building bough...` | The equity statement's remainder's (i). |
-| 3887 | `SectorScreen.SCHEDULE_RATE` | `70, SCHEDULE_RUNS = 80` | The debt schedule's columns (R7): the kind (DEBT_KIND), five figures (DEBT_FIGURE), the rate and when the last of it falls due. |
-| 3890 | `SectorScreen.SCHEDULE_INFO` | `"What it owed of each kind at last month's sheet, what it borrowed, repaid an...` | The schedule's (i). |
-| 4033 | `SectorScreen.DEBT_KIND` | `130, DEBT_FIGURE = 100` | The debt card's columns: the kind, then owed, within a year, in one to five, after five, and the month's interest. |
-| 4036 | `SectorScreen.PANEL_KIND` | `116, PANEL_FIGURE = 66` | ...and in the panel (UX10): the kind and five figures in its card's inside. |
-| 4148 | `SectorScreen.EVERY_GATE_INFO` | `"Each building it can put up at every gate investors ask - ore, a licence, " ...` | EVERY BUILDING AT EVERY GATE's (i): since 0.7.122 the last gate the interest on its whole cost, consider()'s brake (batch C1). |
-| 4159 | `SectorScreen.GATE_NAME` | `200, GATE_MARK = 44, GATE_FIGURE = 96, GATE_PAYBACK = 84, GATE_PAYS = 210` | The grid's columns: the building, a gate's mark, a figure, the payback, how it would pay. |
-| 4162 | `SectorScreen.GATE_HEADS` | `SectorsView.GATE_HEADS` | The gates' heads, in BuildCard.GateKind's order: the sixth, since 0.7.122, the interest on its whole cost, and the seventh (I13-L) the mortgage lender's test - a column only where a building of the sector is a landlor... |
-| 4397 | `SectorScreen.SHARE_ROWS` | `{ new ShareRow("Shares", "n", SectorBooks.ShareFigures : : shares), new Share...` |  |
-| 4449 | `SectorScreen.SHARE_LABEL` | `220, SHARE_FIGURE = 120` | The report's columns. |
-| 4656 | `SectorScreen.ShareLadder.LANE` | `15, ZONE = 18, BAND = 10, GAP = 8, HEIGHT = 3 * LANE + ZONE` |  |
-| 4658 | `SectorScreen.ShareLadder.LANES` | `{ { 0, 1, 2 }, { 0, 1, 2 }, { 1, 2, 0 }, { 1, 2, 0 }, { 1, 2, 0 } }` | The lanes a mark's label may stand in, best first: 0 over the line, 1 and 2 under it. |
-| 4778 | `SectorScreen.CONTROL_INFO` | `"None of this is yours to set.These are private companies deciding for " + "t...` | WHAT YOU CONTROL's (i): the old page's last paragraph. |
-| 4783 | `SectorScreen.WAITING_INFO` | `"This business wants to build and there is nowhere to put it.It is the one " ...` | The waiting-on-ground alert's (i). |
-| 5195 | `SectorScreen.EQUIPMENT_INFO` | `"A piece is fitted only when it pays over its own life: what it saves a month...` | ITS EQUIPMENT's (i): research-design 2.2's rule, in two sentences. |
-| 5400 | `SectorScreen.FLOW_INFO` | `"Each row's money is the month the books closed on - the Income page's - and ...` | The flow's money and units: which month each is (SectorFlow's two months). |
-| 5471 | `SectorScreen.HOLDS_INFO` | `"The six things a plant is run at: its posts filled, the power, the water, th...` | The (i) of WHAT HOLDS THE PLANT. |
-| 5476 | `SectorScreen.BINDS` | `{ { "Staffing binds", "its posts are %s filled" }, { "Power binds", "the grid...` | What the gate that binds says, by THROTTLES' index: "Roads bind: ..." - its first word and its verb, and what its ratio is the share of. |
-| 5648 | `SectorScreen.TONNES_INFO` | `"How this business's freight went in the month billed, good by good.Tonnes it...` | What the strip's (i) says. |
-| 5658 | `SectorScreen.PELLET_INFO` | `"The Pelletising Plant's city legs at nameplate - every tonne of the bulk goo...` | The siding line's (i) is its own sentence; the plant card's. |
-| 5665 | `SectorScreen.MOVE_NAME` | `150` | The width of a line's name column. |
-| 5755 | `SectorScreen.VANS_WORDS` | `"city leg: in the business's own vans, not a month's flow, so not counted"` | What a good with no city leg in the model says, in the panel. |
-| 5997 | `SectorScreen.REFINERY_HEAD` | `"THE REFINERY THIS MONTH"` | The card's heading, its line, and what its (i) says. |
-| 5999 | `SectorScreen.REFINERY_SUB` | `"where the crude went · ribbons to scale"` | ...the line beside the heading... |
-| 6001 | `SectorScreen.REFINERY_INFO` | `"The month's crude comes in on the left, from the wells, the reserve or the w...` | ...and the (i)'s words: the picture read from left to right. |
-| 6343 | `SectorScreen.HATCHES` | `new java.util.HashMap<>()` | The hatchings made so far, by colour and opacity (hatch()'s cache). |
-| 6459 | `SectorScreen.INDUSTRY_INFO` | `"On the left is what the month worked: a mine's fields, each a vessel filled ...` | What the materials card's (i) says: the picture read from left to right. |
-| 6691 | `SectorScreen.HOMES_INFO` | `"Each form of home standing in the city, or on site, is one row: its building...` |  |
-| 6911 | `SectorScreen.SECTOR_INFO` | `"On the left is what the month bought, by who sold it: another sector here, t...` | What the sector card's (i) says: the picture read from left to right. |
-| 6924 | `SectorScreen.SECTOR_STRIP_WORDS` | `"a works' bar its run, then what holds it · a feed's or a sale's bar the city...` | The words beside the strip's heading under a sector's picture. |
-| 7233 | `SectorScreen.OIL_WELLS_INFO` | `"The city's wells by kind.A land well lifts the ground pool - the oil under t...` | What the oil industry's (i)s say. |
-| 7239 | `SectorScreen.OIL_UNITS_INFO` | `"Every kind of refinery unit.Its spread is what it makes of a litre of its fe...` | ...THE REFINERY's, its units' table... |
-| 7244 | `SectorScreen.OIL_PRODUCTS_INFO` | `"Every product of the refinery, and crude: its price here and the world's, th...` | ...PRODUCTS', crude's and the nine products' table... |
-| 7248 | `SectorScreen.OIL_RESERVE_INFO` | `"The city's own crude, in its Strategic Reserves' tanks.Fill orders crude for...` | ...and THE STRATEGIC RESERVE's, which the Fill and Release cards' (i)s say too. |
-| 7254 | `SectorScreen.RESERVE_CAVEAT` | `"bought at the next clearing at what crude then costs; what the room cannot t...` | The Fill card's caveat under its effects... |
-| 7256 | `SectorScreen.RESERVE_CAVEAT_INFO` | `"A fill is an order for the next clearing: the wells' crude pro rata with the...` | ...and what its (i) says: an order for the next clearing, paid at the next strike. |
-| 7260 | `SectorScreen.RELEASE_CAVEAT` | `"offered to the refiners; what they do not take stays in the tanks"` | The Release card's caveat; its (i) is OIL_RESERVE_INFO. |
-| 7263 | `SectorScreen.RESERVE_LADDER` | `380` | The lever's ladder width on its dial card. |
-| 7686 | `SectorScreen.PANEL_PRODUCTS` | `{ 0, 66, 64, 64, 64, 64 }` | The products' columns in the panel: the product takes the rest. |
-| 7689 | `SectorScreen.PANEL_PRODUCT_HEADS` | `{ "Product", "price", "made", "used", "imports", "exports" }` | ...and their heads. |
-| 7832 | `SectorScreen.FREIGHT_STRIP_INFO` | `"Freight is three businesses in one set of books: Haulage's trucks, the " + "...` | What the division strip's (i) says. |
-| 7838 | `SectorScreen.FREIGHT_LEGS_INFO` | `"Every tonne that crossed the city's boundary went the long haul by the " + "...` | The legs card's (i). |
-| 7846 | `SectorScreen.FREIGHT_SHIPPERS_INFO` | `"The shippers billed by this division this month, largest bill first: each se...` | The shippers card's (i). |
-| 8053 | `SectorScreen.LEG_NAME` | `120` | The width of a leg's name column. |
-| 8092 | `SectorScreen.LegBar.BAND` | `26` | The bar's height, in pixels: 26. |
-| 8241 | `SectorScreen.FREIGHT_TRUCKS_INFO` | `"The trucks Haulage owns against the trucks the plant standing asks for to " ...` | Haulage's fleet card's (i). |
-| 8246 | `SectorScreen.FREIGHT_HAULAGE_QUOTE_INFO` | `"What a tonne's city leg costs the shipper.The rule: Haulage's running " + "c...` | Haulage's price card's (i). |
-| 8393 | `SectorScreen.FREIGHT_RAIL_INFO` | `"The wagon sets the railway owns against the sets its track standing needs." ...` | The railway's fleet card's (i). |
-| 8400 | `SectorScreen.FREIGHT_RAIL_QUOTE_INFO` | `"What the railway charges a tonne, as a share of what a lorry charges the " +...` | The railway's price card's (i). |
-| 8430 | `SectorScreen.FREIGHT_PORTS_INFO` | `"The terminals standing by kind, the tonnes each kind handled this month " + ...` | The berths card's (i). |
-| 8574 | `SectorScreen.SHELF_INFO` | `"A basket is one person's groceries for a month.The shelf moves a sixth of th...` | THE SHELF's (i). |
-| 8712 | `SectorScreen.FLOW_TALL` | `200` | The least a Sankey stands on the books' Picture, px; taller where its rows' labels need it. |
-| 8748 | `SectorScreen.FOLD_PAST` | `6` | The goods a column folds into one row past this many (the shops' and the kitchens' thirteen foods). |
+| 360 | `SectorScreen.LIST_INFO` | `"Monthly net income, staffing and capacity use or occupancy.Bars show profit ...` | What the list's (i) holds. |
+| 363 | `SectorScreen.NOTHING_YET_LIST` | `"Sector reports available after month end"` | The empty books' sentence (the old list's alert). |
+| 366 | `SectorScreen.NOTHING_YET_SECTOR` | `"Statement available after month end"` | ...and a business's (the old page's alert). |
+| 369 | `SectorScreen.TOP_PAGES` | `{ "The economy", "The list", "The chain" }` | Sectors' three tabs, the chips at the head of every form: The economy (UX20's page, Government's Output moved here), the list, the chain. |
+| 372 | `SectorScreen.TOP_ICONS` | `{ Icons.REPORTS, Icons.SECTOR, Icons.LINKED }` | Each tab's icon on its chip: the report's line, the sectors' mark, a link. |
+| 375 | `SectorScreen.ORDER_WORDS` | `{ "By family", "Net income ↓", "Utilisation ↑" }` | The words on the list's three sorts' chips, in SectorsView.Order's order. |
+| 378 | `SectorScreen.ROW_BAR_WIDE` | `120, ROW_BAR_HIGH = 4` | The width and height of the bar under a row's name (px). |
+| 381 | `SectorScreen.GATE_ICONS` | `{ Icons.STAFF, Icons.UTILITIES, Icons.DROP, Icons.ROADS, Icons.HEALTH, Icons....` | The icon of each gate in SectorFlow.THROTTLES' order, on the line that says it. |
+| 453 | `SectorScreen.BOUGHT_INFO` | `"Monthly purchases, including services and imports."` | BOUGHT ABROAD's (i). |
+| 456 | `SectorScreen.SOLD_INFO` | `"Monthly sales, including services and exports."` | SOLD ABROAD's (i). |
+| 459 | `SectorScreen.CHAIN_INFO` | `"Purchases left, sales right.Band width shows value."` | What the chain's head says of itself, behind its (i). |
+| 462 | `SectorScreen.CHAIN_VIEWS` | `{ "Picture", "By stage" }` | The combined Picture opens first (UX26); UX21's By stage stays beside it. |
+| 469 | `SectorScreen.CHAIN_BAR_WIDE` | `84, CHAIN_BAR_HIGH = 6, CHAIN_MID_WIDE = 168` | The width and height of the bar of a chain row (px), the width of the middle where the sector stands, and the two tones of a bar. |
+| 470 | `SectorScreen.CITY_TONE` | `Palette.PEOPLE, ABROAD_TONE = Palette.TEXT_LABEL` |  |
+| 473 | `SectorScreen.STAGE_ICONS` | `{ Icons.FARMS, Icons.INDUSTRY, Icons.GEAR, Icons.SHOPS }` | The Icons mark of each stage of the chain, in ChainView.Stage's order. |
+| 1085 | `SectorScreen.RUNNING_INFO` | `"Capacity use combines staffing, power, water, roads, health and transport.Ra...` | RUNNING AT's (i). |
+| 1386 | `SectorScreen.STATEMENT_CHIPS` | `{ "Profit or loss", "Financial position", "Cash flows", "Changes in equity", ...` | The Statement view's chips, in the page's order, and the part of the page each lands the scroll on: the old page names for the first three (what a door lands at), then the equity statement and the notes. |
+| 1389 | `SectorScreen.CHANGES` | `"Changes in equity", NOTES = "Notes"` | The two parts of the Statement view that are no old page's: the equity statement and the notes. |
+| 1392 | `SectorScreen.CHIP_TARGETS` | `{ STATEMENTS [ 0 ], STATEMENTS [ 1 ], STATEMENTS [ 2 ], CHANGES, NOTES }` | What each chip lands on, by STATEMENT_CHIPS' order. |
+| 1395 | `SectorScreen.MONEY_INFO` | `"Sales by product and market, revenue, costs and profit.Band width shows value."` | The money card's (i). |
+| 1398 | `SectorScreen.OWNS_INFO` | `"Assets equal liabilities plus equity.Both bars use the same scale."` | The sheet card's (i). |
+| 1401 | `SectorScreen.BRIDGE_INFO` | `"Opening cash plus monthly flows equals closing cash."` | The cash card's (i). |
+| 1956 | `SectorScreen.MARGIN_NOTE` | `"of revenue"` | MARGIN's note. |
+| 2458 | `SectorScreen.SHIPPER_COLUMN` | `80` | The width of one figure column of the shippers table. |
+| 2461 | `SectorScreen.SHIPPER_HEADS` | `{ ham.citybuildersim.sectors.Haulage.BILLED_AS, FreightView.RAIL_BILLED_AS, h...` | The shippers table's column heads: the lines the bills are raised under, then the sum. |
+| 2797 | `SectorScreen.OPERATING_INFO` | `"Trading profit after sales tax and land costs."` | The operating line's (i): what it is, and the model's own operating income, which is before the ground and the sales tax (D4, D5). |
+| 2800 | `SectorScreen.REFUND_INFO` | `"Sales tax refund · Credits exceed tax on sales"` | The sales tax refund's (i). |
+| 2813 | `SectorScreen.RATIO` | `"cbs.ratio"` | A ratio row's mark, for ratioColumn(): its name and its (i) when there is none of it this month, else "". |
+| 2830 | `SectorScreen.COVER_INFO` | `"Operating profit after sales tax and land costs / finance costs.Below 1×, op...` |  |
+| 3490 | `SectorScreen.WATCHED` | `"Above this level the bank monitors sector loans.", OWES_ALL = "Leverage 1 · ...` | What the gauge's two marks are. |
+| 3635 | `SectorScreen.INCOME` | `"income", SHEET = "sheet", EQUITY = "equity", CASH = "cash"` | Each statement's key in a business's open set: an open note on one is "income:note:5" in linesOpen(). |
+| 3638 | `SectorScreen.OUTSIDE_INFO` | `"Subsidies, arrears, deposit interest, coupons, forgiven debt and theft affec...` | Note 6, and the equity statement's outside line: what the outside lines are (F1). |
+| 3641 | `SectorScreen.DERIVED_INFO` | `"Legacy estimate · Subscriptions since founding less buybacks since loading.R...` | Share capital's line and note, when a save from before 0.7.75 was loaded (R3). |
+| 3644 | `SectorScreen.CAPITAL_INFO` | `"Founding equity plus local and foreign share issues less buybacks."` | Share capital's line and note (R3). |
+| 3647 | `SectorScreen.STOCK_WORDS` | `"Inventory is valued at current prices.Price changes affect assets even witho...` | Note 7: the stock. |
+| 3650 | `SectorScreen.LAND_WORDS` | `"Current land value by terrain.Buildings use flat land and foothills.Infrastr...` | Note 11 (ET3, spec-earth2-terrain 5.3): its land by the ground it stands on. |
+| 3667 | `SectorScreen.ABROAD_WORDS` | `"Foreign deposits plus reinvested interest at the latest valuation exchange r...` | Note 9: what it holds abroad. |
+| 3670 | `SectorScreen.DUE_WORDS` | `"Principal due within twelve months.Loans and bonds mature in full.Mortgages ...` | What falls due within a year (R2), behind its line's and its card's (i). |
+| 3673 | `SectorScreen.NOT_SPLIT_WORDS` | `"Debt maturities available one month after loading."` | The month after a load, R2's line. |
+| 3749 | `SectorScreen.EQUITY_HEADS` | `{ "share capital", "retained + revalued", "total" }` | The equity statement's columns (R3). |
+| 3752 | `SectorScreen.REVALUED_INFO` | `"Residual equity change from differences between purchase prices and carrying...` | The equity statement's remainder's (i). |
+| 3787 | `SectorScreen.SCHEDULE_RATE` | `70, SCHEDULE_RUNS = 80` | The debt schedule's columns (R7): the kind (DEBT_KIND), five figures (DEBT_FIGURE), the rate and when the last of it falls due. |
+| 3790 | `SectorScreen.SCHEDULE_INFO` | `"Opening debt plus borrowing less repayments and write-offs.Includes this mon...` | The schedule's (i). |
+| 3917 | `SectorScreen.DEBT_KIND` | `130, DEBT_FIGURE = 100` | The debt card's columns: the kind, then owed, within a year, in one to five, after five, and the month's interest. |
+| 3920 | `SectorScreen.PANEL_KIND` | `116, PANEL_FIGURE = 66` | ...and in the panel (UX10): the kind and five figures in its card's inside. |
+| 4032 | `SectorScreen.EVERY_GATE_INFO` | `"A dash means the requirement does not apply.Costs include land.Minimum inter...` | EVERY BUILDING AT EVERY GATE's (i): since 0.7.122 the last gate the interest on its whole cost, consider()'s brake (batch C1). |
+| 4036 | `SectorScreen.GATE_NAME` | `200, GATE_MARK = 44, GATE_FIGURE = 96, GATE_PAYBACK = 84, GATE_PAYS = 210` | The grid's columns: the building, a gate's mark, a figure, the payback, how it would pay. |
+| 4039 | `SectorScreen.GATE_HEADS` | `SectorsView.GATE_HEADS` | The gates' heads, in BuildCard.GateKind's order: the sixth, since 0.7.122, the interest on its whole cost, and the seventh (I13-L) the mortgage lender's test - a column only where a building of the sector is a landlor... |
+| 4274 | `SectorScreen.SHARE_ROWS` | `{ new ShareRow("Shares", "n", SectorBooks.ShareFigures : : shares), new Share...` |  |
+| 4325 | `SectorScreen.SHARE_LABEL` | `220, SHARE_FIGURE = 120` | The report's columns. |
+| 4529 | `SectorScreen.ShareLadder.LANE` | `15, ZONE = 18, BAND = 10, GAP = 8, HEIGHT = 3 * LANE + ZONE` |  |
+| 4531 | `SectorScreen.ShareLadder.LANES` | `{ { 0, 1, 2 }, { 0, 1, 2 }, { 1, 2, 0 }, { 1, 2, 0 }, { 1, 2, 0 } }` | The lanes a mark's label may stand in, best first: 0 over the line, 1 and 2 under it. |
+| 4651 | `SectorScreen.CONTROL_INFO` | `"Private firms invest independently.Land, taxes, wages and interest rates aff...` | WHAT YOU CONTROL's (i): the old page's last paragraph. |
+| 4654 | `SectorScreen.WAITING_INFO` | `"Land is the only obstacle to construction next month."` | The waiting-on-ground alert's (i). |
+| 5037 | `SectorScreen.EQUIPMENT_INFO` | `"Discounted savings must cover equipment cost.Monthly savings must cover inte...` | ITS EQUIPMENT's (i): research-design 2.2's rule, in two sentences. |
+| 5240 | `SectorScreen.FLOW_INFO` | `"Payments use the last income statement.Quantities reflect current production...` | The flow's money and units: which month each is (SectorFlow's two months). |
+| 5307 | `SectorScreen.HOLDS_INFO` | `"Plant capacity used equals the product of all six rates.The lowest rate is h...` | The (i) of WHAT HOLDS THE PLANT. |
+| 5310 | `SectorScreen.BINDS` | `{ { "Staffing limit", "Jobs filled %s" }, { "Power limit", "Power supplied %s...` | What the gate that binds says, by THROTTLES' index: "Roads bind: ..." - its first word and its verb, and what its ratio is the share of. |
+| 5479 | `SectorScreen.TONNES_INFO` | `"Imports and exports have local and long-distance legs.Local freight uses tru...` | What the strip's (i) says. |
+| 5482 | `SectorScreen.PELLET_INFO` | `"Ore, coal and pellets at full capacity.A siding replaces part of the local t...` | The siding line's (i) is its own sentence; the plant card's. |
+| 5485 | `SectorScreen.MOVE_NAME` | `150` | The width of a line's name column. |
+| 5574 | `SectorScreen.VANS_WORDS` | `"Own vans · Monthly tonnage excluded"` | What a good with no city leg in the model says, in the panel. |
+| 5815 | `SectorScreen.REFINERY_HEAD` | `"MONTHLY REFINERY OUTPUT"` | The card's heading, its line, and what its (i) says. |
+| 5817 | `SectorScreen.REFINERY_SUB` | `"Crude flows"` | ...the line beside the heading... |
+| 5819 | `SectorScreen.REFINERY_INFO` | `"Wells, reserves and imports supply crude.Distillation separates gas through ...` | ...and the (i)'s words: the picture read from left to right. |
+| 6155 | `SectorScreen.HATCHES` | `new java.util.HashMap<>()` | The hatchings made so far, by colour and opacity (hatch()'s cache). |
+| 6271 | `SectorScreen.INDUSTRY_INFO` | `"Inputs, production and buyers share a scale in tonnes or cubic metres for fo...` | What the materials card's (i) says: the picture read from left to right. |
+| 6495 | `SectorScreen.HOMES_INFO` | `"Bars show homes by occupancy and ownership.Hatching marks listings already c...` |  |
+| 6716 | `SectorScreen.SECTOR_STRIP_WORDS` | `"Solid · Local Hatched · Foreign Pale · Inventory"` | The words beside the strip's heading under a sector's picture. |
+| 7022 | `SectorScreen.OIL_WELLS_INFO` | `"Land well output falls 10% annually.Offshore output holds for three years, t...` | What the oil industry's (i)s say. |
+| 7024 | `SectorScreen.OIL_UNITS_INFO` | `"Spread per litre equals product value less feedstock value.Local prices refl...` | ...THE REFINERY's, its units' table... |
+| 7026 | `SectorScreen.OIL_PRODUCTS_INFO` | `"Local and world prices, world price relative to crude, and monthly productio...` | ...PRODUCTS', crude's and the nine products' table... |
+| 7028 | `SectorScreen.OIL_RESERVE_INFO` | `"Fill and Release cancel each other.Purchases use local supply first, then im...` | ...and THE STRATEGIC RESERVE's, which the Fill and Release cards' (i)s say too. |
+| 7030 | `SectorScreen.RESERVE_CAVEAT` | `"Next clearing price applies.Excess orders expire."` | The Fill card's caveat under its effects... |
+| 7032 | `SectorScreen.RESERVE_CAVEAT_INFO` | `"Estimated at today's import price.Local supply is shared with refiners.Impor...` | ...and what its (i) says: an order for the next clearing, paid at the next strike. |
+| 7034 | `SectorScreen.RELEASE_CAVEAT` | `"Unsold crude stays in reserve."` | The Release card's caveat; its (i) is OIL_RESERVE_INFO. |
+| 7037 | `SectorScreen.RESERVE_LADDER` | `380` | The lever's ladder width on its dial card. |
+| 7458 | `SectorScreen.PANEL_PRODUCTS` | `{ 0, 66, 64, 64, 64, 64 }` | The products' columns in the panel: the product takes the rest. |
+| 7461 | `SectorScreen.PANEL_PRODUCT_HEADS` | `{ "Product", "price", "made", "used", "imports", "exports" }` | ...and their heads. |
+| 7604 | `SectorScreen.FREIGHT_STRIP_INFO` | `"Haulage, Rail and Ports share one set of accounts.Each division reports mont...` | What the division strip's (i) says. |
+| 7607 | `SectorScreen.FREIGHT_LEGS_INFO` | `"Long haul covers rail, foreign trucks and ships.Local freight uses trucks, s...` | The legs card's (i). |
+| 7610 | `SectorScreen.FREIGHT_SHIPPERS_INFO` | `"Largest bills first.Power plant charges reduce electricity income."` | The shippers card's (i). |
+| 7816 | `SectorScreen.LEG_NAME` | `120` | The width of a leg's name column. |
+| 7855 | `SectorScreen.LegBar.BAND` | `26` | The bar's height, in pixels: 26. |
+| 8004 | `SectorScreen.FREIGHT_TRUCKS_INFO` | `"Existing plants determine local truck demand.Trucks exceeding depot capacity...` | Haulage's fleet card's (i). |
+| 8007 | `SectorScreen.FREIGHT_HAULAGE_QUOTE_INFO` | `"The monthly quote approaches operating cost plus a return on trucks, depots ...` | Haulage's price card's (i). |
+| 8150 | `SectorScreen.FREIGHT_RAIL_INFO` | `"Track, stations and sidings determine capacity.Staffing limits service.Prior...` | The railway's fleet card's (i). |
+| 8153 | `SectorScreen.FREIGHT_RAIL_QUOTE_INFO` | `"Rail rates cover operating costs and the return on track per tonne, subject ...` | The railway's price card's (i). |
+| 8181 | `SectorScreen.FREIGHT_PORTS_INFO` | `"Amber indicates utilisation above 90%.Handling charges per tonne cannot fall...` | The berths card's (i). |
+| 8325 | `SectorScreen.SHELF_INFO` | `"One basket covers one person's monthly groceries.Price adjusts by one sixth ...` | THE SHELF's (i). |
+| 8457 | `SectorScreen.FLOW_TALL` | `200` | The least a Sankey stands on the books' Picture, px; taller where its rows' labels need it. |
+| 8493 | `SectorScreen.FOLD_PAST` | `6` | The goods a column folds into one row past this many (the shops' and the kitchens' thirteen foods). |
 
 ## Fields (state)
 
@@ -201,78 +200,78 @@
 | 181 | `private final java.util.Map<String, java.util.Set<String>> linesOpen` | Which statement lines are open, by sector and then by label (0.7.30: a waterfall's bar opens its line). |
 | 184 | `private final java.util.Map<String, Integer> drawnAt` | The month each view was last drawn at: its figures count up and its ring sweeps once a month, not on every redraw. |
 | 353 | `javafx.scene.control.ScrollPane body` | The page's scroller. |
-| 394 | `String topPage` | Which of the three tabs is open - kept while the game runs, never saved; the list lands first. |
-| 397 | `SectorsView.Order listOrder` | The order the list is sorted in - kept while the game runs, never saved; by family first. |
-| 479 | `final ChainPane.State chainState` |  |
-| 482 | `String chainView` | Which of CHAIN_VIEWS is open - kept while the game runs, never saved (leaveCity() puts it back on the first). |
-| 955 | `private Region underRow` | The row under the pointer that lights the map, what it lights, and the lines the legend says under a set in a tone; none. |
-| 956 | `private java.util.function.Supplier<MapBuildings.Lit> underLit` |  |
-| 957 | `private List<String> underWords` |  |
-| 1433 | `private String booksScroll` | Where The books' scroll lands on its next draw (a door, a link or a band of the Sankey asked for it): a part of the page by its old name or CHANGES or NOTES, or null. |
-| 1436 | `final java.util.Map<String, Node> booksNodes` | The parts of The books on show, by what a door lands at: refilled at each draw, so the scroll finds the node now drawn. |
-| 1439 | `String booksLanded` | What the scroll last landed on (the bench reads it), or null. |
-| 1442 | `final SankeyPane.Camera booksCamera` | Where the books' Sankey is looked at from: the view's, never the model's - kept while the game runs, the clock's redraw never moves it. |
-| 3681 | `boolean statementView` | Whether the pages draw the formal statement rather than the summary (D1): kept while the game runs, never saved; the Bank tab's two statements read it too. |
-| 3689 | `boolean showChange` | The Statement view's change and common-size columns, each on or off from its toolbar, on every statement at once. |
-| 4659 | `private List<Mark> marks` |  |
-| 4660 | `private double lo, hi` |  |
-| 4661 | `private final Region track` |  |
-| 4662 | `private final List<Region> ticks` |  |
-| 4663 | `private final List<Label> labels` |  |
-| 5110 | `private String fitRefusedKey` | The last fitting refusal or replacement notice, keyed by building, piece and month. |
-| 5111 | `private MoneyText fitRefused` |  |
-| 5112 | `private double fitRefusedUnit` |  |
-| 5113 | `private int fitRefusedMonth` |  |
-| 5114 | `private Game.CityRefit replacementFit` |  |
-| 6047 | `private Sectors sectors` |  |
-| 6048 | `private RefineryView.View view` |  |
-| 6049 | `RefineryView.Picture painted` |  |
-| 6050 | `private double drawnAt` |  |
-| 6052 | `private boolean moved` | Whether the view moved since the last paint. |
-| 6053 | `private final Kept.Pool shapes` |  |
-| 6518 | `private Game game` |  |
-| 6519 | `private IndustryView.View view` |  |
-| 6520 | `IndustryPicture.Picture painted` |  |
-| 6521 | `private double drawnAt` |  |
-| 6523 | `private boolean moved` | Whether the view moved since the last paint. |
-| 6524 | `private final Kept.Pool shapes` |  |
-| 6849 | `private Game game` |  |
-| 6850 | `private HousingView.View view` |  |
-| 6851 | `IndustryPicture.Picture painted` |  |
-| 6852 | `private double drawnAt` |  |
-| 6853 | `private boolean moved` |  |
-| 6854 | `private final Kept.Pool shapes` |  |
-| 6931 | `final SankeyPane.Camera pictureCamera` | Where a sector's picture is looked at from (UX24's camera, no camera of its own): the view's, never the model's - kept while the game runs, never saved, so the clock's redraw keeps the zoom and the place; another sect... |
-| 7042 | `private Game game` |  |
-| 7043 | `private SectorView.View view` |  |
-| 7044 | `private SankeyPane.Camera camera` |  |
-| 7045 | `private java.util.function.Consumer<String> open` |  |
-| 7046 | `private Label scaleOut` |  |
-| 7048 | `private IndustryPicture.Picture atFit` | The whole picture at fit: the view's height and the foot's lines come from it. |
-| 7049 | `IndustryPicture.Picture painted` |  |
-| 7050 | `private double drawnAt` |  |
-| 7052 | `private double tall` | The view's height: the picture's own at fit, never under IndustryPicture.HEIGHT. |
-| 7054 | `private boolean moved` | Whether the view moved since the last paint. |
-| 7055 | `private double pressX, pressY, pressCameraX, pressCameraY` |  |
-| 7056 | `private final Kept.Pool shapes` |  |
-| 7057 | `private final javafx.scene.layout.Pane canvas` |  |
-| 7058 | `private final javafx.scene.shape.Rectangle clip` |  |
-| 7059 | `private final Label zoomOut` |  |
-| 7061 | `private final HBox foot` |  |
-| 7850 | `FreightView.Division freightDivision` | The division the Freight sector's Operations page is open on - kept while the game runs, not saved (FR4); InfrastructureScreen's doors may set it before opening the page. |
-| 8093 | `private List<FreightView.Row> rows` |  |
-| 8094 | `private double scale` |  |
-| 8095 | `private java.util.function.Consumer<FreightView.Division> door` |  |
-| 8096 | `private final Region track` |  |
-| 8097 | `private final List<javafx.scene.shape.Rectangle> blocks` |  |
-| 8098 | `private final List<Label> labels` |  |
-| 8100 | `private String laidOut` | What the layout read at the last set(): see layoutKey(). |
+| 384 | `String topPage` | Which of the three tabs is open - kept while the game runs, never saved; the list lands first. |
+| 387 | `SectorsView.Order listOrder` | The order the list is sorted in - kept while the game runs, never saved; by family first. |
+| 463 | `final ChainPane.State chainState` |  |
+| 466 | `String chainView` | Which of CHAIN_VIEWS is open - kept while the game runs, never saved (leaveCity() puts it back on the first). |
+| 937 | `private Region underRow` | The row under the pointer that lights the map, what it lights, and the lines the legend says under a set in a tone; none. |
+| 938 | `private java.util.function.Supplier<MapBuildings.Lit> underLit` |  |
+| 939 | `private List<String> underWords` |  |
+| 1404 | `private String booksScroll` | Where The books' scroll lands on its next draw (a door, a link or a band of the Sankey asked for it): a part of the page by its old name or CHANGES or NOTES, or null. |
+| 1407 | `final java.util.Map<String, Node> booksNodes` | The parts of The books on show, by what a door lands at: refilled at each draw, so the scroll finds the node now drawn. |
+| 1410 | `String booksLanded` | What the scroll last landed on (the bench reads it), or null. |
+| 1413 | `final SankeyPane.Camera booksCamera` | Where the books' Sankey is looked at from: the view's, never the model's - kept while the game runs, the clock's redraw never moves it. |
+| 3624 | `boolean statementView` | Whether the pages draw the formal statement rather than the summary (D1): kept while the game runs, never saved; the Bank tab's two statements read it too. |
+| 3632 | `boolean showChange` | The Statement view's change and common-size columns, each on or off from its toolbar, on every statement at once. |
+| 4532 | `private List<Mark> marks` |  |
+| 4533 | `private double lo, hi` |  |
+| 4534 | `private final Region track` |  |
+| 4535 | `private final List<Region> ticks` |  |
+| 4536 | `private final List<Label> labels` |  |
+| 4952 | `private String fitRefusedKey` | The last fitting refusal or replacement notice, keyed by building, piece and month. |
+| 4953 | `private MoneyText fitRefused` |  |
+| 4954 | `private double fitRefusedUnit` |  |
+| 4955 | `private int fitRefusedMonth` |  |
+| 4956 | `private Game.CityRefit replacementFit` |  |
+| 5859 | `private Sectors sectors` |  |
+| 5860 | `private RefineryView.View view` |  |
+| 5861 | `RefineryView.Picture painted` |  |
+| 5862 | `private double drawnAt` |  |
+| 5864 | `private boolean moved` | Whether the view moved since the last paint. |
+| 5865 | `private final Kept.Pool shapes` |  |
+| 6322 | `private Game game` |  |
+| 6323 | `private IndustryView.View view` |  |
+| 6324 | `IndustryPicture.Picture painted` |  |
+| 6325 | `private double drawnAt` |  |
+| 6327 | `private boolean moved` | Whether the view moved since the last paint. |
+| 6328 | `private final Kept.Pool shapes` |  |
+| 6645 | `private Game game` |  |
+| 6646 | `private HousingView.View view` |  |
+| 6647 | `IndustryPicture.Picture painted` |  |
+| 6648 | `private double drawnAt` |  |
+| 6649 | `private boolean moved` |  |
+| 6650 | `private final Kept.Pool shapes` |  |
+| 6722 | `final SankeyPane.Camera pictureCamera` | Where a sector's picture is looked at from (UX24's camera, no camera of its own): the view's, never the model's - kept while the game runs, never saved, so the clock's redraw keeps the zoom and the place; another sect... |
+| 6831 | `private Game game` |  |
+| 6832 | `private SectorView.View view` |  |
+| 6833 | `private SankeyPane.Camera camera` |  |
+| 6834 | `private java.util.function.Consumer<String> open` |  |
+| 6835 | `private Label scaleOut` |  |
+| 6837 | `private IndustryPicture.Picture atFit` | The whole picture at fit: the view's height and the foot's lines come from it. |
+| 6838 | `IndustryPicture.Picture painted` |  |
+| 6839 | `private double drawnAt` |  |
+| 6841 | `private double tall` | The view's height: the picture's own at fit, never under IndustryPicture.HEIGHT. |
+| 6843 | `private boolean moved` | Whether the view moved since the last paint. |
+| 6844 | `private double pressX, pressY, pressCameraX, pressCameraY` |  |
+| 6845 | `private final Kept.Pool shapes` |  |
+| 6846 | `private final javafx.scene.layout.Pane canvas` |  |
+| 6847 | `private final javafx.scene.shape.Rectangle clip` |  |
+| 6848 | `private final Label zoomOut` |  |
+| 6850 | `private final HBox foot` |  |
+| 7613 | `FreightView.Division freightDivision` | The division the Freight sector's Operations page is open on - kept while the game runs, not saved (FR4); InfrastructureScreen's doors may set it before opening the page. |
+| 7856 | `private List<FreightView.Row> rows` |  |
+| 7857 | `private double scale` |  |
+| 7858 | `private java.util.function.Consumer<FreightView.Division> door` |  |
+| 7859 | `private final Region track` |  |
+| 7860 | `private final List<javafx.scene.shape.Rectangle> blocks` |  |
+| 7861 | `private final List<Label> labels` |  |
+| 7863 | `private String laidOut` | What the layout read at the last set(): see layoutKey(). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 48 | 9034 | **type** `final class SectorScreen` | The sector economy: every business in the city as a card, and each one's five pages - what goes in and what comes out, the income statement with last month beside it, the balance sheet and its owners, cash and credit,... |
+| 48 | 8782 | **type** `final class SectorScreen` | The sector economy: every business in the city as a card, and each one's five pages - what goes in and what comes out, the income statement with last month beside it, the balance sheet and its owners, cash and credit,... |
 | 53 | 1 | `SectorScreen(UserInterface ui)` |  |
 | 59 | 4 | `void forget()` | Every node is made new at the next draw: another city opened (UserInterface.anotherCity()). |
 | 65 | 23 | `void leaveCity()` | Another city opened (UserInterface.leaveTheLastCity()): no Fit was refused in it, no month of it has been drawn, and the Operations Sankey at fit (UX24). |
@@ -295,598 +294,607 @@
 | 313 | 4 | `private boolean freshMonth(String view)` | Whether this draw of a view is the first since its month changed - the count-ups and the sweep run then and on no other redraw (and, with UserInterface.countsUp(), only at a clock speed a figure can count at). |
 | 319 | 29 | `void frameOver(VBox frame, VBox page, double chrome)` | The fixed frame over a scrolling page, at the page's width: the shape every redrawn tab has (Infrastructure's, 0.7.29). |
 
-### THE LIST (0.7.30) (lines 355-945)
+### THE LIST (0.7.30) (lines 355-927)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 400 | 1 | **type** `private record Door(String words, Runnable go)` | A way out of a line the list says once: the words on its button and where it goes. |
-| 403 | 3 | `boolean chainOpen()` | Whether the chain is the tab on show (The economy is `economy`'s, and the list is the rest). |
-| 407 | 14 | `void listScreen()` |  |
-| 423 | 12 | `void chainScreen()` | The chain tab, wide: its head, its tabs and its four figures over its page. |
-| 437 | 8 | `HBox chainVitals(SectorBooks books, List<Sector> order, boolean animate)` | The chain's three sale-record figures, in both views. |
-| 447 | 4 | `static String abroadWords(ChainView.Side side)` | BOUGHT ABROAD's and SOLD ABROAD's figure: the share that goes abroad as a whole percent, a dash before anything is bought or sold. |
-| 453 | 3 | `static String boughtNote(ChainView.Chain chain)` | What is under BOUGHT ABROAD: the sum abroad of the sum bought. |
-| 458 | 3 | `static String soldNote(ChainView.Chain chain)` | ...and under SOLD ABROAD. |
-| 497 | 29 | `VBox chainBody()` | The chain's page in either form (the panel's column or the wide page's width): the gate that holds most of the plants and the word the investors share, said once on top as the list says them; the views' chips where th... |
-| 528 | 16 | `private HBox chainViews()` | The chain's views as chips, the open one picked. |
-| 546 | 4 | `private static void raise(VBox box)` | The page's frame: a raised card under its own padding. |
-| 556 | 19 | `private VBox byStage(ChainView.Chain chain, List<SectorsView.Row> rows)` | By stage: each stage of the chain, from the ground to the shops, a line for it (its icons for the sectors with nothing standing, how many and why) and a row for each sector with something standing - what it bought to ... |
-| 577 | 5 | `private static Label sideHead(String words)` | What a side of the chain's rows is headed in: a caption that stays the width of its words, so it stands beside the middle. |
-| 584 | 7 | `private VBox stageOf(ChainView.Chain chain, ChainView.Stage st, Map<Sector, SectorsView.Row> rowOf, double scale)` | One stage: its line, then a row for each of its sectors with something standing. |
-| 593 | 30 | `private HBox stageLine(ChainView.Chain chain, ChainView.Stage st)` | A stage's line: its icon and name, and to the right an icon for each of its sectors with nothing standing, how many and the first two reasons. |
-| 625 | 18 | `private HBox chainCells(Node bought, Node mid, Node sold)` | A row of the chain's three cells: what was bought, the sector in the middle, what was sold - the two outer cells share what the middle leaves. |
-| 645 | 19 | `private HBox sideOf(ChainView.Side side, double scale, String key, boolean bought)` | What one side of a link was: its sum and, where it was anything, its bar split city and abroad on the page's scale. |
-| 669 | 23 | `private HBox chainRow(ChainView.Link l, SectorsView.Row r, double scale)` | One sector with something standing: what it bought (its sum, then its bar), its icon, name and what it kept and ran at, what it sold (its bar, then its sum). |
-| 694 | 3 | `private Runnable opener(Sector x)` | Where a press on a sector goes: its books, or Infrastructure's Freight page for Freight. |
-| 703 | 11 | `private VBox breaksOf(ChainView.Chain chain)` | Where the chain breaks: each good the town buys abroad that a sector here makes, the most paid abroad first - the maker's icon, the good with what is paid abroad and its share, the gate the maker's best building meets... |
-| 715 | 27 | `private HBox breakRow(ChainView.Break b)` |  |
-| 748 | 16 | `VBox listBody()` | The list's page in either form (the panel's column or the wide page's width): the gate that holds most of the plants and the word the investors share, each said once on top; the sort; a row each for the sectors with s... |
-| 766 | 3 | `private HBox nothingYet()` | The empty books' line, the list's and the chain's: nothing recorded yet. |
-| 771 | 6 | `private List<Node> alarms(SectorsView.Gate gate, SectorsView.Cause cause)` | The two lines the list and the chain say on top, each only where there is one: the gate that holds most of the plants, and the word the investors share. |
-| 779 | 11 | `private HBox gateAlarm(SectorsView.Gate gate)` | The gate that holds most of the plants, said once: "roads 43% · under 6 sectors", and the way to relieve it. |
-| 792 | 16 | `private HBox causeAlarm(SectorsView.Cause cause)` | The word most of the investors share, said once: "the bank is short of capital · 4 sectors", with the sectors as icons that open their books. |
-| 810 | 11 | `private Door gateDoor(int throttle)` | The screen that relieves a gate (SectorFlow.THROTTLES' order): People for the staff, the Build category the strip's door names for power, water and health, Infrastructure for the roads and the freight. |
-| 823 | 9 | `private Door causeDoor(BuildCard.WordKind kind)` | The screen that answers a shared word: the bank for credit and money, the land office for land, People for staff; none for the rest. |
-| 834 | 8 | `private Node sectorIcon(Sector x, double box, double size, String tone, String id)` | A sector's icon in a square that opens its books, its name on hover. |
-| 844 | 12 | `private VBox sortLine()` | The three sorts as chips, and under them what the one on says. |
-| 858 | 17 | `private VBox rowsOf(List<SectorsView.Row> shown, SectorsView.Gate said)` | The rows, under Build's families as small heads when sorted by family. |
-| 876 | 6 | `private Label familyHead(String family)` |  |
-| 888 | 57 | `private VBox listRow(SectorsView.Row r, SectorsView.Gate said)` | One sector with something standing or on site: its icon, its name and what it runs at (or the homes let) - its gate only where it is not the one said on top - its workers, what it kept and its move on last month; the ... |
+| 390 | 1 | **type** `private record Door(String words, Runnable go)` | A way out of a line the list says once: the words on its button and where it goes. |
+| 393 | 3 | `boolean chainOpen()` | Whether the chain is the tab on show (The economy is `economy`'s, and the list is the rest). |
+| 397 | 14 | `void listScreen()` |  |
+| 413 | 12 | `void chainScreen()` | The chain tab, wide: its head, its tabs and its four figures over its page. |
+| 427 | 8 | `HBox chainVitals(SectorBooks books, List<Sector> order, boolean animate)` | The chain's three sale-record figures, in both views. |
+| 437 | 4 | `static String abroadWords(ChainView.Side side)` | BOUGHT ABROAD's and SOLD ABROAD's figure: the share that goes abroad as a whole percent, a dash before anything is bought or sold. |
+| 443 | 3 | `static String boughtNote(ChainView.Chain chain)` | What is under BOUGHT ABROAD: the sum abroad of the sum bought. |
+| 448 | 3 | `static String soldNote(ChainView.Chain chain)` | ...and under SOLD ABROAD. |
+| 481 | 29 | `VBox chainBody()` | The chain's page in either form (the panel's column or the wide page's width): the gate that holds most of the plants and the word the investors share, said once on top as the list says them; the views' chips where th... |
+| 512 | 16 | `private HBox chainViews()` | The chain's views as chips, the open one picked. |
+| 530 | 4 | `private static void raise(VBox box)` | The page's frame: a raised card under its own padding. |
+| 540 | 19 | `private VBox byStage(ChainView.Chain chain, List<SectorsView.Row> rows)` | By stage: each stage of the chain, from the ground to the shops, a line for it (its icons for the sectors with nothing standing, how many and why) and a row for each sector with something standing - what it bought to ... |
+| 561 | 5 | `private static Label sideHead(String words)` | What a side of the chain's rows is headed in: a caption that stays the width of its words, so it stands beside the middle. |
+| 568 | 7 | `private VBox stageOf(ChainView.Chain chain, ChainView.Stage st, Map<Sector, SectorsView.Row> rowOf, double scale)` | One stage: its line, then a row for each of its sectors with something standing. |
+| 577 | 30 | `private HBox stageLine(ChainView.Chain chain, ChainView.Stage st)` | A stage's line: its icon and name, and to the right an icon for each of its sectors with nothing standing, how many and the first two reasons. |
+| 609 | 18 | `private HBox chainCells(Node bought, Node mid, Node sold)` | A row of the chain's three cells: what was bought, the sector in the middle, what was sold - the two outer cells share what the middle leaves. |
+| 629 | 19 | `private HBox sideOf(ChainView.Side side, double scale, String key, boolean bought)` | What one side of a link was: its sum and, where it was anything, its bar split city and abroad on the page's scale. |
+| 653 | 23 | `private HBox chainRow(ChainView.Link l, SectorsView.Row r, double scale)` | One sector with something standing: what it bought (its sum, then its bar), its icon, name and what it kept and ran at, what it sold (its bar, then its sum). |
+| 678 | 3 | `private Runnable opener(Sector x)` | Where a press on a sector goes: its books, or Infrastructure's Freight page for Freight. |
+| 687 | 11 | `private VBox breaksOf(ChainView.Chain chain)` | Where the chain breaks: each good the town buys abroad that a sector here makes, the most paid abroad first - the maker's icon, the good with what is paid abroad and its share, the gate the maker's best building meets... |
+| 699 | 27 | `private HBox breakRow(ChainView.Break b)` |  |
+| 732 | 16 | `VBox listBody()` | The list's page in either form (the panel's column or the wide page's width): the gate that holds most of the plants and the word the investors share, each said once on top; the sort; a row each for the sectors with s... |
+| 750 | 3 | `private HBox nothingYet()` | The empty books' line, the list's and the chain's: nothing recorded yet. |
+| 755 | 6 | `private List<Node> alarms(SectorsView.Gate gate, SectorsView.Cause cause)` | The two lines the list and the chain say on top, each only where there is one: the gate that holds most of the plants, and the word the investors share. |
+| 763 | 9 | `private HBox gateAlarm(SectorsView.Gate gate)` | The gate that holds most of the plants, said once: "roads 43% · under 6 sectors", and the way to relieve it. |
+| 774 | 16 | `private HBox causeAlarm(SectorsView.Cause cause)` | The word most of the investors share, said once: "the bank is short of capital · 4 sectors", with the sectors as icons that open their books. |
+| 792 | 11 | `private Door gateDoor(int throttle)` | The screen that relieves a gate (SectorFlow.THROTTLES' order): People for the staff, the Build category the strip's door names for power, water and health, Infrastructure for the roads and the freight. |
+| 805 | 9 | `private Door causeDoor(BuildCard.WordKind kind)` | The screen that answers a shared word: the bank for credit and money, the land office for land, People for staff; none for the rest. |
+| 816 | 8 | `private Node sectorIcon(Sector x, double box, double size, String tone, String id)` | A sector's icon in a square that opens its books, its name on hover. |
+| 826 | 12 | `private VBox sortLine()` | The three sorts as chips, and under them what the one on says. |
+| 840 | 17 | `private VBox rowsOf(List<SectorsView.Row> shown, SectorsView.Gate said)` | The rows, under Build's families as small heads when sorted by family. |
+| 858 | 6 | `private Label familyHead(String family)` |  |
+| 870 | 57 | `private VBox listRow(SectorsView.Row r, SectorsView.Gate said)` | One sector with something standing or on site: its icon, its name and what it runs at (or the homes let) - its gate only where it is not the one said on top - its workers, what it kept and its move on last month; the ... |
 
-### UXM1: the row under the pointer lights its buildings on the map (lines 946-1133)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 963 | 6 | `MapBuildings.Lit underPointer()` | What the row under the pointer lights on the map (MapCards.pageSet()), or null: none is, the row has left the window or the pointer, or the page is wide. |
-| 971 | 3 | `boolean chainOnShow()` | Whether The chain is the page on show (MapLenses' call-outs stand at the town's edge beside it): Sectors' tab, no sector open, The chain at its top. |
-| 976 | 1 | `List<String> underWords()` | The legend's lines under a set the row under the pointer lights in a tone (MapCards.toneLines()): "losing $12.2k a month". |
-| 979 | 8 | `private void lightUnder(Region row, java.util.function.Supplier<MapBuildings.Lit> lights, List<String> words)` | The row now under the pointer and what it lights, or (lights null) the pointer gone from it: the map beside the panel lit again. |
-| 989 | 7 | `private void opensLighting(Region row, Runnable go, String rest, java.util.function.Supplier<MapBuildings.Lit> lights, List<Str...` | A row that opens something, lit under the pointer as opens() lights it, and lighting what it is about on the map while the pointer is on it. |
-| 998 | 7 | `private void opens(Region row, Runnable go, String rest)` | A row that opens something, lit under the pointer (chosen from isHover() where it is set: KP2). |
-| 1006 | 7 | `private static Label rowWords(String text, String tone, String id)` |  |
-| 1015 | 9 | `static String runsWords(SectorsView.Row r)` | What a row's plant runs at in words: the grocers' "handed over 93% of what was asked", a landlord's homes let, a plant's rate, or what is on site with nothing standing. |
-| 1026 | 4 | `static double runsFill(SectorsView.Row r)` | The share of the bar under a row's name when it is not the share of all that was kept: what it runs at, the homes let, the groceries handed over. |
-| 1032 | 8 | `private VBox foldsOf(List<SectorsView.Fold> folds)` | The sectors with nothing standing and nothing on site, a line a reason: the reason, how many, and the sectors as icons that open their books. |
-| 1041 | 18 | `private HBox foldLine(SectorsView.Fold f)` |  |
-| 1061 | 3 | `List<Sector> marketOrder()` | The sectors in Build's market order: by the group their own buildings are under (BuildCard.groupRank()), then as Sectors lists them. |
-| 1072 | 14 | `HBox listVitals(SectorBooks books, List<Sector> order, boolean animate)` | The list's four figures: what they all kept, with its move on last month; how many lost, the two that lost most named; who works there, against the posts; and the range they run at, over every business with a plant an... |
-| 1088 | 7 | `private VBox keptCell(SectorsView.Figures l, boolean animate)` | KEPT, counted up from last month's on a new month: the list's first figure and the chain's. |
-| 1097 | 4 | `private VBox losingCell(SectorsView.Figures l, int of)` | LOSING: the two that lose most, and the rest behind the (i): the list's second figure and the chain's. |
-| 1111 | 6 | `String groupWords(Sector sector)` | "Industry · food mills": the Build category and the group a sector's own buildings are under, once when they are one. |
-| 1119 | 3 | `static Label caption(String text, String tone)` | A line of caption that wraps, in a colour. |
-| 1124 | 9 | `static Label caption(String text, String tone, String more)` | ...with more style (KP2b: a table's note, with its room), given where the caption is made and not added to its style after. |
-
-### THE INVESTORS' WORD, IN A KIND (0.7.30) (lines 1134-1298)
+### UXM1: the row under the pointer lights its buildings on the map (lines 928-1110)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1146 | 15 | `static String kindIcon(BuildCard.WordKind k)` |  |
-| 1163 | 8 | `static String kindColour(BuildCard.WordKind k)` | The kind's colour: its edge and its icon. |
-| 1173 | 3 | `static String kindWord(BuildCard.WordKind k)` | ...and its word, before the sector's. |
-| 1178 | 6 | `String sectorWords(BuildCard.SectorInvestors si)` | The words after the kind: what is on site of theirs, the build card's "nothing recorded" before a month has run, or the word with "Holding: " gone. |
-| 1186 | 5 | `static String shortWord(String words)` | A word's short form for a card: a "Built", "Sold" or "Scrapped" word up to its " - " (the frame's line and the tooltip have the rest). |
-| 1193 | 10 | `static String builtTag(String word)` | "+2 Industrial Bakery": what a "Built" word built, for the month's flash; null for any other word. |
-| 1205 | 4 | `static String textColour(BuildCard.WordKind k)` | A kind's word in a colour that reads as text: the grey kinds' edge is too faint for words. |
-| 1218 | 3 | `VBox investorsLine(BuildCard.SectorInvestors si, boolean animate, double iconBox)` | The investors' line (0.7.30): under every page's strip, 36 high on the raised ground with a 3 px edge in the kind's colour - its icon in a tinted square, the kind in a word and the sector's word whole ("Investors ›" a... |
-| 1223 | 3 | `VBox investorsLine(BuildCard.SectorInvestors si, boolean animate, double iconBox, String room)` | ...with the room round it (the decision card's is more: KP2b, given where the line is made, not replaced in its style after). |
-| 1228 | 35 | `VBox investorsLine(BuildCard.SectorInvestors si, boolean animate, double iconBox, String room, Node door)` | ...with a door at the right of its first row (the decision card's Construction ›), or none: null. |
-| 1265 | 11 | `static HBox kindRow(BuildCard.WordKind k, String words, double box)` | One kind's row: its icon square, its word and the words after it, wrapping. |
-| 1278 | 13 | `static void flash(Region r)` | A region's one flash in the building pink: a "Built" month landing (0.7.30). |
-| 1293 | 5 | `static void noFlash(Region r)` | ...and where none is due: the region's effect is set to nothing and a fade still running on it from the last draw stopped (set on both sides, KP4). |
+| 945 | 6 | `MapBuildings.Lit underPointer()` | What the row under the pointer lights on the map (MapCards.pageSet()), or null: none is, the row has left the window or the pointer, or the page is wide. |
+| 953 | 3 | `boolean chainOnShow()` | Whether The chain is the page on show (MapLenses' call-outs stand at the town's edge beside it): Sectors' tab, no sector open, The chain at its top. |
+| 958 | 1 | `List<String> underWords()` | The legend's lines under a set the row under the pointer lights in a tone (MapCards.toneLines()): "losing $12.2k a month". |
+| 961 | 8 | `private void lightUnder(Region row, java.util.function.Supplier<MapBuildings.Lit> lights, List<String> words)` | The row now under the pointer and what it lights, or (lights null) the pointer gone from it: the map beside the panel lit again. |
+| 971 | 7 | `private void opensLighting(Region row, Runnable go, String rest, java.util.function.Supplier<MapBuildings.Lit> lights, List<Str...` | A row that opens something, lit under the pointer as opens() lights it, and lighting what it is about on the map while the pointer is on it. |
+| 980 | 7 | `private void opens(Region row, Runnable go, String rest)` | A row that opens something, lit under the pointer (chosen from isHover() where it is set: KP2). |
+| 988 | 7 | `private static Label rowWords(String text, String tone, String id)` |  |
+| 997 | 9 | `static String runsWords(SectorsView.Row r)` | What a row's plant runs at in words: the grocers' "handed over 93% of what was asked", a landlord's homes let, a plant's rate, or what is on site with nothing standing. |
+| 1008 | 4 | `static double runsFill(SectorsView.Row r)` | The share of the bar under a row's name when it is not the share of all that was kept: what it runs at, the homes let, the groceries handed over. |
+| 1014 | 8 | `private VBox foldsOf(List<SectorsView.Fold> folds)` | The sectors with nothing standing and nothing on site, a line a reason: the reason, how many, and the sectors as icons that open their books. |
+| 1023 | 18 | `private HBox foldLine(SectorsView.Fold f)` |  |
+| 1043 | 3 | `List<Sector> marketOrder()` | The sectors in Build's market order: by the group their own buildings are under (BuildCard.groupRank()), then as Sectors lists them. |
+| 1054 | 14 | `HBox listVitals(SectorBooks books, List<Sector> order, boolean animate)` | The list's four figures: what they all kept, with its move on last month; how many lost, the two that lost most named; who works there, against the posts; and the range they run at, over every business with a plant an... |
+| 1070 | 7 | `private VBox keptCell(SectorsView.Figures l, boolean animate)` | KEPT, counted up from last month's on a new month: the list's first figure and the chain's. |
+| 1079 | 4 | `private VBox losingCell(SectorsView.Figures l, int of)` | LOSING: the two that lose most, and the rest behind the (i): the list's second figure and the chain's. |
+| 1088 | 6 | `String groupWords(Sector sector)` | "Industry · food mills": the Build category and the group a sector's own buildings are under, once when they are one. |
+| 1096 | 3 | `static Label caption(String text, String tone)` | A line of caption that wraps, in a colour. |
+| 1101 | 9 | `static Label caption(String text, String tone, String more)` | ...with more style (KP2b: a table's note, with its room), given where the caption is made and not added to its style after. |
 
-### ONE BUSINESS, THREE PAGES (lines 1299-1391)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1316 | 48 | `void drawSectorScreen()` |  |
-| 1366 | 1 | `boolean saysItself(SectorBooks.SectorMonth now)` | Whether the page on show has its investors' word in itself, the decision card at its head: Investors' summary, of a business with a month recorded (its statement draws no card, and a page with nothing recorded draws o... |
-| 1369 | 1 | `boolean showsInvestorsLine()` | Whether the investors' status line is drawn on this page at all (UX21): on Investors alone, by the page itself or by the frame over it. |
-| 1372 | 19 | `private VBox pageOf(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, BuildCard.SectorInvestors si, boo...` | The open business's page, on the column it is drawn in. |
-
-### THE BOOKS (UX21, S5b): TWO VIEWS, THE SWITCH AT ITS TOP (lines 1392-2000)
+### THE INVESTORS' WORD, IN A KIND (0.7.30) (lines 1111-1274)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1445 | 5 | `void booksPage(VBox p, Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, boolean animate)` | THE BOOKS: the Picture or the Statement, as `statementView` says, under a scope of its own. |
-| 1451 | 4 | `private<N extends Node> N booksNode(String target, N n)` |  |
-| 1457 | 9 | `private VBox picturePage(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, boolean animate)` | The Picture: the money as a Sankey, what it owns against whose it is, and where its cash went. |
-| 1468 | 10 | `private static Label bookLink(String words, Runnable go)` | A card's head link: its words and a mark, opening what it names. |
-| 1480 | 23 | `private VBox moneyCard(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | THE MONTH'S MONEY: SectorStatements.sankey on the one drawer at the page's width, and under it what the statement's profit leaves outside the picture. |
-| 1505 | 65 | `private VBox ownsCard(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | WHAT IT OWNS, AND WHOSE IT IS: the sheet as two bars on one scale, and three figures - return on equity, debt to equity and what it could borrow at. |
-| 1572 | 39 | `private VBox cashBridgeCard(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, boolean animate)` | CASH: WHERE IT WENT: the month's cash as a bridge in the cash flows' three sections, and free cash flow, what its owners took of it, and its cash in days. |
-| 1613 | 16 | `void openBookDoor(String door)` | A door of the Sankey (SectorStatements.DOOR_INCOME or DOOR_CASH and a row's id): the Statement view at that statement, the row's line open where it folds. |
-| 1631 | 6 | `void showBooksAt(String target)` | The Statement view on, its scroll to land on a part of it (a name of CHIP_TARGETS), at the page's top first. |
-| 1639 | 13 | `private void landBooksScroll()` | After a draw: the scroll lands on the part a door or a link asked for, once the page is laid out; a part not on show leaves it at the top. |
-| 1654 | 3 | `void scrollTo(Node target)` | Scroll the page to a node on it (InfrastructureScreen's). |
-| 1659 | 6 | `private void chipPicked(String chip)` | A chip of the Statement view picked: the scroll goes to its statement, with no redraw. |
-| 1667 | 31 | `private VBox statementPage(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | The Statement view: a chip to each statement, the four in their order, then the notes. |
-| 1700 | 14 | `private VBox profitCard(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | The statement of profit or loss, with its notes opening in place. |
-| 1716 | 13 | `private VBox positionCard(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | The statement of financial position: the classified sheet, its balance ticked from the model's own check. |
-| 1731 | 15 | `private java.util.function.IntFunction<Node> sheetNotes(Sector sector, SectorStatements.Table t, Formats.Unit unit, SectorBooks...` | What each note of the sheet opens on, by its number (null for a number it has none). |
-| 1748 | 1 | `private static String foldKey(Sector sector, String statement)` | The key of a statement's fold in `detailsOpen`: kept while the game runs, never saved. |
-| 1751 | 13 | `private Label foldToggle(String key, boolean opened)` | A statement's fold: a line that says what it opens, "▸" while it is folded, "▾" while open. |
-| 1766 | 9 | `private static SectorStatements.Table bottomLines(SectorStatements.Table t, String...also)` | A statement folded to its bottom lines: its subtotals and totals, a residual that shows (NOT ACCOUNTED FOR), and the lines named. |
-| 1777 | 14 | `private VBox cashFlowsCard(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | The statement of cash flows: folded to its bottom lines, open in place. |
-| 1793 | 14 | `private VBox equityCard(Sector sector, SectorBooks.SectorMonth now, SectorStatements.Table eq)` | The statement of changes in equity: folded to where it began and where it ended, open in place. |
-| 1809 | 28 | `private VBox notesPart(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | THE NOTES: its ratios, its debt by kind and by when it falls due, and what it borrows on - what the old pages held under their statements. |
-| 1839 | 4 | `String familyOf(Sector sector)` | The Build words the business's family is told in: its category ("Industry"), or null with no buildings of its own (BuildCard.categoryOf). |
-| 1845 | 4 | `String groupOn(Sector sector)` | The name the swatch line gives the business's group "as on Build": its group ("Food"), else its category, else nothing. |
-| 1851 | 37 | `private HBox titleOf(Sector sector, boolean crumb)` | The business's icon, name and family on one line, after "Sectors ›" and its separator when `crumb` (the wide frame's; the panel has its own way back). |
-| 1893 | 22 | `private HBox whoLine(Sector sector, boolean narrow)` | Who it is, under the name (UX19 mockup 4): a swatch in Build's colour and the group its buildings are under, "Food, as on Build", and what the business is, the blurb today's (i) held. |
-| 1917 | 13 | `VBox sectorHead(Sector sector)` | The head: "Sectors ›" - the way back - the business's icon, name and family, a door to its buildings on Build, and under them who it is (UX21). |
-| 1932 | 4 | `VBox panelHead(Sector sector)` | The head beside the map (UX21): the same who it is, without the way back the panel's own title carries. |
-| 1938 | 5 | `static String cashNote(SectorBooks.SectorMonth now)` | CASH's note: the days of its costs the cash lasts (SectorStatements.daysOfCash), or the overdraft; "in its own account" where it spends nothing to measure by. |
-| 1945 | 1 | `static String owesFigure(SectorBooks.SectorMonth now)` | OWES' figure: what it owes in loans and bonds, or "nothing". |
-| 1948 | 4 | `static String owesWords(boolean blocked, int blockedMonths, double rate)` | OWES' note: the ban, or what new borrowing would cost it a year (BusinessDebtManager.getRate), said as the Cash & debt page says the rate. |
-| 1954 | 6 | `static String keptNote(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | KEPT's note: "after tax" until there is a last month, then what it moved on it. |
-| 1968 | 26 | `HBox sectorVitals(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, boolean animate)` | The four figures (UX21): KEPT with its move, MARGIN, CASH in the days of its costs it lasts, OWES with what borrowing would cost it. |
-| 1996 | 4 | `static String handedTone(Retail shops)` | ...its verdict: what went unhanded, on GOING SHORT's own lines (the UI spec's D10) - one hunger rule, not a second. |
+| 1123 | 15 | `static String kindIcon(BuildCard.WordKind k)` |  |
+| 1140 | 8 | `static String kindColour(BuildCard.WordKind k)` | The kind's colour: its edge and its icon. |
+| 1150 | 3 | `static String kindWord(BuildCard.WordKind k)` | ...and its word, before the sector's. |
+| 1155 | 6 | `String sectorWords(BuildCard.SectorInvestors si)` | The words after the kind: what is on site of theirs, the build card's "nothing recorded" before a month has run, or the word with "Holding: " gone. |
+| 1163 | 5 | `static String shortWord(String words)` | A word's short form for a card: a "Built", "Sold" or "Scrapped" word up to its " - " (the frame's line and the tooltip have the rest). |
+| 1170 | 10 | `static String builtTag(String word)` | "+2 Industrial Bakery": what a "Built" word built, for the month's flash; null for any other word. |
+| 1182 | 4 | `static String textColour(BuildCard.WordKind k)` | A kind's word in a colour that reads as text: the grey kinds' edge is too faint for words. |
+| 1195 | 3 | `VBox investorsLine(BuildCard.SectorInvestors si, boolean animate, double iconBox)` | The investors' line (0.7.30): under every page's strip, 36 high on the raised ground with a 3 px edge in the kind's colour - its icon in a tinted square, the kind in a word and the sector's word whole ("Investors ›" a... |
+| 1200 | 3 | `VBox investorsLine(BuildCard.SectorInvestors si, boolean animate, double iconBox, String room)` | ...with the room round it (the decision card's is more: KP2b, given where the line is made, not replaced in its style after). |
+| 1205 | 34 | `VBox investorsLine(BuildCard.SectorInvestors si, boolean animate, double iconBox, String room, Node door)` | ...with a door at the right of its first row (the decision card's Construction ›), or none: null. |
+| 1241 | 11 | `static HBox kindRow(BuildCard.WordKind k, String words, double box)` | One kind's row: its icon square, its word and the words after it, wrapping. |
+| 1254 | 13 | `static void flash(Region r)` | A region's one flash in the building pink: a "Built" month landing (0.7.30). |
+| 1269 | 5 | `static void noFlash(Region r)` | ...and where none is due: the region's effect is set to nothing and a fade still running on it from the last draw stopped (set on both sides, KP4). |
 
-### the screen's own pieces (lines 2001-2256)
+### ONE BUSINESS, THREE PAGES (lines 1275-1367)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2004 | 1 | `static String m(double thousands)` | Money in the model's thousands, as the statements write it: "$13.6M". |
-| 2007 | 1 | `static String marginWords(double share)` | A margin to a tenth of a per cent, with no sign on one that rounds to nothing (B11). |
-| 2010 | 3 | `static VBox kpi(String label, String value, String note, String tone, String info, String where, Runnable go)` | A limit cell with an (i) after its label when `info` is not null. |
-| 2015 | 14 | `static VBox kpi(String label, String value, String note, String tone, String noteTone, String info, String where, Runnable go)` | ...with the note in a colour of its own (a move on last month, up or down), given where the cell is made (KP2b: it was set after). |
-| 2031 | 1 | `static Label figureOf(VBox cell)` | A limit cell's figure, for its count-up. |
-| 2035 | 17 | `static void countUp(Label label, double from, double to, java.util.function.DoubleFunction<String> words)` | A figure counted from last month's to this month's over COUNT_MILLIS, ending on this month's exactly (0.7.30). |
-| 2058 | 4 | `static void stopCounting(javafx.scene.Node figure)` | A figure on a kept label that does not count at this draw has no count-up left running from the last (City History's stopCounting, KP1): the clock too fast to follow (UserInterface.countsUp()), or a redraw in the same... |
-| 2067 | 16 | `static Region sweep(Region ring)` | A ring (Pieces.ring()) whose arc sweeps up from nothing over SWEEP_MILLIS - there is no last month's rate to sweep from (0.7.30). |
-| 2085 | 7 | `static Region spring()` | A spacer that takes the room left in a row - a scope of its own (KP4), so one drawn only sometimes shifts no other region's node (a swatch would inherit its grow). |
-| 2094 | 14 | `static HBox alertLine(String svg, String colour, String text, String info, Node right)` | One line that something is wrong or waiting: its icon in a colour, a few words, and the whole of it behind an (i). |
-| 2110 | 9 | `static VBox card(Node...children)` | A card on the raised ground: a picture's frame. |
-| 2121 | 12 | `static HBox head(String text, String info, Node right)` | A picture's caption in capitals, with an (i) after it when `info` is not null, and something at its right. |
-| 2135 | 9 | `static Label figure(String text, double size, String tone)` | A figure, never cut, at a size, in a colour. |
-| 2146 | 9 | `static Node withInfo(Node line, String info)` | An (i) after a statement line's label: the paragraph that sat under it (0.7.30). |
-| 2157 | 3 | `java.util.Set<String> linesOpen(Sector sector)` | The statement lines open on one business's pages. |
-| 2162 | 15 | `static HBox ratioRow(String name, String value, String colour, String info)` | A ratio as a chip in a row: its name, the chip, and its (i). |
-| 2179 | 3 | `static VBox ratioColumn(String title, Node...rows)` | A ratio column, 300 wide, beside a statement. |
-| 2184 | 39 | `static VBox ratioColumn(double pref, double max, String title, Node...rows)` | ...at a width of its own (KP2b: the borrowing and financing columns', given where the column is made, not set again after it). |
-| 2225 | 17 | `static HBox keyPart(String colour, String name, String figure)` | One part of a bar's key: its swatch, its name and its figure. |
-| 2244 | 5 | `static javafx.scene.layout.FlowPane flowOf(double gap, Node...what)` | What is handed it, side by side and wrapping. |
-| 2251 | 5 | `static javafx.scene.layout.FlowPane key(List<HBox> parts)` | A bar's key, wrapping. |
+| 1292 | 48 | `void drawSectorScreen()` |  |
+| 1342 | 1 | `boolean saysItself(SectorBooks.SectorMonth now)` | Whether the page on show has its investors' word in itself, the decision card at its head: Investors' summary, of a business with a month recorded (its statement draws no card, and a page with nothing recorded draws o... |
+| 1345 | 1 | `boolean showsInvestorsLine()` | Whether the investors' status line is drawn on this page at all (UX21): on Investors alone, by the page itself or by the frame over it. |
+| 1348 | 19 | `private VBox pageOf(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, BuildCard.SectorInvestors si, boo...` | The open business's page, on the column it is drawn in. |
 
-### A STATEMENT LINE THAT OPENS (lines 2257-2345)
+### THE BOOKS (UX21, S5b): TWO VIEWS, THE SWITCH AT ITS TOP (lines 1368-1994)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2290 | 4 | `HBox bookDetailRow(String label, String value, boolean indented, String tone)` | One line inside an opened statement line. |
-| 2295 | 30 | `private HBox bookDetailRowOf(String label, String value, boolean indented, String tone)` |  |
-| 2326 | 3 | `HBox bookDetailRow(String label, double amount, boolean indented)` |  |
-| 2331 | 11 | `Label bookDetailNote(String text)` | A sentence at the bottom of an opened line, when the split has something to say. |
+| 1416 | 5 | `void booksPage(VBox p, Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, boolean animate)` | THE BOOKS: the Picture or the Statement, as `statementView` says, under a scope of its own. |
+| 1422 | 4 | `private<N extends Node> N booksNode(String target, N n)` |  |
+| 1428 | 9 | `private VBox picturePage(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, boolean animate)` | The Picture: the money as a Sankey, what it owns against whose it is, and where its cash went. |
+| 1439 | 10 | `private static Label bookLink(String words, Runnable go)` | A card's head link: its words and a mark, opening what it names. |
+| 1451 | 5 | `static String marginCaption(double profit, double revenue)` | The statement's net margin is independent of the city's currency. |
+| 1458 | 21 | `private VBox moneyCard(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | THE MONTH'S MONEY: SectorStatements.sankey on the one drawer at the page's width, and under it what the statement's profit leaves outside the picture. |
+| 1481 | 62 | `private VBox ownsCard(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | WHAT IT OWNS, AND WHOSE IT IS: the sheet as two bars on one scale, and three figures - return on equity, debt to equity and what it could borrow at. |
+| 1545 | 37 | `private VBox cashBridgeCard(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, boolean animate)` | CASH: WHERE IT WENT: the month's cash as a bridge in the cash flows' three sections, and free cash flow, what its owners took of it, and its cash in days. |
+| 1584 | 16 | `void openBookDoor(String door)` | A door of the Sankey (SectorStatements.DOOR_INCOME or DOOR_CASH and a row's id): the Statement view at that statement, the row's line open where it folds. |
+| 1602 | 6 | `void showBooksAt(String target)` | The Statement view on, its scroll to land on a part of it (a name of CHIP_TARGETS), at the page's top first. |
+| 1610 | 13 | `private void landBooksScroll()` | After a draw: the scroll lands on the part a door or a link asked for, once the page is laid out; a part not on show leaves it at the top. |
+| 1625 | 3 | `void scrollTo(Node target)` | Scroll the page to a node on it (InfrastructureScreen's). |
+| 1630 | 6 | `private void chipPicked(String chip)` | A chip of the Statement view picked: the scroll goes to its statement, with no redraw. |
+| 1638 | 31 | `private VBox statementPage(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | The Statement view: a chip to each statement, the four in their order, then the notes. |
+| 1671 | 14 | `private VBox profitCard(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | The statement of profit or loss, with its notes opening in place. |
+| 1687 | 13 | `private VBox positionCard(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | The statement of financial position: the classified sheet, its balance ticked from the model's own check. |
+| 1702 | 12 | `private java.util.function.IntFunction<Node> sheetNotes(Sector sector, SectorStatements.Table t, Formats.Unit unit, SectorBooks...` | What each note of the sheet opens on, by its number (null for a number it has none). |
+| 1716 | 1 | `private static String foldKey(Sector sector, String statement)` | The key of a statement's fold in `detailsOpen`: kept while the game runs, never saved. |
+| 1719 | 13 | `private Label foldToggle(String key, boolean opened)` | A statement's fold: a line that says what it opens, "▸" while it is folded, "▾" while open. |
+| 1734 | 9 | `private static SectorStatements.Table bottomLines(SectorStatements.Table t, String...also)` | A statement folded to its bottom lines: its subtotals and totals, a residual that shows (NOT ACCOUNTED FOR), and the lines named. |
+| 1745 | 14 | `private VBox cashFlowsCard(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | The statement of cash flows: folded to its bottom lines, open in place. |
+| 1761 | 14 | `private VBox equityCard(Sector sector, SectorBooks.SectorMonth now, SectorStatements.Table eq)` | The statement of changes in equity: folded to where it began and where it ended, open in place. |
+| 1777 | 25 | `private VBox notesPart(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | THE NOTES: its ratios, its debt by kind and by when it falls due, and what it borrows on - what the old pages held under their statements. |
+| 1804 | 4 | `String familyOf(Sector sector)` | The Build words the business's family is told in: its category ("Industry"), or null with no buildings of its own (BuildCard.categoryOf). |
+| 1810 | 4 | `String groupOn(Sector sector)` | The name the swatch line gives the business's group "as on Build": its group ("Food"), else its category, else nothing. |
+| 1816 | 37 | `private HBox titleOf(Sector sector, boolean crumb)` | The business's icon, name and family on one line, after "Sectors ›" and its separator when `crumb` (the wide frame's; the panel has its own way back). |
+| 1855 | 31 | `static String activity(Sector sector)` | The same short description in the list, supply chain and Build group help. |
+| 1888 | 21 | `private HBox whoLine(Sector sector)` | Build group and the sector's activity behind its (i) in both forms. |
+| 1911 | 13 | `VBox sectorHead(Sector sector)` | The head: "Sectors ›" - the way back - the business's icon, name and family, a door to its buildings on Build, and under them who it is (UX21). |
+| 1926 | 4 | `VBox panelHead(Sector sector)` | The head beside the map (UX21): the same who it is, without the way back the panel's own title carries. |
+| 1932 | 5 | `static String cashNote(SectorBooks.SectorMonth now)` | CASH's note: the days of its costs the cash lasts (SectorStatements.daysOfCash), or the overdraft; "in its own account" where it spends nothing to measure by. |
+| 1939 | 1 | `static String owesFigure(SectorBooks.SectorMonth now)` | OWES' figure: what it owes in loans and bonds, or "nothing". |
+| 1942 | 4 | `static String owesWords(boolean blocked, int blockedMonths, double rate)` | OWES' note: the ban, or what new borrowing would cost it a year (BusinessDebtManager.getRate), said as the Cash & debt page says the rate. |
+| 1948 | 6 | `static String keptNote(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | KEPT's note: "after tax" until there is a last month, then what it moved on it. |
+| 1962 | 26 | `HBox sectorVitals(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, boolean animate)` | The four figures (UX21): KEPT with its move, MARGIN, CASH in the days of its costs it lasts, OWES with what borrowing would cost it. |
+| 1990 | 4 | `static String handedTone(Retail shops)` | ...its verdict: what went unhanded, on GOING SHORT's own lines (the UI spec's D10) - one hunger rule, not a second. |
 
-### THE INCOME STATEMENT (lines 2346-2347)
-
-### what the two big lines open into (lines 2348-2447)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2361 | 5 | `VBox revenueDetail(Sector sector)` | Revenue, by good, each split into what the city took and what was shipped. |
-| 2367 | 80 | `private VBox revenueDetailOf(Sector sector)` |  |
-
-### INCOME · THE SHIPPERS BY DIVISION (FR4, 2026-10-20) (lines 2448-2800)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2472 | 60 | `Node shippersByDivision()` | The shippers billed this month, a column a division, or null when no haul has billed anyone yet. |
-| 2534 | 19 | `HBox shipperRow(Node first, Node[] cells, String style)` | One row of the shippers table: its first column, then the figure columns at their width. |
-| 2555 | 5 | `Label shipperTotal(double amount)` | A footer figure of the shippers table. |
-| 2562 | 15 | `Label shipperFigure(double amount, Sector sector, String tone, String word)` | A shipper's figure for a division: a door to its input line, or a dash that opens nothing where the division billed it nothing. |
-| 2579 | 5 | `void openInputLine(Sector shipper)` | A shipper's input line: its Income page, the Statement view, the cost of sales opened. |
-| 2596 | 4 | `VBox inputsDetail(Sector sector)` | The cost of sales, by good, each split into what the city grew or made and what was landed. |
-| 2601 | 77 | `private VBox inputsDetailOf(Sector sector)` |  |
-| 2680 | 4 | `VBox wagesDetail(Sector sector)` | Wages by pay tier - which kind of worker this business is actually paying. |
-| 2685 | 53 | `private VBox wagesDetailOf(Sector sector)` |  |
-| 2750 | 4 | `VBox salesTaxDetail(Sector sector)` | The sales tax, as the ledger actually strikes it: charged on what was sold here, credited for what suppliers already remitted, and the difference remitted. |
-| 2755 | 45 | `private VBox salesTaxDetailOf(Sector sector)` |  |
-
-### INCOME (0.7.30; 0.7.74): A WATERFALL, IN SHORT, AND THE STATEMENT (lines 2801-2926)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2827 | 8 | `private static HBox ratio(String name, String value, String colour, String info)` | A ratio's row, a scope keyed by its name (KP4): a ratio that comes and goes with the month's figures shifts no other row's nodes. |
-| 2840 | 3 | `static String pctWords(double share)` | A share as a ratio chip writes it: a tenth of a per cent, a dash where it means nothing. |
-| 2845 | 3 | `static String timesWords(double x)` | Times over, a dash where it means nothing. |
-| 2857 | 63 | `VBox incomeRatios(Sector sector, SectorStatements.Table t, SectorBooks.SectorMonth now)` | The Income page's ratios, both views: gross, operating and net margin, interest cover on the statement's operating profit (D10, F6), the effective tax rate, the wages' take and earnings a share - and its format's own:... |
-| 2922 | 4 | `void openNote(Sector sector, String table, int note)` | A line's door into the Statement view at its statement with one note open (a detail's link to the note it came from). |
-
-### THE BALANCE SHEET'S RATIOS (0.7.30; UX21) (lines 2927-3300)
+### the screen's own pieces (lines 1995-2250)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2943 | 39 | `VBox balanceRatios(Sector sector, SectorStatements.Table t, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | The Balance sheet's ratios, both views: current and quick (what falls due within a year needs R2, so they read a dash the month after a load), debt to equity and to assets, the owners' share, return on equity a year o... |
-| 2984 | 28 | `static VBox sheetRow(String name, List<Segment> parts, double scale, String total, List<HBox> keyParts)` | One bar of the sheet: its name, the bar on the sheet's scale, its total, and its key under it. |
-| 3035 | 63 | `VBox ownersCard(int company, double bookEquity, double netIncome, boolean wide)` | Who owns a company, what a share is worth, and what it pays - as a card (0.7.30, D11), on a sector's Investors page since 0.7.75 (D7; its Balance sheet until then, which keeps a door to it - `wide`: the figures beside... |
-| 3104 | 67 | `javafx.scene.layout.FlowPane marketStrip(int company, double bookEquity, double paid)` | The market in a strip of small figures (the owners card's, and the Investors page's share card behind its "Order book"): the quote, the bid and the ask, the last trade, fair value, the return, the yield, the market ca... |
-| 3173 | 29 | `String ownersPolicy(int company)` | The owners card's (i): its regime and payout policy, and what it has raised and paid since founding. |
-| 3204 | 19 | `static VBox miniFigure(String name, String value, String under, String tone, String info)` | One small figure in a strip: its name over it, a line under it, and an (i) when `info` is not null. |
-| 3225 | 28 | `VBox orderBook(OrderBook shareBook)` | The order book's two sides, five levels each, as the old block's tables - in plain figures (B10). |
-| 3259 | 6 | `void ownersBlock(VBox column, int company, double bookEquity, double netIncome)` | Who owns a company, for the Bank's Owners page: the owners card, in its statement column (0.7.30, D11; the block of statement lines this drew until then is the card's now). |
-| 3272 | 28 | `Node sharePriceChart(int company)` | One company's share price over the city's life: the quote (the last trade until EM2, the desk's quote until 0.7.12 round 2) against what the register says a share is worth, both per founding share - the trend chart, w... |
+| 1998 | 1 | `static String m(double thousands)` | Money in the model's thousands, as the statements write it: "$13.6M". |
+| 2001 | 1 | `static String marginWords(double share)` | A margin to a tenth of a per cent, with no sign on one that rounds to nothing (B11). |
+| 2004 | 3 | `static VBox kpi(String label, String value, String note, String tone, String info, String where, Runnable go)` | A limit cell with an (i) after its label when `info` is not null. |
+| 2009 | 14 | `static VBox kpi(String label, String value, String note, String tone, String noteTone, String info, String where, Runnable go)` | ...with the note in a colour of its own (a move on last month, up or down), given where the cell is made (KP2b: it was set after). |
+| 2025 | 1 | `static Label figureOf(VBox cell)` | A limit cell's figure, for its count-up. |
+| 2029 | 17 | `static void countUp(Label label, double from, double to, java.util.function.DoubleFunction<String> words)` | A figure counted from last month's to this month's over COUNT_MILLIS, ending on this month's exactly (0.7.30). |
+| 2052 | 4 | `static void stopCounting(javafx.scene.Node figure)` | A figure on a kept label that does not count at this draw has no count-up left running from the last (City History's stopCounting, KP1): the clock too fast to follow (UserInterface.countsUp()), or a redraw in the same... |
+| 2061 | 16 | `static Region sweep(Region ring)` | A ring (Pieces.ring()) whose arc sweeps up from nothing over SWEEP_MILLIS - there is no last month's rate to sweep from (0.7.30). |
+| 2079 | 7 | `static Region spring()` | A spacer that takes the room left in a row - a scope of its own (KP4), so one drawn only sometimes shifts no other region's node (a swatch would inherit its grow). |
+| 2088 | 14 | `static HBox alertLine(String svg, String colour, String text, String info, Node right)` | One line that something is wrong or waiting: its icon in a colour, a few words, and the whole of it behind an (i). |
+| 2104 | 9 | `static VBox card(Node...children)` | A card on the raised ground: a picture's frame. |
+| 2115 | 12 | `static HBox head(String text, String info, Node right)` | A picture's caption in capitals, with an (i) after it when `info` is not null, and something at its right. |
+| 2129 | 9 | `static Label figure(String text, double size, String tone)` | A figure, never cut, at a size, in a colour. |
+| 2140 | 9 | `static Node withInfo(Node line, String info)` | An (i) after a statement line's label: the paragraph that sat under it (0.7.30). |
+| 2151 | 3 | `java.util.Set<String> linesOpen(Sector sector)` | The statement lines open on one business's pages. |
+| 2156 | 15 | `static HBox ratioRow(String name, String value, String colour, String info)` | A ratio as a chip in a row: its name, the chip, and its (i). |
+| 2173 | 3 | `static VBox ratioColumn(String title, Node...rows)` | A ratio column, 300 wide, beside a statement. |
+| 2178 | 39 | `static VBox ratioColumn(double pref, double max, String title, Node...rows)` | ...at a width of its own (KP2b: the borrowing and financing columns', given where the column is made, not set again after it). |
+| 2219 | 17 | `static HBox keyPart(String colour, String name, String figure)` | One part of a bar's key: its swatch, its name and its figure. |
+| 2238 | 5 | `static javafx.scene.layout.FlowPane flowOf(double gap, Node...what)` | What is handed it, side by side and wrapping. |
+| 2245 | 5 | `static javafx.scene.layout.FlowPane key(List<HBox> parts)` | A bar's key, wrapping. |
 
-### CASH AND CREDIT (0.7.30; UX21): THE BRIDGE ITS PICTURE DRAWS, AND WHAT (lines 3301-3664)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3313 | 18 | `static List<Step> cashSteps(SectorStatements.Table cash)` | The bridge's steps: the cash flow statement's three sections, each with its three biggest items as its tooltip, and NOT ACCOUNTED FOR when there is any. |
-| 3333 | 17 | `static String biggest(SectorStatements.Table t, String head, String total)` | A section's three biggest lines this month, in words: "Profit for the month +$1.2M\nIts suppliers' credit, net −$310k". |
-| 3356 | 19 | `VBox carryCard(Sector sector, SectorStatements.Table inc, SectorStatements.Table cash, SectorBooks.SectorMonth now)` | CAN IT CARRY WHAT IT OWES (the Cash & debt summary): interest cover on the statement's operating profit (D10), its debt over a year of what its trading brings in, and whether it can borrow at all. |
-| 3377 | 28 | `List<Node> whenDue(Sector sector)` | WHEN IT FALLS DUE (R2), under what it owes by kind: within a year, in one to five, after five - the city debt's ladder colours; or not counted yet. |
-| 3407 | 11 | `static VBox endFigure(String name, String value, String tone)` | A figure at a bridge's end: its name over it. |
-| 3420 | 25 | `String spreadInfo(String key)` | The spread paragraph, behind the rate bar's (i) (the old page's note under "It pays"). |
-| 3452 | 88 | `VBox creditPictures(Sector sector, SectorBooks.SectorMonth now)` | Beside the reconciliation: its rate in parts - prime, its own risk, its record, the book's concentration (BusinessDebtManager's pricing); its leverage on a scale to the default point, with the bank's watch line and ow... |
-| 3545 | 119 | `List<Sector.Line> creditLines(Sector sector, SectorBooks.SectorMonth now)` | Every credit line the page had, as lines for the fact grid - its paragraphs as the notes under them (the grid's (i)s). |
-
-### STATEMENT VIEWS (0.7.74): A SUMMARY AND A STATEMENT (lines 3665-3790)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3684 | 3 | `String viewFirst()` | The switch's first word on the page open: Picture on The books (UX21: its other view is the Sankey and the sheet, UX22's word for the bank's Its books), Summary on Investors. |
-| 3726 | 9 | `List<SectorStatements.Row> landNoteRows(List<SectorStatements.Row> rows)` | Note 11's rows for the screen: SectorStatements.landNote()'s, each labelled with its square kilometres and its price a square metre (LandClassView.landNoteLabel()); the value is the statement's own column. |
-| 3751 | 5 | `void pickView(boolean statement)` | The switch picked: this page in the other view, at its top. |
-| 3758 | 3 | `SectorStatements.Table incomeTable(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | One business's income statement this month, its finance note from R1. |
-| 3763 | 4 | `SectorStatements.Table sheetTable(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | ...and its sheet, its debt by when it falls due from R2. |
-| 3769 | 5 | `StatementView.Columns columns(String shareWord)` | A statement's columns as the toolbar left them; `shareWord` null for one with no common size. |
-| 3776 | 8 | `HBox toolbar(SectorStatements.Table t, String table, StatementView.Columns c, java.util.Set<String> open, java.util.function.In...` | A statement's toolbar: its two columns, and its notes opened and closed together (none without notes). |
-| 3786 | 1 | `static String period(SectorBooks.SectorMonth now)` | "For the month of January 2200". |
-| 3789 | 1 | `static String asAt(SectorBooks.SectorMonth now)` | "As January 2200 closed". |
-
-### Income (lines 3791-3829)
+### A STATEMENT LINE THAT OPENS (lines 2251-2339)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3794 | 16 | `java.util.function.IntFunction<Node> incomeNotes(Sector sector, SectorStatements.Table t, Formats.Unit unit)` | What each note of a business's income statement opens on, by its number (null for a number it has none). |
-| 3812 | 17 | `static String incomeInfo(String id, SectorBooks.SectorMonth now)` | An income statement row's (i), by id. |
+| 2284 | 4 | `HBox bookDetailRow(String label, String value, boolean indented, String tone)` | One line inside an opened statement line. |
+| 2289 | 30 | `private HBox bookDetailRowOf(String label, String value, boolean indented, String tone)` |  |
+| 2320 | 3 | `HBox bookDetailRow(String label, double amount, boolean indented)` |  |
+| 2325 | 11 | `Label bookDetailNote(String text)` | A sentence at the bottom of an opened line, when the split has something to say. |
 
-### Balance sheet (lines 3830-3883)
+### THE INCOME STATEMENT (lines 2340-2341)
 
-| line | len | member | says |
-|---:|---:|---|---|
-| 3841 | 22 | `static String equityInfo(String id, SectorBooks.SectorMonth now)` | An equity statement row's (i), by id: R6's four parts, the founders' shares and the rest. |
-| 3865 | 18 | `static String sheetInfo(String id, SectorBooks.SectorMonth now)` | A sheet row's (i), by id. |
-
-### Cash & debt (lines 3884-4118)
+### what the two big lines open into (lines 2342-2440)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3906 | 50 | `VBox scheduleCard(Sector sector)` | ITS DEBT THIS MONTH, BY KIND (the Cash & debt statement; R7): the roll-forward from last month's sheet to this month's - at the start, borrowed, repaid, written off, at the end - with each kind's rate and when the las... |
-| 3958 | 12 | `static Formats.Unit scheduleUnit(SectorStatements.Schedule s, SectorBooks.SectorMonth now, SectorBooks.SectorMonth before)` | The one unit the schedule takes (UX8): what the largest of its rows needs, its total's among them. |
-| 3972 | 17 | `private static Node scheduleRow(String kind, double[] v, double rate, double runsTo, Formats.Unit unit, boolean total)` | One kind's row of the schedule: its five figures, its rate and when the last of it falls due. |
-| 3990 | 18 | `private static HBox scheduleRow(String[] words, String labelStyle, String figureStyle)` |  |
-| 4010 | 21 | `static String cashInfo(String id, SectorBooks.SectorMonth now)` | A cash flow row's (i), by id. |
-| 4038 | 1 | `private static double debtKind()` |  |
-| 4040 | 1 | `private static double debtFigure()` |  |
-| 4049 | 39 | `VBox debtCard(Sector sector)` | ITS DEBT, BY KIND AND BY WHEN IT FALLS DUE (the Cash & debt statement): each kind it owes on (R2) with when it falls due and the month's interest on it (R1), its suppliers on a line at no interest, and the city debt's... |
-| 4089 | 7 | `private static HBox debtRow(String kind, double[] v, Formats.Unit unit, boolean total)` |  |
-| 4097 | 21 | `private static HBox debtRow(String[] words, String labelStyle, String figureStyle)` |  |
+| 2355 | 5 | `VBox revenueDetail(Sector sector)` | Revenue, by good, each split into what the city took and what was shipped. |
+| 2361 | 79 | `private VBox revenueDetailOf(Sector sector)` |  |
 
-### Investors (lines 4119-4759)
+### INCOME · THE SHIPPERS BY DIVISION (FR4, 2026-10-20) (lines 2441-2779)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4127 | 19 | `void investorStatementView(VBox page, Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, BuildCard.Secto...` | The investor report (spec 4.4): a share this month against last, who holds it and what it has raised and paid, how it is financed against the equity share it aims for, and since 0.7.75 every building at every gate (R4... |
-| 4165 | 6 | `VBox everyGate(Sector sector)` | Every building it owns at every gate (R4): one row each, and what it means under it. |
-| 4173 | 43 | `private VBox everyGateRows(List<BuildCard.Appraisal> all)` | Every gate in the panel (UX10): a building a block - its gates by name with their marks, what one earns, costs and takes to pay back, how it would pay, and what it means. |
-| 4218 | 3 | `private static VBox gateFigure(String what, String figure, String tone)` | One of a building's figures in the panel, named over it. |
-| 4222 | 80 | `private VBox everyGateOf(List<BuildCard.Appraisal> all)` |  |
-| 4304 | 11 | `Node gateMark(BuildCard.GateMark g)` | One gate's mark: a tick, a cross with why behind a tooltip, or a dash where it is not one this building has. |
-| 4317 | 6 | `static String paybackWords(double months)` | The months its estimate would take to earn what one costs, in months under two years and years past them; "never" when it would not pay. |
-| 4325 | 11 | `static String paysWords(BuildCard.Appraisal a)` | How one would be paid for, as shares of its cost: "40% shares · 12% its own · 48% borrowed", the parts that are not nothing. |
-| 4338 | 13 | `static String gateShort(BuildCard.GateMark g)` | A failed gate in two or three words, for the "so" line's second refusal: an INTEREST gate's a borrowing ban where that is why (0.7.122). |
-| 4361 | 29 | `String soWords(BuildCard.Appraisal a)` | What a building's gates mean (R4's "so"): it passes every one; ground is all that stops it, which the player can buy; it would not pay, or not carry its interest on its whole cost (0.7.122), which no gate opening woul... |
-| 4395 | 1 | **type** `record ShareRow(String label, String kind, java.util.function.ToDoubleFunction<SectorBooks.ShareFigures> of)` | The report's rows: its label, its kind - "n" a count, "$" money a share, "%" a share, "x" times, "M" money - and the figure of the model's record (SectorBooks.shareFigures()) it says, in the order the report draws them. |
-| 4411 | 24 | `VBox shareReport(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | A SHARE: the report's first block, this month against last; saved since FW6, so counted after a load too (a save from before it reads "not counted" until a month has run). |
-| 4437 | 10 | `static String shareWords(double v, String kind)` | One of the report's figures in words, by its kind. |
-| 4451 | 19 | `private static HBox shareRow(String label, String now, String then, String labelStyle, String figureStyle)` |  |
-| 4472 | 25 | `VBox whoHoldsIt(int company)` | WHO HOLDS IT: the households, the world and the bank's desk, and what it has raised from them and paid them since founding. |
-| 4499 | 15 | `VBox howFinanced(int company, SectorBooks.SectorMonth now)` | HOW IT IS FINANCED: what it owes and its owners' equity, each a share of what it owns, against the equity share it aims for. |
-| 4521 | 12 | `javafx.scene.layout.GridPane forShareholders(Sector sector, SectorBooks.SectorMonth now)` | FOR ITS SHAREHOLDERS (UX21): four figures of a share as the month closed, in the strip's look - earnings a share and the dividend a share (the month's, the dividend's total under it), the price over a year's earnings ... |
-| 4535 | 13 | `List<ShareLadder.Mark> ladderMarks(int company)` | The marks of ITS SHARE's ladder, in the order they are drawn: the bid, the ask, the quote, the last trade and fair value - each with its price, NaN where the book has none. |
-| 4550 | 4 | `static String returnsWords(double expectedReturn, double yield, double boughtBack)` | What the share's return, yield and buy-back say under the ladder: "returns 5.0% a year at the price · yields 2.0% · bought back 0.01%"; the last is left out in a month nothing was bought back. |
-| 4561 | 81 | `VBox shareCard(Sector sector, SectorBooks.SectorMonth now)` | ITS SHARE (UX21): the share as a ladder - the bid and the ask as a band on one line, the quote, the last trade and fair value as marks, each with its price - under it what it returns, yields and had bought back, who h... |
-| 4649 | 109 | **type** `static final class ShareLadder extends javafx.scene.layout.Pane` | A share's price ladder (UX21), a picture of the game's own: one line, the bid and the ask as a band on it, and a mark on it for each of the bid, the ask, the quote, the last trade and fair value, each labelled with it... |
-| 4651 | 4 | **type** `record Mark(String name, double at, String colour)` _(in SectorScreen.ShareLadder)_ | One mark: its name, its price (NaN: not on the book, not drawn) and its colour. |
-| 4653 | 1 | `String words()` _(in SectorScreen.ShareLadder.Mark)_ | The words of its label: "bid $17,704". |
-| 4665 | 16 | `ShareLadder()` _(in SectorScreen.ShareLadder)_ |  |
-| 4683 | 22 | `void set(List<Mark> now)` _(in SectorScreen.ShareLadder)_ | The marks as they stand now, the five of them in the order the ladder draws them; the scale is their least and greatest with a margin. |
-| 4707 | 1 | `List<Mark> marks()` _(in SectorScreen.ShareLadder)_ | The marks as the ladder holds them: what the check reads against the register's and the exchange's own. |
-| 4709 | 1 | `protected double computePrefWidth(double height)` _(in SectorScreen.ShareLadder)_ |  |
-| 4710 | 1 | `protected double computeMinHeight(double width)` _(in SectorScreen.ShareLadder)_ |  |
-| 4711 | 1 | `protected double computePrefHeight(double width)` _(in SectorScreen.ShareLadder)_ |  |
-| 4713 | 1 | `private double x(double at, double w)` _(in SectorScreen.ShareLadder)_ |  |
-| 4715 | 42 | `protected void layoutChildren()` _(in SectorScreen.ShareLadder)_ |  |
+| 2465 | 58 | `Node shippersByDivision()` | The shippers billed this month, a column a division, or null when no haul has billed anyone yet. |
+| 2525 | 19 | `HBox shipperRow(Node first, Node[] cells, String style)` | One row of the shippers table: its first column, then the figure columns at their width. |
+| 2546 | 5 | `Label shipperTotal(double amount)` | A footer figure of the shippers table. |
+| 2553 | 15 | `Label shipperFigure(double amount, Sector sector, String tone, String word)` | A shipper's figure for a division: a door to its input line, or a dash that opens nothing where the division billed it nothing. |
+| 2570 | 5 | `void openInputLine(Sector shipper)` | A shipper's input line: its Income page, the Statement view, the cost of sales opened. |
+| 2587 | 4 | `VBox inputsDetail(Sector sector)` | The cost of sales, by good, each split into what the city grew or made and what was landed. |
+| 2592 | 72 | `private VBox inputsDetailOf(Sector sector)` |  |
+| 2666 | 4 | `VBox wagesDetail(Sector sector)` | Wages by pay tier - which kind of worker this business is actually paying. |
+| 2671 | 50 | `private VBox wagesDetailOf(Sector sector)` |  |
+| 2733 | 4 | `VBox salesTaxDetail(Sector sector)` | The sales tax, as the ledger actually strikes it: charged on what was sold here, credited for what suppliers already remitted, and the difference remitted. |
+| 2738 | 41 | `private VBox salesTaxDetailOf(Sector sector)` |  |
 
-### THE INVESTORS (0.7.30): WHY ISN'T IT BUILDING, AND WHAT WOULD LET IT? (lines 4760-5176)
+### INCOME (0.7.30; 0.7.74): A WATERFALL, IN SHORT, AND THE STATEMENT (lines 2780-2906)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4786 | 94 | `void investorPage(VBox page, Sector sector, SectorBooks.SectorMonth now, BuildCard.SectorInvestors si, boolean animate)` |  |
-| 4882 | 78 | `List<String[]> rules(Sector sector, SectorBooks.SectorMonth now)` | The rules it builds by, as {chip, its old note or null}: the landlords' mortgage tests or everybody else's interest test, the horizon and trend, the population, the headroom, the order rule, and the builders' exception. |
-| 4962 | 19 | `static String losingInfo(int lossMonths, boolean nothingToSell)` | The LOSING tile's (i): where it stands against the rule, in the rule's own number (B9's "six" was a literal). |
-| 4987 | 16 | `VBox decisionCard(BuildCard.SectorInvestors si, boolean animate)` | Its decision as a card, 56 high: the kind's icon in a square, the kind in a word, and the word whole; Retail's bank branches a second line; a "Built" month flashing once with what it built. |
-| 5009 | 17 | `VBox buildingsList(List<BuildCard.Investors> weighed)` | Each building it can put up (UX21, the panel's page and the wide page's alike): a row each - its icon, its name and how many stand and are on site, "adds $X a month; its investors reckon $Y", at the right a tick "ever... |
-| 5028 | 6 | `String addsWords(BuildingsTemplate t, BuildCard.Investors inv)` | What a building adds and what its investors reckon, as a row's second line: "adds $3.76B a month; its investors reckon $1.07B a month"; with one of them not measured, the other alone. |
-| 5036 | 16 | `private Node gateOf(BuildCard.Investors inv)` | The first gate a building fails, or that it passes every one: each a scope of its own, drawn at the right of its row. |
-| 5054 | 54 | `private VBox buildingRows(List<BuildCard.Investors> shown, List<BuildingsTemplate> templates)` | The buildings, a row each (UX21): the same in the panel's column and at the wide page's width; a click opens the building's category on Build. |
-| 5124 | 40 | `private Node fitPill(BuildingsTemplate t)` | Show the fitting offer for the first known piece with a building left to fit. |
-| 5165 | 11 | `private String fittingTerms(Game.CityRefit offer)` |  |
+| 2803 | 8 | `private static HBox ratio(String name, String value, String colour, String info)` | A ratio's row, a scope keyed by its name (KP4): a ratio that comes and goes with the month's figures shifts no other row's nodes. |
+| 2816 | 3 | `static String pctWords(double share)` | A share as a ratio chip writes it: a tenth of a per cent, a dash where it means nothing. |
+| 2821 | 3 | `static String timesWords(double x)` | Times over, a dash where it means nothing. |
+| 2826 | 3 | `static String coverHeading(double cover)` | Below 1× there is a shortfall. |
+| 2832 | 4 | `private static HBox coverRatio(double cover)` |  |
+| 2845 | 55 | `VBox incomeRatios(Sector sector, SectorStatements.Table t, SectorBooks.SectorMonth now)` | The Income page's ratios, both views: gross, operating and net margin, interest cover on the statement's operating profit (D10, F6), the effective tax rate, the wages' take and earnings a share - and its format's own:... |
+| 2902 | 4 | `void openNote(Sector sector, String table, int note)` | A line's door into the Statement view at its statement with one note open (a detail's link to the note it came from). |
 
-### ITS EQUIPMENT (R5, slice B2; research-design 2.2 and 5.5, mockup 4) (lines 5177-5375)
+### THE BALANCE SHEET'S RATIOS (0.7.30; UX21) (lines 2907-3263)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5201 | 1 | **type** `private record VerdictWords(String word, String line, String tone)` | How a piece's card says its verdict: the word, the line under it (null for none) and the colour of both. |
-| 5208 | 11 | `private static VerdictWords verdictWords(EquipmentFit.Verdict v)` | A verdict in words: FITTED "all fitted"; PAYS "next: it pays" with what it earns back over its life against what it costs ("earns back $52k of $68k over 10 years"); NOT_YET "not worth it yet" with the same line, in th... |
-| 5226 | 11 | `static String originWords(ResearchView.PieceRow row)` | Where a piece came from: "found here, May 1973 · 1.5 years before the world" for one the city's researchers found first, "from abroad, June 1974" for one the world had on history's date (a discovery, or a year later t... |
-| 5239 | 10 | `VBox equipmentCards(List<ResearchView.PieceRow> rows)` | A card for each piece the rows hold, in the order the pieces first appear (a piece is the same on every kind of building that carries it). |
-| 5251 | 18 | `private VBox equipmentCard(List<ResearchView.PieceRow> rows)` | One piece's card: its name, where it came from, what it does (a find's own words) and a row for each kind of building that carries it. |
-| 5271 | 46 | `private GridPane equipmentRows(List<ResearchView.PieceRow> rows)` | A piece's rows, one for each kind of building: its name, how many carry the piece (and how many are being fitted), and the verdict. |
-| 5319 | 11 | `static String gateIcon(BuildCard.GateKind k)` | A gate's icon: the deposit's pick, the licence's cap, the staffing test's person, the land, the money - and the bank for the interest on its whole cost (0.7.122). |
-| 5332 | 12 | `static VBox tile(String name, Node figure, String line, String edge, String info)` | One of WHAT STOPS IT's tiles: its name, its figure, a line, a colour for its edge when it is the stop, and an (i). |
-| 5346 | 10 | `static HBox rule(String text, String info)` | A rule as a chip, with its old note behind an (i). |
-| 5358 | 8 | `static HBox controlDoor(String svg, String words, Runnable go)` | A door to a control the player holds: its icon, and where it goes. |
-| 5368 | 7 | `void openPolicy(String area, String page)` | Policy, on one of its pages, at its top. |
+| 2923 | 39 | `VBox balanceRatios(Sector sector, SectorStatements.Table t, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | The Balance sheet's ratios, both views: current and quick (what falls due within a year needs R2, so they read a dash the month after a load), debt to equity and to assets, the owners' share, return on equity a year o... |
+| 2964 | 28 | `static VBox sheetRow(String name, List<Segment> parts, double scale, String total, List<HBox> keyParts)` | One bar of the sheet: its name, the bar on the sheet's scale, its total, and its key under it. |
+| 3015 | 60 | `VBox ownersCard(int company, double bookEquity, double netIncome, boolean wide)` | Who owns a company, what a share is worth, and what it pays - as a card (0.7.30, D11), on a sector's Investors page since 0.7.75 (D7; its Balance sheet until then, which keeps a door to it - `wide`: the figures beside... |
+| 3081 | 59 | `javafx.scene.layout.FlowPane marketStrip(int company, double bookEquity, double paid)` | The market in a strip of small figures (the owners card's, and the Investors page's share card behind its "Order book"): the quote, the bid and the ask, the last trade, fair value, the return, the yield, the market ca... |
+| 3142 | 26 | `String ownersPolicy(int company)` | The owners card's (i): its regime and payout policy, and what it has raised and paid since founding. |
+| 3170 | 19 | `static VBox miniFigure(String name, String value, String under, String tone, String info)` | One small figure in a strip: its name over it, a line under it, and an (i) when `info` is not null. |
+| 3191 | 28 | `VBox orderBook(OrderBook shareBook)` | The order book's two sides, five levels each, as the old block's tables - in plain figures (B10). |
+| 3225 | 6 | `void ownersBlock(VBox column, int company, double bookEquity, double netIncome)` | Who owns a company, for the Bank's Owners page: the owners card, in its statement column (0.7.30, D11; the block of statement lines this drew until then is the card's now). |
+| 3238 | 25 | `Node sharePriceChart(int company)` | One company's share price over the city's life: the quote (the last trade until EM2, the desk's quote until 0.7.12 round 2) against what the register says a share is worth, both per founding share - the trend chart, w... |
 
-### OPERATIONS (0.7.30): INPUTS → THE PLANT → OUTPUTS (lines 5376-5461)
+### CASH AND CREDIT (0.7.30; UX21): THE BRIDGE ITS PICTURE DRAWS, AND WHAT (lines 3264-3607)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5410 | 51 | `void monthPage(VBox page, Sector sector, boolean animate)` | THE MONTH (UX21; was Operations, which stays a door to it): the picture first - every sector's (UX25: the refinery's, a materials industry's, or SectorView's for the rest) - then the month's rows and its ring (the flo... |
+| 3276 | 18 | `static List<Step> cashSteps(SectorStatements.Table cash)` | The bridge's steps: the cash flow statement's three sections, each with its three biggest items as its tooltip, and NOT ACCOUNTED FOR when there is any. |
+| 3296 | 17 | `static String biggest(SectorStatements.Table t, String head, String total)` | A section's three biggest lines this month, in words: "Profit for the month +$1.2M\nIts suppliers' credit, net −$310k". |
+| 3315 | 4 | `static String borrowingBan(BusinessDebtManager credit, String key)` | A sector without a ban can still be refused a loan. |
+| 3321 | 16 | `VBox carryCard(Sector sector, SectorStatements.Table inc, SectorStatements.Table cash, SectorBooks.SectorMonth now)` | Debt service, including the remaining borrowing ban after default. |
+| 3339 | 26 | `List<Node> whenDue(Sector sector)` | WHEN IT FALLS DUE (R2), under what it owes by kind: within a year, in one to five, after five - the city debt's ladder colours; or not counted yet. |
+| 3367 | 11 | `static VBox endFigure(String name, String value, String tone)` | A figure at a bridge's end: its name over it. |
+| 3380 | 20 | `String spreadInfo(String key)` | The spread paragraph, behind the rate bar's (i) (the old page's note under "It pays"). |
+| 3407 | 81 | `VBox creditPictures(Sector sector, SectorBooks.SectorMonth now)` | Beside the reconciliation: its rate in parts - prime, its own risk, its record, the book's concentration (BusinessDebtManager's pricing); its leverage on a scale to the default point, with the bank's watch line and ow... |
+| 3493 | 114 | `List<Sector.Line> creditLines(Sector sector, SectorBooks.SectorMonth now)` | Every credit line the page had, as lines for the fact grid - its paragraphs as the notes under them (the grid's (i)s). |
 
-### THE MONTH · WHAT HOLDS THE PLANT, AND ITS BUILDINGS (UX21) (lines 5462-5606)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5485 | 6 | `static String holdsWords(SectorFlow.Plant p)` | The line under the tiles: which gate binds and what it does to the plant, or that none does. |
-| 5493 | 30 | `VBox holdsCard(SectorFlow.Plant p)` | WHAT HOLDS THE PLANT: six tiles, the binding one lit, the line that says it and its door; the staffing figure at the head's right. |
-| 5525 | 16 | `private VBox gateTile(SectorFlow.Plant p, int at, boolean lit, boolean narrow)` | One gate as a tile: its icon, the share it lets through, its word and a small bar; lit amber when it is the one that binds. |
-| 5543 | 5 | `List<BuildingsTemplate> buildingsOf(Sector sector)` | The building templates the sector owns, in the catalogue's order (Sectors.ownerOf(), not the city's own). |
-| 5550 | 4 | `double valueAddedOf(BuildingsTemplate t)` | A building's value added a month where the model has one (a maker's or an office's: BuildCard.valueAdded()), else NaN. |
-| 5556 | 8 | `VBox buildingsCard(Sector sector, List<BuildingsTemplate> mine)` | ITS BUILDINGS: a row each - its name, how many stand and are on site, its value added a month where there is one - and a row opens its card on Build. |
-| 5566 | 34 | `private HBox buildingRow(Sector sector, BuildingsTemplate t)` | One building: its icon and name, how many stand (and on site), and its value added a month. |
-| 5602 | 4 | `static String buildingCount(long standing, long onSite)` | How many of a building stand and are on site, as a row says it: "3 standing", "none", "2 standing · 1 on site". |
-
-### OPERATIONS · HOW ITS TONNES MOVE (FR4, 2026-10-20) (lines 5607-5940)
+### STATEMENT VIEWS (0.7.74): A SUMMARY AND A STATEMENT (lines 3608-3715)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5668 | 13 | `List<Node> tonnesPanels(Sector sector)` | The strip's cards for a business: none for one with no freight. |
-| 5683 | 5 | `void openFreightAt(FreightView.Division division)` | A division on Freight's page, from another business's: its books open on the division chosen. |
-| 5690 | 10 | `Label worksDoor(String words, FreightView.Division division)` | A door to a division on Freight's page, in the accent: "Haulage ›". |
-| 5702 | 18 | `VBox tonnesCard(FreightView.Tonnes t)` | HOW ITS TONNES MOVE: a line a good and way, the key, the month's bill by division, and what a siding saves. |
-| 5722 | 3 | `Region moveRow(Haulage.Move move)` | One good's way: its name and tonnes, then its legs in the order the tonnes travel. |
-| 5727 | 26 | `private VBox moveRows(Haulage.Move move)` | ...and in the panel (UX10): its name and tonnes on a line, its legs under it, each half the width; a good in vans says so on a line of its own. |
-| 5757 | 6 | `private Node longHaulCell(Haulage.Move move, boolean landed)` |  |
-| 5764 | 6 | `private Node cityCell(Haulage.Move move, boolean landed)` |  |
-| 5771 | 36 | `private HBox moveRowWide(Haulage.Move move)` |  |
-| 5809 | 9 | `VBox legCell(String caption, List<FreightView.Row> rows, double scale)` | A leg's bar under its caption, to a line's own tonnes, each mode a door to its division on Freight's page. |
-| 5820 | 3 | `static FreightView.Row tonnesRow(FreightView.Leg leg, FreightView.Mode mode, double tonnes)` | One bar of a leg: a mode's tonnes, paid abroad where the mode is, and the division it opens. |
-| 5825 | 19 | `javafx.scene.layout.FlowPane tonnesKey(FreightView.Tonnes t)` | The key under the lines: a swatch a mode it used, with its tonnes in the month, and the hatching. |
-| 5846 | 8 | `HBox modeKey(FreightView.Mode mode, double tonnes)` | One item of a key: a mode's swatch (hatched where paid abroad), its name and its tonnes. |
-| 5856 | 32 | `Node freightBill(FreightView.Tonnes t)` | THE MONTH'S FREIGHT BILL, by division: a bar of the three statement lines, a row each, and the sum; null with no bill. |
-| 5890 | 23 | `HBox billRow(FreightView.Division division, double bill, String why)` | A division's row of the bill: its dot and door, what it was for, and the money; a dash where it billed nothing. |
-| 5915 | 25 | `Node sidingLine(FreightView.Tonnes t)` | What a siding saves: what the one it has already carries, or - said to be a "would" - what one would; null where the trucks carry nothing. |
+| 3627 | 3 | `String viewFirst()` | The switch's first word on the page open: Picture on The books (UX21: its other view is the Sankey and the sheet, UX22's word for the bank's Its books), Summary on Investors. |
+| 3656 | 9 | `List<SectorStatements.Row> landNoteRows(List<SectorStatements.Row> rows)` | Note 11's rows for the screen: SectorStatements.landNote()'s, each labelled with its square kilometres and its price a square metre (LandClassView.landNoteLabel()); the value is the statement's own column. |
+| 3676 | 5 | `void pickView(boolean statement)` | The switch picked: this page in the other view, at its top. |
+| 3683 | 3 | `SectorStatements.Table incomeTable(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | One business's income statement this month, its finance note from R1. |
+| 3688 | 4 | `SectorStatements.Table sheetTable(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | ...and its sheet, its debt by when it falls due from R2. |
+| 3694 | 5 | `StatementView.Columns columns(String shareWord)` | A statement's columns as the toolbar left them; `shareWord` null for one with no common size. |
+| 3701 | 8 | `HBox toolbar(SectorStatements.Table t, String table, StatementView.Columns c, java.util.Set<String> open, java.util.function.In...` | A statement's toolbar: its two columns, and its notes opened and closed together (none without notes). |
+| 3711 | 1 | `static String period(SectorBooks.SectorMonth now)` | "For the month of January 2200". |
+| 3714 | 1 | `static String asAt(SectorBooks.SectorMonth now)` | "As January 2200 closed". |
 
-### ...and Iron & Steel's Pelletising Plant, before and after a siding (lines 5941-5978)
+### Income (lines 3716-3745)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5944 | 16 | `VBox pelletCard(FreightView.Plant plant)` | THE PELLETISING PLANT'S CITY LEGS, at nameplate: all by truck, and with a siding, side by side. |
-| 5962 | 16 | `VBox planHalf(String tag, FreightView.Plan plan, double tonnes)` | One way of moving the plant's tonnes: its tag, the trucks it takes, the tonnes by mode and what a month of haulage costs. |
+| 3719 | 13 | `java.util.function.IntFunction<Node> incomeNotes(Sector sector, SectorStatements.Table t, Formats.Unit unit)` | What each note of a business's income statement opens on, by its number (null for a number it has none). |
+| 3734 | 11 | `static String incomeInfo(String id, SectorBooks.SectorMonth now)` | An income statement row's (i), by id. |
 
-### OPERATIONS · THE REFINERY (0.7.95) (lines 5979-6440)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 6010 | 30 | `VBox refineryCard(RefineryView.View v)` | Refining's picture and strip, or a line saying why there is nothing to draw. |
-| 6046 | 38 | **type** `static final class RefineryPicture extends javafx.scene.layout.Pane` | The picture: RefineryView.picture() at the pane's width, painted. |
-| 6055 | 6 | `RefineryPicture()` _(in SectorScreen.RefineryPicture)_ |  |
-| 6063 | 7 | `void set(RefineryView.View view, Sectors sectors)` _(in SectorScreen.RefineryPicture)_ | The month's view: painted again only where it moved (records compare by value) or the width does. |
-| 6071 | 12 | `private void draw(double width)` _(in SectorScreen.RefineryPicture)_ |  |
-| 6086 | 14 | `static List<Node> paint(RefineryView.Picture p, Sectors sectors)` | A picture's shapes as nodes, in its painting order: the ribbons, the boxes over them, the outlines, lines, icons and words. |
-| 6107 | 4 | `static List<Node> shapes(List<RefineryView.Ribbon> ribbons, List<RefineryView.Box> boxes, List<RefineryView.Outline> outlines, ...` | A picture's ribbons, the boxes over them, its outlines and lines, as nodes in that order (the refinery's and, since 0.7.143, the materials industries'). |
-| 6117 | 17 | `static List<Node> shapes(List<RefineryView.Ribbon> ribbons, List<RefineryView.Box> boxes, List<RefineryView.Outline> outlines, ...` | ...and, for the sectors' picture (UX25), each ribbon with the words it says under the pointer (the tip at its own index of `tips`; none where the list is null or runs short) and each box that opens a sector on a click... |
-| 6136 | 3 | `private static Node ribbon(RefineryView.Ribbon r)` | A ribbon: the one painter's (UX24, SankeyPane.ribbon), filled in its colours (hatched where imported), out of the pointer's way. |
-| 6141 | 11 | `private static Node ribbon(RefineryView.Ribbon r, String tip)` | ...or, where it has a tip (UX25: a sector's picture), under the pointer with the words it says, as a box's are. |
-| 6154 | 3 | `private static Node box(RefineryView.Box b)` | A box: a rectangle, with the words it says under the pointer where it has any, and out of the pointer's way where it has none. |
-| 6159 | 30 | `private static Node box(RefineryView.Box b, Runnable go)` | ...or, where `go` is given (UX25: a sector's party), a hand over it that runs `go` on a click that was not a drag. |
-| 6191 | 8 | `private static Node outline(RefineryView.Outline o)` | An outline: an SVG path, filled and stroked as it says. |
-| 6201 | 10 | `private static Node line(RefineryView.Line l)` | A line, in its colour. |
-| 6213 | 21 | `static List<Node> text(RefineryView.Words w)` | A word and the run after it on its line, from its baseline, aligned on its x; over a halo of the ground if it asks. |
-| 6236 | 9 | `private static javafx.scene.text.Text run(RefineryView.Words r)` | One run of words: its text, in its face and colour (a scope of its own: the halo's stroke is on a halo alone). |
-| 6247 | 15 | `private static javafx.scene.text.Text halo(javafx.scene.text.Text t, double x, double y)` | A run's halo: the same words in the ground's colour, stroked round, under it. |
-| 6264 | 9 | `static javafx.scene.text.Font font(RefineryView.Face f, double size)` | A picture's face at a size: Plex Sans at its three weights, Plex Mono at two. |
-| 6275 | 19 | `static String iconOf(RefineryView.Mark m, Sectors sectors)` | What an icon of the picture's is drawn as. |
-| 6296 | 8 | `static javafx.scene.paint.ImagePattern hatch(String colour, double opacity)` | The import's hatching in a colour (mockup 1's: a stripe at .85 every eight pixels on a ground at .14), at an opacity; one pattern a colour and opacity. |
-| 6310 | 22 | `static javafx.scene.image.Image stillImage(int n, java.util.function.BiFunction<Integer, Integer, javafx.scene.paint.Color> col...` | A square image of these colours that never changes, read from a PNG made here. |
-| 6334 | 7 | `private static void chunk(java.nio.ByteBuffer png, String name, byte[] bytes, int length)` | One chunk of a PNG: its length, its name, its bytes and their CRC. |
-| 6346 | 19 | `static VBox refineryStrip(RefineryView.View v)` | THIS MONTH, BY PRODUCT: its heading, and a cell a product in equal columns. |
-| 6367 | 9 | `private static int stripAcross(GridPane grid, int cells)` | A strip's columns: a cell each across the page, or two in the panel (UX10). |
-| 6378 | 8 | `private static Node stripTop(Label head, Label words)` | A strip's heading and its words: beside it, or under it and wrapping in the panel. |
-| 6388 | 52 | `static VBox stripCell(RefineryView.Cell c)` | One product's cell: its swatch and name, its bar, and its five lines. |
-
-### OPERATIONS · THE MATERIALS INDUSTRIES (0.7.143) (lines 6441-6675)
+### Balance sheet (lines 3746-3783)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6470 | 33 | `VBox industryCard(IndustryView.View v)` | A materials industry's picture and strip, or a line saying why there is nothing to draw. |
-| 6505 | 6 | `static Label monoCaption(String words)` | A picture's scale in words, in mono at the picture's size (the refinery's and the materials industries'). |
-| 6517 | 38 | **type** `static final class IndustryPane extends javafx.scene.layout.Pane` | The picture: IndustryPicture.picture() at the pane's width, painted. |
-| 6526 | 6 | `IndustryPane()` _(in SectorScreen.IndustryPane)_ |  |
-| 6534 | 7 | `void set(Game game, IndustryView.View view)` _(in SectorScreen.IndustryPane)_ | The month's view: painted again only where it moved (records compare by value) or the width does. |
-| 6542 | 12 | `private void draw(double width)` _(in SectorScreen.IndustryPane)_ |  |
-| 6557 | 14 | `static List<Node> paintIndustry(IndustryPicture.Picture p, Sectors sectors)` | A materials picture's shapes as nodes, in its painting order: the ribbons, the boxes over them, the outlines, lines, icons and words. |
-| 6573 | 23 | `static String iconOf(IndustryPicture.Mark m, Sectors sectors)` | What an icon of a materials picture's is drawn as: a field by its resource, the works by their roof. |
-| 6598 | 3 | `static VBox industryStrip(IndustryView.View v)` | THIS MONTH, CELL BY CELL: its heading, and a cell a field, the forest, a product, the old metal or the power, in equal columns. |
-| 6606 | 18 | `static VBox cellStrip(String headWords, String stripWords, List<IndustryPicture.Cell> cells)` | A strip of IndustryPicture.Cells under a heading and its words, in equal columns (UX25: the one painter of the materials industries' strip and of every other sector's; the nodes it makes for an industry are the same a... |
-| 6626 | 49 | `static VBox industryCell(IndustryPicture.Cell c)` | One cell: its swatch and name, its bar in its segments, and its lines. |
+| 3755 | 14 | `static String equityInfo(String id, SectorBooks.SectorMonth now)` | An equity statement row's (i), by id: R6's four parts, the founders' shares and the rest. |
+| 3771 | 12 | `static String sheetInfo(String id, SectorBooks.SectorMonth now)` | A sheet row's (i), by id. |
 
-### THE MONTH · THE HOMES (REU1) (lines 6676-6894)
+### Cash & debt (lines 3784-4002)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6702 | 31 | `VBox housingCard(HousingView.View v)` | The city's homes: the picture, the cells, the listings and the table (wide), or the cells and a door to Wide (the panel). |
-| 6736 | 23 | `static VBox housingStrip(List<IndustryPicture.Cell> cells)` | The homes' strip as cellStrip draws a strip, but at most HousingPicture.STRIP_ACROSS cells a row on the wide page (two in the panel, as every strip): its own grid beside cellStrip, which is left as it is for the indus... |
-| 6761 | 16 | `static VBox housingListings(List<String> lines)` | The homes listed for sale, a line a row of the model's, under a heading; a line saying none when there are none. |
-| 6779 | 21 | `static VBox housingTable(List<HousingPicture.TableLine> lines)` | Every class of home: a form's line (its sums) and its classes' under it, in columns, the figures in mono at the right. |
-| 6802 | 14 | `static Label tableCell(String words, int column, boolean head, boolean form)` | A cell of the table: its words, the first column in sans at the left, the rest in mono at the right; every value set on both sides. |
-| 6818 | 14 | `static List<Node> paintHousing(IndustryPicture.Picture p, Game game)` | A homes picture's shapes as nodes, in its painting order: the boxes, the pictograms, the words. |
-| 6834 | 8 | `static String housingIcon(IndustryPicture.Mark m, Game game)` | A pictogram of the homes picture: a form's by its building's look (BuildingLook, the Build tab's), the parking's a car. |
-| 6848 | 46 | **type** `static final class HousingPane extends javafx.scene.layout.Pane` | The homes picture: HousingPicture.picture() at the pane's width, painted, as tall as the picture is (a row a form). |
-| 6856 | 6 | `HousingPane()` _(in SectorScreen.HousingPane)_ |  |
-| 6864 | 8 | `void set(Game game, HousingView.View view)` _(in SectorScreen.HousingPane)_ | The month's view: painted again only where it moved (records compare by value) or the width does. |
-| 6874 | 3 | `String scaleWords()` _(in SectorScreen.HousingPane)_ | The scale in words, of the picture on show. |
-| 6878 | 15 | `private void draw(double width)` _(in SectorScreen.HousingPane)_ |  |
+| 3802 | 47 | `VBox scheduleCard(Sector sector)` | ITS DEBT THIS MONTH, BY KIND (the Cash & debt statement; R7): the roll-forward from last month's sheet to this month's - at the start, borrowed, repaid, written off, at the end - with each kind's rate and when the las... |
+| 3851 | 12 | `static Formats.Unit scheduleUnit(SectorStatements.Schedule s, SectorBooks.SectorMonth now, SectorBooks.SectorMonth before)` | The one unit the schedule takes (UX8): what the largest of its rows needs, its total's among them. |
+| 3865 | 17 | `private static Node scheduleRow(String kind, double[] v, double rate, double runsTo, Formats.Unit unit, boolean total)` | One kind's row of the schedule: its five figures, its rate and when the last of it falls due. |
+| 3883 | 18 | `private static HBox scheduleRow(String[] words, String labelStyle, String figureStyle)` |  |
+| 3903 | 12 | `static String cashInfo(String id, SectorBooks.SectorMonth now)` | A cash flow row's (i), by id. |
+| 3922 | 1 | `private static double debtKind()` |  |
+| 3924 | 1 | `private static double debtFigure()` |  |
+| 3933 | 39 | `VBox debtCard(Sector sector)` | ITS DEBT, BY KIND AND BY WHEN IT FALLS DUE (the Cash & debt statement): each kind it owes on (R2) with when it falls due and the month's interest on it (R1), its suppliers on a line at no interest, and the city debt's... |
+| 3973 | 7 | `private static HBox debtRow(String kind, double[] v, Formats.Unit unit, boolean total)` |  |
+| 3981 | 21 | `private static HBox debtRow(String[] words, String labelStyle, String figureStyle)` |  |
 
-### THE MONTH · EVERY OTHER SECTOR'S PICTURE (UX25) (lines 6895-7214)
+### Investors (lines 4003-4632)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6938 | 44 | `VBox sectorCard(SectorView.View v)` | A sector's month as a picture and its strip, or a line saying why there is nothing to draw. |
-| 6984 | 3 | `static VBox sectorStrip(SectorView.View v)` | THIS MONTH, CELL BY CELL, for a sector: SectorPicture.strip's cells on the materials' own painter. |
-| 6989 | 4 | `void openSectorKey(String key)` | A press on a seller or a taker of the picture that is a sector (its key): that sector's page, as the list's row opens it. |
-| 6998 | 34 | `static List<Node> paintSector(IndustryPicture.Picture p, List<String> tips, Sectors sectors, java.util.function.Consumer<String...` | A sector's picture's shapes as nodes (UX25), in painting order: paintIndustry's, with a tip on each ribbon (`tips` at its index) and a hand on the box and the icon of a seller or a taker that is a sector, which opens ... |
-| 7041 | 173 | **type** `static final class SectorPane extends javafx.scene.layout.Pane` | A sector's picture: SectorPicture.picture() at the pane's width and the camera's zoom, painted, clipped to its view and moved under it by the camera. |
-| 7063 | 43 | `SectorPane()` _(in SectorScreen.SectorPane)_ |  |
-| 7108 | 7 | `private void size(double view)` _(in SectorScreen.SectorPane)_ | The pane's size for a view this tall: the view and the camera's row under it. |
-| 7117 | 7 | `protected void layoutChildren()` _(in SectorScreen.SectorPane)_ |  |
-| 7126 | 10 | `void set(Game game, SectorView.View view, SankeyPane.Camera camera, java.util.function.Consumer<String> open)` _(in SectorScreen.SectorPane)_ | The month's view and the camera: painted again only where the view (records compare by value), the width or the camera's zoom moved. |
-| 7138 | 3 | `void scaleOn(Label out)` _(in SectorScreen.SectorPane)_ | The label that says the scale on show: told it again whenever the pane paints. |
-| 7143 | 3 | `String scaleWords(IndustryPicture.Picture fallback)` _(in SectorScreen.SectorPane)_ | The scale on show in words: the painted picture's, or `fallback`'s before the pane has painted. |
-| 7148 | 8 | `private void zoomAt(double px, double py, double factor)` _(in SectorScreen.SectorPane)_ | Zooms by a factor, the point under (px, py) of the view held where it is. |
-| 7157 | 30 | `private void draw(double width)` _(in SectorScreen.SectorPane)_ |  |
-| 7189 | 10 | `private void place()` _(in SectorScreen.SectorPane)_ | The picture moved under the view, held inside it: no shape painted again. |
-| 7201 | 5 | `java.util.List<javafx.scene.Node> parts()` _(in SectorScreen.SectorPane)_ | What the pane holds now, for the bench (KeptBench.partsOf): the picture's shapes, then the camera's row. |
-| 7208 | 1 | `double viewWidth()` _(in SectorScreen.SectorPane)_ | The view's size, px: the window the camera looks through. |
-| 7209 | 1 | `double viewHeight()` _(in SectorScreen.SectorPane)_ |  |
-| 7212 | 1 | `void wheel(double px, double py, double factor)` _(in SectorScreen.SectorPane)_ | The wheel's turn at a point, for the bench: zoomed by `factor` about (px, py). |
+| 4011 | 19 | `void investorStatementView(VBox page, Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, BuildCard.Secto...` | The investor report (spec 4.4): a share this month against last, who holds it and what it has raised and paid, how it is financed against the equity share it aims for, and since 0.7.75 every building at every gate (R4... |
+| 4042 | 6 | `VBox everyGate(Sector sector)` | Every building it owns at every gate (R4): one row each, and what it means under it. |
+| 4050 | 43 | `private VBox everyGateRows(List<BuildCard.Appraisal> all)` | Every gate in the panel (UX10): a building a block - its gates by name with their marks, what one earns, costs and takes to pay back, how it would pay, and what it means. |
+| 4095 | 3 | `private static VBox gateFigure(String what, String figure, String tone)` | One of a building's figures in the panel, named over it. |
+| 4099 | 80 | `private VBox everyGateOf(List<BuildCard.Appraisal> all)` |  |
+| 4181 | 11 | `Node gateMark(BuildCard.GateMark g)` | One gate's mark: a tick, a cross with why behind a tooltip, or a dash where it is not one this building has. |
+| 4194 | 6 | `static String paybackWords(double months)` | The months its estimate would take to earn what one costs, in months under two years and years past them; "never" when it would not pay. |
+| 4202 | 11 | `static String paysWords(BuildCard.Appraisal a)` | How one would be paid for, as shares of its cost: "40% shares · 12% its own · 48% borrowed", the parts that are not nothing. |
+| 4215 | 13 | `static String gateShort(BuildCard.GateMark g)` | A failed gate in two or three words, for the "so" line's second refusal: an INTEREST gate's a borrowing ban where that is why (0.7.122). |
+| 4238 | 29 | `String soWords(BuildCard.Appraisal a)` | What a building's gates mean (R4's "so"): it passes every one; ground is all that stops it, which the player can buy; it would not pay, or not carry its interest on its whole cost (0.7.122), which no gate opening woul... |
+| 4272 | 1 | **type** `record ShareRow(String label, String kind, java.util.function.ToDoubleFunction<SectorBooks.ShareFigures> of)` | The report's rows: its label, its kind - "n" a count, "$" money a share, "%" a share, "x" times, "M" money - and the figure of the model's record (SectorBooks.shareFigures()) it says, in the order the report draws them. |
+| 4288 | 23 | `VBox shareReport(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | A SHARE: the report's first block, this month against last; saved since FW6, so counted after a load too (a save from before it reads "not counted" until a month has run). |
+| 4313 | 10 | `static String shareWords(double v, String kind)` | One of the report's figures in words, by its kind. |
+| 4327 | 19 | `private static HBox shareRow(String label, String now, String then, String labelStyle, String figureStyle)` |  |
+| 4348 | 25 | `VBox whoHoldsIt(int company)` | WHO HOLDS IT: the households, the world and the bank's desk, and what it has raised from them and paid them since founding. |
+| 4375 | 15 | `VBox howFinanced(int company, SectorBooks.SectorMonth now)` | HOW IT IS FINANCED: what it owes and its owners' equity, each a share of what it owns, against the equity share it aims for. |
+| 4397 | 12 | `javafx.scene.layout.GridPane forShareholders(Sector sector, SectorBooks.SectorMonth now)` | FOR ITS SHAREHOLDERS (UX21): four figures of a share as the month closed, in the strip's look - earnings a share and the dividend a share (the month's, the dividend's total under it), the price over a year's earnings ... |
+| 4411 | 13 | `List<ShareLadder.Mark> ladderMarks(int company)` | The marks of ITS SHARE's ladder, in the order they are drawn: the bid, the ask, the quote, the last trade and fair value - each with its price, NaN where the book has none. |
+| 4426 | 4 | `static String returnsWords(double expectedReturn, double yield, double boughtBack)` | What the share's return, yield and buy-back say under the ladder: "returns 5.0% a year at the price · yields 2.0% · bought back 0.01%"; the last is left out in a month nothing was bought back. |
+| 4437 | 78 | `VBox shareCard(Sector sector, SectorBooks.SectorMonth now)` | ITS SHARE (UX21): the share as a ladder - the bid and the ask as a band on one line, the quote, the last trade and fair value as marks, each with its price - under it what it returns, yields and had bought back, who h... |
+| 4522 | 109 | **type** `static final class ShareLadder extends javafx.scene.layout.Pane` | A share's price ladder (UX21), a picture of the game's own: one line, the bid and the ask as a band on it, and a mark on it for each of the bid, the ask, the quote, the last trade and fair value, each labelled with it... |
+| 4524 | 4 | **type** `record Mark(String name, double at, String colour)` _(in SectorScreen.ShareLadder)_ | One mark: its name, its price (NaN: not on the book, not drawn) and its colour. |
+| 4526 | 1 | `String words()` _(in SectorScreen.ShareLadder.Mark)_ | The words of its label: "bid $17,704". |
+| 4538 | 16 | `ShareLadder()` _(in SectorScreen.ShareLadder)_ |  |
+| 4556 | 22 | `void set(List<Mark> now)` _(in SectorScreen.ShareLadder)_ | The marks as they stand now, the five of them in the order the ladder draws them; the scale is their least and greatest with a margin. |
+| 4580 | 1 | `List<Mark> marks()` _(in SectorScreen.ShareLadder)_ | The marks as the ladder holds them: what the check reads against the register's and the exchange's own. |
+| 4582 | 1 | `protected double computePrefWidth(double height)` _(in SectorScreen.ShareLadder)_ |  |
+| 4583 | 1 | `protected double computeMinHeight(double width)` _(in SectorScreen.ShareLadder)_ |  |
+| 4584 | 1 | `protected double computePrefHeight(double width)` _(in SectorScreen.ShareLadder)_ |  |
+| 4586 | 1 | `private double x(double at, double w)` _(in SectorScreen.ShareLadder)_ |  |
+| 4588 | 42 | `protected void layoutChildren()` _(in SectorScreen.ShareLadder)_ |  |
 
-### OPERATIONS· THE OIL INDUSTRY (0.7.96) (lines 7215-7797)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 7266 | 23 | `List<Node> oilPanels(OilView.View v)` | Oil's panels, in the page's order. |
-| 7297 | 10 | `static VBox oilBox(Node...rows)` | A box of the page (mockup 2's .box): the panel's ground, an edge, its rows. |
-| 7309 | 20 | `static HBox oilHead(String title, String line, String info, Node right)` | A box's heading: its title, its line, an (i), and something at its right. |
-| 7331 | 9 | `static Label oilWords(String text, double size, String colour)` | Words at a size in a colour, wrapping. |
-| 7342 | 3 | `static String oilWordsStyle(double size, String colour)` | The style oilWords() gives its label, whole: a caller that adds to it sets the sum, never reads the label's own. |
-| 7347 | 8 | `static Label oilFigure(String text, double size, String colour)` | A figure at a size in a colour, the regular weight, never cut. |
-| 7357 | 7 | `static void oilTip(Node n, String tip)` | A tooltip on a node. |
-| 7366 | 9 | `static Region oilSwatch(String colour)` | A swatch: a product's or a series' colour in a small square. |
-| 7377 | 35 | `static GridPane oilFigures(OilView.View v)` | The four figures across the page (mockup 2's .figs). |
-| 7414 | 59 | `VBox oilWells(OilView.View v)` | THE WELLS: the two cards by kind, the chart with its legend, the investors' words. |
-| 7475 | 11 | `static VBox oilCard(String svg, String name, String count)` | A wells card (mockup 2's .wc): its icon, its name, its count at the right. |
-| 7488 | 11 | `static HBox oilFact(OilView.Fact f)` | A line of a wells card (mockup 2's .kv): its words, its figure at the right. |
-| 7501 | 19 | `static VBox oilPlatform(OilView.PlatformLine p)` | A platform's lines (mockup 2's .plat): its colour, its name and its figure, and under them its words. |
-| 7522 | 25 | `static GridPane oilTable(double[] widths, String[] heads, boolean[] right)` | A table's grid and its heads: a column a width (0: it takes the rest), each column's cells to the right where `right` says. |
-| 7549 | 11 | `static HBox oilCell(Node n, boolean right)` | A cell: its node in the cell's padding, to the left or the right; a left cell's words wrap in the column's width. |
-| 7562 | 10 | `static Region oilRule()` | A rule under a table's row. |
-| 7574 | 10 | `static Label oilPill(String text, String colour)` | A pill (mockup 2's .pill): its words in its colour, an edge of it. |
-| 7586 | 17 | `VBox oilUnits(OilView.View v)` | THE REFINERY: its units as a table, and the refiners' word. |
-| 7605 | 30 | `private VBox oilUnitRows(OilView.View v)` | ...in the panel (UX10): a unit a few lines - its name, count and state, what it turns into what, its three figures named, and its words. |
-| 7636 | 7 | `private static HBox unitFigure(String what, String figure, String tone)` |  |
-| 7645 | 23 | `private static void unitRow(GridPane t, OilView.UnitLine u, int row)` | One unit's two grid rows, a rule and its cells, from grid row `row` of the table. |
-| 7670 | 14 | `VBox oilProducts(OilView.View v)` | PRODUCTS: crude and the nine, a row each. |
-| 7692 | 26 | `private VBox oilProductRows(OilView.View v)` | The products in the panel (UX10): what each costs here and the month's litres; the world's price, its ladder and where each went are the wide table's. |
-| 7720 | 17 | `private static void productRow(GridPane t, OilView.ProductLine p, int row)` | One product's two grid rows, a rule and its cells, from grid row `row` of the table. |
-| 7739 | 44 | `VBox oilReserve(OilView.View v)` | THE STRATEGIC RESERVE: its lines, and its two levers on dial cards; or the words that none stands. |
-| 7785 | 12 | `static java.util.function.DoubleFunction<List<Pieces.Effect>> effects(Game g, java.util.function.DoubleFunction<List<OilView.Ef...` | A lever's effects (OilView.Effect) as the dial card's rows: tonnes in the model's words, money in the city's mark. |
-
-### OPERATIONS · FREIGHT (FR4, 2026-10-19) (lines 7798-7935)
+### THE INVESTORS (0.7.30): WHY ISN'T IT BUILDING, AND WHAT WOULD LET IT? (lines 4633-5018)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7853 | 9 | `static String modeColour(FreightView.Mode mode)` | The colour a mode's bar is drawn in: the world's lorries slate, the railway steel, the ships blue, Haulage's trucks sand, the sidings a step darker than the railway. |
-| 7864 | 8 | `static String divisionColour(FreightView.Division division)` | The dot a division's chip wears: the mode it is mostly about, and steel for All. |
-| 7874 | 1 | `static String n0(double v)` | A whole number with its thousands grouped. |
-| 7877 | 1 | `static String tShort(double t)` | Tonnes in the short form: "412k t". |
-| 7880 | 11 | `List<Node> freightPanels(FreightView.View v)` | Freight's cards, in the page's order: the division strip, then the chosen division. |
-| 7893 | 5 | `void openFreightDivision(FreightView.Division division)` | One of the divisions, from the top of the page. |
-| 7900 | 23 | `HBox freightStrip()` | DIVISION, and its four chips: All, Haulage, Rail, Ports, each with the dot of its mode. |
-| 7925 | 10 | `Label freightDoor(String words, FreightView.Division division)` | A door to a division in the accent: "Haulage ›". |
+| 4656 | 87 | `void investorPage(VBox page, Sector sector, SectorBooks.SectorMonth now, BuildCard.SectorInvestors si, boolean animate)` |  |
+| 4745 | 63 | `List<String[]> rules(Sector sector, SectorBooks.SectorMonth now)` | The rules it builds by, as {chip, its old note or null}: the landlords' mortgage tests or everybody else's interest test, the horizon and trend, the population, the headroom, the order rule, and the builders' exception. |
+| 4810 | 13 | `static String losingInfo(int lossMonths, boolean nothingToSell)` | The LOSING tile's (i): where it stands against the rule, in the rule's own number (B9's "six" was a literal). |
+| 4829 | 16 | `VBox decisionCard(BuildCard.SectorInvestors si, boolean animate)` | Its decision as a card, 56 high: the kind's icon in a square, the kind in a word, and the word whole; Retail's bank branches a second line; a "Built" month flashing once with what it built. |
+| 4851 | 17 | `VBox buildingsList(List<BuildCard.Investors> weighed)` | Each building it can put up (UX21, the panel's page and the wide page's alike): a row each - its icon, its name and how many stand and are on site, "adds $X a month; its investors reckon $Y", at the right a tick "ever... |
+| 4870 | 6 | `String addsWords(BuildingsTemplate t, BuildCard.Investors inv)` | What a building adds and what its investors reckon, as a row's second line: "adds $3.76B a month; its investors reckon $1.07B a month"; with one of them not measured, the other alone. |
+| 4878 | 16 | `private Node gateOf(BuildCard.Investors inv)` | The first gate a building fails, or that it passes every one: each a scope of its own, drawn at the right of its row. |
+| 4896 | 54 | `private VBox buildingRows(List<BuildCard.Investors> shown, List<BuildingsTemplate> templates)` | The buildings, a row each (UX21): the same in the panel's column and at the wide page's width; a click opens the building's category on Build. |
+| 4966 | 40 | `private Node fitPill(BuildingsTemplate t)` | Show the fitting offer for the first known piece with a building left to fit. |
+| 5007 | 11 | `private String fittingTerms(Game.CityRefit offer)` |  |
 
-### ALL (lines 7936-8201)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 7939 | 29 | `List<Node> freightAll(FreightView.View v)` | The legs card, then a card a division. |
-| 7970 | 4 | `VBox divisionCard(String title, FreightView.Division division, List<Sector.Line> lines)` | A division's summary: its name, a door into it, and its few figures. |
-| 7976 | 4 | `static double legTonnes(FreightView.Legs legs, FreightView.Mode mode)` | The tonnes the legs chart keeps for a mode. |
-| 7982 | 4 | `static String quoteWords(FreightView.Quote q)` | A quote as the division states it: a price a tonne, or a share of what a lorry charges; "estimated" until a month has struck it. |
-| 7988 | 4 | `static String say(FreightView.Quote q, double value)` | One figure of a quote in its unit. |
-| 7994 | 40 | `VBox freightLegs(FreightView.Legs legs)` | THE CITY'S FREIGHT THIS MONTH, IN LEGS: a bar a leg, its modes in segments, and the key. |
-| 8036 | 6 | `static javafx.scene.layout.StackPane modeSwatch(FreightView.Mode mode, boolean abroad)` | A mode's swatch: its colour in a small block, hatched over where the tonnes are paid abroad. |
-| 8044 | 7 | `private static javafx.scene.shape.Rectangle swatchBlock(javafx.scene.paint.Paint paint)` | One 14 by 10 block of a swatch, in a paint. |
-| 8056 | 16 | `HBox legRow(FreightView.Leg leg, double total, List<FreightView.Row> rows, double scale)` | A leg: its name and tonnes, and its bar. |
-| 8074 | 5 | `static LegBar legBar(List<FreightView.Row> rows, double scale, java.util.function.Consumer<FreightView.Division> door)` | A leg's bar, kept: the one the last draw made, told its rows and its scale (Kept: a picture is told its figures by set()). |
-| 8090 | 111 | **type** `static final class LegBar extends javafx.scene.layout.Pane` | A leg's bar: its modes' tonnes end to end to the scale given, each in its mode's colour, hatched where the tonnes are paid abroad, named when the name fits and always in a tooltip, and a door to its division where it ... |
-| 8102 | 10 | `LegBar()` _(in SectorScreen.LegBar)_ |  |
-| 8114 | 27 | `void set(List<FreightView.Row> rows, double scale, java.util.function.Consumer<FreightView.Division> door)` _(in SectorScreen.LegBar)_ | The month's rows, scale and door: the parts are kept while the rows are as many as they were. |
-| 8143 | 25 | `private void build()` _(in SectorScreen.LegBar)_ | The parts made afresh, a block, its stripe and its label a row, over the track. |
-| 8170 | 5 | `private String layoutKey()` _(in SectorScreen.LegBar)_ | Every figure and word the layout reads, in one string: laid out again only when it differs. |
-| 8176 | 24 | `protected void layoutChildren()` _(in SectorScreen.LegBar)_ |  |
-
-### HAULAGE (lines 8202-8346)
+### ITS EQUIPMENT (R5, slice B2; research-design 2.2 and 5.5, mockup 4) (lines 5019-5215)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 8205 | 34 | `List<Node> haulagePanels(FreightView.View v)` | Haulage: its fleet, its price, its shippers. |
-| 8252 | 13 | `VBox fleetCard(String title, String info, String sub, double have, double need, double asked, String colour, String words, Stri...` | A fleet card: its words, a bar against what is needed, and the fact grid under. |
-| 8272 | 14 | `VBox quoteCard(String title, String info, String sub, FreightView.Quote q, String floorIs, String targetIs)` | A division's price: its bar against the rule's floor and target where the model keeps them, and the three figures under it - FLOOR, TARGET, QUOTE - a dash for the one it does not keep, "estimated" until a month has st... |
-| 8288 | 9 | `static VBox quoteTile(String name, String is, String figure)` | One of a quote's three figures: its name, the figure, what it is. |
-| 8299 | 29 | `VBox shippersCard(FreightView.View v, java.util.function.ToDoubleFunction<FreightView.Shipper> part, double total)` | SHIPPERS BILLED: the shippers this division billed, largest first, with the total: the sectors, each a door to its operations, and the power plants' fuel (PFR1), which has no page. |
-| 8330 | 16 | `private HBox shipperRow(FreightView.Shipper s, java.util.function.ToDoubleFunction<FreightView.Shipper> part, double widest)` | One shipper's row: its name (a door to its operations where it is a sector), its bar and its bill. |
+| 5040 | 1 | **type** `private record VerdictWords(String word, String line, String tone)` | How a piece's card says its verdict: the word, the line under it (null for none) and the colour of both. |
+| 5047 | 11 | `private static VerdictWords verdictWords(EquipmentFit.Verdict v)` | A verdict in words: FITTED "all fitted"; PAYS "next: it pays" with what it earns back over its life against what it costs ("earns back $52k of $68k over 10 years"); NOT_YET "not worth it yet" with the same line, in th... |
+| 5065 | 11 | `static String originWords(ResearchView.PieceRow row)` | Where a piece came from: "Local discovery May 1973 · 1.5 years ahead of global adoption" for one the city's researchers found first, "Imported · June 1974" for one that came from abroad (a discovery, or a year later t... |
+| 5078 | 10 | `VBox equipmentCards(List<ResearchView.PieceRow> rows)` | A card for each piece the rows hold, in the order the pieces first appear (a piece is the same on every kind of building that carries it). |
+| 5090 | 18 | `private VBox equipmentCard(List<ResearchView.PieceRow> rows)` | One piece's card: its name, where it came from, what it does (a find's own words) and a row for each kind of building that carries it. |
+| 5110 | 46 | `private GridPane equipmentRows(List<ResearchView.PieceRow> rows)` | A piece's rows, one for each kind of building: its name, how many carry the piece (and how many are being fitted), and the verdict. |
+| 5158 | 11 | `static String gateIcon(BuildCard.GateKind k)` | A gate's icon: the deposit's pick, the licence's cap, the staffing test's person, the land, the money - and the bank for the interest on its whole cost (0.7.122). |
+| 5171 | 13 | `static VBox tile(String name, Node figure, String line, String edge, String info)` | One of WHAT STOPS IT's tiles: its name, its figure, a line, a colour for its edge when it is the stop, and an (i). |
+| 5186 | 10 | `static HBox rule(String text, String info)` | A rule as a chip, with its old note behind an (i). |
+| 5198 | 8 | `static HBox controlDoor(String svg, String words, Runnable go)` | A door to a control the player holds: its icon, and where it goes. |
+| 5208 | 7 | `void openPolicy(String area, String page)` | Policy, on one of its pages, at its top. |
 
-### RAIL (lines 8347-8403)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 8350 | 41 | `List<Node> railPanels(FreightView.View v)` | Rail: its wagon sets, its quote, its shippers. |
-
-### PORTS (lines 8404-8476)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 8407 | 21 | `List<Node> portsPanels(FreightView.View v)` | Ports: the berths by kind, and the shippers billed for handling. |
-| 8440 | 3 | `static Object berthScope(FreightView.Berth b)` | The scope a berth kind's row is made in (KP2b): its kind, and another for a kind with no berth standing - its quote's second line says nothing, and a wrapped label that had words and is emptied keeps the wrapping widt... |
-| 8445 | 31 | `HBox berthRow(FreightView.Berth b)` | One kind of berth: its name, the berths, the fill bar with its tonnes, and the handling quote. |
-
-### THE SHELF (0.7.45) (lines 8477-8637)
+### OPERATIONS (0.7.30): INPUTS → THE PLANT → OUTPUTS (lines 5216-5297)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 8486 | 4 | **type** `record ShelfWords(boolean counted, double shelf, double floor, double cap, double clearing, boolean clearin...` | THE SHELF's words and figures, worked out without drawing them. |
-| 8492 | 7 | `static String wayWords(double speed)` | A share of the way in words: "a sixth", "a quarter", "half". |
-| 8500 | 60 | `ShelfWords shelfWords(Retail r)` |  |
-| 8562 | 10 | `static String throttleCategory(SectorFlow.Plant plant)` | The Build category that relieves the thinnest of a plant's power, road and health (D13's rule, one plant), or null. |
-| 8581 | 56 | `VBox shelfCard(Retail r)` | THE SHELF: what a basket costs, beside the baskets and what limited them. |
+| 5247 | 50 | `void monthPage(VBox page, Sector sector, boolean animate)` | THE MONTH (UX21; was Operations, which stays a door to it): the picture first - every sector's (UX25: the refinery's, a materials industry's, or SectorView's for the rest) - then the month's rows and its ring (the flo... |
 
-### WHAT IT CHARGES (0.7.45) (lines 8638-9081)
+### THE MONTH · WHAT HOLDS THE PLANT, AND ITS BUILDINGS (UX21) (lines 5298-5437)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 8644 | 1 | **type** `record ChargesWords(double floor, double ceiling, double charged, double target, String line, String served...` | WHAT IT CHARGES' words and figures, worked out without drawing them. |
-| 8651 | 3 | `static String served(double served, double reach, double wanted)` | "Served nothing" when a month counted a reach or a want and served none of it; a reload counts none of the three until its month runs (they are the month's flows, not saved), and that is not a month that served nothing. |
-| 8655 | 9 | `static ChargesWords chargesWords(Restaurants k)` |  |
-| 8665 | 9 | `static ChargesWords chargesWords(LuxuryRetail l)` |  |
-| 8676 | 15 | `VBox marginCard(ChargesWords w)` | WHAT IT CHARGES: the margin as a run from its floor to its ceiling, the target a dashed rule. |
-| 8693 | 17 | `VBox everyLine(Sector sector)` | The old page, whole: Sector.operations() drawn as statement lines. |
-| 8719 | 27 | `VBox flowCard(Sector sector, SectorFlow.Flow flow, boolean animate)` | The flow: the rows as the card has always printed them - what goes in, the plant with its ring and its six throttles, what comes out - so no figure is lost. |
-| 8751 | 49 | `VBox inputsColumn(Sector sector, SectorFlow.Flow flow)` | WHAT GOES IN: each good bought - the city's part and the world's - and each service, by name. |
-| 8802 | 9 | `static HBox rowHead(Node name, String info, String money)` | A row's head: its name (and its (i)), and its money at the right. |
-| 8813 | 29 | `VBox inputRow(SectorFlow.In i, boolean counted)` | One good bought: its name, the city's part and the world's on a bar, the units and the share, the money; or a service, by name. |
-| 8844 | 16 | `static String inputWords(SectorFlow.In i)` | A good bought, in words: "82,647 t · 7% from the city · on hand 3,478 vans". |
-| 8862 | 4 | `static String units(double n, Good g)` | A count of a good in its unit, "under 1 van" for a fraction that would read "0 vans". |
-| 8873 | 55 | `VBox plantCard(Sector sector, SectorFlow.Flow flow, boolean animate)` | THE PLANT: how many stand and are on site; a ring of the rate it runs at, sweeping up on a new month. |
-| 8930 | 8 | `static HBox centred(Node n)` | A node centred in a row of its own. |
-| 8940 | 17 | `VBox outputsColumn(SectorFlow.Flow flow)` | WHAT COMES OUT: each good made against what it could make - sold here, shipped, into stock, idled - its price and cost; and work billed. |
-| 8959 | 41 | `private VBox outputRow(SectorFlow.Out o, SectorFlow.Flow flow)` | One good made: its name, price and money, its bar of where it went, and its words. |
-| 9002 | 29 | `static String outputWords(SectorFlow.Out o, BuildCard.Note note)` | A good made, in words: "made 78,615 t of 203,400 · 32,018 here · 46,598 shipped"; a seller-priced one against the Build note's capacity. |
-| 9033 | 9 | `static String coverWords(BuildCard.Note note)` | What a seller-priced good's capacity is, in the Build note's words. |
-| 9044 | 6 | `static String railWords(BuildCard.Note note, boolean counted)` | The railway's work against its track, off Build's note (RAIL {the city's trade in tonnes, the network's capacity}); null for anyone else. |
-| 9056 | 5 | `static HBox noteInLayers(String shown, String whole)` | A sector's note in two layers (0.7.21; Sector.Line.note(shown, whole)): the short line where statementNote() would put the paragraph, and the paragraph behind its (i). |
-| 9063 | 5 | `static String moveColour(String tone)` | The colour of the list's KEPT move: SectorsView's tone, the name of the Palette area it is coloured from. |
-| 9070 | 11 | `static String toneColour(Sector.Line.Tone tone)` | The palette colour a sector's line asked for, or none. |
+| 5319 | 6 | `static String holdsWords(SectorFlow.Plant p)` | The line under the tiles: which gate binds and what it does to the plant, or that none does. |
+| 5327 | 30 | `VBox holdsCard(SectorFlow.Plant p)` | WHAT HOLDS THE PLANT: six tiles, the binding one lit, the line that says it and its door; the staffing figure at the head's right. |
+| 5359 | 15 | `private VBox gateTile(SectorFlow.Plant p, int at, boolean lit, boolean narrow)` | One gate as a tile: its icon, the share it lets through, its word and a small bar; lit amber when it is the one that binds. |
+| 5376 | 5 | `List<BuildingsTemplate> buildingsOf(Sector sector)` | The building templates the sector owns, in the catalogue's order (Sectors.ownerOf(), not the city's own). |
+| 5383 | 4 | `double valueAddedOf(BuildingsTemplate t)` | A building's value added a month where the model has one (a maker's or an office's: BuildCard.valueAdded()), else NaN. |
+| 5389 | 6 | `VBox buildingsCard(Sector sector, List<BuildingsTemplate> mine)` | ITS BUILDINGS: a row each - its name, how many stand and are on site, its value added a month where there is one - and a row opens its card on Build. |
+| 5397 | 34 | `private HBox buildingRow(Sector sector, BuildingsTemplate t)` | One building: its icon and name, how many stand (and on site), and its value added a month. |
+| 5433 | 4 | `static String buildingCount(long standing, long onSite)` | How many of a building stand and are on site, as a row says it: "3 standing", "none", "2 standing · 1 on site". |
+
+### OPERATIONS · HOW ITS TONNES MOVE (FR4, 2026-10-20) (lines 5438-5758)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5488 | 13 | `List<Node> tonnesPanels(Sector sector)` | The strip's cards for a business: none for one with no freight. |
+| 5503 | 5 | `void openFreightAt(FreightView.Division division)` | A division on Freight's page, from another business's: its books open on the division chosen. |
+| 5510 | 10 | `Label worksDoor(String words, FreightView.Division division)` | A door to a division on Freight's page, in the accent: "Haulage ›". |
+| 5522 | 17 | `VBox tonnesCard(FreightView.Tonnes t)` | HOW ITS TONNES MOVE: a line a good and way, the key, the month's bill by division, and what a siding saves. |
+| 5541 | 3 | `Region moveRow(Haulage.Move move)` | One good's way: its name and tonnes, then its legs in the order the tonnes travel. |
+| 5546 | 26 | `private VBox moveRows(Haulage.Move move)` | ...and in the panel (UX10): its name and tonnes on a line, its legs under it, each half the width; a good in vans says so on a line of its own. |
+| 5576 | 6 | `private Node longHaulCell(Haulage.Move move, boolean landed)` |  |
+| 5583 | 6 | `private Node cityCell(Haulage.Move move, boolean landed)` |  |
+| 5590 | 36 | `private HBox moveRowWide(Haulage.Move move)` |  |
+| 5628 | 9 | `VBox legCell(String caption, List<FreightView.Row> rows, double scale)` | A leg's bar under its caption, to a line's own tonnes, each mode a door to its division on Freight's page. |
+| 5639 | 3 | `static FreightView.Row tonnesRow(FreightView.Leg leg, FreightView.Mode mode, double tonnes)` | One bar of a leg: a mode's tonnes, paid abroad where the mode is, and the division it opens. |
+| 5644 | 19 | `javafx.scene.layout.FlowPane tonnesKey(FreightView.Tonnes t)` | The key under the lines: a swatch a mode it used, with its tonnes in the month, and the hatching. |
+| 5665 | 8 | `HBox modeKey(FreightView.Mode mode, double tonnes)` | One item of a key: a mode's swatch (hatched where paid abroad), its name and its tonnes. |
+| 5675 | 31 | `Node freightBill(FreightView.Tonnes t)` | THE MONTH'S FREIGHT BILL, by division: a bar of the three statement lines, a row each, and the sum; null with no bill. |
+| 5708 | 23 | `HBox billRow(FreightView.Division division, double bill, String why)` | A division's row of the bill: its dot and door, what it was for, and the money; a dash where it billed nothing. |
+| 5733 | 25 | `Node sidingLine(FreightView.Tonnes t)` | What a siding saves: what the one it has already carries, or - said to be a "would" - what one would; null where the trucks carry nothing. |
+
+### ...and Iron & Steel's Pelletising Plant, before and after a siding (lines 5759-5796)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5762 | 16 | `VBox pelletCard(FreightView.Plant plant)` | THE PELLETISING PLANT'S CITY LEGS, at nameplate: all by truck, and with a siding, side by side. |
+| 5780 | 16 | `VBox planHalf(String tag, FreightView.Plan plan, double tonnes)` | One way of moving the plant's tonnes: its tag, the trucks it takes, the tonnes by mode and what a month of haulage costs. |
+
+### OPERATIONS · THE REFINERY (0.7.95) (lines 5797-6252)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5822 | 30 | `VBox refineryCard(RefineryView.View v)` | Refining's picture and strip, or a line saying why there is nothing to draw. |
+| 5858 | 38 | **type** `static final class RefineryPicture extends javafx.scene.layout.Pane` | The picture: RefineryView.picture() at the pane's width, painted. |
+| 5867 | 6 | `RefineryPicture()` _(in SectorScreen.RefineryPicture)_ |  |
+| 5875 | 7 | `void set(RefineryView.View view, Sectors sectors)` _(in SectorScreen.RefineryPicture)_ | The month's view: painted again only where it moved (records compare by value) or the width does. |
+| 5883 | 12 | `private void draw(double width)` _(in SectorScreen.RefineryPicture)_ |  |
+| 5898 | 14 | `static List<Node> paint(RefineryView.Picture p, Sectors sectors)` | A picture's shapes as nodes, in its painting order: the ribbons, the boxes over them, the outlines, lines, icons and words. |
+| 5919 | 4 | `static List<Node> shapes(List<RefineryView.Ribbon> ribbons, List<RefineryView.Box> boxes, List<RefineryView.Outline> outlines, ...` | A picture's ribbons, the boxes over them, its outlines and lines, as nodes in that order (the refinery's and, since 0.7.143, the materials industries'). |
+| 5929 | 17 | `static List<Node> shapes(List<RefineryView.Ribbon> ribbons, List<RefineryView.Box> boxes, List<RefineryView.Outline> outlines, ...` | ...and, for the sectors' picture (UX25), each ribbon with the words it says under the pointer (the tip at its own index of `tips`; none where the list is null or runs short) and each box that opens a sector on a click... |
+| 5948 | 3 | `private static Node ribbon(RefineryView.Ribbon r)` | A ribbon: the one painter's (UX24, SankeyPane.ribbon), filled in its colours (hatched where imported), out of the pointer's way. |
+| 5953 | 11 | `private static Node ribbon(RefineryView.Ribbon r, String tip)` | ...or, where it has a tip (UX25: a sector's picture), under the pointer with the words it says, as a box's are. |
+| 5966 | 3 | `private static Node box(RefineryView.Box b)` | A box: a rectangle, with the words it says under the pointer where it has any, and out of the pointer's way where it has none. |
+| 5971 | 30 | `private static Node box(RefineryView.Box b, Runnable go)` | ...or, where `go` is given (UX25: a sector's party), a hand over it that runs `go` on a click that was not a drag. |
+| 6003 | 8 | `private static Node outline(RefineryView.Outline o)` | An outline: an SVG path, filled and stroked as it says. |
+| 6013 | 10 | `private static Node line(RefineryView.Line l)` | A line, in its colour. |
+| 6025 | 21 | `static List<Node> text(RefineryView.Words w)` | A word and the run after it on its line, from its baseline, aligned on its x; over a halo of the ground if it asks. |
+| 6048 | 9 | `private static javafx.scene.text.Text run(RefineryView.Words r)` | One run of words: its text, in its face and colour (a scope of its own: the halo's stroke is on a halo alone). |
+| 6059 | 15 | `private static javafx.scene.text.Text halo(javafx.scene.text.Text t, double x, double y)` | A run's halo: the same words in the ground's colour, stroked round, under it. |
+| 6076 | 9 | `static javafx.scene.text.Font font(RefineryView.Face f, double size)` | A picture's face at a size: Plex Sans at its three weights, Plex Mono at two. |
+| 6087 | 19 | `static String iconOf(RefineryView.Mark m, Sectors sectors)` | What an icon of the picture's is drawn as. |
+| 6108 | 8 | `static javafx.scene.paint.ImagePattern hatch(String colour, double opacity)` | The import's hatching in a colour (mockup 1's: a stripe at .85 every eight pixels on a ground at .14), at an opacity; one pattern a colour and opacity. |
+| 6122 | 22 | `static javafx.scene.image.Image stillImage(int n, java.util.function.BiFunction<Integer, Integer, javafx.scene.paint.Color> col...` | A square image of these colours that never changes, read from a PNG made here. |
+| 6146 | 7 | `private static void chunk(java.nio.ByteBuffer png, String name, byte[] bytes, int length)` | One chunk of a PNG: its length, its name, its bytes and their CRC. |
+| 6158 | 19 | `static VBox refineryStrip(RefineryView.View v)` | THIS MONTH, BY PRODUCT: its heading, and a cell a product in equal columns. |
+| 6179 | 9 | `private static int stripAcross(GridPane grid, int cells)` | A strip's columns: a cell each across the page, or two in the panel (UX10). |
+| 6190 | 8 | `private static Node stripTop(Label head, Label words)` | A strip's heading and its words: beside it, or under it and wrapping in the panel. |
+| 6200 | 52 | `static VBox stripCell(RefineryView.Cell c)` | One product's cell: its swatch and name, its bar, and its five lines. |
+
+### OPERATIONS · THE MATERIALS INDUSTRIES (0.7.143) (lines 6253-6479)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6274 | 33 | `VBox industryCard(IndustryView.View v)` | A materials industry's picture and strip, or a line saying why there is nothing to draw. |
+| 6309 | 6 | `static Label monoCaption(String words)` | A picture's scale in words, in mono at the picture's size (the refinery's and the materials industries'). |
+| 6321 | 38 | **type** `static final class IndustryPane extends javafx.scene.layout.Pane` | The picture: IndustryPicture.picture() at the pane's width, painted. |
+| 6330 | 6 | `IndustryPane()` _(in SectorScreen.IndustryPane)_ |  |
+| 6338 | 7 | `void set(Game game, IndustryView.View view)` _(in SectorScreen.IndustryPane)_ | The month's view: painted again only where it moved (records compare by value) or the width does. |
+| 6346 | 12 | `private void draw(double width)` _(in SectorScreen.IndustryPane)_ |  |
+| 6361 | 14 | `static List<Node> paintIndustry(IndustryPicture.Picture p, Sectors sectors)` | A materials picture's shapes as nodes, in its painting order: the ribbons, the boxes over them, the outlines, lines, icons and words. |
+| 6377 | 23 | `static String iconOf(IndustryPicture.Mark m, Sectors sectors)` | What an icon of a materials picture's is drawn as: a field by its resource, the works by their roof. |
+| 6402 | 3 | `static VBox industryStrip(IndustryView.View v)` | THIS MONTH, CELL BY CELL: its heading, and a cell a field, the forest, a product, the old metal or the power, in equal columns. |
+| 6410 | 18 | `static VBox cellStrip(String headWords, String stripWords, List<IndustryPicture.Cell> cells)` | A strip of IndustryPicture.Cells under a heading and its words, in equal columns (UX25: the one painter of the materials industries' strip and of every other sector's; the nodes it makes for an industry are the same a... |
+| 6430 | 49 | `static VBox industryCell(IndustryPicture.Cell c)` | One cell: its swatch and name, its bar in its segments, and its lines. |
+
+### THE MONTH · THE HOMES (REU1) (lines 6480-6690)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6498 | 31 | `VBox housingCard(HousingView.View v)` | The city's homes: the picture, the cells, the listings and the table (wide), or the cells and a door to Wide (the panel). |
+| 6532 | 23 | `static VBox housingStrip(List<IndustryPicture.Cell> cells)` | The homes' strip as cellStrip draws a strip, but at most HousingPicture.STRIP_ACROSS cells a row on the wide page (two in the panel, as every strip): its own grid beside cellStrip, which is left as it is for the indus... |
+| 6557 | 16 | `static VBox housingListings(List<String> lines)` | The homes listed for sale, a line a row of the model's, under a heading; a line saying none when there are none. |
+| 6575 | 21 | `static VBox housingTable(List<HousingPicture.TableLine> lines)` | Every class of home: a form's line (its sums) and its classes' under it, in columns, the figures in mono at the right. |
+| 6598 | 14 | `static Label tableCell(String words, int column, boolean head, boolean form)` | A cell of the table: its words, the first column in sans at the left, the rest in mono at the right; every value set on both sides. |
+| 6614 | 14 | `static List<Node> paintHousing(IndustryPicture.Picture p, Game game)` | A homes picture's shapes as nodes, in its painting order: the boxes, the pictograms, the words. |
+| 6630 | 8 | `static String housingIcon(IndustryPicture.Mark m, Game game)` | A pictogram of the homes picture: a form's by its building's look (BuildingLook, the Build tab's), the parking's a car. |
+| 6644 | 46 | **type** `static final class HousingPane extends javafx.scene.layout.Pane` | The homes picture: HousingPicture.picture() at the pane's width, painted, as tall as the picture is (a row a form). |
+| 6652 | 6 | `HousingPane()` _(in SectorScreen.HousingPane)_ |  |
+| 6660 | 8 | `void set(Game game, HousingView.View view)` _(in SectorScreen.HousingPane)_ | The month's view: painted again only where it moved (records compare by value) or the width does. |
+| 6670 | 3 | `String scaleWords()` _(in SectorScreen.HousingPane)_ | The scale in words, of the picture on show. |
+| 6674 | 15 | `private void draw(double width)` _(in SectorScreen.HousingPane)_ |  |
+
+### THE MONTH · EVERY OTHER SECTOR'S PICTURE (UX25) (lines 6691-7003)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6707 | 3 | `static String flowUnit(SectorView.Form form)` | The unit of the picture on show, in the city's own currency for money flows. |
+| 6711 | 3 | `static String flowInfo(SectorView.Form form)` |  |
+| 6729 | 42 | `VBox sectorCard(SectorView.View v)` | A sector's month as a picture and its strip, or a line saying why there is nothing to draw. |
+| 6773 | 3 | `static VBox sectorStrip(SectorView.View v)` | THIS MONTH, CELL BY CELL, for a sector: SectorPicture.strip's cells on the materials' own painter. |
+| 6778 | 4 | `void openSectorKey(String key)` | A press on a seller or a taker of the picture that is a sector (its key): that sector's page, as the list's row opens it. |
+| 6787 | 34 | `static List<Node> paintSector(IndustryPicture.Picture p, List<String> tips, Sectors sectors, java.util.function.Consumer<String...` | A sector's picture's shapes as nodes (UX25), in painting order: paintIndustry's, with a tip on each ribbon (`tips` at its index) and a hand on the box and the icon of a seller or a taker that is a sector, which opens ... |
+| 6830 | 173 | **type** `static final class SectorPane extends javafx.scene.layout.Pane` | A sector's picture: SectorPicture.picture() at the pane's width and the camera's zoom, painted, clipped to its view and moved under it by the camera. |
+| 6852 | 43 | `SectorPane()` _(in SectorScreen.SectorPane)_ |  |
+| 6897 | 7 | `private void size(double view)` _(in SectorScreen.SectorPane)_ | The pane's size for a view this tall: the view and the camera's row under it. |
+| 6906 | 7 | `protected void layoutChildren()` _(in SectorScreen.SectorPane)_ |  |
+| 6915 | 10 | `void set(Game game, SectorView.View view, SankeyPane.Camera camera, java.util.function.Consumer<String> open)` _(in SectorScreen.SectorPane)_ | The month's view and the camera: painted again only where the view (records compare by value), the width or the camera's zoom moved. |
+| 6927 | 3 | `void scaleOn(Label out)` _(in SectorScreen.SectorPane)_ | The label that says the scale on show: told it again whenever the pane paints. |
+| 6932 | 3 | `String scaleWords(IndustryPicture.Picture fallback)` _(in SectorScreen.SectorPane)_ | The scale on show in words: the painted picture's, or `fallback`'s before the pane has painted. |
+| 6937 | 8 | `private void zoomAt(double px, double py, double factor)` _(in SectorScreen.SectorPane)_ | Zooms by a factor, the point under (px, py) of the view held where it is. |
+| 6946 | 30 | `private void draw(double width)` _(in SectorScreen.SectorPane)_ |  |
+| 6978 | 10 | `private void place()` _(in SectorScreen.SectorPane)_ | The picture moved under the view, held inside it: no shape painted again. |
+| 6990 | 5 | `java.util.List<javafx.scene.Node> parts()` _(in SectorScreen.SectorPane)_ | What the pane holds now, for the bench (KeptBench.partsOf): the picture's shapes, then the camera's row. |
+| 6997 | 1 | `double viewWidth()` _(in SectorScreen.SectorPane)_ | The view's size, px: the window the camera looks through. |
+| 6998 | 1 | `double viewHeight()` _(in SectorScreen.SectorPane)_ |  |
+| 7001 | 1 | `void wheel(double px, double py, double factor)` _(in SectorScreen.SectorPane)_ | The wheel's turn at a point, for the bench: zoomed by `factor` about (px, py). |
+
+### OPERATIONS· THE OIL INDUSTRY (0.7.96) (lines 7004-7569)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7040 | 23 | `List<Node> oilPanels(OilView.View v)` | Oil's panels, in the page's order. |
+| 7071 | 10 | `static VBox oilBox(Node...rows)` | A box of the page (mockup 2's .box): the panel's ground, an edge, its rows. |
+| 7083 | 20 | `static HBox oilHead(String title, String line, String info, Node right)` | A box's heading: its title, its line, an (i), and something at its right. |
+| 7105 | 9 | `static Label oilWords(String text, double size, String colour)` | Words at a size in a colour, wrapping. |
+| 7116 | 3 | `static String oilWordsStyle(double size, String colour)` | The style oilWords() gives its label, whole: a caller that adds to it sets the sum, never reads the label's own. |
+| 7121 | 8 | `static Label oilFigure(String text, double size, String colour)` | A figure at a size in a colour, the regular weight, never cut. |
+| 7131 | 7 | `static void oilTip(Node n, String tip)` | A tooltip on a node. |
+| 7140 | 9 | `static Region oilSwatch(String colour)` | A swatch: a product's or a series' colour in a small square. |
+| 7151 | 35 | `static GridPane oilFigures(OilView.View v)` | The four figures across the page (mockup 2's .figs). |
+| 7188 | 59 | `VBox oilWells(OilView.View v)` | THE WELLS: the two cards by kind, the chart with its legend, the investors' words. |
+| 7249 | 11 | `static VBox oilCard(String svg, String name, String count)` | A wells card (mockup 2's .wc): its icon, its name, its count at the right. |
+| 7262 | 11 | `static HBox oilFact(OilView.Fact f)` | A line of a wells card (mockup 2's .kv): its words, its figure at the right. |
+| 7275 | 19 | `static VBox oilPlatform(OilView.PlatformLine p)` | A platform's lines (mockup 2's .plat): its colour, its name and its figure, and under them its words. |
+| 7296 | 25 | `static GridPane oilTable(double[] widths, String[] heads, boolean[] right)` | A table's grid and its heads: a column a width (0: it takes the rest), each column's cells to the right where `right` says. |
+| 7323 | 11 | `static HBox oilCell(Node n, boolean right)` | A cell: its node in the cell's padding, to the left or the right; a left cell's words wrap in the column's width. |
+| 7336 | 10 | `static Region oilRule()` | A rule under a table's row. |
+| 7348 | 10 | `static Label oilPill(String text, String colour)` | A pill (mockup 2's .pill): its words in its colour, an edge of it. |
+| 7360 | 16 | `VBox oilUnits(OilView.View v)` | THE REFINERY: its units as a table, and the refiners' word. |
+| 7378 | 29 | `private VBox oilUnitRows(OilView.View v)` | ...in the panel (UX10): a unit a few lines - its name, count and state, what it turns into what, its three figures named, and its words. |
+| 7408 | 7 | `private static HBox unitFigure(String what, String figure, String tone)` |  |
+| 7417 | 23 | `private static void unitRow(GridPane t, OilView.UnitLine u, int row)` | One unit's two grid rows, a rule and its cells, from grid row `row` of the table. |
+| 7442 | 14 | `VBox oilProducts(OilView.View v)` | PRODUCTS: crude and the nine, a row each. |
+| 7464 | 26 | `private VBox oilProductRows(OilView.View v)` | The products in the panel (UX10): what each costs here and the month's litres; the world's price, its ladder and where each went are the wide table's. |
+| 7492 | 17 | `private static void productRow(GridPane t, OilView.ProductLine p, int row)` | One product's two grid rows, a rule and its cells, from grid row `row` of the table. |
+| 7511 | 44 | `VBox oilReserve(OilView.View v)` | THE STRATEGIC RESERVE: its lines, and its two levers on dial cards; or the words that none stands. |
+| 7557 | 12 | `static java.util.function.DoubleFunction<List<Pieces.Effect>> effects(Game g, java.util.function.DoubleFunction<List<OilView.Ef...` | A lever's effects (OilView.Effect) as the dial card's rows: tonnes in the model's words, money in the city's mark. |
+
+### OPERATIONS · FREIGHT (FR4, 2026-10-19) (lines 7570-7698)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7616 | 9 | `static String modeColour(FreightView.Mode mode)` | The colour a mode's bar is drawn in: the world's lorries slate, the railway steel, the ships blue, Haulage's trucks sand, the sidings a step darker than the railway. |
+| 7627 | 8 | `static String divisionColour(FreightView.Division division)` | The dot a division's chip wears: the mode it is mostly about, and steel for All. |
+| 7637 | 1 | `static String n0(double v)` | A whole number with its thousands grouped. |
+| 7640 | 1 | `static String tShort(double t)` | Tonnes in the short form: "412k t". |
+| 7643 | 11 | `List<Node> freightPanels(FreightView.View v)` | Freight's cards, in the page's order: the division strip, then the chosen division. |
+| 7656 | 5 | `void openFreightDivision(FreightView.Division division)` | One of the divisions, from the top of the page. |
+| 7663 | 23 | `HBox freightStrip()` | DIVISION, and its four chips: All, Haulage, Rail, Ports, each with the dot of its mode. |
+| 7688 | 10 | `Label freightDoor(String words, FreightView.Division division)` | A door to a division in the accent: "Haulage ›". |
+
+### ALL (lines 7699-7964)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7702 | 29 | `List<Node> freightAll(FreightView.View v)` | The legs card, then a card a division. |
+| 7733 | 4 | `VBox divisionCard(String title, FreightView.Division division, List<Sector.Line> lines)` | A division's summary: its name, a door into it, and its few figures. |
+| 7739 | 4 | `static double legTonnes(FreightView.Legs legs, FreightView.Mode mode)` | The tonnes the legs chart keeps for a mode. |
+| 7745 | 4 | `static String quoteWords(FreightView.Quote q)` | A quote as the division states it: a price a tonne, or a share of what a lorry charges; "estimated" until a month has struck it. |
+| 7751 | 4 | `static String say(FreightView.Quote q, double value)` | One figure of a quote in its unit. |
+| 7757 | 40 | `VBox freightLegs(FreightView.Legs legs)` | THE CITY'S FREIGHT THIS MONTH, IN LEGS: a bar a leg, its modes in segments, and the key. |
+| 7799 | 6 | `static javafx.scene.layout.StackPane modeSwatch(FreightView.Mode mode, boolean abroad)` | A mode's swatch: its colour in a small block, hatched over where the tonnes are paid abroad. |
+| 7807 | 7 | `private static javafx.scene.shape.Rectangle swatchBlock(javafx.scene.paint.Paint paint)` | One 14 by 10 block of a swatch, in a paint. |
+| 7819 | 16 | `HBox legRow(FreightView.Leg leg, double total, List<FreightView.Row> rows, double scale)` | A leg: its name and tonnes, and its bar. |
+| 7837 | 5 | `static LegBar legBar(List<FreightView.Row> rows, double scale, java.util.function.Consumer<FreightView.Division> door)` | A leg's bar, kept: the one the last draw made, told its rows and its scale (Kept: a picture is told its figures by set()). |
+| 7853 | 111 | **type** `static final class LegBar extends javafx.scene.layout.Pane` | A leg's bar: its modes' tonnes end to end to the scale given, each in its mode's colour, hatched where the tonnes are paid abroad, named when the name fits and always in a tooltip, and a door to its division where it ... |
+| 7865 | 10 | `LegBar()` _(in SectorScreen.LegBar)_ |  |
+| 7877 | 27 | `void set(List<FreightView.Row> rows, double scale, java.util.function.Consumer<FreightView.Division> door)` _(in SectorScreen.LegBar)_ | The month's rows, scale and door: the parts are kept while the rows are as many as they were. |
+| 7906 | 25 | `private void build()` _(in SectorScreen.LegBar)_ | The parts made afresh, a block, its stripe and its label a row, over the track. |
+| 7933 | 5 | `private String layoutKey()` _(in SectorScreen.LegBar)_ | Every figure and word the layout reads, in one string: laid out again only when it differs. |
+| 7939 | 24 | `protected void layoutChildren()` _(in SectorScreen.LegBar)_ |  |
+
+### HAULAGE (lines 7965-8103)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7968 | 34 | `List<Node> haulagePanels(FreightView.View v)` | Haulage: its fleet, its price, its shippers. |
+| 8010 | 13 | `VBox fleetCard(String title, String info, String sub, double have, double need, double asked, String colour, String words, Stri...` | A fleet card: its words, a bar against what is needed, and the fact grid under. |
+| 8030 | 14 | `VBox quoteCard(String title, String info, String sub, FreightView.Quote q, String floorIs, String targetIs)` | A division's price: its bar against the rule's floor and target where the model keeps them, and the three figures under it - FLOOR, TARGET, QUOTE - a dash for the one it does not keep, "estimated" until a month has st... |
+| 8046 | 8 | `static VBox quoteTile(String name, String is, String figure)` | One of a quote's three figures: its name, the figure, what it is. |
+| 8056 | 29 | `VBox shippersCard(FreightView.View v, java.util.function.ToDoubleFunction<FreightView.Shipper> part, double total)` | SHIPPERS BILLED: the shippers this division billed, largest first, with the total: the sectors, each a door to its operations, and the power plants' fuel (PFR1), which has no page. |
+| 8087 | 16 | `private HBox shipperRow(FreightView.Shipper s, java.util.function.ToDoubleFunction<FreightView.Shipper> part, double widest)` | One shipper's row: its name (a door to its operations where it is a sector), its bar and its bill. |
+
+### RAIL (lines 8104-8154)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 8107 | 41 | `List<Node> railPanels(FreightView.View v)` | Rail: its wagon sets, its quote, its shippers. |
+
+### PORTS (lines 8155-8224)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 8158 | 21 | `List<Node> portsPanels(FreightView.View v)` | Ports: the berths by kind, and the shippers billed for handling. |
+| 8188 | 3 | `static Object berthScope(FreightView.Berth b)` | The scope a berth kind's row is made in (KP2b): its kind, and another for a kind with no berth standing - its quote's second line says nothing, and a wrapped label that had words and is emptied keeps the wrapping widt... |
+| 8193 | 31 | `HBox berthRow(FreightView.Berth b)` | One kind of berth: its name, the berths, the fill bar with its tonnes, and the handling quote. |
+
+### THE SHELF (0.7.45) (lines 8225-8382)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 8234 | 4 | **type** `record ShelfWords(boolean counted, double shelf, double floor, double cap, double clearing, boolean clearin...` | THE SHELF's words and figures, worked out without drawing them. |
+| 8240 | 7 | `static String wayWords(double speed)` | A share of the way in words: "a sixth", "a quarter", "half". |
+| 8249 | 5 | `static String groceryOrders(Retail r)` | Retail records orders in whole baskets at the sale price. |
+| 8255 | 56 | `ShelfWords shelfWords(Retail r)` |  |
+| 8313 | 10 | `static String throttleCategory(SectorFlow.Plant plant)` | The Build category that relieves the thinnest of a plant's power, road and health (D13's rule, one plant), or null. |
+| 8328 | 54 | `VBox shelfCard(Retail r)` | THE SHELF: what a basket costs, beside the baskets and what limited them. |
+
+### WHAT IT CHARGES (0.7.45) (lines 8383-8829)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 8389 | 1 | **type** `record ChargesWords(double floor, double ceiling, double charged, double target, String line, String served...` | WHAT IT CHARGES' words and figures, worked out without drawing them. |
+| 8396 | 3 | `static String served(double served, double reach, double wanted)` | "Served nothing" when a month counted a reach or a want and served none of it; a reload counts none of the three until its month runs (they are the month's flows, not saved), and that is not a month that served nothing. |
+| 8400 | 9 | `static ChargesWords chargesWords(Restaurants k)` |  |
+| 8410 | 9 | `static ChargesWords chargesWords(LuxuryRetail l)` |  |
+| 8421 | 15 | `VBox marginCard(ChargesWords w)` | WHAT IT CHARGES: the margin as a run from its floor to its ceiling, the target a dashed rule. |
+| 8438 | 17 | `VBox everyLine(Sector sector)` | The old page, whole: Sector.operations() drawn as statement lines. |
+| 8464 | 27 | `VBox flowCard(Sector sector, SectorFlow.Flow flow, boolean animate)` | The flow: the rows as the card has always printed them - what goes in, the plant with its ring and its six throttles, what comes out - so no figure is lost. |
+| 8496 | 49 | `VBox inputsColumn(Sector sector, SectorFlow.Flow flow)` | WHAT GOES IN: each good bought - the city's part and the world's - and each service, by name. |
+| 8547 | 9 | `static HBox rowHead(Node name, String info, String money)` | A row's head: its name (and its (i)), and its money at the right. |
+| 8558 | 29 | `VBox inputRow(SectorFlow.In i, boolean counted)` | One good bought: its name, the city's part and the world's on a bar, the units and the share, the money; or a service, by name. |
+| 8589 | 16 | `static String inputWords(SectorFlow.In i)` | A good bought, in words: "82,647 t · 7% from the city · on hand 3,478 vans". |
+| 8607 | 4 | `static String units(double n, Good g)` | A count of a good in its unit, "under 1 van" for a fraction that would read "0 vans". |
+| 8618 | 55 | `VBox plantCard(Sector sector, SectorFlow.Flow flow, boolean animate)` | THE PLANT: how many stand and are on site; a ring of the rate it runs at, sweeping up on a new month. |
+| 8675 | 8 | `static HBox centred(Node n)` | A node centred in a row of its own. |
+| 8685 | 3 | `static String constructionOutput(double points, double busy)` | Construction uses a share of the work points left for sites after repairs. |
+| 8690 | 15 | `VBox outputsColumn(SectorFlow.Flow flow)` | WHAT COMES OUT: each good made against what it could make - sold here, shipped, into stock, idled - its price and cost; and work billed. |
+| 8707 | 41 | `private VBox outputRow(SectorFlow.Out o, SectorFlow.Flow flow)` | One good made: its name, price and money, its bar of where it went, and its words. |
+| 8750 | 29 | `static String outputWords(SectorFlow.Out o, BuildCard.Note note)` | A good made, in words: "made 78,615 t of 203,400 · 32,018 here · 46,598 shipped"; a seller-priced one against the Build note's capacity. |
+| 8781 | 9 | `static String coverWords(BuildCard.Note note)` | What a seller-priced good's capacity is, in the Build note's words. |
+| 8792 | 6 | `static String railWords(BuildCard.Note note, boolean counted)` | The railway's work against its track, off Build's note (RAIL {the city's trade in tonnes, the network's capacity}); null for anyone else. |
+| 8804 | 5 | `static HBox noteInLayers(String shown, String whole)` | A sector's note in two layers (0.7.21; Sector.Line.note(shown, whole)): the short line where statementNote() would put the paragraph, and the paragraph behind its (i). |
+| 8811 | 5 | `static String moveColour(String tone)` | The colour of the list's KEPT move: SectorsView's tone, the name of the Palette area it is coloured from. |
+| 8818 | 11 | `static String toneColour(Sector.Line.Tone tone)` | The palette colour a sector's line asked for, or none. |
 

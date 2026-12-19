@@ -151,14 +151,12 @@ final class HouseholdDebtPanel {
         out.getChildren().addAll(
                 statementLine("Debt / annual disposable income", pct(s.debtToDisposableIncome())),
                 statementLine("Debt / assets", pct(s.debtToAssets())),
-                statementLine("Paying over 40% of disposable income", pct(adult ? s.adultsPayingOver40() : s.payingOver40())),
-                statementLine("...among debtors", pct(adult ? s.adultDebtorsPayingOver40() : s.debtorsPayingOver40())),
+                statementLine("Payments above 40% of disposable income", pct(adult ? s.adultsPayingOver40() : s.payingOver40())),
+                statementLine("Among debtors", pct(adult ? s.adultDebtorsPayingOver40() : s.debtorsPayingOver40())),
                 statementLine("Bankruptcies this month", String.format(Locale.ROOT, "%.2f", adult ? s.bankruptAdults() : s.bankruptcies())),
-                statementLine("Homes sold in arrears this month", String.format(Locale.ROOT, "%.2f", s.forcedSales())),
-                PeopleScreen.words("Median and mean are among holders. Holding and late shares use the selected population; late balances and annualised net charge-offs use the debt book. "
-                        + "*60+ days is an estimate from the late stock. Total debt uses an approximate spread; adult amounts split household debts evenly. "
-                        + "Car finance is on the card. Separate car loans, mortgages and forced home sales await their model; homes are not yet in assets.",
-                        Palette.SIZE_BODY, Palette.TEXT_MUTED));
+                statementLine("Forced home sales this month", String.format(Locale.ROOT, "%.2f", s.forcedSales())),
+                Pieces.sectionHead("*60+ days estimated · Assets exclude homes",
+                        "Mean and median use holders. Late balances and net charge-offs use the loan book. Adult figures split household debts evenly. Total debt distribution is estimated. Cards include car loans. Mortgages and forced sales are unavailable.", null));
         return out;
     }
 

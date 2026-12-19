@@ -1,6 +1,6 @@
 # OpeningOrderCheck.java - 1,056 lines · 50 methods · 6 constants · harnesses
 
-`ham/citybuildersim/OpeningOrderCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/OpeningOrderCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > R7. Quote the batch, deliver it through the building queue, and measure the crew the owner pays.
 

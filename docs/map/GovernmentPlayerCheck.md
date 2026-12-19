@@ -1,6 +1,6 @@
 # GovernmentPlayerCheck.java - 354 lines · 18 methods · 1 constants · harnesses
 
-`ham/citybuildersim/GovernmentPlayerCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/GovernmentPlayerCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The test player's annual wealth policy: both directions, boundaries, caps, the first eligible January and the actual skip/reload path.
 > 

@@ -1,10 +1,10 @@
-# gate of Merge batch/WRD1-B: few words on the money screens, 0.9.359
-# date: 2026-12-18
+# gate of Merge batch/WRD1-C: few words on Sectors, Trade, Services, People and Government, 0.9.360
+# date: 2026-12-19
 # earth-2.bin: named
 # selection: the whole suite - the simulation: ReformDials.java
 # nightly: 2026-12-18 03:18 0.9.354 1c0ecd9af 4,000 months: OK in 1092 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 0 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-18-1c0ecd9af-1njo9310
-# suite: 318 harnesses run in 2459s: 309 passed, 9 failed
-# cost: on box: month 13.98 yardsticks (main 14.22, -1.7%), -0.5% at matched load (main scaled to 14.05, the yardstick 6.06 ms against 6.29), 84.7 ms (main 89.4, -5.3%), at 3849646 people, 25 sectors, 449 home-market rows; 315 harnesses, 32.6 s a harness (main 31.8, +2.4%), 10257 s summed, 2459 s wall; ## cost says the model is untouched, and it is not (src/main/java/ham/citybuildersim/ReformDials.java)
+# suite: 318 harnesses run in 2402s: 309 passed, 9 failed
+# cost: on box: month 14.57 yardsticks (main 13.98, +4.2%), +1.1% at matched load (main scaled to 14.41, the yardstick 6.66 ms against 6.06), 97.0 ms (main 84.7, +14.5%), at 3849646 people, 25 sectors, 449 home-market rows; 315 harnesses, 32.5 s a harness (main 32.6, -0.3%), 10223 s summed, 2402 s wall; ## cost says the model is untouched, and it is not (src/main/java/ham/citybuildersim/ReformDials.java)
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED

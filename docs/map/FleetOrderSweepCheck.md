@@ -1,6 +1,6 @@
 # FleetOrderSweepCheck.java - 894 lines · 40 methods · 8 constants · harnesses
 
-`ham/citybuildersim/FleetOrderSweepCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FleetOrderSweepCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > Whole-order card versus completed mixed fleet, through the labour market and employer wage books.
 

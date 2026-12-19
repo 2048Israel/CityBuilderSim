@@ -2584,7 +2584,7 @@ public class KeptCheck {
     }
 
     /** The claims fold's title on Revenue (GovernmentScreen.claimsFold()). */
-    static final String CLAIMS_TITLE = "gains tax and unclaimed property: owed and held, not revenue";
+    static final String CLAIMS_TITLE = "Tax claims and unclaimed assets";
 
     /**
      * Whether the accounts owe or hold anything the claims fold reads, from the accounts themselves: the month's gains tax struck, collected,
@@ -4674,16 +4674,16 @@ public class KeptCheck {
         check("...with the piece's card (" + row.piece().getName() + ") and the stack's row (" + row.template().getName() + ")",
                 shown.contains("\"" + row.piece().getName() + "\"") && shown.contains("\"" + row.template().getName() + "\""));
         check("...saying how many carry it, as the model counts them (" + row.fitted() + " of " + row.buildings() + " fitted)",
-                shown.contains(String.format("\"%,d of %,d fitted\"", row.fitted(), row.buildings())));
+                shown.contains(String.format("\"%,d / %,d installed\"", row.fitted(), row.buildings())));
         String verdict = switch (row.verdict().kind()) {
-            case FITTED -> "all fitted";
-            case PAYS -> "next: it pays";
-            case NOT_YET -> "not worth it yet";
-            default -> "not known yet";
+            case FITTED -> "Fully equipped";
+            case PAYS -> "Profitable upgrade";
+            case NOT_YET -> "Insufficient return";
+            default -> "Unknown";
         };
         check("...and the model's verdict on the next one (" + row.verdict().kind() + ": \"" + verdict + "\")", shown.contains("\"" + verdict + "\""));
         check("...and where it came from (known since the founding, or from abroad)",
-                shown.contains("\"known since the founding\"") || shown.contains("\"from abroad, "));
+                shown.contains("\"Since founding\"") || shown.contains("\"Imported · "));
 
         // The page drawn kept over last month's nodes is the page built new, month after month.
         // (FS5: the share against what each month draws again, Redraws, so a find that lands and adds its rows is the page's change, not a loss.)
@@ -4759,12 +4759,22 @@ public class KeptCheck {
             check("...ITS EQUIPMENT is on their page with the piece (" + tractor.piece().getName() + ")",
                     farmsShown.contains("\"ITS EQUIPMENT\"") && farmsShown.contains("\"" + tractor.piece().getName() + "\""));
             check("...where it came from, the month and the years ahead as the discovery says them", farmsShown.contains(String.format(java.util.Locale.ROOT,
-                    "\"found here, %s · %.1f years before the world\"", CityCalendar.format(d.month()), d.yearsAhead())));
+                    "\"Local discovery %s · %.1f years ahead of global adoption\"", CityCalendar.format(d.month()), d.yearsGained())));
             check("...what it does, in the entry's words", d.entry().effect().isBlank() || farmsShown.contains(d.entry().effect()));
-            boolean cannot = !Double.isFinite(tractor.verdict().earnsBack()) || !Double.isFinite(tractor.verdict().cost());
-            check("...and, as the model prices it (" + tractor.verdict().kind() + (cannot ? ", no gain to be had" : "")
-                            + "), what it earns back or that its gain cannot be had",
-                    cannot ? farmsShown.contains("\"its gain cannot be had yet\"") : farmsShown.contains("earns back"));
+            // The grain farm also has a tractor. Check this farm's own card as well as the whole page.
+            EquipmentFit.Verdict priced = tractor.verdict();
+            String savings = "Savings " + Money.money(priced.earnsBack()) + " · Cost " + Money.money(priced.cost()) + " · Life ";
+            List<String> card = fx(() -> bench.equipmentCard(tractor));
+            check("WRD1-C 16 Mixed Farm tractor shows the model's savings and cost together (" + savings + "...)",
+                    Double.isFinite(priced.earnsBack()) && Double.isFinite(priced.cost())
+                    && farmsShown.contains(savings) && has(card, "Label \"" + savings) && !has(card, label("Savings unavailable")));
+            EquipmentFit.Verdict missing = EquipmentFit.judge(tractorPiece, farm, town.getMonth(), tractor.unfitted(),
+                    Double.NaN, priced.cost(), priced.realRate(), priced.hurdle(), town.getResearch());
+            var unpriced = new ResearchView.PieceRow(farm, tractorPiece, tractor.buildings(), tractor.unfitted(), tractor.onSite(), missing, d);
+            List<String> unavailable = fx(() -> bench.equipmentCard(unpriced));
+            check("WRD1-C 16 unknown savings are unavailable even with a known cost",
+                    !Double.isFinite(missing.earnsBack()) && Double.isFinite(missing.cost())
+                    && has(unavailable, label("Savings unavailable")) && !has(unavailable, " · Cost "));
         }
         fx(() -> lose.on(bench));
         pageReshapedCaused(town, bench, farms, 96, List.of(
@@ -5585,7 +5595,7 @@ public class KeptCheck {
         check("the oil industry's page has the reserve's two dials to hold (" + dials + " sliders)", dials >= 2);
         if (dials < 2) return;
         dial(sea, seaBench, oil, 0, "FILL", "reserveFill", RefineryView::tonnes);
-        dial(sea, seaBench, oil, 1, "RELEASE", "reserveRelease", t -> RefineryView.tonnes(t) + " a month");
+        dial(sea, seaBench, oil, 1, "RELEASE", "reserveRelease", t -> RefineryView.tonnes(t) + "/month");
     }
 
     /** One of the reserve's dials (the `which`th slider on the page), pressed, held across a month, released, and set outside a draw. */
@@ -9013,7 +9023,7 @@ public class KeptCheck {
                 String caption = ((javafx.scene.control.Label) rows[i].getChildren().get(rows[i].getChildren().size() - 1)).getText();
                 check("SFP1 " + output.name() + ": actual output row shows that Out's own name and money", output.good() == null && output.money() > 0
                         && words.contains(output.name()) && words.contains((String) money.invoke(null, output.money())));
-                check("SFP1 " + output.name() + ": actual row keeps its caption", caption.equals(i == 0 ? SectorFlow.POWER_SOLD_WORDS : "billed: work, not a good"));
+                check("SFP1 " + output.name() + ": actual row keeps its caption", caption.equals(i == 0 ? SectorFlow.POWER_SOLD_WORDS : "Billed services"));
             }
             return null;
         });
@@ -10207,32 +10217,34 @@ public class KeptCheck {
         boundRun(g, bench, tab, annual, "Lean: a piece of 9% dealt, an ask of 9% on top", lean, true, each, new double[] {each}, w -> {
             check("...two pieces under the bound cross it together: the warning shows though the ask alone is under it", w != null);
             if (w == null) return;
-            check("...its title is the month's dealing, 18% of a year", w[0].equals("This purchase takes the month's dealing to 18% of a year of the city's output"), w[0]);
-            check("...and it says what is dealt already", w[2].contains("The treasury has already bought") && w[2].contains("so this piece lands on top of it"), w[2]);
-            String onTop = String.format("about ×%.1f", fx.dealFactor(ask)), alone = String.format("about ×%.1f", Math.exp(fx.dealEffect(ask)));
+            check("...its title is the month's dealing, 18% of a year", w[0].equals("Monthly total after purchase · 18% of annual GDP"), w[0]);
+            check("...and it says what is dealt already", w[2].contains("Already bought ") && w[2].contains("this month (9.0% of annual GDP)"), w[2]);
+            String onTop = String.format("≈×%.1f", fx.dealFactor(ask)), alone = String.format("≈×%.1f", Math.exp(fx.dealEffect(ask)));
             check("fixture: the piece on top of what is dealt and the piece alone read differently (" + onTop + ", " + alone + ")", !onTop.equals(alone));
-            check("...the warning's figure is the piece on top (" + onTop + "), not the piece alone", w[2].contains(onTop) && !w[2].contains(alone), w[2]);
+            check("...the warning's figure is the piece on top (" + onTop + "), not the piece alone", w[2].contains("Additional trade " + onTop) && !w[2].contains(alone), w[2]);
         });
         boundRun(g, bench, tab, annual, "Lean: nothing dealt, an ask of 11%", lean, true, .11, new double[0], w -> {
             check("...an ask past the bound alone warns", w != null);
             if (w == null) return;
-            check("...its title is the ask, 11% of a year", w[0].equals("This purchase is 11% of a year of the city's output"), w[0]);
-            check("...and nothing is said of what is dealt already", !w[2].contains("already"), w[2]);
-            check("...its figure is the piece alone", w[2].contains(String.format("This one alone would move the rate about ×%.1f", fx.dealFactor(.11 * annual))), w[2]);
+            check("...its title is the ask, 11% of a year", w[0].equals("This purchase · 11% of annual GDP"), w[0]);
+            check("...and nothing is said of what is dealt already", !w[2].toLowerCase(java.util.Locale.ROOT).contains("already"), w[2]);
+            check("...its figure is the piece alone", w[2].contains(String.format("This trade ≈×%.1f", fx.dealFactor(.11 * annual))), w[2]);
         });
         boundRun(g, bench, tab, annual, "Lean: 20% bought, a sale of 5% on top", lean, false, .05, new double[] {.20}, w -> {
             check("...a sale that leaves the month's dealing past the bound warns, the sale alone being far under it", w != null);
             if (w == null) return;
-            check("...its title is the month's dealing, 15% of a year", w[0].equals("This sale takes the month's dealing to 15% of a year of the city's output"), w[0]);
-            check("...and the sale's move is a dearer D$ (÷)", w[2].contains("about ÷"), w[2]);
+            check("...its title is the month's dealing, 15% of a year", w[0].equals("Monthly total after sale · 15% of annual GDP"), w[0]);
+            check("...and the sale's move is a dearer D$ (÷)", w[2].contains(String.format("Additional trade ≈÷%.1f", fx.dealFactor(-.05 * annual))), w[2]);
         });
         boundRun(g, bench, tab, annual, "Peg: a piece of 9% dealt, an ask of 9% on top", peg, true, each, new double[] {each}, w -> {
             check("fixture: the regime is the peg", fx.getRegime() == peg);
             check("...the warning shows", w != null);
             if (w == null) return;
-            check("...it says the rate stays at the peg and does not say the deal moves nothing", w[2].contains("Under the peg the rate stays at") && !w[2].contains("moves nothing"), w[2]);
+            check("...it says the rate stays at the peg and does not say the deal moves nothing",
+                    w[2].contains("Peg " + Money.write(Money.fxRate(g.getMoneyReform().shownLocalPerUsd(fx.getPegRate()))))
+                            && w[2].contains("Reserve trades defend the peg until reserves hit the floor") && !w[2].contains("moves nothing"), w[2]);
             check("...it says the float's own rate behind the peg moves by the piece on top (" + String.format("%.1f", fx.dealFactor(ask)) + ")",
-                    w[2].contains(String.format("the float's own rate behind it about ×%.1f", fx.dealFactor(ask))), w[2]);
+                    w[2].contains(String.format("Additional trade · Floating rate ≈×%.1f", fx.dealFactor(ask))), w[2]);
             check("...and the model holds the deal at the peg", fx.regimeHoldsDeal(ask) && fx.rateAfterDeal(ask) == fx.getPegRate());
         });
         boundRun(g, bench, tab, annual, "Band: a piece of 9% dealt, an ask of 9% on top", band, true, each, new double[] {each}, w -> {
@@ -10241,8 +10253,9 @@ public class KeptCheck {
             if (w == null) return;
             check("...the model carries the move past the weak edge, so the band holds it there", fx.regimeHoldsDeal(ask) && Math.abs(fx.rateAfterDeal(ask) / fx.bandWeakEdge() - 1) < 1e-9);
             check("...the warning says the rate stops at its edge and that the float's own rate would move by the piece on top",
-                    w[2].contains("Under the band the rate stops at its edge") && w[2].contains(String.format("the float's own rate about ×%.1f", fx.dealFactor(ask)))
-                            && !w[2].contains("would move the rate about"), w[2]);
+                    w[2].contains("Band limit " + Money.write(Money.fxRate(g.getMoneyReform().shownLocalPerUsd(fx.rateAfterDeal(ask))))) && w[2].contains("Reserves absorb the difference")
+                            && w[2].contains(String.format("Additional trade · Floating rate ≈×%.1f", fx.dealFactor(ask)))
+                            && !w[2].contains("Additional trade ≈") && !w[2].contains("Within band"), w[2]);
         });
         boundRun(g, bench, tab, annual, "Band: 11% dealt, an ask of 1% on top", band, true, .01, new double[] {.11}, w -> {
             double small = .01 * annual;
@@ -10251,7 +10264,7 @@ public class KeptCheck {
             check("...the model keeps the move inside the edges, so the band holds nothing of it", !fx.regimeHoldsDeal(small) && fx.rateAfterDeal(small) < fx.bandWeakEdge()
                     && fx.rateAfterDeal(small) > fx.bandStrongEdge());
             check("...the warning says the rate stays inside the band and moves by the piece on top",
-                    w[2].contains("Under the band the rate stays inside it") && w[2].contains(String.format("about ×%.1f", fx.dealFactor(small))), w[2]);
+                    w[2].contains(String.format("Within band · Additional trade ≈×%.1f", fx.dealFactor(small))), w[2]);
         });
         check("the city is as it was: the regime (" + fx.getRegime() + "), the dealing and the vault as they stood",
                 fx.getRegime() == was && fx.getDealtSinceReprice() == dealtWas && fx.getReservesUsd() == vaultWas);
@@ -14461,7 +14474,7 @@ public class KeptCheck {
         List<String> sentences = fx(bench::homeSentences);
         System.out.println("  " + figures.stream().map(f -> f[0] + " " + f[1] + " (" + f[2] + ")").toList() + " " + stages.stream().map(s -> s[0] + " " + s[1]).toList());
         check("Household money " + form + ": the page carries THEIR HOMES and its four figures' labels (" + figures.stream().map(f -> f[0]).toList() + ")",
-                words.contains("THEIR HOMES") && figures.size() == 4 && figures.stream().allMatch(f -> words.contains(f[0])));
+                words.contains("HOUSING") && figures.size() == 4 && figures.stream().allMatch(f -> words.contains(f[0])));
         List<String> unsaid = figures.stream().filter(f -> !saysFigure(words, f)).map(f -> String.join(" | ", f)).toList();
         check("Household money " + form + ": ...each said with the value and the note PeopleScreen.homeFigures gives the view now", unsaid.isEmpty(), unsaid.toString());
         check("Household money " + form + ": ...its three stage rows say who owns by stage as stageWords has it (" + stages.stream().map(s -> s[1]).toList() + ")",
@@ -14469,12 +14482,12 @@ public class KeptCheck {
         check("Household money " + form + ": ...and its two sentences are the owners' book and the month's movers as the screen words them",
                 sentences.size() == 2 && sentences.stream().allMatch(words::contains), sentences.stream().filter(s -> !words.contains(s)).toList().toString());
         homesMonths(g, bench, money, bench::shownScroller, "Household money " + form + ", THEIR HOMES",
-                figures.stream().map(f -> f[0]).collect(java.util.stream.Collectors.toCollection(() -> new ArrayList<>(List.of("THEIR HOMES")))),
+                figures.stream().map(f -> f[0]).collect(java.util.stream.Collectors.toCollection(() -> new ArrayList<>(List.of("HOUSING")))),
                 () -> bench.homeFigures().stream().map(java.util.Arrays::toString).collect(java.util.stream.Collectors.joining(" ")) + bench.homeStageWords().stream()
                         .map(java.util.Arrays::toString).collect(java.util.stream.Collectors.joining(" ")) + bench.homeSentences(),
                 shown -> {
                     List<String> missing = new ArrayList<>();
-                    if (!shown.contains("THEIR HOMES")) missing.add("THEIR HOMES");
+                    if (!shown.contains("HOUSING")) missing.add("HOUSING");
                     for (String[] f : bench.homeFigures()) if (!saysFigure(shown, f)) missing.add(String.join(" | ", f));
                     for (String[] s : bench.homeStageWords()) if (!shown.contains(s[0]) || !shown.contains(s[1])) missing.add(String.join(" | ", s));
                     for (String s : bench.homeSentences()) if (!shown.contains(s)) missing.add(s);
@@ -14858,7 +14871,7 @@ public class KeptCheck {
                 return bench.signature();
             }));
             check("ITS SHARE is on " + investors.name() + ", once, with its Order book fold shut (the book's rows are not on the page)",
-                    occurrences(shown, "\"ITS SHARE\"") == 1 && occurrences(shown, "Order book") >= 1);
+                    occurrences(shown, "\"SHARES\"") == 1 && occurrences(shown, "Order book") >= 1);
             List<Choice> hands = new ArrayList<>();
             hands.add(choice(name + " The month page", on(key, KeptBench.sectorPages().get(0), false)));
             hands.add(choice(name + " The books page", on(key, "The books", false)));

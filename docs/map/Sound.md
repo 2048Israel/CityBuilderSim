@@ -1,6 +1,6 @@
 # Sound.java - 582 lines · 44 methods · 10 constants · interface
 
-`ham/citybuildersim/ui/Sound.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/Sound.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The game's sound (SND1): the one class that plays anything. The effects are AudioClips of the WAV files
 > tools.SoundEffects makes (a click, a building placed, a bond issued, a warning, a milestone), the music

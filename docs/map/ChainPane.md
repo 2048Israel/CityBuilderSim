@@ -1,6 +1,6 @@
 # ChainPane.java - 185 lines · 15 methods · 1 constants · interface
 
-`ham/citybuildersim/ui/ChainPane.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/ChainPane.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > Every sector on the one picture (UX26), on SankeyPane's drawer and camera.
 > WHY. The stage list could name a business's purchases but could show neither its works nor a good's whole path.
@@ -14,7 +14,7 @@
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 25 | `ChainPane.AFTER_LOAD` | `"Who sold to whom is drawn once a month has run."` |  |
+| 25 | `ChainPane.AFTER_LOAD` | `"Trade links available after month end"` |  |
 
 ## Fields (state)
 

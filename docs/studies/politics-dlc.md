@@ -47,6 +47,26 @@ A player could deliberately damage a city with one character and repair it with 
 
 One proposed approach is to give the city a record of where each decline started and how long the problem persisted. If unemployment quickly goes from 4% to 12% and the next governor gets it back to 5% by reversing a recent policy, local voters can value the recovery and credit a kept promise. The gain in reputation that travels to other cities would be smaller. Bringing unemployment down from 12% after years of stagnation and keeping it down could earn substantially more. This rule would follow the city's history across handoffs between players.
 
+## Families, clans and interest groups
+
+Source: the first itch.io comment thread, 2026-12-18. The player remullian wrote: "maybe also allow you to play as a prominent family and have several interest groups and rich people or clans". Jerus kept it for this DLC (2026-12-18, desk chat: "Yes but not queued just inside the file for later").
+
+- **Playing as a family.** The player could lead a prominent family or clan instead of the government. The family's wealth, businesses and members carry across terms and generations. Its characters run for office, buy land and firms, marry into other families and inherit. The study's succession rules are already halfway to this: a dynasty is succession inside one family.
+- **Interest groups.** Groups that grow out of the model's own sectors and households: farmers, industrialists, landlords, bankers, workers, tenants. They want what their members' accounts say: lower rent controls, cheaper credit, tariffs, wages. They fund candidates, lobby the government and turn out their members at elections. Their strength comes from the money and people they actually have, not from a separate dial.
+- **The rich as a power.** The wealthiest households and families as actors: they hold land, bonds and firms, so they can back or sink a government by where they put their money. That ties into the existing bond market and capital flows.
+- In the lobby, a family or interest group could outlive any single governor, giving players a stake in a city between their terms.
+
+## Government business, markets and a ruling class
+
+From the same player's second itch.io comment (filed 2026-12-19; Jerus: "Ya", for later, DLC-sized):
+
+- **Government corporations and government property:** firms and land the government owns and runs, beside the city's private sectors.
+- **Player-set districts:** districts the player draws, not only the planner's.
+- **Trade deals** with other cities and countries.
+- **Stock markets and co-ownership:** shares in firms, held by households, families, the government and other players.
+- **Chaebol-style firms:** large family-run groups that the player deals with, or whose heads the player appoints.
+- **A defined ruling class:** who holds power, written down, tying the families and interest groups above to the political system.
+
 ## Open design decisions
 
 - How to schedule overlapping live campaigns, handle multiple wins, and resume matchmaking after a deadline expires mid-term.
@@ -55,3 +75,6 @@ One proposed approach is to give the city a record of where each decline started
 - Which campaign actions, lobbying mechanics, and shared clock controls make a full live race worth playing.
 - How regular and shortened campaigns age characters, how much lifespan information players see, and how long a character can govern under alternative systems.
 - Which changes a constitution can permit, how alternate succession formats work, and how voters and reputation scoring distinguish durable results from short-lived improvements.
+- Whether a player can be the government and a family at once, or only one.
+- Whether interest groups come only from the model's real sectors and households, or players can found new ones.
+- Whether families come single-player first (a family in your own city), or only inside the multiplayer lobby.

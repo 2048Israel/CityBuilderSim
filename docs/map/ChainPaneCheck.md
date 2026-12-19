@@ -1,6 +1,6 @@
 # ChainPaneCheck.java - 127 lines · 7 methods · 0 constants · interface
 
-`ham/citybuildersim/ui/ChainPaneCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/ChainPaneCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The combined picture on the real drawer, kept and built new at the same camera (UX26).
 

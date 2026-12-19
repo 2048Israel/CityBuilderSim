@@ -1,6 +1,6 @@
 # FoundingMoney.java - 79 lines · 7 methods · 4 constants · model
 
-`ham/citybuildersim/FoundingMoney.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FoundingMoney.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The historical quotes offered to a founder (CUR2).
 > The city's own path starts in 1900, so even a Random city's opening quote

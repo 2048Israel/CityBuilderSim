@@ -1,6 +1,6 @@
 # OptionalReadGuard.java - 855 lines · 40 methods · 6 constants · model
 
-`ham/citybuildersim/OptionalReadGuard.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/OptionalReadGuard.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > Parse-only check of SAVE1's finite optional-input boundary, without loading model classes.
 
