@@ -73,8 +73,12 @@ showed as abroad at 210). The cause is as the brief says; built to it.
 - ★ **`yearsAhead()` is left as it was.** An adopted find would read below
   nothing; none happens on today's dates, and the words for it are RW3's
   screens. `Discovery.adopted()` is there for them.
-- **No static cache.** Each `Research` works out its 113 arrivals on first
-  use; no shared map, so no threading in the diff.
+- **No static cache.** Each `Research` works out its 113 arrivals when it
+  is made; no shared map, so no threading in the diff. First they were
+  worked out on first use, and SaveFileCheck's HBS1 section (every field of
+  a live and a loaded game alike) went red twice in the pick: the live
+  city's were set, the loaded one's still null. Made in the constructor,
+  they are a value of the rule and the catalogue in both.
 
 ## Checks
 

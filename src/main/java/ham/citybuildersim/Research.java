@@ -593,10 +593,10 @@ public final class Research {
     private final DateRule rule;
 
     /**
-     * arrivalsOf() the packaged catalogue under the rule, worked out on first use (the catalogue is not read when a city is made). Two threads that
-     * both find it unset both work out the same answer, an immutable one, and either may keep it.
+     * arrivalsOf() the packaged catalogue under the rule, worked out when the research is made: a value of the rule and the catalogue alone, so a
+     * city loaded from a save holds the same as the live one (SaveFileCheck compares every field), and no thread finds it unset.
      */
-    private Arrivals arrivals;
+    private final Arrivals arrivals;
 
     /** A city's research on today's dates (DateRule.HISTORY): every city's. */
     public Research() {
@@ -606,6 +606,7 @@ public final class Research {
     /** A research on a rule's dates: RW1's for the harnesses and for RW3, which switches it on. */
     Research(DateRule rule) {
         this.rule = Objects.requireNonNull(rule, "rule");
+        this.arrivals = arrivalsOf(rule, ResearchCatalog.get());
     }
 
     /* ----- the grants ----- */
@@ -714,9 +715,7 @@ public final class Research {
     }
 
     private Arrivals arrivals() {
-        Arrivals a = arrivals;
-        if (a == null) arrivals = a = arrivalsOf(rule, ResearchCatalog.get());
-        return a;
+        return arrivals;
     }
 
     /** INVENTION: the month the world has a discovery, the catalogue's (Entry.worldMonth()), whatever the city's rule. */
