@@ -109,8 +109,8 @@ final class PartnersPage {
         // Kept (KP6): the table, a nation's page and the page of a city with no nations are scopes of their own (TradeScreen keys the
         // page's scope by the nation, so a nation picked opens at its top; these keep the three apart if the nation goes).
         if (game().getPartnerTrade() == null || game().getWorldMarket() == null || game().getNations() == null) {
-            page.getChildren().add(Kept.scope("none", () -> card(cardHead(Icons.FLAG, Palette.BUSINESS, "WHO WE TRADE WITH", NONE_INFO, null),
-                    line("There are no nations in this city.", NONE_INFO))));
+            page.getChildren().add(Kept.scope("none", () -> card(cardHead(Icons.FLAG, Palette.BUSINESS, "TRADING PARTNERS", NONE_INFO, null),
+                    line("No partner data", NONE_INFO))));
             return;
         }
         if (nation > 0) {
@@ -124,8 +124,7 @@ final class PartnersPage {
         Kept.scope("table", () -> tablePage(page));
     }
 
-    static final String NONE_INFO = "This city's world has no nations in it: it was founded without the world file, so it trades on the "
-            + "goods' own world prices and with \"the world\" rather than with anybody.";
+    static final String NONE_INFO = "This city started without national data. Trade uses world prices for each good.";
 
     /** A door to a nation's page from anywhere on the tab. */
     void open(int nationNumber) {
@@ -141,16 +140,15 @@ final class PartnersPage {
         page.getChildren().add(Kept.scope("who", () -> whoCard(table)));
         // UX12: the columns the panel leaves out are the wide page's, one door under the table.
         if (ui.narrowNow() && !table.rows().isEmpty()) {
-            page.getChildren().add(Kept.scope("wide", () -> PanelPieces.openWide(ui, "Each nation's money, its rate, the haul and the distance.", null)));
+            page.getChildren().add(Kept.scope("wide", () -> PanelPieces.openWide(ui, "Currencies, rates, tonnage and distance", null)));
         }
         Kept.scope("next", () -> nextSection(page));
     }
 
     /** The who-card's help, written when it is drawn so it names the city's money with the sign the city chose (FM1). */
     static String whoInfo() {
-        return "Every nation the city sold to or bought from, ranked by the two together. Money is the city's own, "
-                + Money.ours() + "; the nation's money and what one of it is worth in " + Money.ours() + " are the rates the currency page uses. The haul is the tonnes that "
-                + "crossed, out and in, and the distance runs from the city's site to the nation's trading point. Tap a nation for its page.";
+        return "Ranked by total exports and imports. Trade values · "
+                + Money.ours() + " · Exchange rates · " + Money.ours() + "/foreign unit. Distance runs to each nation's trading point.";
     }
 
     /** WHO WE TRADE WITH: the table, the month or the year so far, twelve rows and then the rest. */
@@ -163,16 +161,16 @@ final class PartnersPage {
         boolean narrow = ui.narrowNow();
         pick.setAlignment(narrow ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
         pick.setPrefWrapLength(180);
-        Label when = quiet(month ? "the month last counted" : "the year so far, " + table.year());
+        Label when = quiet(month ? "Latest month" : "Year to date · " + table.year());
         // UX12: in the panel the title has its line and the toggle is under it.
         HBox right = narrow ? Kept.row(Palette.GAP, pick, when) : Kept.row(Palette.GAP, when, pick);
         right.setAlignment(narrow ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
-        VBox c = narrow ? card(cardHead(Icons.FLAG, Palette.BUSINESS, "WHO WE TRADE WITH", whoInfo(), null), right)
-                : card(cardHead(Icons.FLAG, Palette.BUSINESS, "WHO WE TRADE WITH", whoInfo(), right));
+        VBox c = narrow ? card(cardHead(Icons.FLAG, Palette.BUSINESS, "TRADING PARTNERS", whoInfo(), null), right)
+                : card(cardHead(Icons.FLAG, Palette.BUSINESS, "TRADING PARTNERS", whoInfo(), right));
         List<PartnersView.Row> rows = table.rows();
         if (rows.isEmpty()) {
-            c.getChildren().add(Kept.scope("nothing crossed", () -> line(month ? "Nothing crossed the city's edge to a nation in the month last counted."
-                    : "Nothing has crossed the city's edge to a nation yet this year.", null)));
+            c.getChildren().add(Kept.scope("nothing crossed", () -> line(month ? "No partner trade last month"
+                    : "No partner trade this year", null)));
             return c;
         }
         boolean all = trade.openLines.contains("partners:all");
@@ -205,7 +203,7 @@ final class PartnersPage {
         GridPane table = Pieces.fittedGrid(widths, align);
         table.setHgap(10);
         table.setVgap(5);
-        List<String> head = new ArrayList<>(List.of("", "nation", "we sold it", "we bought", "its money", Money.ours() + " a unit", "policy rate", "the haul, out · in",
+        List<String> head = new ArrayList<>(List.of("", "nation", "exports", "imports", "currency", Money.ours() + "/unit", "policy rate", "cargo, out · in",
                 "distance"));
         if (land) {
             head.add("land factor");
@@ -273,7 +271,7 @@ final class PartnersPage {
         table.setHgap(8);
         table.setVgap(6);
         fitColumns(table, 3, longestWord(rows.stream().map(PartnersView.Row::name).toList()));
-        String[] heads = {"nation", "we sold it", "we bought", "balance"};
+        String[] heads = {"nation", "exports", "imports", "balance"};
         for (int i = 0; i < heads.length; i++) {
             Label head = Kept.label(heads[i]);
             head.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
@@ -305,16 +303,16 @@ final class PartnersPage {
     /** The line under the table: how many nations, the sums, and the trade that no partner took. */
     private String totals(PartnersView.Table table, boolean month) {
         PartnersView.Totals t = table.totals();
-        StringBuilder s = new StringBuilder("Sold to ").append(t.nationsSoldTo()).append(t.nationsSoldTo() == 1 ? " nation" : " nations")
-                .append(" (").append(trade.d(t.sold())).append("), bought from ").append(t.nationsBoughtFrom())
+        StringBuilder s = new StringBuilder("Exports · ").append(t.nationsSoldTo()).append(t.nationsSoldTo() == 1 ? " nation" : " nations")
+                .append(" (").append(trade.d(t.sold())).append(") · Imports · ").append(t.nationsBoughtFrom())
                 .append(t.nationsBoughtFrom() == 1 ? " nation" : " nations").append(" (").append(trade.d(t.bought())).append(")");
         if (month && (t.noPartnerSold() > 0 || t.noPartnerBought() > 0)) {
-            s.append(". With no partner: ");
-            if (t.noPartnerSold() > 0) s.append(trade.d(t.noPartnerSold())).append(" sold");
+            s.append(" · No partner · ");
+            if (t.noPartnerSold() > 0) s.append(trade.d(t.noPartnerSold())).append(" exported");
             if (t.noPartnerSold() > 0 && t.noPartnerBought() > 0) s.append(", ");
-            if (t.noPartnerBought() > 0) s.append(trade.d(t.noPartnerBought())).append(" bought");
+            if (t.noPartnerBought() > 0) s.append(trade.d(t.noPartnerBought())).append(" imported");
         }
-        return s.append('.').toString();
+        return s.toString();
     }
 
     /** A nation's name as a door to its page. */
@@ -370,22 +368,15 @@ final class PartnersPage {
        WHERE THE NEXT UNIT GOES
        ===================================================================== */
 
-    static final String NEXT_INFO = "The violet line is January's reference netback as the city sells more; "
-            + "the dashed line includes the market's price response and competing suppliers. Across is the share of the world's yearly use "
-            + "(a log scale: each tick is ten times the one before). The dot is last month's sale, and the ticks show where buyers join that reference.";
+    static final String NEXT_INFO = "The solid line is January's reference net export price. The dashed line includes price changes and competing suppliers. Each horizontal tick multiplies volume by 10.";
 
-    static final String SELL_INFO = "These buyers take last month's sales, using how much each market can take "
-            + "and how its price responds to more supply. Price changes also affect how much each buyer uses. The dashed line includes the market's wider response.";
+    static final String SELL_INFO = "Buyers take last month's exports at the same marginal net price after freight and market response. Demand changes with price.";
 
-    static final String BUY_INFO = "The nations that sold what the city bought last month, cheapest landed cost first: the price at the nation's "
-            + "mill, the freight to the city, and the same level for every seller taking. A dearer seller joins when the city buys enough to need it.";
+    static final String BUY_INFO = "Landed cost includes the producer price and freight. Suppliers charge the same marginal landed cost. Higher volumes can bring in costlier suppliers.";
 
-    static final String BAND_INFO = "The floor is what the world would net the city for the next unit at last month's export volume, after the haul "
-            + "and the market's price response. The ceiling is what the world would "
-            + "charge to bring one in at the volume it bought. The city's market sits between them, with the railway's freight moving both ends.";
+    static final String BAND_INFO = "Last month's volumes set the export floor and import ceiling after freight and world price changes. Local prices include rail freight.";
 
-    static final String MOVES_INFO = "The January reference shows how extra selling changes the local netback. The market adjustment adds the response "
-            + "of competing suppliers and the effect of imports. Freight starts from the first buyer's haul; later routes enter the plan as buyers join.";
+    static final String MOVES_INFO = "The reference shows export volume's effect on net price. World prices include competing suppliers and imports.";
 
     /** The second card and the three under it, for the good chosen. */
     private void nextSection(VBox page) {
@@ -411,16 +402,16 @@ final class PartnersPage {
         Good g = board.good();
         boolean narrow = ui.narrowNow();
         // UX12: in the panel the title has its line, and the good is said by its chips and the chart's caption.
-        String title = "WHERE THE NEXT " + g.unit().toUpperCase() + " GOES";
+        String title = "NET EXPORT PRICE PER " + g.unit().toUpperCase();
         VBox c = narrow ? card(cardHead(Icons.ofGood(g), Palette.BUSINESS, title, NEXT_INFO, null))
-                : card(cardHead(Icons.ofGood(g), Palette.BUSINESS, title, NEXT_INFO, quiet(g.label() + " · what the next one nets here, by how much we sell")));
+                : card(cardHead(Icons.ofGood(g), Palette.BUSINESS, title, NEXT_INFO, quiet(g.label())));
         c.getChildren().add(Kept.scope("chips", () -> goodChips(goods, g)));
         WorldMarket.Curve curve = board.curve();
         List<WorldMarket.Curve.Point> pts = curve.points();
         if (pts.size() < 2) {
             c.getChildren().add(Kept.scope("no line", () -> muted(curve.sinks().isEmpty() || !g.exportable()
-                    ? "Nobody abroad buys " + g.label().toLowerCase() + " from this city, so there is no line of what the next one nets. Who sells it to us is below."
-                    : "The buyers are too few to draw a line.")));
+                    ? "No export market · " + g.label().toLowerCase()
+                    : "Too few buyers for a chart")));
             return c;
         }
         double[] xs = new double[pts.size()], net = new double[pts.size()], world = new double[pts.size()];
@@ -433,7 +424,7 @@ final class PartnersPage {
         double sold = board.exportUnits(), level = curve.netAt(sold);
         if (sold > 0 && Double.isFinite(level)) {
             city = new CurveChart.Dot(curve.shareOfWorldUse(sold), board.inCityMoney(level),
-                    "we sold " + volume(sold, g) + " a month · nets " + trade.unitD(board.inCityMoney(level)));
+                    volume(sold, g) + "/month · net " + trade.unitD(board.inCityMoney(level)));
         }
         List<CurveChart.Join> joins = new ArrayList<>();
         Nations nations = game().getNations();
@@ -449,7 +440,7 @@ final class PartnersPage {
             for (int i = 0; i < Math.min(3, joins.size()); i++) {
                 next.append(i > 0 ? ", " : "").append(joins.get(i).name()).append(" at ").append(shareWords(joins.get(i).share()));
             }
-            String sells = city == null ? null : city.words().replaceFirst("^we sold ", ""), buyers = joins.isEmpty() ? null : next.toString();
+            String sells = city == null ? null : city.words(), buyers = joins.isEmpty() ? null : next.toString();
             c.getChildren().add(Kept.scope("key", () -> panelKey(sells, buyers)));
         } else {
             c.getChildren().add(Kept.scope("key", this::chartKey));
@@ -459,11 +450,11 @@ final class PartnersPage {
 
     /** The chart's key in the panel (UX12): one entry a line, the words of the dot and of the ticks in theirs, each wrapping at the card's width. */
     private Node panelKey(String sold, String joins) {
-        VBox key = Kept.column(4, lineKey(Palette.BUSINESS, false, "what the next one nets, as we sell more"),
-                lineKey(Palette.BUSINESS_LIGHT, true, "including the market's price response"));
-        key.getChildren().add(Kept.scope("dot", () -> keyWords(Palette.TEXT_HEAD, sold == null ? "where we sold last month" : "where we sold last month: " + sold)));
-        key.getChildren().add(Kept.scope("ticks", () -> keyWords(Palette.TEXT_MUTED, joins == null ? "where the next buyers join"
-                : "where the next buyers join: " + joins + " of the world's use")));
+        VBox key = Kept.column(4, lineKey(Palette.BUSINESS, false, "Net export price"),
+                lineKey(Palette.BUSINESS_LIGHT, true, "After world price adjustment"));
+        key.getChildren().add(Kept.scope("dot", () -> keyWords(Palette.TEXT_HEAD, sold == null ? "Last month's exports" : "Last month's exports · " + sold)));
+        key.getChildren().add(Kept.scope("ticks", () -> keyWords(Palette.TEXT_MUTED, joins == null ? "New buyers"
+                : "New buyers · " + joins + " of world demand")));
         return key;
     }
 
@@ -512,10 +503,10 @@ final class PartnersPage {
 
     /** The chart's key: the month's line, the world's, the dot and the ticks. */
     private Node chartKey() {
-        return TradeScreen.keyRow(lineKey(Palette.BUSINESS, false, "what the next one nets, as we sell more"),
-                lineKey(Palette.BUSINESS_LIGHT, true, "including the market's price response"),
-                TradeScreen.swatch(Palette.TEXT_HEAD, "where we sold last month"),
-                TradeScreen.swatch(Palette.TEXT_MUTED, "where the next buyers join"));
+        return TradeScreen.keyRow(lineKey(Palette.BUSINESS, false, "Net export price"),
+                lineKey(Palette.BUSINESS_LIGHT, true, "After world price adjustment"),
+                TradeScreen.swatch(Palette.TEXT_HEAD, "Last month's exports"),
+                TradeScreen.swatch(Palette.TEXT_MUTED, "New buyers"));
     }
 
     private static HBox lineKey(String colour, boolean dashed, String name) {
@@ -564,14 +555,13 @@ final class PartnersPage {
         WorldMarket.Curve curve = b.curve();
         Nations nations = game().getNations();
         Good g = b.good();
-        VBox c = headed(Icons.ofGood(g), Palette.BUSINESS, "AT WHAT WE SELL NOW", SELL_INFO,
-                quiet(b.exportUnits() > 0 ? volume(b.exportUnits(), g) + " a month" : "nothing sold last month"));
+        VBox c = headed(Icons.ofGood(g), Palette.BUSINESS, "BUYERS", SELL_INFO,
+                quiet(b.exportUnits() > 0 ? volume(b.exportUnits(), g) + "/month" : "No exports last month"));
         double x = b.exportUnits();
         if (!(x > 0)) {
             WorldMarket.Curve.Sink first = curve.sinks().get(0);
-            c.getChildren().add(Kept.scope("none sold", () -> line("The city sold none of it last month.", null)));
-            c.getChildren().add(Kept.scope("first buyer", () -> line("The first buyer would be " + nations.name(first.buyer()) + ", netting " + trade.unitD(b.inCityMoney(first.netback()))
-                    + " a " + g.unit() + ", then " + joinedWords(curve, 0, 3) + ".", null)));
+            c.getChildren().add(Kept.scope("first buyer", () -> line("First buyer · " + nations.name(first.buyer()) + " · net " + trade.unitD(b.inCityMoney(first.netback()))
+                    + "/" + g.unit() + " · Next buyers · " + joinedWords(curve, 0, 3) + ".", null)));
             addBought(c, b);
             return c;
         }
@@ -582,22 +572,21 @@ final class PartnersPage {
         for (int i = 0; i < shown; i++) {
             PartnersView.Part p = taking.get(i);
             // Kept (KP6): a row a buyer, a scope keyed by the nation.
-            c.getChildren().add(Kept.scope("buyer:" + p.nation(), () -> cardLine(nations.name(p.nation()) + " · " + shareOfSale(p.share()), "nets " + nets, null)));
+            c.getChildren().add(Kept.scope("buyer:" + p.nation(), () -> cardLine(nations.name(p.nation()) + " · " + shareOfSale(p.share()), "net " + nets, null)));
         }
         if (taking.size() > shown) {
             double rest = 0;
             for (PartnersView.Part p : taking.subList(shown, taking.size())) rest += p.share();
             final double restShare = rest;
-            c.getChildren().add(Kept.scope("more buyers", () -> muted("+ " + (taking.size() - shown) + " more buyers, " + shareOfSale(restShare) + " between them, netting the same.")));
+            c.getChildren().add(Kept.scope("more buyers", () -> muted("+ " + (taking.size() - shown) + " other buyers · " + shareOfSale(restShare) + " combined · same net price")));
         }
-        // UX12: in the panel what the (i) says, and the next buyers the chart's key names, are not said again here.
-        if (!ui.narrowNow()) c.getChildren().add(Kept.scope("same", () -> line("The market's response changes what buyers can use and what the next unit nets.", null)));
+        // In the panel the chart key already lists the next buyers.
         List<WorldMarket.Curve.Sink> next = curve.nextBuyers(x, 3);
         if (!next.isEmpty() && !ui.narrowNow()) {
-            StringBuilder s = new StringBuilder("Next to buy: ");
+            StringBuilder s = new StringBuilder("Next buyers · ");
             for (int i = 0; i < next.size(); i++) {
                 if (i > 0) s.append(", ");
-                s.append(nations.name(next.get(i).buyer())).append(" at ").append(shareWords(next.get(i).joinsAtShare())).append(" of the world's use");
+                s.append(nations.name(next.get(i).buyer())).append(" at ").append(shareWords(next.get(i).joinsAtShare())).append(" of world demand");
             }
             c.getChildren().add(Kept.scope("next to buy", () -> muted(s.append('.').toString())));
         }
@@ -614,7 +603,7 @@ final class PartnersPage {
             if (s.length() > 0) s.append(", ");
             s.append(nations.name(sinks.get(i).buyer())).append(" at ").append(shareWords(sinks.get(i).joinsAtShare()));
         }
-        return s.length() == 0 ? "no one else" : s + " of the world's use";
+        return s.length() == 0 ? "none" : s + " of world demand";
     }
 
     /** A volume with its unit: "46 cubic metres", "1.5 tonnes", "0.40 vans". */
@@ -637,13 +626,13 @@ final class PartnersPage {
         Nations nations = game().getNations();
         List<PartnersView.Part> from = PartnersView.sellers(curve, b.importUnits());
         if (from.isEmpty()) return;
-        StringBuilder s = new StringBuilder("It also bought ").append(volume(b.importUnits(), b.good())).append(" a month, from ");
+        StringBuilder s = new StringBuilder("Imports · ").append(volume(b.importUnits(), b.good())).append("/month · ");
         for (int i = 0; i < Math.min(3, from.size()); i++) {
             if (i > 0) s.append(", ");
             s.append(nations.name(from.get(i).nation())).append(' ').append(shareOfSale(from.get(i).share()));
         }
-        if (from.size() > 3) s.append(" and ").append(from.size() - 3).append(" more");
-        s.append(", landed at ").append(trade.unitD(b.inCityMoney(curve.costLevelAt(b.importUnits()).level()))).append('.');
+        if (from.size() > 3) s.append(" + ").append(from.size() - 3).append(" more");
+        s.append(" · landed cost ").append(trade.unitD(b.inCityMoney(curve.costLevelAt(b.importUnits()).level()))).append('.');
         c.getChildren().add(Kept.scope("bought", () -> muted(s.toString())));
     }
 
@@ -652,18 +641,17 @@ final class PartnersPage {
         WorldMarket.Curve curve = b.curve();
         Nations nations = game().getNations();
         Good g = b.good();
-        VBox c = headed(Icons.ofGood(g), Palette.BUSINESS_DARK, "WHO SELLS IT TO US", BUY_INFO,
-                quiet(b.importUnits() > 0 ? volume(b.importUnits(), g) + " a month" : "nothing bought last month"));
+        VBox c = headed(Icons.ofGood(g), Palette.BUSINESS_DARK, "SUPPLIERS", BUY_INFO,
+                quiet(b.importUnits() > 0 ? volume(b.importUnits(), g) + "/month" : "No imports last month"));
         if (curve.sellers().isEmpty()) {
-            c.getChildren().add(Kept.scope("nobody", () -> line("Nobody abroad sells it to this city, and the city sells none abroad.", null)));
+            c.getChildren().add(Kept.scope("nobody", () -> line("No foreign suppliers or exports", null)));
             return c;
         }
         double m = b.importUnits();
         if (!(m > 0)) {
             WorldMarket.Curve.Seller first = curve.sellers().get(0);
-            c.getChildren().add(Kept.scope("none bought", () -> line("The city bought none of it last month.", null)));
-            c.getChildren().add(Kept.scope("cheapest", () -> line("The cheapest seller is " + nations.name(first.nation()) + ", landed here at "
-                    + trade.unitD(b.inCityMoney(first.landed())) + " a " + g.unit() + ".", null)));
+            c.getChildren().add(Kept.scope("cheapest", () -> line("Lowest landed cost · " + nations.name(first.nation()) + " · "
+                    + trade.unitD(b.inCityMoney(first.landed())) + "/" + g.unit() + ".", null)));
             return c;
         }
         WorldMarket.Curve.Level level = curve.costLevelAt(m);
@@ -673,17 +661,16 @@ final class PartnersPage {
         for (int i = 0; i < shown; i++) {
             PartnersView.Part p = from.get(i);
             // Kept (KP6): a row a seller, a scope keyed by the nation.
-            c.getChildren().add(Kept.scope("seller:" + p.nation(), () -> cardLine(nations.name(p.nation()) + " · " + shareOfSale(p.share()), "lands at " + cost, null)));
+            c.getChildren().add(Kept.scope("seller:" + p.nation(), () -> cardLine(nations.name(p.nation()) + " · " + shareOfSale(p.share()), "landed cost " + cost, null)));
         }
-        if (from.size() > shown) c.getChildren().add(Kept.scope("more sellers", () -> muted("+ " + (from.size() - shown) + " more sellers at the same landed cost.")));
-        if (!ui.narrowNow()) c.getChildren().add(Kept.scope("same", () -> line("Every seller asks the same landed: we buy from each until the next unit would cost less somewhere else.", null)));
+        if (from.size() > shown) c.getChildren().add(Kept.scope("more sellers", () -> muted("+ " + (from.size() - shown) + " other suppliers · same landed cost")));
         int taking = level.taking();
         if (taking < curve.sellers().size() && !ui.narrowNow()) {
-            StringBuilder s = new StringBuilder("Next to sell: ");
+            StringBuilder s = new StringBuilder("Next suppliers · ");
             List<WorldMarket.Curve.Seller> next = curve.sellers().subList(taking, Math.min(curve.sellers().size(), taking + 3));
             for (int i = 0; i < next.size(); i++) {
                 if (i > 0) s.append(", ");
-                s.append(nations.name(next.get(i).nation())).append(" at ").append(shareWords(next.get(i).joinsAtShare())).append(" of the world's use");
+                s.append(nations.name(next.get(i).nation())).append(" at ").append(shareWords(next.get(i).joinsAtShare())).append(" of world demand");
             }
             c.getChildren().add(Kept.scope("next to sell", () -> muted(s.append('.').toString())));
         }
@@ -696,39 +683,38 @@ final class PartnersPage {
     private VBox bandCard(PartnersView.GoodBoard b) {
         Nations nations = game().getNations();
         Good g = b.good();
-        VBox c = headed(Icons.ofGood(g), Palette.ORE, "THE BAND THIS MONTH", BAND_INFO, quiet(Money.ours() + " a " + g.unit()));
+        VBox c = headed(Icons.ofGood(g), Palette.ORE, "MONTHLY PRICE BAND", BAND_INFO, quiet(Money.ours() + "/" + g.unit()));
         boolean any = false;
         // Kept (KP6): a row a figure the market has, a scope keyed by its name, which the rows that come and go leave alone.
         if (Double.isFinite(b.floor())) {
             any = true;
-            c.getChildren().add(bandRow("The floor", trade.unitD(b.inCityMoney(b.floor())),
-                    "January's reference buyer: " + nations.name(b.floorNation()) + ". The floor includes the market's response at last month's sales."));
+            c.getChildren().add(bandRow("Export floor", trade.unitD(b.inCityMoney(b.floor())),
+                    nations.name(b.floorNation())));
         }
         if (Double.isFinite(b.sellsAt())) {
             any = true;
-            c.getChildren().add(bandRow("We sell it at", trade.unitD(b.sellsAt()),
-                    "what the market pays for one this month: the floor, in " + trade.sym() + ", with the railway's freight on it."));
+            c.getChildren().add(bandRow("Export price", trade.unitD(b.sellsAt()),
+                    "Floor (" + trade.sym() + ") incl. rail freight"));
         }
         if (Double.isFinite(b.buysAt())) {
             any = true;
-            c.getChildren().add(bandRow("We buy it at", trade.unitD(b.buysAt()),
-                    "what the market charges to bring one in this month: the ceiling, in " + trade.sym() + ", with the freight on it."));
+            c.getChildren().add(bandRow("Import price", trade.unitD(b.buysAt()),
+                    "Ceiling (" + trade.sym() + ") incl. freight"));
         }
         if (Double.isFinite(b.ceiling())) {
             any = true;
-            c.getChildren().add(bandRow("The ceiling", trade.unitD(b.inCityMoney(b.ceiling())),
-                    "set by " + nations.name(b.ceilingNation()) + ": what the cheapest seller abroad would ask to land one here."));
+            c.getChildren().add(bandRow("Import ceiling", trade.unitD(b.inCityMoney(b.ceiling())),
+                    nations.name(b.ceilingNation())));
         }
-        if (!any) c.getChildren().add(Kept.scope("no band", () -> muted("The world neither buys nor sells this from the city: there is no band.")));
+        if (!any) c.getChildren().add(Kept.scope("no band", () -> muted("No price band or foreign trade")));
         return c;
     }
 
-    /** A figure of the band with where it comes from: under it on the wide page, behind its (i) in the panel (UX12). */
+    /** The source of the price sits beside its label on the wide page and behind its (i) in the panel. */
     private Node bandRow(String name, String figure, String reason) {
         return Kept.<Node>scope("band:" + name, () -> {
             if (ui.narrowNow()) return cardLine(name, figure, null, reason);
-            HBox top = cardLine(name, figure, null);
-            return Kept.column(1, top, muted(reason));
+            return cardLine(name + " · " + reason, figure, null);
         });
     }
 
@@ -737,20 +723,20 @@ final class PartnersPage {
     /** WHAT MOVES IT: the January reference, its market adjustment and starting freight, each a small diverging line in D$ a unit. */
     private VBox movesCard(PartnersView.GoodBoard b) {
         Good g = b.good();
-        VBox c = headed(Icons.ofGood(g), Palette.BUSINESS, "WHAT MOVES IT", MOVES_INFO, quiet(Money.ours() + " a " + g.unit() + " off what the next one nets"));
+        VBox c = headed(Icons.ofGood(g), Palette.BUSINESS, "NET PRICE EFFECTS", MOVES_INFO, quiet(Money.ours() + "/" + g.unit()));
         PartnersView.Moves m = b.moves();
         List<Pieces.Force> rows = new ArrayList<>();
         double scale = 0;
-        scale = add(rows, scale, "Our own selling", b.inCityMoney(m.own()), "the month's line at what we sell, against at none");
-        scale = add(rows, scale, "Market adjustment", b.inCityMoney(m.world()), "how competing suppliers and imports change January's estimate");
-        scale = add(rows, scale, "Freight to the first buyer", b.inCityMoney(m.freight()), "the haul to " + firstBuyer(b) + ", the plan's starting point");
+        scale = add(rows, scale, "Export volume", b.inCityMoney(m.own()), "Net price at actual exports versus zero exports.");
+        scale = add(rows, scale, "World prices", b.inCityMoney(m.world()), "Price response from competing suppliers and imports.");
+        scale = add(rows, scale, "Freight · " + firstBuyer(b), b.inCityMoney(m.freight()), "Freight per unit to the first buyer.");
         if (rows.isEmpty()) {
-            c.getChildren().add(Kept.scope("nothing moves", () -> muted("Nothing moves it: the world has no buyer for this from the city.")));
+            c.getChildren().add(Kept.scope("nothing moves", () -> muted("No foreign buyers")));
             return c;
         }
         final double barScale = scale;
         c.getChildren().add(Kept.scope("bars", () -> divergingBars(rows, barScale * 1.05, 150, 82, Palette.BUSINESS_LIGHT, Palette.BUSINESS,
-                "‹ takes off", "adds ›", this::signedUnit)));
+                "‹ decreases", "increases ›", this::signedUnit)));
         return c;
     }
 
@@ -760,9 +746,7 @@ final class PartnersPage {
 
     private double add(List<Pieces.Force> rows, double scale, String name, double value, String sentence) {
         if (!Double.isFinite(value)) return scale;
-        // UX12: in the panel the sentence is behind the row's (i), not under its name.
-        boolean narrow = ui.narrowNow();
-        rows.add(new Pieces.Force(name, value, false, false, narrow ? sentence : null, narrow ? null : sentence));
+        rows.add(new Pieces.Force(name, value, false, false, sentence, null));
         return Math.max(scale, Math.abs(value));
     }
 
@@ -783,8 +767,7 @@ final class PartnersPage {
        it wraps instead.
        ===================================================================== */
 
-    static final String STRIP_INFO = "The five nations the city traded most with in the month last counted, sold and bought together. Tap one "
-            + "for its page, or the door for all of them.";
+    static final String STRIP_INFO = "Top five partners by total exports and imports last month.";
 
     /** Whether the month's table has a partner to show. */
     boolean dockShows() {
@@ -826,7 +809,7 @@ final class PartnersPage {
         name.setWrapText(true);
         name.setMinWidth(0);
         String far = Double.isFinite(r.distanceKm()) ? String.format("%,.0f km", r.distanceKm()) + " · " : "";
-        Label small = Kept.label(far + "its money " + (r.mark().isEmpty() ? "–" : r.mark())
+        Label small = Kept.label(far + "Currency " + (r.mark().isEmpty() ? "–" : r.mark())
                 + (Double.isFinite(r.dollarsPerUnit()) ? " · 1 = " + Money.write(fxRate(r.dollarsPerUnit())) : ""));
         small.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
         small.setWrapText(true);
@@ -873,14 +856,14 @@ final class PartnersPage {
         List<String> takers = new ArrayList<>();
         for (PartnersView.Part p : taking.subList(0, Math.min(3, taking.size()))) takers.add(nations.name(p.nation()));
         String nets = trade.unitD(board.inCityMoney(curve.levelAt(x).level()));
-        StringBuilder s = new StringBuilder(g.label()).append(taking.size() == 1 ? " goes all to " : " goes to ").append(listed(takers, ", ", " and "))
-                .append(taking.size() > 3 ? " and " + (taking.size() - 3) + " more" : "").append(", at ").append(nets).append(" a ").append(g.unit()).append('.');
+        StringBuilder s = new StringBuilder(g.label()).append(taking.size() == 1 ? " · Sole buyer · " : " · Buyers · ").append(listed(takers, ", ", " and "))
+                .append(taking.size() > 3 ? " + " + (taking.size() - 3) + " more" : "").append(" · net ").append(nets).append("/").append(g.unit()).append('.');
         List<WorldMarket.Curve.Sink> after = curve.nextBuyers(x, 3);
         if (!after.isEmpty()) {
             List<String> names = new ArrayList<>();
             for (WorldMarket.Curve.Sink sink : after) names.add(nations.name(sink.buyer()));
-            s.append(" Next to buy: ").append(names.size() == 1 ? names.get(0) : names.get(0) + ", then " + listed(names.subList(1, names.size()), ", ", " and "))
-                    .append(", as we sell more.");
+            s.append(" Next buyers at higher volumes · ").append(names.size() == 1 ? names.get(0) : names.get(0) + " → " + listed(names.subList(1, names.size()), ", ", " and "))
+                    .append('.');
         }
         return s.toString();
     }
@@ -903,35 +886,28 @@ final class PartnersPage {
        A NATION'S PAGE
        ===================================================================== */
 
-    static final String FIGURES_INFO = "The nation's own measures for this year, from the world file the game was built on: its output, its people "
-            + "and the output a head, each with its rank among all of them, its growth and prices this year, and its money. A ring or a half-moon "
-            + "beside a figure means the game estimated or projected it; none means a published figure. They are the very rows the map card shows.";
+    static final String FIGURES_INFO = "World rankings for output, population and output per person. Unmarked figures are published. ○ Estimate · ◐ Projection";
 
     /**
      * The line that says the partners' month is not Trade's sold and bought abroad (TPF1): those are the balance of payments' month,
      * the month before this one, with the services no nation is named for (ForeignAccounts.getExports(), TradeFoot).
      */
-    static final String OURS_NOT_THE_ACCOUNTS = "This month's are the goods just traded; Trade's sold and bought abroad are the "
-            + "month before, as the books were struck, with the services no nation is named for, so the two do not match.";
+    static final String OURS_NOT_THE_ACCOUNTS = "Partner figures cover this month's goods. The balance of payments covers the previous month and includes services without a named partner. Totals may differ.";
 
     /** Written when drawn, so the city's money is named with the sign the city chose (FM1). */
     static String oursInfo() {
-        return "What the city sold this nation and bought from it, in " + Money.ours() + " and in tonnes, this month and so far this year, "
-                + "and by good. Sold goes to the right of the bars and bought to the left, as on the Overview. The finished years are the history's. "
+        return "Units · " + Money.ours() + " and tonnes. Imports left, exports right. "
                 + OURS_NOT_THE_ACCOUNTS;
     }
 
     /** Written when drawn, so the city's money is named with the sign the city chose (FM1). */
     static String moneyInfo() {
-        return "What this nation's money is worth against the US$ and in " + Money.ours() + ", its central bank's policy rate where it is one of "
-                + "the eight the vault can hold, and what the vault holds of it and the city owes in it.";
+        return "Foreign units per US$ · Local value per unit in " + Money.ours() + ". Policy rates, reserves and debt apply to the eight reserve currencies.";
     }
 
-    static final String LAND_INFO = "Land is bought from the nation it lies in, at that nation's land price, in its money. The factor is its price "
-            + "against Canada's, the reference; the published price is the nation's own a hectare. The mark says how sure the table is of it.";
+    static final String LAND_INFO = "Land purchases use the seller's price and currency. The factor compares prices with Canada's. The symbol indicates data quality.";
 
-    static final String BESIDE_INFO = "For comparison only: the city's GDP converted to real 2015 US$, the unit the nations' output is counted in, "
-            + "set beside the nation's. Nothing in the city's economy reads it.";
+    static final String BESIDE_INFO = "Annual GDP in real 2015 US$ for comparison only. This conversion has no economic effect.";
 
     private void nationPage(VBox page, PartnersView.Page p) {
         if (ui.narrowNow()) {
@@ -961,7 +937,7 @@ final class PartnersPage {
         page.getChildren().add(Kept.scope("figures", () -> figureStrip(p)));
         // A card or a line: each a scope of its own, so neither is handed the other's nodes.
         page.getChildren().add(traded(p) ? Kept.scope("ours", () -> oursRows(p)) : Kept.scope("no trade",
-                () -> PanelPieces.nothing("Nothing has been sold to " + p.name() + " or bought from it yet.")));
+                () -> PanelPieces.nothing("No trade yet · " + p.name())));
         List<Node> others = new ArrayList<>();
         others.add(Kept.scope("money", () -> moneyCard(p)));
         if (Double.isFinite(p.landFactor())) others.add(Kept.scope("land", () -> landCard(p)));
@@ -983,10 +959,10 @@ final class PartnersPage {
     /** The nation's figures in one strip (UX12): the map card's rows that are one figure each, the year's growth and prices two; its money is the money card's. */
     private Node figureStrip(PartnersView.Page p) {
         List<PanelPieces.Figure> out = figuresOf(p.figureRows());
-        if (out.isEmpty()) return PanelPieces.nothing("The world file has no figures for " + p.name() + ".");
-        VBox box = Kept.column(Palette.GAP, PanelPieces.heading("ITS FIGURES", FIGURES_INFO, String.valueOf(p.year())),
+        if (out.isEmpty()) return PanelPieces.nothing("No national data · " + p.name() + ".");
+        VBox box = Kept.column(Palette.GAP, PanelPieces.heading("NATIONAL INDICATORS", FIGURES_INFO, String.valueOf(p.year())),
                 PanelPieces.figures(out.subList(0, Math.min(8, out.size()))));
-        if (Double.isFinite(p.distanceKm())) box.getChildren().add(Kept.scope("distance", () -> muted(String.format("%,.0f km from the city.", p.distanceKm()))));
+        if (Double.isFinite(p.distanceKm())) box.getChildren().add(Kept.scope("distance", () -> muted(String.format("Distance · %,.0f km", p.distanceKm()))));
         return box;
     }
 
@@ -1019,29 +995,29 @@ final class PartnersPage {
 
     /** OUR TRADE WITH IT in the panel (UX12): the lines that are something, the goods as sold and bought, the finished years. */
     private Node oursRows(PartnersView.Page p) {
-        VBox c = card(cardHead(Icons.LORRY, Palette.BUSINESS, "OUR TRADE WITH IT", oursInfo(), null));
+        VBox c = card(cardHead(Icons.LORRY, Palette.BUSINESS, "BILATERAL TRADE", oursInfo(), null));
         if (p.monthSold() > 0 || p.monthBought() > 0) {
             c.getChildren().add(Kept.scope("month", () -> cardLine("this month", "sold " + trade.d(p.monthSold()) + " · bought " + trade.d(p.monthBought()), null)));
         }
         if (p.yearSold() > 0 || p.yearBought() > 0) {
-            c.getChildren().add(Kept.scope("year", () -> cardLine("this year so far", "sold " + trade.d(p.yearSold()) + " · bought " + trade.d(p.yearBought()), null)));
+            c.getChildren().add(Kept.scope("year", () -> cardLine("year to date", "sold " + trade.d(p.yearSold()) + " · bought " + trade.d(p.yearBought()), null)));
         }
         if (p.yearTonnesOut() > 0 || p.yearTonnesIn() > 0) {
-            c.getChildren().add(Kept.scope("haul", () -> cardLine("the haul this year", tonnes(p.yearTonnesOut()) + " out · " + tonnes(p.yearTonnesIn()) + " in", null)));
+            c.getChildren().add(Kept.scope("haul", () -> cardLine("cargo this year", tonnes(p.yearTonnesOut()) + " out · " + tonnes(p.yearTonnesIn()) + " in", null)));
         }
         if (!p.goods().isEmpty()) {
             Kept.scope("by good", () -> {
-                c.getChildren().add(words("THIS YEAR, BY GOOD", Palette.SIZE_LABEL, Palette.TEXT_LABEL));
+                c.getChildren().add(words("GOODS THIS YEAR", Palette.SIZE_LABEL, Palette.TEXT_LABEL));
                 List<PartnerTrade.Cell> top = p.goods().subList(0, Math.min(GOODS_SHOWN, p.goods().size()));
                 c.getChildren().add(Kept.scope("top", () -> goodsTable(top)));
                 if (p.goods().size() > top.size()) {
-                    c.getChildren().add(Kept.scope("rest", () -> trade.openWide((p.goods().size() - top.size()) + " more goods, and each good's bars.", "partners:goods:" + p.nation())));
+                    c.getChildren().add(Kept.scope("rest", () -> trade.openWide((p.goods().size() - top.size()) + " more goods and charts", "partners:goods:" + p.nation())));
                 }
             });
         }
         if (yearsTraded(p)) {
             Kept.scope("years", () -> {
-                c.getChildren().add(words("ITS FINISHED YEARS", Palette.SIZE_LABEL, Palette.TEXT_LABEL));
+                c.getChildren().add(words("COMPLETED YEARS", Palette.SIZE_LABEL, Palette.TEXT_LABEL));
                 c.getChildren().add(yearBars(p.years()));
             });
         }
@@ -1054,7 +1030,7 @@ final class PartnersPage {
         table.setHgap(8);
         table.setVgap(6);
         fitColumns(table, 2, longestWord(cells.stream().map(cell -> cell.good().label()).toList()));
-        String[] heads = {"good", "we sold it", "we bought"};
+        String[] heads = {"good", "exports", "imports"};
         for (int i = 0; i < heads.length; i++) {
             Label head = Kept.label(heads[i]);
             head.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
@@ -1113,7 +1089,7 @@ final class PartnersPage {
 
     /** ITS FIGURES: label · value · rank, the map card's rows. */
     private VBox figuresCard(PartnersView.Page p) {
-        VBox c = headed(Icons.FLAG, Palette.BUSINESS, "ITS FIGURES", FIGURES_INFO, quiet(String.valueOf(p.year())));
+        VBox c = headed(Icons.FLAG, Palette.BUSINESS, "NATIONAL INDICATORS", FIGURES_INFO, quiet(String.valueOf(p.year())));
         GridPane g = Kept.grid();
         g.setHgap(Palette.GAP + 6);
         g.setVgap(5);
@@ -1146,20 +1122,20 @@ final class PartnersPage {
             at++;
         }
         c.getChildren().add(g);
-        if (Double.isFinite(p.distanceKm())) c.getChildren().add(Kept.scope("distance", () -> muted(String.format("%,.0f km from the city.", p.distanceKm()))));
+        if (Double.isFinite(p.distanceKm())) c.getChildren().add(Kept.scope("distance", () -> muted(String.format("Distance · %,.0f km", p.distanceKm()))));
         return c;
     }
 
     /** OUR TRADE WITH IT: the month, the year so far, by good, and the finished years. */
     private VBox oursCard(PartnersView.Page p) {
-        VBox c = card(cardHead(Icons.LORRY, Palette.BUSINESS, "OUR TRADE WITH IT", oursInfo(), quiet("bought left, sold right")));
+        VBox c = card(cardHead(Icons.LORRY, Palette.BUSINESS, "BILATERAL TRADE", oursInfo(), quiet("← imports · exports →")));
         c.getChildren().add(cardLine("this month", "sold " + trade.d(p.monthSold()) + " · bought " + trade.d(p.monthBought()), null));
-        c.getChildren().add(cardLine("this year so far", "sold " + trade.d(p.yearSold()) + " · bought " + trade.d(p.yearBought()), null));
-        c.getChildren().add(cardLine("the haul this year", tonnes(p.yearTonnesOut()) + " out · " + tonnes(p.yearTonnesIn()) + " in", null));
+        c.getChildren().add(cardLine("year to date", "sold " + trade.d(p.yearSold()) + " · bought " + trade.d(p.yearBought()), null));
+        c.getChildren().add(cardLine("cargo this year", tonnes(p.yearTonnesOut()) + " out · " + tonnes(p.yearTonnesIn()) + " in", null));
         // Kept (KP6): the goods' bars and the finished years' are scopes of their own, each there only while it has something to say.
         if (!p.goods().isEmpty()) {
             Kept.scope("by good", () -> {
-                c.getChildren().add(words("THIS YEAR, BY GOOD", Palette.SIZE_LABEL, Palette.TEXT_LABEL));
+                c.getChildren().add(words("GOODS THIS YEAR", Palette.SIZE_LABEL, Palette.TEXT_LABEL));
                 List<PartnerTrade.Cell> top = p.goods().subList(0, Math.min(GOODS_SHOWN, p.goods().size()));
                 double scale = 0;
                 for (PartnerTrade.Cell cell : p.goods()) scale = Math.max(scale, Math.max(cell.valueIn(), cell.valueOut()));
@@ -1173,7 +1149,7 @@ final class PartnersPage {
         }
         if (p.years().stream().anyMatch(y -> y.valueOut() > 0 || y.valueIn() > 0)) {
             Kept.scope("years", () -> {
-                c.getChildren().add(words("ITS FINISHED YEARS", Palette.SIZE_LABEL, Palette.TEXT_LABEL));
+                c.getChildren().add(words("COMPLETED YEARS", Palette.SIZE_LABEL, Palette.TEXT_LABEL));
                 c.getChildren().add(yearBars(p.years()));
             });
         }
@@ -1204,51 +1180,51 @@ final class PartnersPage {
 
     /** ITS MONEY: the rate, what one is worth in D$, the policy rate, the vault's holding and what the city owes in it. */
     private VBox moneyCard(PartnersView.Page p) {
-        VBox c = p.money() == null ? card(cardHead(Icons.EXCHANGE, Palette.MONEY, "ITS MONEY", moneyInfo(), quiet("")))
-                : headed(Icons.EXCHANGE, Palette.MONEY, "ITS MONEY", moneyInfo(), quiet(p.money()));
+        VBox c = p.money() == null ? card(cardHead(Icons.EXCHANGE, Palette.MONEY, "CURRENCY", moneyInfo(), quiet("")))
+                : headed(Icons.EXCHANGE, Palette.MONEY, "CURRENCY", moneyInfo(), quiet(p.money()));
         if (p.money() == null) {
-            c.getChildren().add(Kept.scope("no money", () -> line("The file names no money for this nation this year.", null)));
+            c.getChildren().add(Kept.scope("no money", () -> line("No currency data this year", null)));
             return c;
         }
         if (Nations.DOLLAR.equals(p.money())) {
-            c.getChildren().add(Kept.scope("row:dollar", () -> cardLine("the money", "the US dollar", null)));
+            c.getChildren().add(Kept.scope("row:dollar", () -> cardLine("currency", "US dollar", null)));
         } else if (Double.isFinite(p.unitsPerUsd())) {
-            c.getChildren().add(Kept.scope("row:rate", () -> cardLine("the rate", fxRate(p.unitsPerUsd()) + " " + p.money() + " a US$", null)));
+            c.getChildren().add(Kept.scope("row:rate", () -> cardLine("exchange rate", fxRate(p.unitsPerUsd()) + " " + p.money() + "/US$", null)));
         }
         if (Double.isFinite(p.dollarsPerUnit())) {
-            c.getChildren().add(Kept.scope("row:worth", () -> cardLine("one of it is worth", Money.write(fxRate(p.dollarsPerUnit())), null)));
+            c.getChildren().add(Kept.scope("row:worth", () -> cardLine("value per unit", Money.write(fxRate(p.dollarsPerUnit())), null)));
         }
         if (Double.isFinite(p.policyRate())) {
-            c.getChildren().add(Kept.scope("row:policy", () -> cardLine("its policy rate", ratePct(p.policyRate()) + " a year", null)));
+            c.getChildren().add(Kept.scope("row:policy", () -> cardLine("policy rate", ratePct(p.policyRate()) + "/year", null)));
         }
         if (p.vaultIndex() >= 0) {
             // UX12: in the panel a line that is nothing is left out.
-            if (p.vaultHeld() > 0 || !ui.narrowNow()) c.getChildren().add(Kept.scope("row:held", () -> cardLine("the vault holds", p.vaultHeld() > 0 ? (p.vaultIndex() == 0 ? "" : TradeScreen.ownMoney(p.vaultIndex(), p.vaultHeld()) + " · ") + usd(p.vaultHeldUsd()) : "none", null)));
-            if (p.owedOwn() > 0 || !ui.narrowNow()) c.getChildren().add(Kept.scope("row:owed", () -> cardLine("the city owes in it", p.owedOwn() > 0 ? (p.vaultIndex() == 0 ? "" : TradeScreen.ownMoney(p.vaultIndex(), p.owedOwn()) + " · ") + usd(p.owedUsd()) : "nothing", null)));
+            if (p.vaultHeld() > 0 || !ui.narrowNow()) c.getChildren().add(Kept.scope("row:held", () -> cardLine("reserves", p.vaultHeld() > 0 ? (p.vaultIndex() == 0 ? "" : TradeScreen.ownMoney(p.vaultIndex(), p.vaultHeld()) + " · ") + usd(p.vaultHeldUsd()) : "none", null)));
+            if (p.owedOwn() > 0 || !ui.narrowNow()) c.getChildren().add(Kept.scope("row:owed", () -> cardLine("city debt", p.owedOwn() > 0 ? (p.vaultIndex() == 0 ? "" : TradeScreen.ownMoney(p.vaultIndex(), p.owedOwn()) + " · ") + usd(p.owedUsd()) : "none", null)));
         } else {
-            c.getChildren().add(Kept.scope("not held", () -> muted("Not one of the eight moneys the vault can hold.")));
+            c.getChildren().add(Kept.scope("not held", () -> muted("Outside the eight reserve currencies")));
         }
         return c;
     }
 
     /** ITS LAND: its factor and mark, the published price a hectare, and what the city bought from it. */
     private VBox landCard(PartnersView.Page p) {
-        VBox c = card(cardHead(Icons.MAP, Palette.BUILDING, "ITS LAND", LAND_INFO, null));
-        c.getChildren().add(cardLine("its land factor", String.format("%.2f×", p.landFactor()) + markWords(p.landMark()), null));
+        VBox c = card(cardHead(Icons.MAP, Palette.BUILDING, "LAND", LAND_INFO, null));
+        c.getChildren().add(cardLine("land factor", String.format("%.2f×", p.landFactor()) + markWords(p.landMark()), null));
         if (Double.isFinite(p.landUsdPerHectare())) {
-            c.getChildren().add(Kept.scope("row:hectare", () -> cardLine("the published price a hectare", NationsMap.usd(p.landUsdPerHectare()), null)));
+            c.getChildren().add(Kept.scope("row:hectare", () -> cardLine("published price/ha", NationsMap.usd(p.landUsdPerHectare()), null)));
         }
-        c.getChildren().add(cardLine("the city bought from it", p.landKm2() > 0 ? String.format("%.2f km² · ", p.landKm2()) + NationsMap.usd(p.landUsd()) : "none yet", null));
+        c.getChildren().add(cardLine("land purchased", p.landKm2() > 0 ? String.format("%.2f km² · ", p.landKm2()) + NationsMap.usd(p.landUsd()) : "none yet", null));
         return c;
     }
 
     /** THE CITY BESIDE IT: the city's GDP in real 2015 US$ a year beside its output, and the share. */
     private VBox besideCard(PartnersView.Page p) {
-        VBox c = headed(Icons.POPULATION, Palette.PEOPLE, "THE CITY BESIDE IT", BESIDE_INFO, quiet("real 2015 US$, a year"));
-        c.getChildren().add(cardLine("the city's GDP", NationsMap.usd(p.cityGdpUsd()), null));
-        c.getChildren().add(cardLine("its output", NationsMap.usd(p.output()) + markWords(p.outputMark()), null));
+        VBox c = headed(Icons.POPULATION, Palette.PEOPLE, "GDP COMPARISON", BESIDE_INFO, quiet("real 2015 US$/year"));
+        c.getChildren().add(cardLine("city GDP", NationsMap.usd(p.cityGdpUsd()), null));
+        c.getChildren().add(cardLine("national GDP", NationsMap.usd(p.output()) + markWords(p.outputMark()), null));
         if (Double.isFinite(p.gdpShare())) {
-            c.getChildren().add(Kept.scope("comparison", () -> line("For comparison: the city's output is " + sharePercent(p.gdpShare()) + " of " + p.name() + (p.name().endsWith("s") ? "'" : "'s") + ".", null)));
+            c.getChildren().add(Kept.scope("comparison", () -> line("City GDP / national GDP · " + p.name() + " · " + sharePercent(p.gdpShare()), null)));
         }
         return c;
     }
@@ -1298,7 +1274,7 @@ final class PartnersPage {
         private final Line axis = new Line();
         private final Circle mark = new Circle(5.5);
         private final Line drop = new Line();
-        private final Label dotLabel = new Label(), xCaption = new Label("share of the world's use a year · a log scale"), yCaption = new Label();
+        private final Label dotLabel = new Label(), xCaption = new Label("Share of annual world demand · log scale"), yCaption = new Label();
         /** What the parts were made for at the last set() (see shapeOf()), and what the layout read (see layoutKey()): null before the first. */
         private String shape, laidOut;
         /** Whether the dot and the joins go unnamed over the plot (UX12: in the panel their words run into the line, and the key under the chart says them). */
@@ -1327,7 +1303,7 @@ final class PartnersPage {
             dotLabel.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_HEAD) + " -fx-background-color: " + Pieces.tint(Palette.RAISED, .92)
                     + "; -fx-background-radius: 3; -fx-padding: 1 5 1 5;");
             xCaption.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
-            yCaption.setText("what the next one nets, " + Money.ours() + " a unit");
+            yCaption.setText("Net price · " + Money.ours() + "/unit");
             yCaption.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
         }
 

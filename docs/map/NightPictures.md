@@ -1,6 +1,6 @@
 # NightPictures.java - 137 lines · 9 methods · 1 constants · interface
 
-`ham/citybuildersim/ui/NightPictures.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/NightPictures.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > One city's disposable picture work. Only an actual save job takes a picture, using the
 > job's own map and unique city/history pair token. Only its successful writer releases it.

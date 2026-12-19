@@ -1,5 +1,7 @@
 package ham.citybuildersim.ui;
 
+import ham.citybuildersim.CapitalFlows;
+import ham.citybuildersim.ForeignAccounts;
 import ham.citybuildersim.Game;
 
 import java.util.ArrayList;
@@ -231,11 +233,13 @@ public final class MoneyBench {
 
     /** Every word on the page, in order. */
     public List<String> words() throws Exception {
-        return FollowBench.fx(() -> {
-            List<String> out = new ArrayList<>();
-            every(frame.ui.frame.sheet, n -> { if (n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) out.add(l.getText()); });
-            return out;
-        });
+        return FollowBench.fx(() -> words(frame.ui.frame.sheet));
+    }
+
+    private static List<String> words(Node root) {
+        List<String> out = new ArrayList<>();
+        every(root, n -> { if (n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) out.add(l.getText()); });
+        return out;
     }
 
     /** The colours a page writes these words in, each time it says them. */
@@ -476,11 +480,25 @@ public final class MoneyBench {
     /** The first of the page's own words that start so, pressed. */
     public boolean press(String starts) throws Exception { return pressIn(() -> frame.ui.frame.sheet, starts); }
 
+    /** Press the Trade overview card itself, even when the wide tab strip has the same label. */
+    public boolean pressTradeDoor(String title) throws Exception {
+        return pressIn(() -> {
+            Node[] heading = {null};
+            every(frame.ui.frame.sheet, n -> {
+                if (n instanceof Label l && title.equals(l.getText()) && n.getParent() instanceof javafx.scene.layout.HBox h
+                        && h.getParent() instanceof VBox card && card.getOnMouseClicked() != null) heading[0] = h;
+            });
+            return heading[0];
+        }, title);
+    }
+
     private boolean pressIn(java.util.function.Supplier<Node> where, String starts) throws Exception {
         boolean[] done = {false};
         act(() -> {
             Node[] at = {null};
-            every(where.get(), n -> { if (at[0] == null && n instanceof Labeled l && l.getText() != null && l.getText().startsWith(starts)) at[0] = l; });
+            Node root = where.get();
+            if (root == null) return;
+            every(root, n -> { if (at[0] == null && n instanceof Labeled l && l.getText() != null && l.getText().startsWith(starts)) at[0] = l; });
             Node n = at[0];
             while (n != null && n.getOnMouseClicked() == null && !(n instanceof Pieces.ActionButton)) n = n.getParent();
             if (n == null) return;
@@ -1079,9 +1097,55 @@ public final class MoneyBench {
     /** Whether the exchange is on buying. */
     public boolean buying() throws Exception { return FollowBench.fx(() -> frame.ui.tradeScreen.tradeBuying); }
 
+    /** The Trade labels on their own, including cases the young city need not have reached. */
+    public static void tradeReadings(java.util.function.BiConsumer<String, Boolean> check) {
+        TradeScreen.Gauge thin = new TradeScreen.Gauge("4 months", "thin", Palette.WARN, 4 / TradeScreen.COVER_SCALE, false);
+        TradeScreen.Gauge run = new TradeScreen.Gauge("10%", "a run likely", Palette.BAD, .05, false);
+        TradeScreen.Gauge fixed = new TradeScreen.Gauge("held fixed", "pinned", Palette.TEXT_MUTED, 0, true);
+        check.accept("WRD1-C 5 import cover keeps the warning and both limits", thin.heading("IMPORT COVER", TradeScreen.COVER_LIMITS)
+                .equals(String.format("IMPORT COVER · thin\nLimits %.0f, %.0f months", ForeignAccounts.THIN_COVER, ForeignAccounts.COMFORTABLE_COVER)));
+        check.accept("WRD1-C 5 a likely run keeps the deposit warning and limit", run.heading("FOREIGN DEPOSIT COVER", TradeScreen.BACKING_LIMIT)
+                .equals(String.format("FOREIGN DEPOSIT COVER · a run likely\nRun risk <%.0f%%", CapitalFlows.PANIC_BACKING * 100)));
+        check.accept("WRD1-C 5 parity limits remain visible at a fixed rate", fixed.heading("FROM PARITY", TradeScreen.PARITY_LIMITS)
+                .equals(String.format("FROM PARITY\nLimits %.0f%%, %.0f%%", ForeignAccounts.PARITY_WATCH * 100, ForeignAccounts.PARITY_FAR * 100)));
+
+        String orders = TradeScreen.foreignBondOrders().getText();
+        check.accept("WRD1-C 6 foreign bond orders account for losses and country risk",
+                orders.contains("yields after expected losses do not exceed the world rate plus the country risk premium"));
+        check.accept("WRD1-C 6 bids below target, offers above target and a zero target during a run",
+                orders.contains("bid below target holdings and offer to sell any excess") && orders.contains("target is zero during a run"));
+        check.accept("WRD1-C 7 empty goods leave borrowing and repayments open", TradeScreen.emptyTrade(true).getText().equals("No imports or exports"));
+        check.accept("WRD1-C 7 a pending month reports only what is recorded", TradeScreen.emptyTrade(false).getText().equals("No imports or exports recorded yet"));
+
+        ForeignAccounts fx = new ForeignAccounts();
+        fx.forgiveDebt(2_000);
+        fx.takeForeignDebt(10_000, 1.5);
+        List<String> key = words(TradeScreen.claimBar(50_000, fx.getForeignDebt(), 1_000, 4_000, 30_000));
+        List<String> rows = words(TradeScreen.claimsGrid(fx, 1_000, 4_000));
+        List<String> claims = List.of("City debt abroad", "Withdrawable foreign deposits", "Local wholesale bank debt");
+        check.accept("WRD1-C 24 reserve key and claim rows name all three deductions", key.containsAll(claims) && key.contains("Net reserves") && rows.containsAll(claims));
+        check.accept("WRD1-C 24 the treasury deducts city debt and net reserves also deduct deposits and wholesale debt",
+                rows.contains("Treasury position is reserves less city debt abroad. Net reserves also deduct withdrawable foreign deposits and local wholesale bank debt."));
+        check.accept("WRD1-C 24 claims and defaults retain the amounts and due dates", rows.containsAll(List.of(
+                Money.money(fx.getForeignDebt()), Money.money(1_000), Money.money(4_000), "At maturity", "On demand", "One-year term",
+                "Defaulted foreign debt since founding", Money.money(fx.getRepudiated()))));
+    }
+
+    /** The text actually installed on the shock card's (i), in the page on screen. */
+    public String tradeThresholds() throws Exception {
+        return FollowBench.fx(() -> {
+            StringBuilder text = new StringBuilder();
+            every(frame.ui.frame.sheet, n -> {
+                javafx.scene.control.Tooltip tip = Kept.tipOf(n);
+                if (tip != null && tip.getText().startsWith("Import cover")) text.append(tip.getText());
+            });
+            return text.toString();
+        });
+    }
+
     /** The exchange's own toggle pressed, to buy or to sell. */
     public void exchangeOn(boolean buy) throws Exception {
-        if (!pageChip(buy ? "Buy \u2014 cash into the vault" : "Sell \u2014 the vault into cash")) throw new IllegalStateException("no toggle");
+        if (!pageChip(buy ? "Buy reserves" : "Sell reserves")) throw new IllegalStateException("no toggle");
     }
 
     /** What the Overview's four figures say in the panel, as the model has them (UX22; five over every page until then). */
@@ -1090,7 +1154,7 @@ public final class MoneyBench {
             ham.citybuildersim.ForeignAccounts fx = g.getForeignAccounts();
             TradeScreen t = frame.ui.tradeScreen;
             return List.of(new String[] {"SOLD ABROAD", t.d(fx.getExports())}, new String[] {"BOUGHT ABROAD", t.d(fx.tradeImports())},
-                    new String[] {"THE MONTH", t.signedD(fx.balance())}, new String[] {TradeScreen.moneyHead(), Money.write(Money.fxRate(fx.getRate()))});
+                    new String[] {"BALANCE", t.signedD(fx.balance())}, new String[] {"EXCHANGE RATE", Money.write(Money.fxRate(fx.getRate()))});
         });
     }
 
@@ -1100,7 +1164,7 @@ public final class MoneyBench {
             ham.citybuildersim.ForeignAccounts fx = g.getForeignAccounts();
             TradeScreen t = frame.ui.tradeScreen;
             return List.of(new String[] {"THE VAULT", Money.usd(fx.getReservesUsd())}, new String[] {"IMPORTS", t.d(fx.monthlyImports())},
-                    new String[] {TradeScreen.moneyHead(), Money.write(Money.fxRate(fx.getRate()))}, new String[] {"CAN LEAVE", t.d(g.getCapitalFlows().getStock())});
+                    new String[] {"EXCHANGE RATE", Money.write(Money.fxRate(fx.getRate()))}, new String[] {"CAN LEAVE", t.d(g.getCapitalFlows().getStock())});
         });
     }
 
@@ -1216,7 +1280,7 @@ public final class MoneyBench {
     /** What we trade's Sankey draws the month (the chip's Month) rather than the year. */
     public boolean tradeMonth() throws Exception { return FollowBench.fx(() -> frame.ui.tradeScreen.openLines.contains(TradeScreen.GOODS_MONTH)); }
 
-    /** The panel's Partners table: the grid whose first heading is `first` ("nation" on the table, "good" on a nation's page) and whose second is "we sold it"; null with none. */
+    /** The panel's Partners table: the grid whose first heading is `first` ("nation" on the table, "good" on a nation's page) and whose second is "exports"; null with none. */
     private GridPane partnersTable(String first) {
         GridPane[] found = {null};
         every(frame.ui.frame.sheet, n -> {
@@ -1225,7 +1289,7 @@ public final class MoneyBench {
             for (Node c : g.getChildren()) {
                 if (c instanceof Label l && GridPane.getRowIndex(c) != null && GridPane.getRowIndex(c) == 0) {
                     head |= first.equals(l.getText());
-                    figures |= "we sold it".equals(l.getText());
+                    figures |= "exports".equals(l.getText());
                 }
             }
             if (head && figures) found[0] = g;

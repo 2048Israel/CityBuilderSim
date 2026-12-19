@@ -1,6 +1,6 @@
 # DemolitionLog.java - 148 lines · 11 methods · 2 constants · model
 
-`ham/citybuildersim/DemolitionLog.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/DemolitionLog.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > What the city has lost, and when.
 > 

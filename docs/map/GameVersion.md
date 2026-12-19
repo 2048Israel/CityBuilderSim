@@ -1,6 +1,6 @@
 # GameVersion.java - 8,463 lines · 6 methods · 5 constants · model
 
-`ham/citybuildersim/GameVersion.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/GameVersion.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > What build this is, and what shape its saves are.
 > 
@@ -25,7 +25,7 @@
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 7351 | `GameVersion.VERSION` | `"0.9.359"` | Bump on release. |
+| 7351 | `GameVersion.VERSION` | `"0.9.360"` | Bump on release. |
 | 8392 | `GameVersion.SAVE_FORMAT` | `70` | WD1: world-2 changes base flows and each seller's unit value. |
 | 8395 | `GameVersion.LAUNCH_SAVE_FORMAT` | `0` | The distributed final demo's format, pinned at launch forever; zero keeps prelaunch floor bumps. |
 | 8403 | `GameVersion.OLDEST_LOADABLE_FORMAT` | `70` | The oldest save format this build loads. |

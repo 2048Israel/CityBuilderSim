@@ -1,6 +1,6 @@
 # JobQualifications.java - 50 lines · 4 methods · 3 constants · model
 
-`ham/citybuildersim/JobQualifications.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/JobQualifications.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The share of modern diploma posts a historical crew requires when no equipment sets its qualifications.
 > 

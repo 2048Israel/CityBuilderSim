@@ -1,6 +1,6 @@
 # OptionalReads.java - 134 lines · 23 methods · 2 constants · model
 
-`ham/citybuildersim/OptionalReads.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/OptionalReads.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The one failure boundary for optional saved observations and backup discovery.
 

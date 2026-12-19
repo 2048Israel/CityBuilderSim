@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
  * The chain model owns every figure; this pane only paints it. Camera and abroad state belong to the open view.
  */
 public final class ChainPane extends VBox {
-    public static final String AFTER_LOAD = "Who sold to whom is drawn once a month has run.";
+    public static final String AFTER_LOAD = "Trade links available after month end";
 
     /** Session state, never saved and never reset by a redraw. */
     public static final class State {
@@ -73,7 +73,7 @@ public final class ChainPane extends VBox {
             Label notice = Kept.label(chain.recorded() ? "" : AFTER_LOAD);
             notice.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
             Sankey sankey = ChainView.sankey(chain).withStyle(Sankey.Style.WIDE.withHeads(List.of(
-                    "Abroad, as bought", "The ground", "The works", "The makers", "Shops and services", "The final buyers")));
+                    "Imports", "Extraction", "Processing", "Manufacturing", "Shops and services", "Final buyers")));
             pane.drawer = Kept.scope("drawer", () -> SankeyPane.of(sankey, actualWidth, height, open, state.camera,
                     n -> n.icon() == Sankey.Icon.SECTOR ? icons.apply(n.door()) : n.icon() == Sankey.Icon.GLOBE ? Icons.GLOBE : null,
                     new Paint(chain.nodes().stream().collect(Collectors.toMap(ChainView.Node::key, n -> n))), true, true));

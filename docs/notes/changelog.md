@@ -18,6 +18,17 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.360 — WRD1-C, few words on Sectors, Trade, Services, People and Government — 2026-12-19, ready, see docs/queue/WRD1-C-notes.md
+The five opening panels went from 486 words in view to 343 at 1280 × 720.
+Figures, prices and warnings stay with their controls in the panel and in Wide.
+Sectors shows which businesses are ready to build. Trade labels the balance
+and exchange rate and shows the limits on both shock cards.
+Health shows fees recovered. People names the gap from population potential
+and shows eligible workers alongside posts. Government separates net income,
+the budget balance and the change in cash.
+No change to play or saves. The default LongPlaytest trace is byte-identical.
+Cost at the gate: on box: month 14.57 yardsticks (main 13.98, +4.2%), +1.1% at matched load (main scaled to 14.41, the yardstick 6.66 ms against 6.06), 97.0 ms (main 84.7, +14.5%), at 3849646 people, 25 sectors, 449 home-market rows; 315 harnesses, 32.5 s a harness (main 32.6, -0.3%), 10223 s summed, 2402 s wall; ## cost says the model is untouched, and it is not (src/main/java/ham/citybuildersim/ReformDials.java). model: untouched ReformDials changes only the expected text for an existing Forestry estimate.
+
 ### RW1 — The world's delay, a study — 2026-12-18, ready, see docs/queue/RW1-notes.md
 The study compares four 2,400-month cities and shorter matched runs.
 With no local research a twenty-year wait moves the first tractors from

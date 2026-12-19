@@ -1,6 +1,6 @@
 # LandQuickPicks.java - 1,038 lines · 36 methods · 9 constants · interface
 
-`ham/citybuildersim/ui/LandQuickPicks.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/LandQuickPicks.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The Land office's "Pick it for me" suggestions (LND1-B): up to three compact, 4-connected patches
 > of the cheapest linked dry land joined to the city, scaled to the city's buildable dry land.

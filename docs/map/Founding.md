@@ -1,6 +1,6 @@
 # Founding.java - 718 lines · 68 methods · 18 constants · model
 
-`ham/citybuildersim/Founding.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Founding.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > How a city was founded: its name, its money's name, and the treasury and the vault the founders left it.
 > 

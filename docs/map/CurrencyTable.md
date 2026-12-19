@@ -1,6 +1,6 @@
 # CurrencyTable.java - 154 lines · 9 methods · 2 constants · interface
 
-`ham/citybuildersim/ui/CurrencyTable.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/CurrencyTable.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The country quotes behind More options. Only the founding page uses a country's name and sign as a template.
 

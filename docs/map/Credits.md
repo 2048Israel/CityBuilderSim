@@ -1,6 +1,6 @@
 # Credits.java - 457 lines · 24 methods · 23 constants · model
 
-`ham/citybuildersim/Credits.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Credits.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The Credits page's sections: the Earth data's attribution, the nations' attribution, the fonts',
 > icons' and libraries' notices with their licences, the Java runtime's legal folder, Microsoft's runtime

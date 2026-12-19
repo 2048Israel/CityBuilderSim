@@ -1,6 +1,6 @@
 # WorldMarket.java - 4,119 lines · 272 methods · 51 constants · model
 
-`ham/citybuildersim/WorldMarket.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/WorldMarket.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The world market: each traded good's price in each of the 196 nations on a
 > smooth spatial equilibrium (a CES gravity model), solved once a year, and

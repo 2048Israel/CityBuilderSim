@@ -1,6 +1,6 @@
 # BoundedLeastSquares.java - 369 lines · 30 methods · 2 constants · model
 
-`ham/citybuildersim/BoundedLeastSquares.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BoundedLeastSquares.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > Dense trust-region reflective least squares for the coupled native sale system.
 > WHY: its current prices, buyer capacities and full-request quantities must converge

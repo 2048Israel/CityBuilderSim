@@ -1,6 +1,6 @@
 # MainLineCheck.java - 2,203 lines · 75 methods · 7 constants · harnesses
 
-`ham/citybuildersim/MainLineCheck.java` - generated 2026-12-18 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MainLineCheck.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
 > The main line is the railway's run from its gateway to the freight station,
 > the yard nearest the gate arm's end, and it is drawn double where the city
