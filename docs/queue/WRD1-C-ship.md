@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 **WRD1-C after the cut**
 
 Ravenna, 1 January 1900, paused at 1280 × 720. Each pair gives words in view
