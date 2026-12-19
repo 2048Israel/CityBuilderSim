@@ -27,12 +27,22 @@ import java.util.function.Supplier;
  *      rate (CUR2) reads a year of output that rate times a city founded at one, as a city read the month does.
  *   4. PER PERSON OVER THE YEAR'S PEOPLE: the average of the graph's population over the months the year covers, the figure the
  *      screens show over it, and the graph's own series over the same mean.
+ *   5. THE YEAR ACROSS A SAVE (REV-GDV2 1): a new save loads the debt market and the foreign accounts the live city had, to the bit;
+ *      main's format-69 save, which carries the one month in the market and the foreign accounts' own mean, loads the month over the
+ *      year from its saved months, and every other figure as the new save does.
+ *   6. THE YEAR AT FOUNDING'S PRICES (REV-GDV2 2): the header's and Partners' real year is each month over its own price index, summed.
+ *   7. THE YEAR'S PEOPLE AT THE CITY'S MONTH (REV-GDV2 8): a graph that stops short of the city's month gives the months of the year it
+ *      has, not a year ending at its own end; one that has none of the year gives today's people.
+ *   8. A CITY YOUNGER THAN A YEAR, ITS SKIP (REV-GDV2 5): the time skip's report changes the scaled year at both ends.
+ *   9. THE OPTIONAL REPORT (REV-GDV2 10): the month, the year and per person as the screens read them, on the young city.
+ *  10. ITS CENTRAL BANK'S LENDING (REV-GDV2 4): weighed against the scaled year, so a city lending a fiftieth of its year strikes no
+ *      premium, and the Policy screen's share is the same ratio.
  */
 public class GdpOverYearCheck {
 
     static int fails = 0;
     static int section = 0;
-    static final int[] ASSERTED = new int[5];
+    static final int[] ASSERTED = new int[11];
 
     static PrintStream quiet;
 
@@ -330,7 +340,213 @@ public class GdpOverYearCheck {
         System.out.println("  section 4: " + ASSERTED[4] + " assertions");
     }
 
-    public static void main(String[] args) {
+    /* ======================= 5. the year across a save ======================= */
+
+    /** The scratch slot the played city is saved to and loaded from, as a player's reload: a check's, never 1-9. */
+    static final int SLOT = 10;
+
+    /** The foreign accounts' saved slot that holds their GDP, a month of it (ForeignAccounts.restore(), XR1's slot 68). */
+    static final int FX_GDP_SLOT = 68;
+
+    /** The city saved to its scratch folder's slot and loaded into a Game of its own. */
+    static Game reloaded(Game g) {
+        quietly(() -> g.saveGame(SLOT));
+        Game back = new Game(g.getGameFiles());
+        quietly(() -> back.loadGameSave(SLOT));
+        return back;
+    }
+
+    static void theYearAcrossASave(Game g) {
+        section(5, "the year across a save: a new save round trips it, main's format-69 save loads it from its saved months");
+        EconomyManager economy = g.getEconomyManager();
+        DebtManager debt = g.getDebtManager();
+        ForeignAccounts fx = g.getForeignAccounts();
+        double year = economy.getMonthGdpOverYear(), one = economy.getMonthGdp();
+        double[] market = debt.marketToSave(), foreign = fx.toSaveArray();
+        check("the fixture: the month and the month over the year differ, so a load that took the one shows", Math.abs(one - year) > DIFFER * year);
+        Game back = reloaded(g);
+        check("a new save loads the debt market the live city had, its GDP the month over the year, to the bit",
+                java.util.Arrays.equals(back.getDebtManager().marketToSave(), market) && back.getDebtManager().marketToSave()[0] == year);
+        check("...and the foreign accounts' trailing GDP the live city had, to the bit", back.getForeignAccounts().getGdpTrailing() == fx.getGdpTrailing());
+
+        // Main's format 69 is this format with other figures in two slots: the market's first held the one month, and the foreign
+        // accounts' slot 68 their own mean of months (here the month). Written so, saved, and the live city put back as it was.
+        double[] old = foreign.clone();
+        old[FX_GDP_SLOT] = one;
+        quietly(() -> { debt.setGDP(one); fx.restore(old); });
+        check("the fixture: the city saved as main's format 69 has it, the month in the market and in the foreign accounts",
+                debt.marketToSave()[0] == one && fx.toSaveArray()[FX_GDP_SLOT] == one);
+        Game old69 = reloaded(g);
+        quietly(() -> { debt.setGDP(year); fx.restore(foreign); });
+        check("the fixture: the live city is back as it was", java.util.Arrays.equals(debt.marketToSave(), market)
+                && java.util.Arrays.equals(fx.toSaveArray(), foreign));
+        close("main's format-69 save loads the debt market's GDP as the month over the year of its saved months, not the month",
+                old69.getDebtManager().marketToSave()[0], year, SAME);
+        close("...so the curve prices the year the strip shows", old69.getDebtManager().annualCapacityGdp(),
+                old69.getEconomyManager().getNationalAccounts().getAnnualisedGdp(), SAME);
+        close("...and the foreign accounts' trailing GDP the same, not main's mean", old69.getForeignAccounts().getGdpTrailing(), year, SAME);
+        check("...and the market and the foreign accounts load as the new save's, every other figure, the curve's rate with them",
+                java.util.Arrays.equals(old69.getDebtManager().marketToSave(), back.getDebtManager().marketToSave())
+                        && java.util.Arrays.equals(old69.getForeignAccounts().toSaveArray(), back.getForeignAccounts().toSaveArray()));
+        System.out.println("  section 5: " + ASSERTED[5] + " assertions");
+    }
+
+    /* ======================= 6. the year at founding's prices ======================= */
+
+    /** How much lower the graph's price index is set each month back in section 6: the played city's index has not moved yet (PriceIndex holds 1 until it has a rate). */
+    static final double INDEX_STEP = 0.04;
+
+    /** What `read` gives with the city's graph swapped for `graph`, the city's own put back after. */
+    static double withGraph(Game g, HistorySave graph, Supplier<Double> read) throws ReflectiveOperationException {
+        java.lang.reflect.Field field = Game.class.getDeclaredField("historySave");
+        field.setAccessible(true);
+        HistorySave whole = g.getHistorySave();
+        field.set(g, graph);
+        try { return read.get(); } finally { field.set(g, whole); }
+    }
+
+    @SuppressWarnings("unchecked")
+    static void theRealYear(Game g) throws ReflectiveOperationException {
+        section(6, "the year at founding's prices: each month over its own price index, then summed");
+        NationalAccounts na = accountsOf(g);
+        HistorySave whole = g.getHistorySave(), ramped = whole.snapshot();
+        List<Double> months = na.getHistory();
+        int n = Math.min(YEAR, months.size());
+        List<Double> series = (List<Double>) ramped.seriesByName().get("priceIndex");
+        double last = series.get(series.size() - 1);
+        for (int k = 0; k < n; k++) series.set(series.size() - n + k, last * (1 - INDEX_STEP * (n - 1 - k)));
+        double[] index = ramped.alignedTail("priceIndex", n);
+        double real = 0;
+        for (int k = 0; k < n; k++) real += months.get(months.size() - n + k) / index[k];
+        real *= (double) YEAR / n;
+        double rate = g.getDenomination().money(ForeignAccounts.OPENING_RATE);
+        double want = RealDollar.realGdp2015Usd(real / YEAR, 1, rate) * YEAR * 1000;
+        double atLast = RealDollar.realGdp2015Usd(na.getAnnualisedGdp() / YEAR, g.getPriceIndex().getIndex(), rate) * YEAR * 1000;
+        System.out.printf("  the graph's index set from %.4f to %.4f over %d months: the year %,.0f US$ each month at its own, %,.0f at the last%n",
+                index[0], index[n - 1], n, want, atLast);
+        check("the fixture: the graph's last month is the city's at its index, the city's own graph untouched, and the index moves over the year",
+                ramped.getMonth().get(ramped.months() - 1) == g.getMonth() && last == g.getPriceIndex().getIndex()
+                        && whole.alignedTail("priceIndex", 1)[0] == last && whole.alignedTail("priceIndex", n)[0] == last && Math.abs(want / atLast - 1) > DIFFER);
+        close("the header's and Partners' year in real 2015 US$ is the months each over its own index, summed", withGraph(g, ramped, g::realGdp2015UsdYear), want, RECOMPUTED);
+        close("...and on the city's own graph, its index unmoved, the year over that index", g.realGdp2015UsdYear(), atLast, RECOMPUTED);
+        System.out.println("  section 6: " + ASSERTED[6] + " assertions");
+    }
+
+    /* ======================= 7. the year's people at the city's month ======================= */
+
+    /** How many months short of the city's month the graph is cut in section 7: a native save may carry an exact earlier prefix of its graph. */
+    static final int GRAPH_SHORT = 3;
+
+    static double meanOf(double[] values, int count) {
+        double sum = 0;
+        int n = 0;
+        for (int i = 0; i < count; i++) if (!Double.isNaN(values[i])) { sum += values[i]; n++; }
+        return n > 0 ? sum / n : Double.NaN;
+    }
+
+    /** The year's people with the graph cut at `lastMonth`. */
+    static double peopleWithTheGraphCutAt(Game g, int lastMonth) throws ReflectiveOperationException {
+        return withGraph(g, g.getHistorySave().cutAt(lastMonth), g::averagePopulationOverYear);
+    }
+
+    static void peopleAtTheCitysMonth(Game g) throws ReflectiveOperationException {
+        section(7, "the year's people at the city's month: a graph that stops short of it gives the months of the year it has");
+        HistorySave h = g.getHistorySave();
+        int now = g.getMonth(), months = Math.min(YEAR, accountsOf(g).getMonthsRecorded());
+        double covered = meanOf(h.monthlyWindow("population", now, months), months - GRAPH_SHORT);
+        double toItsEnd = meanOf(h.monthlyWindow("population", now - GRAPH_SHORT, months), months);
+        System.out.printf("  the graph cut %d months short: %,.2f people over the year's months it has, %,.2f over a year to its end%n",
+                GRAPH_SHORT, covered, toItsEnd);
+        check("the fixture: the year's months the cut graph has and a year to its own end hold other people", Math.abs(covered / toItsEnd - 1) > RECOMPUTED);
+        close("the year's people are the months of the year to the city's month the graph has, the months it lacks left out",
+                peopleWithTheGraphCutAt(g, now - GRAPH_SHORT), covered, RECOMPUTED);
+        double today = g.getPopulationManager().getPopulation();
+        close("...and a graph with none of the year's months gives today's people, not a year of its own",
+                peopleWithTheGraphCutAt(g, now - months), today, SAME);
+        System.out.println("  section 7: " + ASSERTED[7] + " assertions");
+    }
+
+    /* ======================= 8-10. a city younger than a year ======================= */
+
+    /** The young city's months of output before its one-month skip: three, the reviewer's case. */
+    static final int YOUNG_MONTHS = 3;
+
+    /** The young city's central bank's lending lately after its fifth month, as a share of the year the strip shows: under FINANCING_ANCHORED, which twelve-fifths of it is past. */
+    static final double YOUNG_FINANCED = 0.02;
+
+    /** A city founded and played to YOUNG_MONTHS months of output: younger than a year, so its year is scaled from the months it has. */
+    static Game young() {
+        Game young = founded("gdpoveryear-young", Founding.defaults());
+        NationalAccounts na = accountsOf(young);
+        for (int i = 0; i < PLAY_ON_LIMIT && na.getMonthsRecorded() < YOUNG_MONTHS; i++) play(young, 1);
+        return young;
+    }
+
+    /** Whether a city's year, scaled from the months it has, is not the months' plain sum: a reader that took the one shows. */
+    static boolean scaled(NationalAccounts na) {
+        return na.getMonthsRecorded() < YEAR && Math.abs(na.getAnnualisedGdp() - na.getAnnualGdp()) > DIFFER * na.getAnnualisedGdp();
+    }
+
+    static void theSkip(Game young) {
+        section(8, "a city younger than a year: the time skip's report changes the scaled year");
+        NationalAccounts na = accountsOf(young);
+        check("the fixture: " + YOUNG_MONTHS + " months of output recorded", na.getMonthsRecorded() == YOUNG_MONTHS);
+        double before = na.getAnnualisedGdp(), sumBefore = na.getAnnualGdp();
+        play(young, 1);   // simulateMonths(1): a skip of a month, with its own report
+        double after = na.getAnnualisedGdp(), sumAfter = na.getAnnualGdp();
+        System.out.printf("  a year of GDP %,.2f after %d months, %,.2f after %d; the months' plain sum %,.2f, then %,.2f%n",
+                before, YOUNG_MONTHS, after, YOUNG_MONTHS + 1, sumBefore, sumAfter);
+        check("the fixture: the year's change is not the plain sums' change", Math.abs((after - before) - (sumAfter - sumBefore)) > DIFFER * after);
+        close("the skip's report changes GDP, a year, by the strip's year at its end less at its start", young.getSkipReport().getAnnualGdpChange(), after - before, SAME);
+        System.out.println("  section 8: " + ASSERTED[8] + " assertions");
+    }
+
+    /** The report's figures as it writes them: Canadian grouping, at most two places (EconomyManager's formatter). */
+    static String reported(double figure) {
+        java.text.NumberFormat f = java.text.NumberFormat.getNumberInstance(Locale.CANADA);
+        f.setMaximumFractionDigits(2);
+        f.setMinimumFractionDigits(0);
+        return f.format(figure);
+    }
+
+    static void theReport(Game young) {
+        section(9, "the optional report reads the month, the year and per person as the screens do, on the young city");
+        NationalAccounts na = accountsOf(young);
+        EconomyManager economy = young.getEconomyManager();
+        check("the fixture: younger than a year, its year scaled; its month not a twelfth of itself, nor per person the year over today's people, at the report's two places",
+                scaled(na) && !reported(economy.getMonthGdp()).equals(reported(economy.getMonthGdp() / YEAR))
+                        && !reported(young.getGdpPerPerson()).equals(reported(na.getAnnualGdp() / young.getPopulationManager().getPopulation())));
+        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        PrintStream real = System.out;
+        System.setOut(new PrintStream(bytes, true, java.nio.charset.StandardCharsets.UTF_8));
+        try { economy.printCityStats(young.getGdpPerPerson()); } finally { System.setOut(real); }
+        String said = bytes.toString(java.nio.charset.StandardCharsets.UTF_8);
+        said.lines().filter(l -> l.contains("GDP")).forEach(l -> System.out.println("  the report: " + l.strip()));
+        check("its monthly GDP is the month's", said.contains("Monthly GDP:                 " + Currency.writing().write(reported(economy.getMonthGdp()) + " Thousand")));
+        check("its annualised GDP is the year the strip shows, scaled from the months there are",
+                said.contains("Annualized GDP:              " + Currency.writing().write(reported(na.getAnnualisedGdp()) + " Thousand")));
+        check("its GDP per capita is the screens' per person, over the year's people",
+                said.contains("GDP per Capita:              " + Currency.writing().write(reported(young.getGdpPerPerson() * 1000))));
+        System.out.println("  section 9: " + ASSERTED[9] + " assertions");
+    }
+
+    static void theLending(Game young) {
+        section(10, "the central bank's lending lately is weighed against the young city's scaled year");
+        NationalAccounts na = accountsOf(young);
+        CentralBank cb = young.getCentralBank();
+        cb.setFinancedLatelyForTest(YOUNG_FINANCED * na.getAnnualisedGdp() * CentralBank.FINANCING_MONTHS / (CentralBank.FINANCING_MONTHS - 1));
+        play(young, 1);
+        double lately = cb.getFinancedLately(), year = na.getAnnualisedGdp(), sum = na.getAnnualGdp();
+        System.out.printf("  lent lately %,.4f (bought at auction this month %,.4f): %.2f%% of the year %,.2f, %.2f%% of the plain sum %,.2f; premium %.6f%n",
+                lately, cb.getBoughtAtAuction(), 100 * lately / year, year, 100 * lately / sum, sum, young.getExpectations().getFinancingPremium());
+        check("the fixture: younger than a year, its lending lately at most FINANCING_ANCHORED of the year the strip shows, past it of the months' plain sum",
+                scaled(na) && lately > 0 && lately / year <= Expectations.FINANCING_ANCHORED && lately / sum > Expectations.FINANCING_ANCHORED);
+        check("the month's expectations, told the lending against the year, add no premium", young.getExpectations().getFinancingPremium() == 0);
+        close("...and the share the Policy screen shows is that ratio, the lending over the year", young.financedShareOfGdp(), lately / year, SAME);
+        System.out.println("  section 10: " + ASSERTED[10] + " assertions");
+    }
+
+    public static void main(String[] args) throws Exception {
         Locale.setDefault(Locale.CANADA);
         quiet = new PrintStream(OutputStream.nullOutputStream());
         long started = System.nanoTime();
@@ -340,9 +556,18 @@ public class GdpOverYearCheck {
         theReadersOnTheYear(g);
         aReformMidYear(g);
         perPersonOverTheYear(g);
+        theYearAcrossASave(g);
+        theRealYear(g);
+        peopleAtTheCitysMonth(g);
+        Game young = young();
+        theSkip(young);
+        theReport(young);
+        theLending(young);
 
-        System.out.printf("%n%d assertions (%d, %d, %d, %d by section), %.1f s%n", ASSERTED[1] + ASSERTED[2] + ASSERTED[3] + ASSERTED[4],
-                ASSERTED[1], ASSERTED[2], ASSERTED[3], ASSERTED[4], (System.nanoTime() - started) / 1e9);
+        int total = 0;
+        StringBuilder by = new StringBuilder();
+        for (int s = 1; s < ASSERTED.length; s++) { total += ASSERTED[s]; by.append(s > 1 ? ", " : "").append(ASSERTED[s]); }
+        System.out.printf("%n%d assertions (%s by section), %.1f s%n", total, by, (System.nanoTime() - started) / 1e9);
         System.out.println(fails == 0 ? "All checks passed." : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }

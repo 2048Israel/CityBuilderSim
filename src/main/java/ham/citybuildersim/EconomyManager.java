@@ -2959,7 +2959,8 @@ public class EconomyManager {
         System.out.printf("\nTOTAL WAGE TAX INCOME: %s%n", Currency.writing().write(formatter.format(totalWageTax)));
     }
 
-    public void printCityStats() {
+    /** The financial report the Reports setting prints each month; its GDP lines read what the screens show (GDV2, REV-GDV2 10): the month, the year (NationalAccounts.getAnnualisedGdp()) and per person over the year's people (Game.getGdpPerPerson(), handed in). */
+    public void printCityStats(double gdpPerPerson) {
         System.out.println("\n====================== CITY FINANCIAL REPORT ======================");
         double totalRev = getBusinessTax() + getIndustrialTax() + salesTax + totalWageTax;
         System.out.println("\n--------------------------- REVENUES ---------------------------");
@@ -2986,12 +2987,13 @@ public class EconomyManager {
         System.out.println("\n----------------------- BUDGET BALANCE ------------------------");
         System.out.printf("Monthly Budget Balance:      %s%n", Currency.writing().write(formatter.format(totalRev - totalExp) + " Thousand"));
         System.out.println("\n--------------------- ECONOMIC INDICATORS ---------------------");
-        System.out.printf("Monthly GDP:                 %s%n", Currency.writing().write(formatter.format(GDP / 12) + " Thousand"));
-        System.out.printf("Annualized GDP:              %s%n", Currency.writing().write(formatter.format(yearGDP) + " Thousand"));
-        if (population > 0) {
-            System.out.printf("GDP per Capita:              %s%n", Currency.writing().write(formatter.format(((yearGDP) / population) * 1000)));
+        double year = nationalAccounts.getAnnualisedGdp();
+        System.out.printf("Monthly GDP:                 %s%n", Currency.writing().write(formatter.format(getMonthGdp()) + " Thousand"));
+        System.out.printf("Annualized GDP:              %s%n", Currency.writing().write(formatter.format(year) + " Thousand"));
+        if (gdpPerPerson > 0) {
+            System.out.printf("GDP per Capita:              %s%n", Currency.writing().write(formatter.format(gdpPerPerson * 1000)));
         }
-        System.out.println(debtToGdpLine(debt, yearGDP));
+        System.out.println(debtToGdpLine(debt, year));
         System.out.println("================================================================\n");
     }
 

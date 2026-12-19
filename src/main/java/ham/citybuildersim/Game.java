@@ -2982,33 +2982,66 @@ public class Game {
     }
 
     /**
-     * The city's GDP in real 2015 US$ a year, in whole US$: the month of GDP over the last twelve (EconomyManager.getMonthGdpOverYear()) at
-     * realGdp2015Usd()'s divisors, times 12 and 1,000. The one figure the screens set beside a nation's output (PartnersView.nation(), the window header's GDP tile; WN6, D29).
+     * The city's GDP in real 2015 US$ a year, in whole US$: a year of output at founding's prices (realAnnualisedGdp()) over the founding's rate in
+     * today's money (RealDollar.realGdp2015Usd), times 1,000. The one figure the screens set beside a nation's output (PartnersView.nation(), the
+     * window header's GDP tile; WN6, D29).
      */
     public double realGdp2015UsdYear() {
-        // ...a year of it since GDV2: a month over the last twelve (EconomyManager.getMonthGdpOverYear()), not the last month's pace, which a builders' burst moved 40%.
-        return RealDollar.realGdp2015Usd(economyManager.getMonthGdpOverYear(), priceIndex.getIndex(),
-                denomination.money(ForeignAccounts.OPENING_RATE)) * 12 * 1000;
+        // ...a year of it since GDV2, not the last month's pace, which a builders' burst moved 40%; each month at its own prices (REV-GDV2 2).
+        return RealDollar.realGdp2015Usd(realAnnualisedGdp() / 12, 1, denomination.money(ForeignAccounts.OPENING_RATE)) * 12 * 1000;
+    }
+
+    /**
+     * A year of output at founding's prices (GDV2): each month NationalAccounts.getAnnualisedGdp() sums over that month's own price index, the
+     * graph's (HistorySave "priceIndex", as the month closed), summed and scaled to a year as the nominal year is; a month the graph lacks is over
+     * today's index. WHY (REV-GDV2 2): the year was over the last month's index, so eleven months of 100 at an index of 1 and one of 200 at 2 read
+     * 650 where 1,200 is the real year. National accounts deflate each period before they sum them (the IMF's quarterly accounts manual), as
+     * YearBook.realGdpYear() and CityMeasures do.
+     */
+    public double realAnnualisedGdp() {
+        List<Double> months = economyManager.getNationalAccounts().getHistory();
+        int n = Math.min(12, months.size());
+        if (n <= 0) return 0;
+        double today = priceIndex.getIndex();
+        double[] index = historySave == null ? null : historySave.monthlyWindow("priceIndex", month, n);
+        double real = 0;
+        for (int k = 0; k < n; k++) {
+            double at = index != null && index[k] > 0 ? index[k] : today;
+            real += months.get(months.size() - n + k) / at;
+        }
+        return real * 12 / n;
     }
 
     /**
      * The city's people on average over the months its year of output covers (GDV2; NationalAccounts.getGdpPerCapita()):
-     * the graph history's population (HistorySave), the last min(12, months of GDP recorded) months up to its last,
-     * unrecorded ones left out; today's population with none recorded.
+     * the graph history's population (HistorySave), the last min(12, months of GDP recorded) months up to the city's
+     * month, as the year of output runs. A month the graph lacks is left out - a native save may carry an exact earlier
+     * prefix of its graph (SavedHistory.nativePrefix()), which stops short of the city's month - and a graph with none of
+     * those months gives today's population. WHY (REV-GDV2 8): it ran to the graph's own last month, so a graph that
+     * stopped short set the output's year over the people of a year that ended earlier.
      */
     public double averagePopulationOverYear() {
         long now = populationManager.getPopulation();
         int months = Math.min(12, economyManager.getNationalAccounts().getMonthsRecorded());
-        List<Integer> recorded = historySave == null ? null : historySave.getMonth();
-        if (months <= 0 || recorded == null || recorded.isEmpty()) return now;
+        if (months <= 0 || historySave == null) return now;
         double sum = 0;
         int n = 0;
-        for (double p : historySave.monthlyWindow("population", recorded.get(recorded.size() - 1), months)) {
+        for (double p : historySave.monthlyWindow("population", month, months)) {
             if (Double.isNaN(p)) continue;
             sum += p;
             n++;
         }
         return n > 0 ? sum / n : now;
+    }
+
+    /**
+     * What the central bank has lent the treasury at auction lately over the year's GDP the strip shows (CentralBank.financedShare(),
+     * NationalAccounts.getAnnualisedGdp()): the one ratio the month's expectations are told and the Policy screen's line shows. WHY (GDV2,
+     * REV-GDV2 4): the month read it over the unscaled sum of the months there were and the screen worked it again, so a city three months
+     * old lending 3% of its year read 12%, the full penalty at the line where there is none.
+     */
+    public double financedShareOfGdp() {
+        return centralBank.financedShare(economyManager.getNationalAccounts().getAnnualisedGdp());
     }
 
     /** GDP per person (GDV2): a year of output over the people on average across it (NationalAccounts.getGdpPerCapita(), averagePopulationOverYear()). What the screens show. */
@@ -10680,7 +10713,7 @@ public class Game {
                 getHouseholdCapacity(),
                 populationManager.getTotalJobs(),
                 economyManager.getNationalAccounts().getGdp(),
-                economyManager.getNationalAccounts().getAnnualGdp(),
+                economyManager.getNationalAccounts().getAnnualisedGdp(),   // the year the strip shows at each end (GDV2, REV-GDV2 5), a young city's scaled
                 debtManager.getAllPrincipal(),
                 economyManager.getBusinessDebtManager().getTotalPrincipal(),
                 landManager.getOwnedSqFt() / LandManager.BLOCK_SQ_FT,
@@ -16254,7 +16287,7 @@ public class Game {
     }
     
     private void printCityStats(){
-        economyManager.printCityStats();
+        economyManager.printCityStats(getGdpPerPerson());
     }
 
     
@@ -17145,10 +17178,11 @@ public class Game {
         // Standard rule's advice and the neutral rate - at any strictness
         // (0.7.52, DebtManager's HOW STRICT); at Standard they are the rule's own.
         double target = debtManager.getInflationTarget();
-        // ...and what the central bank has lent the treasury at auction lately, against the last twelve months' GDP (CBK2;
-        // the national accounts' rolling year - EconomyManager.getYearGdp() is struck only at a load): trust lost and a
-        // premium on what people expect, priced by takeMonth() as a peg's break is. Nothing lent, nothing moves.
-        expectations.financed(centralBank.turnFinancing(economyManager.getNationalAccounts().getAnnualGdp()));
+        // ...and what the central bank has lent the treasury at auction lately, against the year's GDP the strip shows (CBK2;
+        // financedShareOfGdp(), GDV2): trust lost and a premium on what people expect, priced by takeMonth() as a peg's
+        // break is. Nothing lent, nothing moves.
+        centralBank.turnFinancing();
+        expectations.financed(financedShareOfGdp());
         expectations.takeMonth(priceIndex, target, debtManager.getPolicyRate(),
                 debtManager.neutralRate(),
                 debtManager.holdingPath(priceIndex.hasRate() ? priceIndex.ruleInflation() : target));   // at what the rule reads, the core (ASH2), on its path (ASH2-H)
@@ -26418,6 +26452,9 @@ public class Game {
             if (restoredFlows.getGdpRolling() != null) {
                 economyManager.getNationalAccounts().seedHistory(restoredFlows.getGdpRolling());
             }
+            // ...and the foreign accounts' GDP from those months (GDV2, REV-GDV2 1): the month over the year the live city handed
+            // them. Main's format 69 saved their own rolling mean of months in its place, the same format.
+            if (economyManager.getNationalAccounts().getMonthsRecorded() > 0) foreign.restoreGdp(economyManager.getMonthGdpOverYear());
 
             demolitionLog.restore(restoredFlows.getDemolitions());
             buildLog.restore(restoredFlows.getBuilds());
@@ -26671,6 +26708,9 @@ public class Game {
         // A saved market restores its GDP, priced debt and expectations over the bootstrap.
         // Its tax base uses the restored month's receipts and the live payroll dials.
         if (restoredFlows != null) debtManager.restoreMarket(restoredFlows.getDebtMarket());
+        // ...its GDP the month over the year of the saved months, before anything quotes (GDV2, REV-GDV2 1): the figure the live
+        // month handed it (priceTheDebtMarket()). Main's format 69 saved the one month there, the same format; the rest stays as saved.
+        if (restoredFlows != null && economyManager.getNationalAccounts().getMonthsRecorded() > 0) debtManager.setGDP(economyManager.getMonthGdpOverYear());
         debtManager.setTaxRevenue(economyManager.getTaxIncomeNow());
         debtManager.updateInterest();
         /*

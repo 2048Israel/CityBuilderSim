@@ -603,6 +603,9 @@ public class ForeignAccounts {
     /** A year of the city's output as a rolling monthly mean, local money, the figure the balance and the interventions are weighed against. */
     public double getGdpTrailing() { return gdpTrailing; }
 
+    /** The GDP the balance and the interventions are weighed against, put back at a load from the saved months (Game, GDV2): a month over the last twelve, as takeMonth() is handed it; nothing recorded keeps what was saved. */
+    void restoreGdp(double monthGdpOverYear) { if (monthGdpOverYear > 0) gdpTrailing = monthGdpOverYear; }
+
     /**
      * Seeds the market: one seed, one path (the nations study's D9). Cut to 52
      * bits so the save carries it as a double exactly, and the path restarts.
