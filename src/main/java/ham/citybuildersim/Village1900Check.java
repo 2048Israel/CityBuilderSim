@@ -130,7 +130,7 @@ public class Village1900Check {
         out.println("Village1900Check - why the 1900 city stalls, and the two switches (R1g)");
         out.printf("   the switches: the 1900 home %s, the apprentices %s%n", HOME ? "on" : "OFF", APPRENTICES ? "on" : "OFF");
 
-        Seen y1900 = play("village1900-1900", true, false, false);
+        Seen y1900 = play(SHORTFALL_PLAY, true, false, false);
         Seen today = play("village1900-today", false, false, false);
 
         out.println("\n--- 1. the two cities: the playtest's founding, the 1900 way and today's, played the playtest's way ---");
@@ -141,6 +141,8 @@ public class Village1900Check {
         out.printf("   population at month %d: 1900 %d, today %d%n", MONTHS,
                 y1900.g.getPopulationManager().getPopulation(), today.g.getPopulationManager().getPopulation());
 
+        // The shortfall first, while slot 10 still holds the village it kept (the plays and the demand probe after it write the slot).
+        shortfall(y1900);
         rent(y1900, today, play("village1900-schoolless", false, false, false, FoundingSchools.NONE));
         skills(y1900, today);
         stall(y1900, today);
@@ -454,6 +456,9 @@ public class Village1900Check {
         long[] sitesBefore;
         double proceeds, face, proceedsThisMonth, capitalThisMonth, groundThisMonth, cityMaterialsThisMonth;
         int closingMonth = -1, cashRoads, bondRoads;
+        /** Whether the village is still kept before each works pass (until its first road on a bond, or its first paid from cash that bought ground), and the month of that cash road (-1: a bond came first, or neither). */
+        boolean keeping;
+        int keptMonth = -1;
         record RoadOpened(BuildingsTemplate template, long atLeast) {}
         final List<RoadOpened> roads = new java.util.ArrayList<>();
 
@@ -465,45 +470,60 @@ public class Village1900Check {
                 debtBefore = g.getDebtManager().getAllPrincipal();
                 groundBefore = g.getLandManager().getLandPurchasesThisMonth();
                 sitesBefore = buildings.getUnderConstructionById();
+                // Until its first road paid from cash that bought ground, the village as it stands before each works pass, kept for the
+                // shortfall (shortfall()): that road can be ordered again from that city with its cash short, ground and all.
+                if (keeping) quietly(() -> g.saveGame(SHORTFALL_SLOT));
                 return;
             }
             List<AutoBuilder.Step> paid = g.getAutoBuilder().steps().stream()
                     .filter(step -> step.outcome() == AutoBuilder.Outcome.ORDERED).toList();
-            List<AutoBuilder.Step> fundedRoads = paid.stream()
-                    .filter(step -> BuildAdvice.roadKind(step.measure()) && step.borrowed() > 0).toList();
-            // GDV2: a road the village pays out of its cash is real road work too, recorded to open with no bond. On the batch's path
-            // the village's crews sell their spare points abroad at the standing city's price, and it paid main's m48 bond-funded roads
-            // from cash (377 against 265 at m47): a treasury that can pays as it goes.
-            for (AutoBuilder.Step order : paid) {
-                if (!BuildAdvice.roadKind(order.measure()) || order.borrowed() > 0 || order.ordered() <= 0) continue;
-                BuildingsTemplate t = LongPlaytest.template(g, order.building());
-                roads.add(new RoadOpened(t, buildings.getQuantity(t.getId()) + sitesBefore[t.getId()] + order.ordered()));
-                cashRoads++;
-            }
-            if (fundedRoads.isEmpty()) return;
+            List<AutoBuilder.Step> paidRoads = paid.stream()
+                    .filter(step -> BuildAdvice.roadKind(step.measure()) && step.ordered() > 0).toList();
+            if (paidRoads.isEmpty()) return;
+            List<AutoBuilder.Step> fundedRoads = paidRoads.stream().filter(step -> step.borrowed() > 0).toList();
+            boolean onABond = !fundedRoads.isEmpty();
             var sales = g.getAutoSalesThisMonth().stream().filter(sale -> sale.by().equals("Automatic building")
                     && sale.paper().endsWith("-year bond") && sale.sold() > 0 && sale.raised() > 0).toList();
             double cashRaised = sales.stream().mapToDouble(TimeSkipReport.AutoSale::raised).sum();
             double faceSold = sales.stream().mapToDouble(TimeSkipReport.AutoSale::sold).sum();
             double roadProceeds = fundedRoads.stream().mapToDouble(AutoBuilder.Step::borrowed).sum();
-            double roadCost = fundedRoads.stream().mapToDouble(AutoBuilder.Step::cost).sum();
-            double roadGround = fundedRoads.stream().mapToDouble(AutoBuilder.Step::landCost).sum();
+            double roadCost = paidRoads.stream().mapToDouble(AutoBuilder.Step::cost).sum();
+            double roadGround = paidRoads.stream().mapToDouble(AutoBuilder.Step::landCost).sum();
+            if (keeping && (onABond || roadGround > 0)) {
+                keeping = false;
+                keptMonth = onABond ? -1 : g.getMonth();
+            }
             double totalCost = paid.stream().mapToDouble(AutoBuilder.Step::cost).sum();
             double ground = paid.stream().mapToDouble(AutoBuilder.Step::landCost).sum();
-            check("the automatic road bond's actual cash proceeds match the funded order and its face enters the debt book",
-                    faceSold > 0 && cents(cashRaised, roadProceeds)
-                            && cents(g.getDebtManager().getAllPrincipal() - debtBefore, faceSold));
-            check("the works pass uses the proceeds and existing cash for paid construction and ground",
-                    roadCost > 0 && roadGround > 0 && roadProceeds < roadCost + roadGround
-                            && cents(g.getLandManager().getLandPurchasesThisMonth() - groundBefore, ground)
-                            && cents(cashBefore + cashRaised - totalCost - ground, g.getCash()));
-            for (AutoBuilder.Step order : fundedRoads) {
+            boolean ownGround = cents(g.getLandManager().getLandPurchasesThisMonth() - groundBefore, ground);
+            boolean cashFoots = cents(cashBefore + cashRaised - totalCost - ground, g.getCash());
+            if (onABond) {
+                check("the automatic road bond's actual cash proceeds match the funded order and its face enters the debt book",
+                        faceSold > 0 && cents(cashRaised, roadProceeds)
+                                && cents(g.getDebtManager().getAllPrincipal() - debtBefore, faceSold));
+                check("the works pass uses the proceeds and existing cash for paid construction and ground",
+                        roadCost > 0 && roadGround > 0 && roadProceeds < roadCost + roadGround && ownGround && cashFoots,
+                        String.format("proceeds %.6fk, cash %.6fk before, %.6fk after, work %.6fk and ground %.6fk of which roads %.6fk and %.6fk",
+                                roadProceeds, cashBefore, g.getCash(), totalCost, ground, roadCost, roadGround));
+            } else {
+                // GDV2 (REV-GDV2 6): a road paid out of cash is held as a bond-funded one is, and borrows nothing. A treasury that can pays
+                // as it goes (pay-as-you-go budgeting); on the batch's path the village paid main's m48 bond-funded roads from cash.
+                boolean nothingBorrowed = paid.stream().noneMatch(step -> step.borrowed() > 0);
+                check("a road paid out of cash borrows nothing: no order borrowed, so no bond sold, nothing raised and the debt book unmoved",
+                        nothingBorrowed && sales.isEmpty() && cents(cashRaised, 0) && cents(g.getDebtManager().getAllPrincipal(), debtBefore));
+                check("...and the works pass pays its work and ground from the cash it had, to the cent",
+                        roadCost > 0 && ownGround && cashFoots,
+                        String.format("cash %.6fk before, %.6fk after, work %.6fk and ground %.6fk of which roads %.6fk and %.6fk",
+                                cashBefore, g.getCash(), totalCost, ground, roadCost, roadGround));
+            }
+            for (AutoBuilder.Step order : paidRoads) {
                 BuildingsTemplate t = LongPlaytest.template(g, order.building());
                 long queued = buildings.getStack(t).getUnderConstruction() - sitesBefore[t.getId()];
-                check("the bond puts its paid " + order.building() + " onto the village's construction queue",
+                check("the works pass puts its paid " + order.building() + " onto the village's construction queue" + (onABond ? ", on the bond" : ", out of cash"),
                         queued == order.ordered() && queued > 0);
                 roads.add(new RoadOpened(t, buildings.getQuantity(t.getId()) + sitesBefore[t.getId()] + order.ordered()));
-                bondRoads++;
+                if (order.borrowed() > 0) bondRoads++;
+                else cashRoads++;
             }
             proceeds += cashRaised;
             face += faceSold;
@@ -511,8 +531,8 @@ public class Village1900Check {
             capitalThisMonth = totalCost;
             groundThisMonth = groundBefore + ground;
             closingMonth = g.getMonth() + 1;
-            out.printf("   road financing m%d: face %.6fk, cash %.6fk, work %.6fk and ground %.6fk%n",
-                    closingMonth, faceSold, cashRaised, roadCost, roadGround);
+            out.printf("   road works m%d: %s, face %.6fk, cash %.6fk, work %.6fk and ground %.6fk%n",
+                    closingMonth, onABond ? "on a bond" : "out of cash", faceSold, cashRaised, roadCost, roadGround);
         }
 
         void observeSiteSettlement(Game g, double cashBeforeSettlement) {
@@ -541,6 +561,57 @@ public class Village1900Check {
 
     static boolean cents(double a, double b) {
         return Math.abs(a - b) <= CENT;
+    }
+
+    /** The scratch slot the 1900 village is kept in before its works passes, for the shortfall: a check's, never 1-9. */
+    static final int SHORTFALL_SLOT = 10;
+
+    /** The play whose village is kept for the shortfall: the 1900 village of section 1, no other. */
+    static final String SHORTFALL_PLAY = "village1900-1900";
+
+    /** The share of its cash the shortfall leaves the village before the works pass that paid its first road from cash: too little for the road. */
+    static final double SHORTFALL_CASH = 0.1;
+
+    /**
+     * THE BOND PATH, CAUSED (GDV2, REV-GDV2 6): when the played village paid every road from cash, the city as it stood before the works pass
+     * of its first that bought ground, kept by the observer, loaded with a tenth of its cash and played that month under a fresh observer - so the bond's checks
+     * (proceeds, face, the queue, the cash and the ground to the cent, the closing budget) run on a road the cash falls short of.
+     */
+    static void shortfall(Seen y1900) {
+        out.println("\n--- 1b. the bond path, caused: the village's first road paid from cash, ordered again with its cash short (REV-GDV2 6) ---");
+        RoadFunding played = y1900.roads;
+        if (played == null) return;
+        if (played.bondRoads > 0) {
+            out.println("   the played village sold a road bond itself: its bond checks ran on the played path");
+            return;
+        }
+        check("fixture: the played village was kept as it stood before the works pass of its first road paid from cash that bought ground", played.keptMonth > 0,
+                "month " + played.keptMonth);
+        if (played.keptMonth <= 0) return;
+        RoadFunding bond = new RoadFunding();
+        Game twin = new Game(y1900.g.getGameFiles()) {
+            @Override
+            public void settleSiteContracts(List<BuildingsStacks.Due> dues) {
+                double cashBeforeSettlement = getCash();
+                super.settleSiteContracts(dues);
+                bond.observeSiteSettlement(this, cashBeforeSettlement);
+            }
+        };
+        PrintStream real = System.out;
+        System.setOut(QUIET);
+        try {
+            twin.loadGameSave(SHORTFALL_SLOT);
+            double cash = twin.getCash();
+            twin.setCashForTest(cash * SHORTFALL_CASH);
+            out.printf("   the shortfall: the village before its m%d works pass, its cash %.6fk cut to %.6fk%n", twin.getMonth() + 1, cash, twin.getCash());
+            twin.autoBuildProbeForTest = after -> bond.observe(twin, after);
+            twin.simulateMonths(1);
+            bond.closed(twin);
+        } finally {
+            System.setOut(real);
+        }
+        check("the shortfall: the village's road is ordered again, on a bond, and the bond's checks above ran on it", bond.bondRoads > 0,
+                bond.bondRoads + " on a bond, " + bond.cashRoads + " out of cash");
     }
 
     static void stall(Seen y1900, Seen today) {
@@ -787,6 +858,7 @@ public class Village1900Check {
             Game g;
             if (the1900Way && !home && !apprentices) {
                 RoadFunding roads = new RoadFunding();
+                roads.keeping = label.equals(SHORTFALL_PLAY);
                 seen.roads = roads;
                 g = new Game(files, founding) {
                     @Override
