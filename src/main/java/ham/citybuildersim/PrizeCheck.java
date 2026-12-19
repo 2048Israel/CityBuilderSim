@@ -86,6 +86,13 @@ import java.util.TreeMap;
  *      as arrears on the prizes' line, none paid that month, and paid down when cash returns.
  *  20. THE STAKE STAYS. The investors' stake for a lab is in Business Services' till from the order to the find: in a village whose prize draws a lab
  *      the Exchange's buyback spends nothing of it, the company never being a buyer.
+ *
+ * RW2 (the three research dates: open, world, arrival):
+ *
+ *  21. THE PURSE'S DEADLINE IS THE ARRIVAL. Under RW1's rule, beforeArrival() is finishesBefore() the arrival month while under HISTORY it equals
+ *      beforeTheWorld(); chase(), labThreshold(), labsWanted() and labTarget() read that arrival deadline; labs' piles survive the world month
+ *      and drop at arrival (under HISTORY at the world month); a find in [world, arrival) pays its purse once and never arrives, and a tie at
+ *      arrival pays nothing.
  */
 public class PrizeCheck {
 
@@ -284,6 +291,7 @@ public class PrizeCheck {
         sectionEighteen();
         sectionNineteen();
         sectionTwenty();
+        sectionTwentyOne();
         System.out.println(fails == 0 ? "PrizeCheck: all " + passes + " ok" : "PrizeCheck: " + fails + " FAILED of " + (passes + fails));
         System.exit(fails);
     }
@@ -2119,6 +2127,207 @@ public class PrizeCheck {
                 delayedTested && delayedReserveLeft, String.valueOf(delayedReserveLeft));
         check("a delayed sale buys only the cash still free and leaves the cushion plus the new reserve",
                 delayedTested && delayedFreeBought, String.valueOf(delayedFreeBought));
+    }
+
+    /* ==================== 21. the purse's deadline is the arrival (RW2) ==================== */
+
+    static void sectionTwentyOne() {
+        System.out.println("\n--- 21. the purse's deadline is the arrival: RW1's rule, today's as the control ---");
+        Entry pe14 = of("PE14");
+        Field f = Field.ENGINEERING;
+        Research rw1Probe = new Research(Research.DateRule.RW1);
+        Research histProbe = new Research();
+        int world = pe14 == null ? 0 : pe14.worldMonth();
+        int arrival = pe14 == null ? 0 : rw1Probe.arrivalMonth(pe14);
+        check("fixture: PE14 is an engineering discovery whose RW1 arrival month (" + arrival + ") is its world month (" + world + ") plus RW1_WAIT_MONTHS (" + Research.RW1_WAIT_MONTHS + "), while HISTORY's arrival is its world month",
+                pe14 != null && pe14.field() == f && arrival == world + Research.RW1_WAIT_MONTHS && histProbe.arrivalMonth(pe14) == world);
+        if (pe14 == null) return;
+
+        // 1. The deadline: a month and pile where a team at its cap finishes after W and before A.
+        double leastWork = Double.POSITIVE_INFINITY;
+        for (Entry x : CAT.entries()) if (x.field() == f) leastWork = Math.min(leastWork, x.work());
+        double targetRemaining = Math.min(pe14.work() / 2.0, leastWork / 2.0);
+        double pile = pe14.work() - targetRemaining;
+        double toFinish = Research.monthsToFinish(pe14, pile);
+        int m = world - 1;
+        check("fixture: at month " + m + " with pile " + String.format("%.2f", pile) + " on PE14 (" + String.format("%.2f", toFinish)
+                        + " months to finish at team cap " + String.format("%.2f", Research.teamCap(pe14)) + "), a team finishes after world month " + world + " and before RW1 arrival " + arrival,
+                !Research.finishesBefore(pe14, pile, m, world) && Research.finishesBefore(pe14, pile, m, arrival)
+                        && rw1Probe.isOpen(pe14, m) && histProbe.isOpen(pe14, m));
+
+        double prize = cover(pe14, pile);
+        Research rw1 = new Research(Research.DateRule.RW1);
+        rw1.restore(null, null, Map.of(pe14.code(), pile), null);
+        rw1.setPrize(f, prize);
+        Research hist = new Research();
+        hist.restore(null, null, Map.of(pe14.code(), pile), null);
+        hist.setPrize(f, prize);
+        check("with a prize covering PE14 at month " + m + ", RW1's chase includes PE14 while HISTORY's does not (open under both, yet only RW1's arrival " + arrival + " lies past " + String.format("%.2f", m + toFinish) + ")",
+                Research.purseCovers(prize, cost(f), pe14, pile) && rw1.chase(f, m, W).contains(pe14) && !hist.chase(f, m, W).contains(pe14),
+                "rw1=" + codes(rw1.chase(f, m, W)) + " hist=" + codes(hist.chase(f, m, W)));
+
+        boolean histMatchesWorld = true, rw1MatchesArrival = true;
+        StringBuilder deadlineDiff = new StringBuilder();
+        for (int month = world - Research.RW1_WAIT_MONTHS; month <= world; month++) {
+            if (hist.beforeArrival(pe14, pile, month) != Research.beforeTheWorld(pe14, pile, month)) {
+                histMatchesWorld = false;
+                deadlineDiff.append("hist@").append(month).append(' ');
+            }
+            if (rw1.beforeArrival(pe14, pile, month) != Research.finishesBefore(pe14, pile, month, arrival)) {
+                rw1MatchesArrival = false;
+                deadlineDiff.append("rw1@").append(month).append(' ');
+            }
+        }
+        for (int month = world + 1; month <= arrival + 1; month++) {
+            if (rw1.beforeArrival(pe14, pile, month) != Research.finishesBefore(pe14, pile, month, arrival)) {
+                rw1MatchesArrival = false;
+                deadlineDiff.append("rw1@").append(month).append(' ');
+            }
+        }
+        check("from month " + (world - Research.RW1_WAIT_MONTHS) + " to " + world + ", HISTORY's beforeArrival equals beforeTheWorld; and through arrival " + arrival + ", RW1's beforeArrival equals finishesBefore at " + arrival,
+                histMatchesWorld && rw1MatchesArrival, deadlineDiff.toString());
+
+        // 2. labThreshold reads the arrival.
+        double rw1Threshold = ResearchView.labThreshold(rw1, m, f, W);
+        double histThreshold = ResearchView.labThreshold(hist, m, f, W);
+        double expectedHistThreshold = Double.NaN;
+        for (Entry x : hist.openProblems(f, m)) {
+            double xp = hist.pile(x.code());
+            if (!hist.beforeArrival(x, xp, m)) continue;
+            double need = cover(x, xp);
+            if (Double.isNaN(expectedHistThreshold) || need < expectedHistThreshold) expectedHistThreshold = need;
+        }
+        boolean histMatchesModel = Double.isNaN(expectedHistThreshold) ? Double.isNaN(histThreshold)
+                : Math.abs(histThreshold - expectedHistThreshold) <= 1e-9 * expectedHistThreshold;
+        boolean histHigherOrNaN = Double.isNaN(histThreshold) || histThreshold > rw1Threshold;
+        check(String.format("labThreshold at month %d reads the arrival deadline: RW1 gives PE14's price (%.2f), while HISTORY (where PE14 cannot finish before %d) gives %s",
+                        m, rw1Threshold, world, Double.isNaN(histThreshold) ? "NaN" : String.format("%.2f", histThreshold)),
+                Double.isFinite(rw1Threshold) && Math.abs(rw1Threshold - prize) <= 1e-9 * prize && histMatchesModel && histHigherOrNaN,
+                "rw1=" + rw1Threshold + " expectedRw1=" + prize + " hist=" + histThreshold + " expectedHist=" + expectedHistThreshold);
+
+        // 3. The labs' pile at W and at A; control on HISTORY.
+        EnumMap<Field, Double> none = new EnumMap<>(Field.class);
+        Research rw1Pile = new Research(Research.DateRule.RW1);
+        rw1Pile.setPrize(f, BIG);
+        int rw1PourMonth = world - 2;
+        double rw1Before = 0;
+        for (Entry x : rw1Pile.chase(f, rw1PourMonth, W)) {
+            if (x.equals(pe14)) break;
+            rw1Before += Research.teamCap(x);
+        }
+        double safeLabPeople = Math.min(Research.teamCap(pe14), Research.hiddenSize(SEED, pe14) * Research.MONTHS_A_YEAR * 0.25);
+        rw1Pile.month(rw1PourMonth, SEED, none, counts(f, 1), map(f, rw1Before + safeLabPeople), W);
+        double pouredPile = rw1Pile.pile(pe14.code()), pouredLab = rw1Pile.labPile(pe14.code());
+        check("fixture: labs poured onto PE14 under RW1 at month " + rw1PourMonth + " leave labPile > 0 (" + String.format("%.4f", pouredLab) + ") just before world month " + world + " without finding it",
+                pouredPile > 0 && pouredLab > 0 && !rw1Pile.foundHere(pe14.code()), "pile=" + pouredPile + " labPile=" + pouredLab);
+
+        boolean intactThroughBeforeA = true, noArrivalBeforeA = true, noPurseBeforeA = true, intactAtW = false;
+        String dropAt = "";
+        for (int step = world - 1; step < arrival; step++) {
+            rw1Pile.month(step, SEED, none);
+            boolean okPile = rw1Pile.pile(pe14.code()) == pouredPile && rw1Pile.labPile(pe14.code()) == pouredLab;
+            if (step == world) intactAtW = okPile && !rw1Pile.arrivedThisMonth().contains(pe14.code());
+            if (!okPile && dropAt.isEmpty()) dropAt = "month " + step;
+            intactThroughBeforeA &= okPile;
+            noArrivalBeforeA &= !rw1Pile.arrivedThisMonth().contains(pe14.code());
+            noPurseBeforeA &= rw1Pile.purses().isEmpty();
+        }
+        check("stepping RW1 with no researchers or labs from month " + (world - 1) + " through " + (arrival - 1) + " (past world month " + world + ") keeps pile and labPile intact with no arrival or purse",
+                intactAtW && intactThroughBeforeA && noArrivalBeforeA && noPurseBeforeA, dropAt);
+
+        rw1Pile.month(arrival, SEED, none);
+        boolean clearedAtA = rw1Pile.pile(pe14.code()) == 0 && rw1Pile.labPile(pe14.code()) == 0
+                && rw1Pile.purses().isEmpty() && rw1Pile.arrivedThisMonth().contains(pe14.code()) && !rw1Pile.foundHere(pe14.code());
+        rw1Pile.month(arrival + 1, SEED, none);
+        boolean arrivedOnce = !rw1Pile.arrivedThisMonth().contains(pe14.code());
+        check("at RW1 arrival month " + arrival + ", both pile and labPile drop to 0, no purse is paid, and PE14 arrives once", clearedAtA && arrivedOnce);
+
+        Research histPile = new Research();
+        histPile.setPrize(f, BIG);
+        int histPourMonth = world - (int) Math.ceil(Research.monthsToFinish(pe14, 0)) - 1;
+        double histBefore = 0;
+        for (Entry x : histPile.chase(f, histPourMonth, W)) {
+            if (x.equals(pe14)) break;
+            histBefore += Research.teamCap(x);
+        }
+        histPile.month(histPourMonth, SEED, none, counts(f, 1), map(f, histBefore + safeLabPeople), W);
+        double hPoured = histPile.pile(pe14.code()), hLab = histPile.labPile(pe14.code());
+        histPile.month(world - 1, SEED, none);
+        boolean histBeforeW = hPoured > 0 && hLab > 0 && histPile.pile(pe14.code()) == hPoured && histPile.labPile(pe14.code()) == hLab && !histPile.arrivedThisMonth().contains(pe14.code());
+        histPile.month(world, SEED, none);
+        boolean histGoneAtW = histPile.pile(pe14.code()) == 0 && histPile.labPile(pe14.code()) == 0 && histPile.arrivedThisMonth().contains(pe14.code()) && histPile.purses().isEmpty();
+        check("control on HISTORY: labs poured onto PE14 at month " + histPourMonth + " stand through " + (world - 1) + " and both pile and labPile drop at world month " + world,
+                histBeforeW && histGoneAtW, "beforeW=" + histBeforeW + " goneAtW=" + histGoneAtW);
+
+        // 4. A find in [W, A) pays once; a tie at A pays nothing.
+        double size = Research.hiddenSize(SEED, pe14);
+        double stepAdd = Math.min(0.5 * Research.teamCap(pe14) / Research.MONTHS_A_YEAR, size * 0.25);
+        double startPile = size - stepAdd;
+        double startLabPile = startPile * 0.4;
+        int findMonth = world + Research.RW1_WAIT_MONTHS / 2;
+        double findPrize = Math.max(cover(pe14, startPile), prizeFor(f, 1));
+        Research rFind = new Research(Research.DateRule.RW1);
+        rFind.restore(null, null, Map.of(pe14.code(), startPile), null);
+        rFind.restorePrizes(null, null, Map.of(pe14.code(), startLabPile), null, null);
+        rFind.setPrize(f, findPrize);
+        double beforeOnChase = 0;
+        for (Entry x : rFind.chase(f, findMonth, W)) {
+            if (x.equals(pe14)) break;
+            beforeOnChase += Research.teamCap(x);
+        }
+        double potBefore = rFind.pot(f);
+        rFind.month(findMonth, SEED, none, counts(f, 1), map(f, beforeOnChase + Research.teamCap(pe14)), W);
+        Research.Purse purse = rFind.purses().get(pe14.code());
+        boolean foundInWindow = rFind.foundHere(pe14.code()) && rFind.foundMonth(pe14.code()) == findMonth && rFind.foundThisMonth().contains(pe14.code());
+        boolean onePurse = rFind.purses().size() == 1 && purse != null && purse.toLabs() > 0 && purse.toSchools() > 0
+                && Math.abs(purse.toLabs() + purse.toSchools() - findPrize) <= 1e-9 * findPrize
+                && Math.abs(rFind.pot(f) - (potBefore + purse.toSchools())) <= 1e-9 * Math.max(1, findPrize);
+        boolean noLaterArrival = true, noLaterPurse = true;
+        for (int step = findMonth + 1; step <= arrival; step++) {
+            rFind.month(step, SEED, none);
+            noLaterArrival &= !rFind.arrivedThisMonth().contains(pe14.code());
+            noLaterPurse &= rFind.purses().isEmpty();
+        }
+        check("on RW1, crossing hiddenSize at month " + findMonth + " inside [" + world + ", " + arrival + ") finds PE14, pays exactly one Purse whose toLabs + toSchools equals the prize, and raises the pot by toSchools",
+                foundInWindow && onePurse, "found=" + foundInWindow + " purses=" + rFind.purses() + " pot=" + rFind.pot(f));
+        check("...and stepping on from month " + (findMonth + 1) + " through arrival " + arrival + " lists no arrival for PE14 and pays no second purse",
+                noLaterArrival && noLaterPurse);
+
+        Research rTie = new Research(Research.DateRule.RW1);
+        rTie.restore(null, null, Map.of(pe14.code(), startPile), null);
+        rTie.restorePrizes(null, null, Map.of(pe14.code(), startLabPile), null, null);
+        rTie.setPrize(f, findPrize);
+        rTie.month(arrival, SEED, map(f, Research.teamCap(pe14)), counts(f, 1), map(f, beforeOnChase + Research.teamCap(pe14)), W);
+        boolean tieAtALoses = !rTie.foundHere(pe14.code()) && !rTie.foundThisMonth().contains(pe14.code())
+                && rTie.arrivedThisMonth().contains(pe14.code()) && rTie.purses().isEmpty() && rTie.toLabs(f) == 0 && rTie.pot(f) == 0;
+
+        Research histTie = new Research();
+        histTie.restore(null, null, Map.of(pe14.code(), startPile), null);
+        histTie.restorePrizes(null, null, Map.of(pe14.code(), startLabPile), null, null);
+        histTie.setPrize(f, findPrize);
+        histTie.month(world, SEED, map(f, Research.teamCap(pe14)), counts(f, 1), map(f, beforeOnChase + Research.teamCap(pe14)), W);
+        boolean tieAtWLoses = !histTie.foundHere(pe14.code()) && !histTie.foundThisMonth().contains(pe14.code())
+                && histTie.arrivedThisMonth().contains(pe14.code()) && histTie.purses().isEmpty() && histTie.toLabs(f) == 0 && histTie.pot(f) == 0;
+        check("a tie at RW1 arrival month " + arrival + " is not found and pays no purse (control on HISTORY: a tie at world month " + world + " is likewise not found and pays nothing)",
+                tieAtALoses && tieAtWLoses, "rw1=" + tieAtALoses + " hist=" + tieAtWLoses);
+
+        // 5. labsWanted under RW1 counts room only on the arrival-deadline chase, and labTarget is PE14.
+        double rw1CoverRoom = roomNow(rw1, f, m);
+        int rw1CoverWanted = rw1.labsWanted(f, m, W);
+        boolean coverWantedOk = rw1CoverWanted == Research.labsFor(rw1CoverRoom) && pe14.equals(rw1.labTarget(f, m, W))
+                && hist.labsWanted(f, m, W) == 0 && hist.labTarget(f, m, W) == null;
+        check("on the item-1 fixture at month " + m + " with PE14's covering prize, RW1 targets PE14 and wants labsFor(room) (" + rw1CoverWanted + " for room " + String.format("%.1f", rw1CoverRoom) + ") while HISTORY has no target and wants 0",
+                coverWantedOk);
+
+        rw1.setPrize(f, BIG);
+        hist.setPrize(f, BIG);
+        double rw1BigRoom = roomNow(rw1, f, m), histBigRoom = roomNow(hist, f, m);
+        int rw1Wanted = rw1.labsWanted(f, m, W), histWanted = hist.labsWanted(f, m, W);
+        boolean bigWantedOk = rw1Wanted == Research.labsFor(rw1BigRoom) && rw1Wanted > 0 && pe14.equals(rw1.labTarget(f, m, W))
+                && histWanted == Research.labsFor(histBigRoom) && !pe14.equals(hist.labTarget(f, m, W));
+        check("...and with a full prize, RW1 wants " + rw1Wanted + " labs (labsFor of arrival-deadline chase room " + String.format("%.1f", rw1BigRoom)
+                        + ") with labTarget PE14, while HISTORY wants " + histWanted + " (labsFor of " + String.format("%.1f", histBigRoom) + ") with another target",
+                bigWantedOk, "rw1Target=" + rw1.labTarget(f, m, W) + " histTarget=" + hist.labTarget(f, m, W));
     }
 
     /** A debt-free lab company's cash comes from its share offering and a year of retained profits (R3b-R). */
