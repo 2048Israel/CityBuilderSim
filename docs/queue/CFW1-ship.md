@@ -1,3 +1,4 @@
+<!-- readiness: provisional -->
 ## changelog
 ### {next} — CFW1, Care fee waiver — 2026-12-19, ready, see docs/queue/CFW1-notes.md
 Policy > Transfers > Health now lets the city pay care fees for
