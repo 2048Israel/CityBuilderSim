@@ -2799,7 +2799,7 @@ Generated 2026-12-19 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 556 | `IndustryPicture.RIBBON` | `.5, HATCHED =.95` | The opacity of a ribbon, and of an imported one, hatched (the mockups' .5 and .95). |
 | 1550 | `IndustryPicture.STRIP_MOST` | `6` | The most cells the strip holds: six at about 200 px each at 1,389 x 868. |
 | 1553 | `IndustryPicture.STRIP_HEAD` | `"THIS MONTH, CELL BY CELL"` | The strip's heading. |
-| 1565 | `IndustryPicture.STRIP_WORDS` | `"a field's bar what is left of it · a product's: used here, shipped(pale), into the war...` | The strip's line: what its bars show. |
+| 1576 | `IndustryPicture.STRIP_WORDS` | `"a field's bar what is left of it · a product's: used here, shipped(pale), into the war...` | The strip's line: what its bars show. |
 
 ### IndustryView.java ([map](map/IndustryView.md))
 
@@ -8001,31 +8001,31 @@ Generated 2026-12-19 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 5819 | `SectorScreen.REFINERY_INFO` | `"Wells, reserves and imports supply crude.Distillation separates gas through residue.Co...` | ...and the (i)'s words: the picture read from left to right. |
 | 6155 | `SectorScreen.HATCHES` | `new java.util.HashMap<>()` | The hatchings made so far, by colour and opacity (hatch()'s cache). |
 | 6271 | `SectorScreen.INDUSTRY_INFO` | `"Inputs, production and buyers share a scale in tonnes or cubic metres for forestry.Hat...` | What the materials card's (i) says: the picture read from left to right. |
-| 6495 | `SectorScreen.HOMES_INFO` | `"Bars show homes by occupancy and ownership.Hatching marks listings already counted.Das...` |  |
-| 6716 | `SectorScreen.SECTOR_STRIP_WORDS` | `"Solid · Local Hatched · Foreign Pale · Inventory"` | The words beside the strip's heading under a sector's picture. |
-| 7022 | `SectorScreen.OIL_WELLS_INFO` | `"Land well output falls 10% annually.Offshore output holds for three years, then falls ...` | What the oil industry's (i)s say. |
-| 7024 | `SectorScreen.OIL_UNITS_INFO` | `"Spread per litre equals product value less feedstock value.Local prices reflect import...` | ...THE REFINERY's, its units' table... |
-| 7026 | `SectorScreen.OIL_PRODUCTS_INFO` | `"Local and world prices, world price relative to crude, and monthly production, consump...` | ...PRODUCTS', crude's and the nine products' table... |
-| 7028 | `SectorScreen.OIL_RESERVE_INFO` | `"Fill and Release cancel each other.Purchases use local supply first, then imports, sub...` | ...and THE STRATEGIC RESERVE's, which the Fill and Release cards' (i)s say too. |
-| 7030 | `SectorScreen.RESERVE_CAVEAT` | `"Next clearing price applies.Excess orders expire."` | The Fill card's caveat under its effects... |
-| 7032 | `SectorScreen.RESERVE_CAVEAT_INFO` | `"Estimated at today's import price.Local supply is shared with refiners.Imports cover t...` | ...and what its (i) says: an order for the next clearing, paid at the next strike. |
-| 7034 | `SectorScreen.RELEASE_CAVEAT` | `"Unsold crude stays in reserve."` | The Release card's caveat; its (i) is OIL_RESERVE_INFO. |
-| 7037 | `SectorScreen.RESERVE_LADDER` | `380` | The lever's ladder width on its dial card. |
-| 7458 | `SectorScreen.PANEL_PRODUCTS` | `{ 0, 66, 64, 64, 64, 64 }` | The products' columns in the panel: the product takes the rest. |
-| 7461 | `SectorScreen.PANEL_PRODUCT_HEADS` | `{ "Product", "price", "made", "used", "imports", "exports" }` | ...and their heads. |
-| 7604 | `SectorScreen.FREIGHT_STRIP_INFO` | `"Haulage, Rail and Ports share one set of accounts.Each division reports monthly freigh...` | What the division strip's (i) says. |
-| 7607 | `SectorScreen.FREIGHT_LEGS_INFO` | `"Long haul covers rail, foreign trucks and ships.Local freight uses trucks, sidings and...` | The legs card's (i). |
-| 7610 | `SectorScreen.FREIGHT_SHIPPERS_INFO` | `"Largest bills first.Power plant charges reduce electricity income."` | The shippers card's (i). |
-| 7816 | `SectorScreen.LEG_NAME` | `120` | The width of a leg's name column. |
-| 7855 | `SectorScreen.LegBar.BAND` | `26` | The bar's height, in pixels: 26. |
-| 8004 | `SectorScreen.FREIGHT_TRUCKS_INFO` | `"Existing plants determine local truck demand.Trucks exceeding depot capacity park on s...` | Haulage's fleet card's (i). |
-| 8007 | `SectorScreen.FREIGHT_HAULAGE_QUOTE_INFO` | `"The monthly quote approaches operating cost plus a return on trucks, depots and land.S...` | Haulage's price card's (i). |
-| 8150 | `SectorScreen.FREIGHT_RAIL_INFO` | `"Track, stations and sidings determine capacity.Staffing limits service.Priority berths...` | The railway's fleet card's (i). |
-| 8153 | `SectorScreen.FREIGHT_RAIL_QUOTE_INFO` | `"Rail rates cover operating costs and the return on track per tonne, subject to a minim...` | The railway's price card's (i). |
-| 8181 | `SectorScreen.FREIGHT_PORTS_INFO` | `"Amber indicates utilisation above 90%.Handling charges per tonne cannot fall below cit...` | The berths card's (i). |
-| 8325 | `SectorScreen.SHELF_INFO` | `"One basket covers one person's monthly groceries.Price adjusts by one sixth of the gap...` | THE SHELF's (i). |
-| 8457 | `SectorScreen.FLOW_TALL` | `200` | The least a Sankey stands on the books' Picture, px; taller where its rows' labels need it. |
-| 8493 | `SectorScreen.FOLD_PAST` | `6` | The goods a column folds into one row past this many (the shops' and the kitchens' thirteen foods). |
+| 6496 | `SectorScreen.HOMES_INFO` | `"Bars show homes by occupancy and ownership.Hatching marks listings already counted.Das...` |  |
+| 6717 | `SectorScreen.SECTOR_STRIP_WORDS` | `"Solid · Local Hatched · Foreign Pale · Inventory"` | The words beside the strip's heading under a sector's picture. |
+| 7023 | `SectorScreen.OIL_WELLS_INFO` | `"Land well output falls 10% annually.Offshore output holds for three years, then falls ...` | What the oil industry's (i)s say. |
+| 7025 | `SectorScreen.OIL_UNITS_INFO` | `"Spread per litre equals product value less feedstock value.Local prices reflect import...` | ...THE REFINERY's, its units' table... |
+| 7027 | `SectorScreen.OIL_PRODUCTS_INFO` | `"Local and world prices, world price relative to crude, and monthly production, consump...` | ...PRODUCTS', crude's and the nine products' table... |
+| 7029 | `SectorScreen.OIL_RESERVE_INFO` | `"Fill and Release cancel each other.Purchases use local supply first, then imports, sub...` | ...and THE STRATEGIC RESERVE's, which the Fill and Release cards' (i)s say too. |
+| 7031 | `SectorScreen.RESERVE_CAVEAT` | `"Next clearing price applies.Excess orders expire."` | The Fill card's caveat under its effects... |
+| 7033 | `SectorScreen.RESERVE_CAVEAT_INFO` | `"Estimated at today's import price.Local supply is shared with refiners.Imports cover t...` | ...and what its (i) says: an order for the next clearing, paid at the next strike. |
+| 7035 | `SectorScreen.RELEASE_CAVEAT` | `"Unsold crude stays in reserve."` | The Release card's caveat; its (i) is OIL_RESERVE_INFO. |
+| 7038 | `SectorScreen.RESERVE_LADDER` | `380` | The lever's ladder width on its dial card. |
+| 7459 | `SectorScreen.PANEL_PRODUCTS` | `{ 0, 66, 64, 64, 64, 64 }` | The products' columns in the panel: the product takes the rest. |
+| 7462 | `SectorScreen.PANEL_PRODUCT_HEADS` | `{ "Product", "price", "made", "used", "imports", "exports" }` | ...and their heads. |
+| 7605 | `SectorScreen.FREIGHT_STRIP_INFO` | `"Haulage, Rail and Ports share one set of accounts.Each division reports monthly freigh...` | What the division strip's (i) says. |
+| 7608 | `SectorScreen.FREIGHT_LEGS_INFO` | `"Long haul covers rail, foreign trucks and ships.Local freight uses trucks, sidings and...` | The legs card's (i). |
+| 7611 | `SectorScreen.FREIGHT_SHIPPERS_INFO` | `"Largest bills first.Power plant charges reduce electricity income."` | The shippers card's (i). |
+| 7817 | `SectorScreen.LEG_NAME` | `120` | The width of a leg's name column. |
+| 7856 | `SectorScreen.LegBar.BAND` | `26` | The bar's height, in pixels: 26. |
+| 8005 | `SectorScreen.FREIGHT_TRUCKS_INFO` | `"Existing plants determine local truck demand.Trucks exceeding depot capacity park on s...` | Haulage's fleet card's (i). |
+| 8008 | `SectorScreen.FREIGHT_HAULAGE_QUOTE_INFO` | `"The monthly quote approaches operating cost plus a return on trucks, depots and land.S...` | Haulage's price card's (i). |
+| 8151 | `SectorScreen.FREIGHT_RAIL_INFO` | `"Track, stations and sidings determine capacity.Staffing limits service.Priority berths...` | The railway's fleet card's (i). |
+| 8154 | `SectorScreen.FREIGHT_RAIL_QUOTE_INFO` | `"Rail rates cover operating costs and the return on track per tonne, subject to a minim...` | The railway's price card's (i). |
+| 8182 | `SectorScreen.FREIGHT_PORTS_INFO` | `"Amber indicates utilisation above 90%.Handling charges per tonne cannot fall below cit...` | The berths card's (i). |
+| 8326 | `SectorScreen.SHELF_INFO` | `"One basket covers one person's monthly groceries.Price adjusts by one sixth of the gap...` | THE SHELF's (i). |
+| 8458 | `SectorScreen.FLOW_TALL` | `200` | The least a Sankey stands on the books' Picture, px; taller where its rows' labels need it. |
+| 8494 | `SectorScreen.FOLD_PAST` | `6` | The goods a column folds into one row past this many (the shops' and the kitchens' thirteen foods). |
 
 ### ServicesScreen.java ([map](map/ServicesScreen.md))
 

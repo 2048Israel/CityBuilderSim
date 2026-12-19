@@ -1494,110 +1494,110 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L1088 a short sale under the minimum issue is no sale: the quote is empty, nothing to book
   - L1090 ...still known to have come up short, and carrying the auction that would have been
   - L1091 ...with the reason in its summary
-  - L1096 fixture: with the buyers drained, a callable 20-year bond asked for as much is a tiny sale too
-  - L1099 ...its quote keeps the call (callable, a first call month), and the credit line's baseline carries the call's cost over the same bullet's fair yield
-  - L1105 booking it does nothing: 'Nothing issued', no cash, no piece, no sale counted
-  - L1108 the build screen's and the builder's bond for the same gap reads none to be had
-- **L1116 12. the 1900 city: a player's bill sale clears and is counted**
-  - L1124 fixture: the 1900 households hold twice the bill's face past their cushion
-  - L1127 fixture: the 1900 bill has a nonempty auction
-  - L1132 the actual 1900 sale fires the auction tally once
-  - L1133 the tally books the quoted face
-  - L1134 the treasury receives the quote's proceeds
-  - L1135 the 1900 bill's stop respects the auction cap
-- **L1139 11. the real run: LongPlaytest's city on automatic building, 1,200 months, its auctions counted**
-  - L1205 the city played the run
-  - L1225 fixture: at the run's end the households hold twice the bill's face past their cushion, and its quote is a sale
-  - L1228 the mechanic fires: the treasury booked sales at auction, the bill sold at the run's end among them: counted once, and seen as it was booked
-  - L1230 every booked sale's tail was nothing or more
-  - L1231 ...none sold more than was asked, and none sold nothing
-  - L1232 the tally counted every sale the run booked, the tails over a point and the short ones among them
-  - L1234 ...and the face they sold and asked
-  - L1235 ...and the face they asked
-  - L1236 ...and the largest tail
-  - L1237 in all, no more sold than asked
-  - L1238 (the counts are consistent: tails over a point and short sales are sales)
-- **L1367 9. the rollover sells at its own cap; a short sale is paid in full (D28, D29)**
-  - L1372 a new city's rollover sells at fair plus a point, and so does automatic building: two settings, one default
-  - L1377 the rollover's cap moved to Fill it leaves automatic building's at the default, and the move is a decision
-  - L1381 ...and automatic building's moved to a named yield leaves the rollover's at Fill it
-  - L1384 both are saved: Fill it and a named yield come back as they were, each on its own setting
-  - L1389 ...and a tail of two and a half points comes back a tail, not a yield
-  - L1391 the words a log line and a decision use for a cap
-  - L1399 fixture: a 3-month note rolls into a 3-month bill, and with the bank's room ample the sale covers at the default cap
-  - L1401 fixture: the households bid more at Fill it's ceiling than at a point over fair (a fifth of the issue a point over
-  - L1407 fixture: with the bank's room left at that, a sale at the default cap sells short and a filled one covers
-  - L1410 a cap at fair allows no tail: the same room sells short at fair itself, and sells less than at fair plus a point
-  - L1419 the rollover sold at its own cap, fair plus a point, though automatic building's is Fill it: it booked the face the
-  - L1421 ...and raised the cash that quote gave
-  - L1422 the maturity is paid in full all the same: the note is off the books and the treasury repaid all that fell due
-  - L1427 ...from the cash: the treasury is not overdrawn, and the central bank advanced nothing worth a cent
-  - L1431 the log names it: the sale, what it covered of what it needed, its cap, and that the cash paid the maturity's rest
-  - L1436 ...and the inbox says it
-  - L1437 ...and the time skip's report lists the sale, short at its cap, and worries about it
-  - L1449 fixture: a treasury of D$300k, the same room: the sale is short at the default cap, and the treasury cannot pay the rest
-  - L1455 the maturity is paid in full here too: all that fell due is repaid
-  - L1462 ...and the inbox says it
-  - L1464 the treasury ends the month overdrawn
-  - L1473 fixture: the control city, the same treasury and an ample bank, sold in full and named no short sale
-  - L1477 the next settle advanced the treasury more than the control's by what the short sale did not raise
-  - L1479 ...so the maturity was paid by the central bank's advances: it owes them more than the control's
-  - L1488 fixture: the same room, the rollover filled: the sale covers, at a stop above the capped sale's, with a tail past a point
-  - L1492 filled, the rollover covers: no short sale is named, and what it raised pays the maturity's whole share
-  - L1494 ...at the stop the filled quote gave, higher than a capped sale would have stopped at
-  - L1497 the log names the tail it paid: the stop, the basis points over fair, and the cap that allowed it
-  - L1502 ...and the inbox says it
-  - L1503 the sale is entered for the skip's report with its tail, not short
-  - L1506 a rollover that sold with no tail past a point says nothing of one
-  - L1510 a real short sale's report and open notice can be reformed
-  - L1513 the held report and its open notice both show the divided proceeds, need and cash payment
-  - L1517 a filled sale's tail report can be reformed
-  - L1519 the held tail report and open notice both show the divided face at the same yield
-  - L1526 the following month has settled the short sale notice while its words are still kept
-  - L1528 the city can reform while the settled notice is in the inbox
-  - L1531 the settled notice shows the divided proceeds, need and advance payment
-  - L1536 the settled notice reloads with the divided sums in the saved city's own currency
-- **L1619 10. automatic building's own cap; the ask a short sale keeps open (D28, D30)**
-  - L1638 automatic building's cap is its own: set to fair, the rollover's stays at fair plus a point
-  - L1648 fixture: the builders are not short - no work going abroad and the order price at its base, so a quote does not jump between the passes
-  - L1679 fixture: the town is short of streets and its cash at the reserve; the bank's room used up and the deposit rate
-  - L1702 a short sale opens an ask for the order the money refused: one for the streets' Paved Road, its count one, and at most
-  - L1707 no order is placed on money that is not there: no order, no site, nothing in its log
-  - L1709 the paper sold is in the treasury: the cash rose by what the asks raised
-  - L1712 ...and the city owes the face it sold: the principal rose by it
-  - L1713 it raised less than the order costs, with the rest still to raise (the cost less what is held for it) and the month it opened
-  - L1716 what it raised counts against the order: the cash over the reserve is all asks' money
-  - L1717 ...so the builder has nothing to spend on any other order: AutoBuilder.spendable() is nothing
-  - L1718 every sale was short at the builder's cap of fair, and the skip's report has it
-  - L1723 the inbox says an ask was opened, and that the order waits for the money
-  - L1727 ...and so does the log
-  - L1741 save and load keep the asks, each as it was (the order, what is raised, what is to raise, the month), and automatic
-  - L1751 next month, before the pass ranks anything new, every open ask is offered again at the builder's cap: a sale each in
-  - L1755 ...what the asks raised grew (the bank's D$100k of room, sold again), and no ask raised less than it had
-  - L1757 ...its order is still not placed, and it opened in the month it opened in
-  - L1759 (the pass held the measure on its ask rather than ordering again: one hold, no second ask)
-  - L1768 the room back, the ask is covered by the sale that month and its order is placed on the same path as any other:
-  - L1772 ...paid for by the bond sales it raised: the log shows all of them as its borrowing, the cost of the order covered
-  - L1775 ...and says it waited, and the inbox says the order was placed
-  - L1795 the treasury can pay for what is left of the orders: they are placed with no sale at all - no bond, no new paper,
-  - L1799 ...the streets' log entry shows the bond money its ask had raised, borrowed on an earlier month, and no more
-  - L1814 fixture: the month's bills drew the treasury past what the central bank advances: its cash and the advance are short of
-  - L1829 treasury drawn, the room back: each ask is offered what it still has to raise and sells it in full (the
-  - L1839 ...but the money it raised before was drawn by the month's bills past what the central bank advances: the treasury
-  - L1857 next month, drawn again, the paper already raised is not sold twice: new sales cover only the repriced cost
-  - L1863 ...and the inbox says the month's bills drew the money and that nothing more is borrowed for it
-  - L1870 the cash back in the treasury, the orders are placed, and nothing more is borrowed: no sale, no new bond, no new debt
-  - L1906 fixture: the saved street and care reservations share actual sold proceeds without changing cash or debt
-  - L1922 fixture: the town had a funded ask open for its general care, and then twenty Health Centres stand:
-  - L1929 an ask whose measure is no longer short is withdrawn: the log and the inbox say so, and that what it raised stays in the
-  - L1937 ...the others stay open, and nothing was given back: the cash fell in the pass by no more than the orders it placed
-  - L1945 funded withdrawal retains every dollar: cash changes only by new sales less placed orders
-  - L1947 funded withdrawal retains every bond: principal changes only by newly sold face
-  - L1959 fixture: the debt limit is under what the city owes
-  - L1960 an ask whose next sale would cross the debt limit is withdrawn, and the log says the limit closed on it: none is left
-  - L1973 the panel's withdraw(index) takes one ask off, leaves the others, leaves the cash alone, and is a decision
-  - L1984 a skip lists every sale automatic building made: at least each ask offered again, one a line with its stop, its tail and
-  - L1989 ...and its headlines say automatic building came up short at its cap, and how many times it sold
+  - L1109 fixture: with the buyers drained, a callable 20-year bond asked for as much is a tiny sale too
+  - L1112 ...its quote keeps the call (callable, a first call month), and the credit line's baseline carries the call's cost over the same bullet's fair yield
+  - L1118 booking it does nothing: 'Nothing issued', no cash, no piece, no sale counted
+  - L1121 the build screen's and the builder's bond for the same gap reads none to be had
+- **L1129 12. the 1900 city: a player's bill sale clears and is counted**
+  - L1137 fixture: the 1900 households hold twice the bill's face past their cushion
+  - L1140 fixture: the 1900 bill has a nonempty auction
+  - L1145 the actual 1900 sale fires the auction tally once
+  - L1146 the tally books the quoted face
+  - L1147 the treasury receives the quote's proceeds
+  - L1148 the 1900 bill's stop respects the auction cap
+- **L1152 11. the real run: LongPlaytest's city on automatic building, 1,200 months, its auctions counted**
+  - L1218 the city played the run
+  - L1238 fixture: at the run's end the households hold twice the bill's face past their cushion, and its quote is a sale
+  - L1241 the mechanic fires: the treasury booked sales at auction, the bill sold at the run's end among them: counted once, and seen as it was booked
+  - L1243 every booked sale's tail was nothing or more
+  - L1244 ...none sold more than was asked, and none sold nothing
+  - L1245 the tally counted every sale the run booked, the tails over a point and the short ones among them
+  - L1247 ...and the face they sold and asked
+  - L1248 ...and the face they asked
+  - L1249 ...and the largest tail
+  - L1250 in all, no more sold than asked
+  - L1251 (the counts are consistent: tails over a point and short sales are sales)
+- **L1380 9. the rollover sells at its own cap; a short sale is paid in full (D28, D29)**
+  - L1385 a new city's rollover sells at fair plus a point, and so does automatic building: two settings, one default
+  - L1390 the rollover's cap moved to Fill it leaves automatic building's at the default, and the move is a decision
+  - L1394 ...and automatic building's moved to a named yield leaves the rollover's at Fill it
+  - L1397 both are saved: Fill it and a named yield come back as they were, each on its own setting
+  - L1402 ...and a tail of two and a half points comes back a tail, not a yield
+  - L1404 the words a log line and a decision use for a cap
+  - L1412 fixture: a 3-month note rolls into a 3-month bill, and with the bank's room ample the sale covers at the default cap
+  - L1414 fixture: the households bid more at Fill it's ceiling than at a point over fair (a fifth of the issue a point over
+  - L1420 fixture: with the bank's room left at that, a sale at the default cap sells short and a filled one covers
+  - L1423 a cap at fair allows no tail: the same room sells short at fair itself, and sells less than at fair plus a point
+  - L1432 the rollover sold at its own cap, fair plus a point, though automatic building's is Fill it: it booked the face the
+  - L1434 ...and raised the cash that quote gave
+  - L1435 the maturity is paid in full all the same: the note is off the books and the treasury repaid all that fell due
+  - L1440 ...from the cash: the treasury is not overdrawn, and the central bank advanced nothing worth a cent
+  - L1444 the log names it: the sale, what it covered of what it needed, its cap, and that the cash paid the maturity's rest
+  - L1449 ...and the inbox says it
+  - L1450 ...and the time skip's report lists the sale, short at its cap, and worries about it
+  - L1462 fixture: a treasury of D$300k, the same room: the sale is short at the default cap, and the treasury cannot pay the rest
+  - L1468 the maturity is paid in full here too: all that fell due is repaid
+  - L1475 ...and the inbox says it
+  - L1477 the treasury ends the month overdrawn
+  - L1486 fixture: the control city, the same treasury and an ample bank, sold in full and named no short sale
+  - L1490 the next settle advanced the treasury more than the control's by what the short sale did not raise
+  - L1492 ...so the maturity was paid by the central bank's advances: it owes them more than the control's
+  - L1501 fixture: the same room, the rollover filled: the sale covers, at a stop above the capped sale's, with a tail past a point
+  - L1505 filled, the rollover covers: no short sale is named, and what it raised pays the maturity's whole share
+  - L1507 ...at the stop the filled quote gave, higher than a capped sale would have stopped at
+  - L1510 the log names the tail it paid: the stop, the basis points over fair, and the cap that allowed it
+  - L1515 ...and the inbox says it
+  - L1516 the sale is entered for the skip's report with its tail, not short
+  - L1519 a rollover that sold with no tail past a point says nothing of one
+  - L1523 a real short sale's report and open notice can be reformed
+  - L1526 the held report and its open notice both show the divided proceeds, need and cash payment
+  - L1530 a filled sale's tail report can be reformed
+  - L1532 the held tail report and open notice both show the divided face at the same yield
+  - L1539 the following month has settled the short sale notice while its words are still kept
+  - L1541 the city can reform while the settled notice is in the inbox
+  - L1544 the settled notice shows the divided proceeds, need and advance payment
+  - L1549 the settled notice reloads with the divided sums in the saved city's own currency
+- **L1632 10. automatic building's own cap; the ask a short sale keeps open (D28, D30)**
+  - L1651 automatic building's cap is its own: set to fair, the rollover's stays at fair plus a point
+  - L1661 fixture: the builders are not short - no work going abroad and the order price at its base, so a quote does not jump between the passes
+  - L1692 fixture: the town is short of streets and its cash at the reserve; the bank's room used up and the deposit rate
+  - L1715 a short sale opens an ask for the order the money refused: one for the streets' Paved Road, its count one, and at most
+  - L1720 no order is placed on money that is not there: no order, no site, nothing in its log
+  - L1722 the paper sold is in the treasury: the cash rose by what the asks raised
+  - L1725 ...and the city owes the face it sold: the principal rose by it
+  - L1726 it raised less than the order costs, with the rest still to raise (the cost less what is held for it) and the month it opened
+  - L1729 what it raised counts against the order: the cash over the reserve is all asks' money
+  - L1730 ...so the builder has nothing to spend on any other order: AutoBuilder.spendable() is nothing
+  - L1731 every sale was short at the builder's cap of fair, and the skip's report has it
+  - L1736 the inbox says an ask was opened, and that the order waits for the money
+  - L1740 ...and so does the log
+  - L1754 save and load keep the asks, each as it was (the order, what is raised, what is to raise, the month), and automatic
+  - L1764 next month, before the pass ranks anything new, every open ask is offered again at the builder's cap: a sale each in
+  - L1768 ...what the asks raised grew (the bank's D$100k of room, sold again), and no ask raised less than it had
+  - L1770 ...its order is still not placed, and it opened in the month it opened in
+  - L1772 (the pass held the measure on its ask rather than ordering again: one hold, no second ask)
+  - L1781 the room back, the ask is covered by the sale that month and its order is placed on the same path as any other:
+  - L1785 ...paid for by the bond sales it raised: the log shows all of them as its borrowing, the cost of the order covered
+  - L1788 ...and says it waited, and the inbox says the order was placed
+  - L1808 the treasury can pay for what is left of the orders: they are placed with no sale at all - no bond, no new paper,
+  - L1812 ...the streets' log entry shows the bond money its ask had raised, borrowed on an earlier month, and no more
+  - L1827 fixture: the month's bills drew the treasury past what the central bank advances: its cash and the advance are short of
+  - L1842 treasury drawn, the room back: each ask is offered what it still has to raise and sells it in full (the
+  - L1852 ...but the money it raised before was drawn by the month's bills past what the central bank advances: the treasury
+  - L1870 next month, drawn again, the paper already raised is not sold twice: new sales cover only the repriced cost
+  - L1876 ...and the inbox says the month's bills drew the money and that nothing more is borrowed for it
+  - L1883 the cash back in the treasury, the orders are placed, and nothing more is borrowed: no sale, no new bond, no new debt
+  - L1919 fixture: the saved street and care reservations share actual sold proceeds without changing cash or debt
+  - L1935 fixture: the town had a funded ask open for its general care, and then twenty Health Centres stand:
+  - L1942 an ask whose measure is no longer short is withdrawn: the log and the inbox say so, and that what it raised stays in the
+  - L1950 ...the others stay open, and nothing was given back: the cash fell in the pass by no more than the orders it placed
+  - L1958 funded withdrawal retains every dollar: cash changes only by new sales less placed orders
+  - L1960 funded withdrawal retains every bond: principal changes only by newly sold face
+  - L1972 fixture: the debt limit is under what the city owes
+  - L1973 an ask whose next sale would cross the debt limit is withdrawn, and the log says the limit closed on it: none is left
+  - L1986 the panel's withdraw(index) takes one ask off, leaves the others, leaves the cash alone, and is a decision
+  - L1997 a skip lists every sale automatic building made: at least each ask offered again, one a line with its stop, its tail and
+  - L2002 ...and its headlines say automatic building came up short at its cap, and how many times it sold
 
 ## AutoBuildCheck.java - 88 labelled assertions
 

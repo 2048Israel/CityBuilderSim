@@ -1,4 +1,4 @@
-# IndustryPicture.java - 1,656 lines · 85 methods · 35 constants · model
+# IndustryPicture.java - 1,667 lines · 86 methods · 35 constants · model
 
 `ham/citybuildersim/IndustryPicture.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
@@ -132,7 +132,7 @@
 | 556 | `IndustryPicture.RIBBON` | `.5, HATCHED =.95` | The opacity of a ribbon, and of an imported one, hatched (the mockups' .5 and .95). |
 | 1550 | `IndustryPicture.STRIP_MOST` | `6` | The most cells the strip holds: six at about 200 px each at 1,389 x 868. |
 | 1553 | `IndustryPicture.STRIP_HEAD` | `"THIS MONTH, CELL BY CELL"` | The strip's heading. |
-| 1565 | `IndustryPicture.STRIP_WORDS` | `"a field's bar what is left of it · a product's: used here, shipped(pale), in...` | The strip's line: what its bars show. |
+| 1576 | `IndustryPicture.STRIP_WORDS` | `"a field's bar what is left of it · a product's: used here, shipped(pale), in...` | The strip's line: what its bars show. |
 
 ## Fields (state)
 
@@ -146,7 +146,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 78 | 1579 | **type** `public final class IndustryPicture` | Each materials industry's month drawn as a picture, laid out to scale (0.7.143, batch I12; docs/studies/spec-materials.md 2.13, the study's mockups 1 to 5): the fields as vessels filled to what remains, or the feeds b... |
+| 78 | 1590 | **type** `public final class IndustryPicture` | Each materials industry's month drawn as a picture, laid out to scale (0.7.143, batch I12; docs/studies/spec-materials.md 2.13, the study's mockups 1 to 5): the fields as vessels filled to what remains, or the feeds b... |
 | 80 | 1 | `private IndustryPicture()` |  |
 
 ### THE FLOW, TRACED (lines 82-412)
@@ -265,14 +265,15 @@
 | 1524 | 8 | `static String takerLine(View v, List<Flow> flows, String key)` | ...its line: what it took, largest first, at most three - "pig iron, scrap"; the warehouse's and the lost's what they are. |
 | 1534 | 10 | `static String takerTip(Game game, View v, List<Flow> flows, String key)` | Under the pointer, a taker: each good it took. |
 
-### THE STRIP: THE FIELDS AND THE PRODUCTS, A CELL EACH (O11's strip) (lines 1545-1656)
+### THE STRIP: THE FIELDS AND THE PRODUCTS, A CELL EACH (O11's strip) (lines 1545-1667)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1556 | 1 | **type** `public record Segment(double share, String colour, double opacity, boolean hatched)` | A part of a cell's bar: its share, its colour, and whether it is pale or hatched. |
 | 1559 | 1 | **type** `public record Row(String label, String figure, boolean hot)` | A line of a cell: its words, its figure, and whether the figure is a warning's colour. |
-| 1562 | 1 | **type** `public record Cell(String name, String colour, List<Segment> bar, List<Row> rows)` | One cell under the picture: a field, the forest, a product, the old metal, the power. |
-| 1568 | 74 | `public static List<Cell> strip(View v)` | The strip's cells (pure): the fields or the forest first, then the products by tonnes, then the old metal and the power - at most STRIP_MOST. |
-| 1644 | 4 | `public static String fieldName(Vessel f)` | A field type's cell's name: "Hematite fields", "Coking fields"; the forest "Forest" - apart from a product's cell of the same good ("Limestone"). |
-| 1650 | 6 | `public static String lastsWords(double remaining, double dugAMonth)` | How long a field lasts at this month's dig: "38 years", "11 months", "—" with nothing dug. |
+| 1562 | 12 | **type** `public record Cell(String name, String colour, List<Segment> bar, List<Row> rows)` | One cell under the picture: a field, the forest, a product, the old metal, the power. |
+| 1569 | 4 | `public String key()` _(in IndustryPicture.Cell)_ | The cell's lasting name: its name without the month's figure after its last ", " or " ×" ("Sold, $6.52M" is "Sold", "Builder's Yard ×12" "Builder's Yard"), a name whose tail has no digit whole. |
+| 1579 | 74 | `public static List<Cell> strip(View v)` | The strip's cells (pure): the fields or the forest first, then the products by tonnes, then the old metal and the power - at most STRIP_MOST. |
+| 1655 | 4 | `public static String fieldName(Vessel f)` | A field type's cell's name: "Hematite fields", "Coking fields"; the forest "Forest" - apart from a product's cell of the same good ("Limestone"). |
+| 1661 | 6 | `public static String lastsWords(double remaining, double dugAMonth)` | How long a field lasts at this month's dig: "38 years", "11 months", "—" with nothing dug. |
 

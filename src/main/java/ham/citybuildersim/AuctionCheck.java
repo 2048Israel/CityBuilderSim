@@ -1092,7 +1092,20 @@ public class AuctionCheck {
         out.println("   " + tiny.summary().replace('\n', ' '));
         // REV-WGB1: a tiny sale of paper that may be called keeps its call terms on the quote, so the offer card's credit line sets its stop against the
         // same callable paper with nothing asked (Game.rateAskingNothing() adds the call); the quote dropped them, and the line set ordinary paper against a callable stop.
+        // GDV2: the bills' drain can leave the callable 20-year paper bids past the minimum (on the year's GDP, $81.9k against $75.0k),
+        // so the callable is drained the same way, sold while its quote is a sale, until what is left is a sliver.
         DebtQuote callTiny = city.quoteLongBond(huge, 20, 100 * PriceLevel.FACTOR, Auction.Cap.DEFAULT, true);
+        int callSales = 0;
+        for (; callSales < 600 && !callTiny.isEmpty(); callSales++) {
+            quietly(() -> city.handleLongBondLogic(huge, 20, 100 * PriceLevel.FACTOR, Auction.Cap.DEFAULT, true));
+            callTiny = city.quoteLongBond(huge, 20, 100 * PriceLevel.FACTOR, Auction.Cap.DEFAULT, true);
+        }
+        if (callTiny.auction() != null) {
+            Auction.Fill f = callTiny.auction().fills();
+            out.printf("   the callable, after %d sale(s) of it: sold $%,.4fk of $%,.0fk asked, at %.3f%%; bids: households %,.4fk, firms %,.4fk, the world %,.4fk, the bank %,.4fk%n",
+                    callSales, callTiny.auction().sold(), callTiny.auction().ask().face(), 100 * callTiny.auction().stop(),
+                    f.households(), f.firms(), f.world(), f.bank());
+        }
         assertTrue("fixture: with the buyers drained, a callable 20-year bond asked for as much is a tiny sale too",
                 callTiny.isEmpty() && callTiny.auction() != null && callTiny.auction().sold() > 0);
         Auction.Ask callAsk = callTiny.auction().ask();
