@@ -1955,6 +1955,13 @@ public class HealthCheck {
         }
         double fuelBill = dialed.getMotoring().getFuelBill();
         double duty = fuelBill > 0 ? Math.clamp(dialed.getSectors().retail().getFuelDuty() / fuelBill, 0, 1) : 0;
+        // Count paying heads before settlement replaces last month's shares. Those
+        // on EI at a family's table are already counted with that family.
+        HouseholdBalance hb = dialed.getHouseholdBalance();
+        double eiPayers = dialed.getUnemployment().onEi() * dialed.getFamilies().outOfWorkAloneShare()
+                * hb.unemployed(UnemployedHousehold.Status.ON_EI).carePaid();
+        PayTier working = PayTier.UNSKILLED;
+        double workerPayers = dialed.getFamilies().peopleIn(working) * hb.carePaidShare(working.ordinal());
         // Bills use the opening family sizes. The housing market updates dependants after settlement.
         var sizes = new java.util.IdentityHashMap<Household, Double>();
         for (Household c : dialed.getHouseholdBalance().cells()) if (c instanceof UnemployedHousehold) {
@@ -1969,6 +1976,10 @@ public class HealthCheck {
         for (int r = 0; r < statement.getRowCount(); r++) rowTreatment += statement.getRowCareBilled(r);
         check("the rows together owe exactly the clinics' treatment receipts", rowTreatment, pc.getTreatmentFees(), 1e-12);
         int row = HouseholdAccounts.UNEMPLOYED;
+        assertTrue("the insured and working rows both have paying heads", eiPayers > 0 && workerPayers > 0);
+        check("the insured and working rows owe the same treatment fee per paying head",
+                statement.getRowCareBilled(row) / eiPayers,
+                statement.getRowCareBilled(working.ordinal()) / workerPayers, 1e-12);
         double bills = statement.getRowHealthcare(row) + statement.getRowTuition(row)
                 + statement.getRowFares(row) + statement.getRowFuel(row) + statement.getRowHomeFuel(row);
         double heads = 0, billed = 0;

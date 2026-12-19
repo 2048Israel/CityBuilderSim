@@ -7407,7 +7407,7 @@ final class PolicyScreen {
                     .delta(PolicyScreen::moneyMove));
             out.add(Effect.of("Treasury share", PolicyPreview.careTreasuryShareAt(ui.game, scale, premium),
                     PolicyPreview.careTreasuryShareAt(ui.game, v, premium), PolicyScreen::cost).delta(PolicyScreen::moneyMove)
-                    .info("The city pays the service cost less patient fees, funeral fees and premiums. "
+                    .info("The city pays the service cost less care fees, funeral fees and premiums. "
                             + "Both estimates assume full use of available care and include any fee waiver."));
             return out;
         };
