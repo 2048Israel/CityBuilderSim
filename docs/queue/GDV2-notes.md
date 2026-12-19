@@ -31,6 +31,7 @@ variance of GDP's monthly growth (GDV1's `parts.py`), years 4-10.
 | po | the price alone (`6611d48de`, contracts off by patch) | 141.9 / **21.4** / **14.5** | 12.2 / 3.9 / 2.1 | 3.65 (2.97) | -0.01 | 51% |
 | s1 | price + contracts, the share signed tapering to the knee (`6611d48de`) | 141.5 / 28.6 / 14.5 | 12.2 / 4.7 / 2.2 | 3.67 (2.91) | | 100% |
 | s4r | price + contracts, every point signed, the term tapering (`ac48d4892`, readers off by patch) | 141.4 / 29.0 / 14.2 | 12.2 / 4.6 / 2.2 | 3.79 (3.00) | 0.01 | 64% |
+| s5 | the batch: the price and the readers on the year (`d46fe4439`, 12-19) | 141.9 / **22.1** / **12.5** | 12.2 / 4.0 / 2.1 | 3.76 (2.92) | -0.01 | 51% |
 
 - **The price** (`BuildingManager.exportPriceAtFounding()`): the standing city's mix in founding dollars at
   the month's rate. The crews' price a point swung 76% a month on main; 0.7% / 2.2% / 0.9% with it. The
@@ -81,6 +82,15 @@ variance of GDP's monthly growth (GDV1's `parts.py`), years 4-10.
 - Proved by `GdpOverYearCheck` (new, 44 assertions, 13 s): section 2, each reader equals the month over the
   year; a 40% burst on the last month moves the debt market's GDP by exactly a twelfth of it, and the
   city's spread by 2.0% where the one month would move it 28.6%.
+- **The gains, measured apart** (s5 against po above: main changed no model code between them, so the readers
+  are the whole difference; seed by seed, `target/gdv2/pair.py`): the price takes the young city's swing from
+  37.7% to 21.4% and the grown city's from 18.8% to 14.5%; the readers take the grown city's on to 12.5%, lower
+  in 12 of the 16 seeds, and leave the young city's where the seeds put it (22.1%, lower in 5 of 16). The young
+  city's swing is its building in lumps, which no reader smooths. The fx swing does not move (years 11-50 3.78%
+  on main, 3.65% the price, 3.76% both; 2.85 / 2.97 / 2.92% without the reforms' resets; lower in 9 of 16): the
+  rate is held through year ten in AUTO2, and after it its swing comes from elsewhere than the GDP the flows
+  read: a month that swung 14.5% in po, a year that swings 2.1% in s5, the same rate. Altogether 37.7% to 22.1%
+  young and 18.8% to 12.5% grown.
 
 ## Step 4: GDP per person over the average population
 
@@ -144,6 +154,51 @@ trees to the digit (three tracer agents, 12-18/19). None is a fault of the batch
     bar's 1414. Now, past the room even compact, the whole row scales down from its left corner until its last mark
     meets the room (`AlertRow.shrinkToFit()`, 0.984 at 17 reds): no words, no fold, no mark cut, at any count.
     Gaps or the chip giving way save a fixed few pixels, which no count bounds. FirstHourCheck green.
+
+## The merge with WRD1-C, and the suite after it (12-19)
+
+- The laptop suite (the orchestrator's slot while the box was out of reach, 04:23-08:20, one harness at a time):
+  118 harnesses on the branch before the merge, its only reds `HousingDoorCheck` and `OrderDoorCheck`, both
+  main's in `gate.txt`. Stopped at a third when the box came back (8,200 box-seconds left, ten hours at its
+  pace) and run whole on the merged tree on the box instead: 4,821 s beside CFW1's and PLN2's checks, two NEW reds, the rest
+  main's known (`KeptCheck`'s Health line is CKP1's, its count moved from 25 of 26 to 26 of 27):
+  - `AuctionCheck` (nightly tier; the pick names it), a FIXTURE MOVED, re-caused: with the buyers drained by
+    bills, the callable 20-year bond's bids came to $81.9k against the $75.0k minimum, a sale, not the sliver
+    REV-WGB1's lines read. The world's bid is `CapitalFlows`' appetite times the year's GDP, which the bidders
+    now read (`Auction.worldAt()`). The fixture drains the callable the same way, sold while its quote is a sale:
+    one sale, then $73.8k, a sliver; its lines after it (the call kept, nothing booked) hold.
+  - `KeptCheck` 49, MAIN'S LATENT FAULT the moved city exposed, MENDED HERE: Construction's month page in the
+    panel handed back 10,925 of 12,150 nodes over 25 months (89.9%; main 11,585 of 12,860, 90.1%, in CFW1's
+    gate). Its strip kept each cell by its name (`SectorScreen.cellStrip()`), and two names carry the month's
+    money, "Sold, $6.52M" and "Added here, $974k" (`SectorPicture.strip()`), so both cells were new every month,
+    49 nodes of 486. Now a cell is kept by its lasting name, `IndustryPicture.Cell.key()`: the name without a
+    figure after its last ", " or " ×" (the works' cells carry their count), a tail with no digit kept whole.
+    Then (box, `d46fe4439`): 12,150 of 12,150 handed back, KeptCheck's only red CKP1's line; AuctionCheck green.
+- WRD1-C (0.9.360) rewrote the Economy page's words. The merge keeps its words and the batch's figures: the
+  line under the year is the real growth alone in its form ("Real growth ↑ 3.2% over 12 months"), without its
+  "Nominal ... year on year" (the NOMINAL, A YEAR cell has it) or "this month · per person" (the head is the
+  year, PER PERSON a cell of its own); `YEAR_INFO` in its style; `BooksPanelCheck` reads "Annual".
+
+## The nightly's packing line (the orchestrator, 12-19 08:27)
+
+LongPlaytest's month-4,000 watch (MVF1): "the map packs more than the difference between the house lot and its
+drawn plots" (at most 17.42% of the boxes drawn). Three runs on the box, the nightly's own command, side by side:
+
+| run | people at the end | boxes drawn (homes) | districts | packed |
+|---|---|---|---|---|
+| main `4184dde10` | 12,340,748 | 898,381 (848,438) | 119 | 125,718, 14.0%: green |
+| main `4184dde10` + the batch's DistrictPlan mend | the same | the same | 119 | 126,349, 14.1%: green |
+| the branch `3fbaaf42b` | 11,337,152 | 886,671 (854,518) | 86 | 216,358, 24.4%: RED |
+
+- Main's red that night (151,396 of 638,767) is the laptop's: the nightly ran there while the box was out of
+  reach, and the laptop plays another seed-0 city (10.2M people at month 4,005, 44.9M moved in against the
+  box's 54.9M), as KeptCheck's city runs to other months there. On the box the same commit is green, with the
+  mend and without it. The mend neither clears the line nor causes it: it packs 631 boxes more.
+- The branch is red on the box. Its homes are main's to 0.7% on 86 districts against 119: the city buys
+  less ground (the land office paid US$1.51T over the run against US$2.92T; the playtest's cash share stopped
+  a look short 220 times against 181). The batch's path, not the mend. MVF1 set the bound on one city (15.97%
+  at its ship); its own seed 1 at month 2,400 packed 25.55%, where no bound applies. Not mended here (the
+  orchestrator: "Don't widen your batch beyond that"); it is the orchestrator's call.
 
 ## For the manual
 
