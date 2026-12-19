@@ -2075,41 +2075,41 @@ Generated 2026-12-19 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 2187 | `Game.FOUNDING_RESERVE_USD` | `25_000 * PriceLevel.FACTOR` | What the founders leave in the vault, in thousands of US dollars: US$25M since 0.7.10 (US$1B before), bought on day one at the opening rate - years of a young city's imports, three months of a town... |
 | 2190 | `Game.FOUNDERS_NOTE_MONTHS` | `120` | For this many months the screens say where the vault's first dollars came from; after that they are the city's own. |
 | 2532 | `Game.RISK_OFF_NAMED` | `{ "JPY", "CHF", "AUD" }` | The three the log names in a risk-off: the yen and the franc rise, the Australian dollar falls. |
-| 3138 | `Game.MAX_PENDING_MAP_BYTES` | `16 * 1024 * 1024` | Maximum compressed sidecar retained by a load: 16 MiB bounds optional map input independently of its expanded size. |
-| 4550 | `Game.FOUNDING_MONTH` | `1` | The month a city is founded in, which its first press runs. |
-| 4789 | `Game.STATIONS_SLOT` | `"Filling stations"` | Where the forecourts' word is filed among the month's investment lines (0.7.83): apart from the shops', as the bank's is. |
-| 4792 | `Game.LABS_SLOT` | `"Research labs"` | Where the Research Labs' word is filed among the month's investment lines (R4): apart from Business Services' own, as the forecourts' is. |
-| 8775 | `Game.COUNTDOWN_SLICES` | `16` | The counted range used to measure a deep trim in OrderSearchCheck. |
-| 10148 | `Game.ForeignOffer.NONE` | `new ForeignOffer(0, 0, 0, 0)` | No trade at all: every figure nothing. |
-| 11196 | `Game.NO_GROUND_AHEAD` | `new GroundAhead(0, 0, 0, 0)` |  |
-| 11528 | `Game.BITUMEN_BINDER_SHARE` | `.05` | The share of an asphalt surface's weight that is bitumen: five per cent [R18]. |
-| 12079 | `Game.HOMES_FAMILIES_OWN` | `"families own homes in them"` | Why homes that stand are not the landlords' to sell to the city (HO1). |
-| 12172 | `Game.LAST_DEPOT_WORDS` | `"the last one builds"` | The words for the builders' last depot that demolishable() keeps (PT1-M4): what Construction's Pull down and the lit card say beside "17 of 18 can go". |
-| 12885 | `Game.LICENCE_COVER_TO_OPEN` | `.5` |  |
-| 13507 | `Game.BRIDGE_FOR_GOOD` | `"A bridge stands for good: taking one down is not built yet"` | Why a bridge cannot be demolished (ET6-C): one that stands is for good until the demolition of a bridge is built. |
-| 14647 | `Game.CENTS_PER_UNIT` | `100 / PriceLevel.FACTOR` | How many of the model's proceeds granules go to a unit of money: a hundred at today's prices, and a hundred over the founding's price level (PriceLevel.FACTOR) at the founding's, so a proceeds figu... |
-| 15314 | `Game.DEFAULT_OVERDRAFT_YEARS` | `1.0` | How deep the city may go before its foreign creditors are not paid. |
-| 15484 | `Game.NO_DOLLAR_FLOAT_OR_LINKED` | `"Floating-rate notes and inflation-linked bonds are issued at home only."` | What the treasury is told when it asks for a dollar floater or linker. |
-| 15528 | `Game.FOREIGN_QUOTE_ITERATIONS` | `50` | The most times the dollar quote's fixed point is walked; it settles to 1e-13 in a handful. |
-| 15689 | `Game.BUILD_NOTE_GRANULE` | `1000 * PriceLevel.FACTOR` | A founding-price bill granule retained for explicit quote fixtures; live funding and rollover use fundingLot() (SZ1). |
-| 17734 | `Game.BUILD_NOTE_MONTHS` | `6` | The term of the note the build screen offers when the treasury cannot pay for an order - the player's choice, and the only note sized to a gap since 0.7.0. |
-| 17746 | `Game.BUILD_BOND_YEARS` | `20` | The term of the bond the build screen offers beside the note (0.7.10): a long-lived asset financed with long-lived debt, the matching principle, so a plant is paid for over the years the city uses it. |
-| 17749 | `Game.BUILD_BOND_GRANULE` | `100 * PriceLevel.FACTOR` | A founding-price bond granule retained for explicit quote fixtures; live funding and rollover use fundingLot() (SZ1). |
-| 17777 | `Game.FIXED_ISSUE_COST` | `12 * PriceLevel.FACTOR` | Bond counsel, rating and printing. |
-| 17788 | `Game.UNDERWRITING_SPREAD` | `.0075` | Underwriter's spread, as a fraction of face: 0.75%, inside the 0.5-1% gross spread investment-grade issues pay (Melnik & Nissim, 2003). |
-| 17828 | `Game.MINIMUM_ISSUE_FLOOR` | `50 * PriceLevel.FACTOR` | The floor under minimumIssueSize(), in thousands: $50k, so a brand new city can still borrow. |
-| 19893 | `Game.SHORTFALL_DUST` | `1e-9` | Monetary rounding, as a share of the amount or of one founding thousand, whichever is larger. |
-| 20384 | `Game.AUTOSAVE_MONTHS` | `12` | How many months between autosaves. |
-| 21194 | `Game.RECORD_BACKLOG` | `6` | The most recorded months the writer may be behind by (a month's file and its history count as one, not yet all on disk): the clock then records nothing that month, and a skip waits. |
-| 21197 | `Game.RECORDING_NAME` | `"Recording"` | The name a recorded month's save carries in its header (the slot name a save has): the same whether the month was filled for the recording or shared with the autosave's. |
-| 21200 | `Game.RECORD_WAIT_MS` | `30_000` | The longest a skip waits for the writer to get inside RECORD_BACKLOG, in milliseconds, before it records nothing that month: a writer that cannot write must not hold the skip for ever. |
-| 21588 | `Game.AUTOSAVE_HOLDS_ANOTHER` | `"The autosave holds another city, put there outside this game, so this city was not sav...` | What an autosave's write says when slot 0 holds another city, put there outside this game (REV-SVS1 #3). |
-| 21591 | `Game.AUTOSAVE_UNREADABLE_NOW` | `"The autosave could not be read just now, so it was not written over.The next autosave ...` | What an autosave's write says when slot 0 holds a file this game cannot read at that moment (REV-SVS1 #3). |
-| 22502 | `Game.HoldingsPlan.NONE` | `new HoldingsPlan(0, 0, 0, 0, 0, java.util.List.of(), new double [ 0 ], new double [ 0 ]...` | A step that moves nothing. |
-| 22537 | `Game.HoldingsPlan.PRICE_WORDS` | `"the price is set at the press"` | Why every move of the press is quoted as an estimate (saleWords(), buyWords()). |
-| 22540 | `Game.HoldingsPlan.ESTIMATE_WORDS` | `"the month's repayments to the central bank come first, and " + PRICE_WORDS` | ...and a sale's, which the reserves may cut (saleWords()). |
-| 23804 | `Game.CENTRAL_BANK_LENT_BACK` | `"Advanced by the central bank to pay it(printed)"` | The treasury journal's line for what the central bank lent the treasury back of a payment to it past its reserves (centralBankLentBack()). |
-| 27179 | `Game.REFORMED_SINCE` | `"Not done: the money was reformed"` | What a page shows beside a call the gate refused; the inbox's line says why. |
+| 3140 | `Game.MAX_PENDING_MAP_BYTES` | `16 * 1024 * 1024` | Maximum compressed sidecar retained by a load: 16 MiB bounds optional map input independently of its expanded size. |
+| 4552 | `Game.FOUNDING_MONTH` | `1` | The month a city is founded in, which its first press runs. |
+| 4791 | `Game.STATIONS_SLOT` | `"Filling stations"` | Where the forecourts' word is filed among the month's investment lines (0.7.83): apart from the shops', as the bank's is. |
+| 4794 | `Game.LABS_SLOT` | `"Research labs"` | Where the Research Labs' word is filed among the month's investment lines (R4): apart from Business Services' own, as the forecourts' is. |
+| 8777 | `Game.COUNTDOWN_SLICES` | `16` | The counted range used to measure a deep trim in OrderSearchCheck. |
+| 10150 | `Game.ForeignOffer.NONE` | `new ForeignOffer(0, 0, 0, 0)` | No trade at all: every figure nothing. |
+| 11198 | `Game.NO_GROUND_AHEAD` | `new GroundAhead(0, 0, 0, 0)` |  |
+| 11530 | `Game.BITUMEN_BINDER_SHARE` | `.05` | The share of an asphalt surface's weight that is bitumen: five per cent [R18]. |
+| 12081 | `Game.HOMES_FAMILIES_OWN` | `"families own homes in them"` | Why homes that stand are not the landlords' to sell to the city (HO1). |
+| 12174 | `Game.LAST_DEPOT_WORDS` | `"the last one builds"` | The words for the builders' last depot that demolishable() keeps (PT1-M4): what Construction's Pull down and the lit card say beside "17 of 18 can go". |
+| 12887 | `Game.LICENCE_COVER_TO_OPEN` | `.5` |  |
+| 13509 | `Game.BRIDGE_FOR_GOOD` | `"A bridge stands for good: taking one down is not built yet"` | Why a bridge cannot be demolished (ET6-C): one that stands is for good until the demolition of a bridge is built. |
+| 14649 | `Game.CENTS_PER_UNIT` | `100 / PriceLevel.FACTOR` | How many of the model's proceeds granules go to a unit of money: a hundred at today's prices, and a hundred over the founding's price level (PriceLevel.FACTOR) at the founding's, so a proceeds figu... |
+| 15316 | `Game.DEFAULT_OVERDRAFT_YEARS` | `1.0` | How deep the city may go before its foreign creditors are not paid. |
+| 15486 | `Game.NO_DOLLAR_FLOAT_OR_LINKED` | `"Floating-rate notes and inflation-linked bonds are issued at home only."` | What the treasury is told when it asks for a dollar floater or linker. |
+| 15530 | `Game.FOREIGN_QUOTE_ITERATIONS` | `50` | The most times the dollar quote's fixed point is walked; it settles to 1e-13 in a handful. |
+| 15691 | `Game.BUILD_NOTE_GRANULE` | `1000 * PriceLevel.FACTOR` | A founding-price bill granule retained for explicit quote fixtures; live funding and rollover use fundingLot() (SZ1). |
+| 17738 | `Game.BUILD_NOTE_MONTHS` | `6` | The term of the note the build screen offers when the treasury cannot pay for an order - the player's choice, and the only note sized to a gap since 0.7.0. |
+| 17750 | `Game.BUILD_BOND_YEARS` | `20` | The term of the bond the build screen offers beside the note (0.7.10): a long-lived asset financed with long-lived debt, the matching principle, so a plant is paid for over the years the city uses it. |
+| 17753 | `Game.BUILD_BOND_GRANULE` | `100 * PriceLevel.FACTOR` | A founding-price bond granule retained for explicit quote fixtures; live funding and rollover use fundingLot() (SZ1). |
+| 17781 | `Game.FIXED_ISSUE_COST` | `12 * PriceLevel.FACTOR` | Bond counsel, rating and printing. |
+| 17792 | `Game.UNDERWRITING_SPREAD` | `.0075` | Underwriter's spread, as a fraction of face: 0.75%, inside the 0.5-1% gross spread investment-grade issues pay (Melnik & Nissim, 2003). |
+| 17832 | `Game.MINIMUM_ISSUE_FLOOR` | `50 * PriceLevel.FACTOR` | The floor under minimumIssueSize(), in thousands: $50k, so a brand new city can still borrow. |
+| 19897 | `Game.SHORTFALL_DUST` | `1e-9` | Monetary rounding, as a share of the amount or of one founding thousand, whichever is larger. |
+| 20388 | `Game.AUTOSAVE_MONTHS` | `12` | How many months between autosaves. |
+| 21198 | `Game.RECORD_BACKLOG` | `6` | The most recorded months the writer may be behind by (a month's file and its history count as one, not yet all on disk): the clock then records nothing that month, and a skip waits. |
+| 21201 | `Game.RECORDING_NAME` | `"Recording"` | The name a recorded month's save carries in its header (the slot name a save has): the same whether the month was filled for the recording or shared with the autosave's. |
+| 21204 | `Game.RECORD_WAIT_MS` | `30_000` | The longest a skip waits for the writer to get inside RECORD_BACKLOG, in milliseconds, before it records nothing that month: a writer that cannot write must not hold the skip for ever. |
+| 21592 | `Game.AUTOSAVE_HOLDS_ANOTHER` | `"The autosave holds another city, put there outside this game, so this city was not sav...` | What an autosave's write says when slot 0 holds another city, put there outside this game (REV-SVS1 #3). |
+| 21595 | `Game.AUTOSAVE_UNREADABLE_NOW` | `"The autosave could not be read just now, so it was not written over.The next autosave ...` | What an autosave's write says when slot 0 holds a file this game cannot read at that moment (REV-SVS1 #3). |
+| 22506 | `Game.HoldingsPlan.NONE` | `new HoldingsPlan(0, 0, 0, 0, 0, java.util.List.of(), new double [ 0 ], new double [ 0 ]...` | A step that moves nothing. |
+| 22541 | `Game.HoldingsPlan.PRICE_WORDS` | `"the price is set at the press"` | Why every move of the press is quoted as an estimate (saleWords(), buyWords()). |
+| 22544 | `Game.HoldingsPlan.ESTIMATE_WORDS` | `"the month's repayments to the central bank come first, and " + PRICE_WORDS` | ...and a sale's, which the reserves may cut (saleWords()). |
+| 23808 | `Game.CENTRAL_BANK_LENT_BACK` | `"Advanced by the central bank to pay it(printed)"` | The treasury journal's line for what the central bank lent the treasury back of a payment to it past its reserves (centralBankLentBack()). |
+| 27183 | `Game.REFORMED_SINCE` | `"Not done: the money was reformed"` | What a page shows beside a call the gate refused; the inbox's line says why. |
 
 ### GameFiles.java ([map](map/GameFiles.md))
 
@@ -3863,10 +3863,10 @@ Generated 2026-12-19 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 123 | `PriceIndex.REBASE_MONTHS` | `120` | Months between one basket and the next: ten years. |
 | 127 | `PriceIndex.LUXURY_WEIGHT_CAP` | `.15` | Historical display API only; no expenditure cap is applied. |
 | 166 | `PriceIndex.RENT_CAP` | `1 / 3.0` | The most of the basket rent may be in the level the currency's parity is struck from: a third, about its share in real consumer price indexes (Jerus, 2026-10-21, XR1, "Basket, rent capped"). |
-| 724 | `PriceIndex.SLOTS_BEFORE_CHAIN` | `5 + WINDOW + 5` | The slots a save carried before the chained basket (0.7.43): the two-component basket, the ring, the marks and the settling count. |
-| 727 | `PriceIndex.CHAIN_MARKER` | `743` | What follows them in a save from 0.7.43 on, so an older array - which ends there - is told apart from one that goes on. |
-| 730 | `PriceIndex.CHAIN_TAIL_0743` | `4 + COMPONENTS * 3 + FEE_LINES * 3 + 1 + WEIGHT_MONTHS *(COMPONENTS + FEE_LINES)` | The chained basket's slots behind the marker as 0.7.43 wrote them: the link, its month, the pending flag, the bases, weights and last prices, the fee lines', and the trailing year. |
-| 733 | `PriceIndex.CORE_TAIL` | `2 + WINDOW` | The core's slots at the end (ASH2): its link, its count of readings and its ring. |
+| 733 | `PriceIndex.SLOTS_BEFORE_CHAIN` | `5 + WINDOW + 5` | The slots a save carried before the chained basket (0.7.43): the two-component basket, the ring, the marks and the settling count. |
+| 736 | `PriceIndex.CHAIN_MARKER` | `743` | What follows them in a save from 0.7.43 on, so an older array - which ends there - is told apart from one that goes on. |
+| 739 | `PriceIndex.CHAIN_TAIL_0743` | `4 + COMPONENTS * 3 + FEE_LINES * 3 + 1 + WEIGHT_MONTHS *(COMPONENTS + FEE_LINES)` | The chained basket's slots behind the marker as 0.7.43 wrote them: the link, its month, the pending flag, the bases, weights and last prices, the fee lines', and the trailing year. |
+| 742 | `PriceIndex.CORE_TAIL` | `2 + WINDOW` | The core's slots at the end (ASH2): its link, its count of readings and its ring. |
 
 ### PriceLevel.java ([map](map/PriceLevel.md))
 
@@ -10132,24 +10132,24 @@ Generated 2026-12-19 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 45 | `GdpOverYearCheck.ASSERTED` | `new int [ 11 ]` |  |
-| 50 | `GdpOverYearCheck.PLAYED_MONTHS` | `14` | How many months the played city plays before the readers are read: more than a year, so the year is whole. |
-| 53 | `GdpOverYearCheck.PLAY_ON_LIMIT` | `6` | How many more months the played city may play for its month and its year to part by more than DIFFER, if the first do not. |
-| 56 | `GdpOverYearCheck.DIFFER` | `1e-6` | How far apart, as a fraction of the year, the month and the month over the year must sit for a reader's choice between them to show. |
-| 59 | `GdpOverYearCheck.BURST` | `0.40` | How much a month's GDP is put up in the burst: the 40% GDV1 measured on one month. |
-| 62 | `GdpOverYearCheck.REFORM` | `Denomination.FACTORS [ Denomination.FACTORS.length - 1 ]` | The currency reform the played city makes mid-year: the largest the game offers, Denomination.FACTORS' last. |
-| 65 | `GdpOverYearCheck.MONTH_AFTER_REFORM` | `0.25` | How far the year's GDP may move in the one month played after the reform, as a fraction of what it was: far from a thousandfold. |
-| 68 | `GdpOverYearCheck.FOUNDING_RATE` | `60` | The rate per US dollar the twin is founded at (CUR2, NewGameCheck.foundingRates()'s), against the founding default. |
-| 71 | `GdpOverYearCheck.TWIN_MONTHS` | `4` | How many months the two founded cities each play before their years are compared. |
-| 74 | `GdpOverYearCheck.SAME` | `1e-12` | The relative tolerance of two figures the model computes the one way twice. |
-| 77 | `GdpOverYearCheck.YEAR` | `YearBook.MONTHS_A_YEAR` | The months in the year the accounts and the graph read: YearBook's. |
-| 80 | `GdpOverYearCheck.RECOMPUTED` | `1e-9` | The relative tolerance of a figure the check recomputes from the graph's stored series. |
-| 346 | `GdpOverYearCheck.SLOT` | `10` | The scratch slot the played city is saved to and loaded from, as a player's reload: a check's, never 1-9. |
-| 349 | `GdpOverYearCheck.FX_GDP_SLOT` | `68` | The foreign accounts' saved slot that holds their GDP, a month of it (ForeignAccounts.restore(), XR1's slot 68). |
-| 397 | `GdpOverYearCheck.INDEX_STEP` | `0.04` | How much lower the graph's price index is set each month back in section 6: the played city's index has not moved yet (PriceIndex holds 1 until it has a rate). |
-| 438 | `GdpOverYearCheck.GRAPH_SHORT` | `3` | How many months short of the city's month the graph is cut in section 7: a native save may carry an exact earlier prefix of its graph. |
-| 472 | `GdpOverYearCheck.YOUNG_MONTHS` | `3` | The young city's months of output before its one-month skip: three, the reviewer's case. |
-| 475 | `GdpOverYearCheck.YOUNG_FINANCED` | `0.02` | The young city's central bank's lending lately after its fifth month, as a share of the year the strip shows: under FINANCING_ANCHORED, which twelve-fifths of it is past. |
+| 47 | `GdpOverYearCheck.ASSERTED` | `new int [ 11 ]` |  |
+| 52 | `GdpOverYearCheck.PLAYED_MONTHS` | `14` | How many months the played city plays before the readers are read: more than a year, so the year is whole. |
+| 55 | `GdpOverYearCheck.PLAY_ON_LIMIT` | `6` | How many more months the played city may play for its month and its year to part by more than DIFFER, if the first do not. |
+| 58 | `GdpOverYearCheck.DIFFER` | `1e-6` | How far apart, as a fraction of the year, the month and the month over the year must sit for a reader's choice between them to show. |
+| 61 | `GdpOverYearCheck.BURST` | `0.40` | How much a month's GDP is put up in the burst: the 40% GDV1 measured on one month. |
+| 64 | `GdpOverYearCheck.REFORM` | `Denomination.FACTORS [ Denomination.FACTORS.length - 1 ]` | The currency reform the played city makes mid-year: the largest the game offers, Denomination.FACTORS' last. |
+| 67 | `GdpOverYearCheck.MONTH_AFTER_REFORM` | `0.25` | How far the year's GDP may move in the one month played after the reform, as a fraction of what it was: far from a thousandfold. |
+| 70 | `GdpOverYearCheck.FOUNDING_RATE` | `60` | The rate per US dollar the twin is founded at (CUR2, NewGameCheck.foundingRates()'s), against the founding default. |
+| 73 | `GdpOverYearCheck.TWIN_MONTHS` | `4` | How many months the two founded cities each play before their years are compared. |
+| 76 | `GdpOverYearCheck.SAME` | `1e-12` | The relative tolerance of two figures the model computes the one way twice. |
+| 79 | `GdpOverYearCheck.YEAR` | `YearBook.MONTHS_A_YEAR` | The months in the year the accounts and the graph read: YearBook's. |
+| 82 | `GdpOverYearCheck.RECOMPUTED` | `1e-9` | The relative tolerance of a figure the check recomputes from the graph's stored series. |
+| 348 | `GdpOverYearCheck.SLOT` | `10` | The scratch slot the played city is saved to and loaded from, as a player's reload: a check's, never 1-9. |
+| 351 | `GdpOverYearCheck.FX_GDP_SLOT` | `68` | The foreign accounts' saved slot that holds their GDP, a month of it (ForeignAccounts.restore(), XR1's slot 68). |
+| 399 | `GdpOverYearCheck.INDEX_STEP` | `0.04` | How much lower the graph's price index is set each month back in section 6: the played city's index has not moved yet (PriceIndex holds 1 until it has a rate). |
+| 460 | `GdpOverYearCheck.GRAPH_SHORT` | `3` | How many months short of the city's month the graph is cut in section 7: a native save may carry an exact earlier prefix of its graph. |
+| 494 | `GdpOverYearCheck.YOUNG_MONTHS` | `3` | The young city's months of output before its one-month skip: three, the reviewer's case. |
+| 497 | `GdpOverYearCheck.YOUNG_FINANCED` | `0.02` | The young city's central bank's lending lately after its fifth month, as a share of the year the strip shows: under FINANCING_ANCHORED, which twelve-fifths of it is past. |
 
 ### GlobeCheck.java ([map](map/GlobeCheck.md))
 

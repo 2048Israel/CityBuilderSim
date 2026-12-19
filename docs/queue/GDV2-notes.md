@@ -207,6 +207,21 @@ every policy, 22 of 25 criteria, no verdict changed (A2, A3 and R2 fail in the b
 m630 against m586: within 1.5x, which says nothing ("Reading a lag", `tools/ensemble/README.md`). Inflation
 m240 on 2.68% a year against 2.59%; AUTO2's longest spell over 10% from m240 19 months against 26.
 
+## REV-GDV2 round 2 (12-19): findings 2 and 10's partials, red first
+
+Round 2 found nothing that holds the batch; 1 and 3-9 stood mended. The two P2 partials, each one site:
+
+| # | the partial | the mend | red first |
+|---|---|---|---|
+| 2 | a month the graph lacks deflated at today's index on load | `Game.realAnnualisedGdp()` reads such a month's index from the index's own ring (`PriceIndex.indexMonthsAgo`, rounded as the graph rounds, `HistorySave.round4`); today's only past the ring | GdpOverYearCheck 6, the ramped index with the last three graph months cut: 5,305,649 against 5,383,444 |
+| 10 | Reports printed before the month's people were recorded (11 readings) | `printCityStats()` moved from `printStartOfMonth` to straight after `recordMonth()`, only with reports on | GdpOverYearCheck 9, a played month with the report on and the people moving: per capita against the closed screen, FAIL |
+
+- Section 6 crafts the ring from the graph's own readings (the played test cities are unbased, so keep none).
+- Finding 1's optional fixture (the old 69 given outstanding debt at a one-month rate of its own, so repricing is
+  tested apart) is left: the debt book is a fixture to build, not one site.
+- GdpOverYearCheck: 75 assertions, 36 s. Neither path runs in the playtest; LongPlaytest's default trace on
+  baaada2ee against 9f544d25a (box, both trees compiled apart): byte-identical, all eight files (month, pop, house, labour, build, bank, bonds: 2,405 lines each; borrow 33), both runs green. The 80 stands.
+
 ## The nightly's packing line (the orchestrator, 12-19 08:27)
 
 LongPlaytest's month-4,000 watch (MVF1): "the map packs more than the difference between the house lot and its

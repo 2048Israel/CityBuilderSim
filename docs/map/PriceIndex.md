@@ -1,4 +1,4 @@
-# PriceIndex.java - 944 lines · 50 methods · 17 constants · model
+# PriceIndex.java - 953 lines · 51 methods · 17 constants · model
 
 `ham/citybuildersim/PriceIndex.java` - generated 2026-12-19 by CodeMap; line numbers are as of that run.
 
@@ -29,7 +29,7 @@
 > a food-weighted index, and it should, because that is whose cost of living
 > this is.
 
-**Used by (43):** [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [BorrowCheck](BorrowCheck.md), [BorrowScreenCheck](BorrowScreenCheck.md), [CentralBankCheck](CentralBankCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [ChartModel](ChartModel.md), [CityNeeds](CityNeeds.md), [CpiCoverageFinding](CpiCoverageFinding.md), [CpiReferenceFinding](CpiReferenceFinding.md), [CurrencyCheck](CurrencyCheck.md), [CurrencyRegimeCheck](CurrencyRegimeCheck.md), [CurveCheck](CurveCheck.md), [Danger](Danger.md), [ExchangeRateCheck](ExchangeRateCheck.md), [Expectations](Expectations.md), [ExpectationsCheck](ExpectationsCheck.md), [FirstHourCheck](FirstHourCheck.md), [Game](Game.md), [GroceryCheck](GroceryCheck.md), [HistorySave](HistorySave.md), [HistoryScreen](HistoryScreen.md), [HungerCheck](HungerCheck.md), [LabourCheck](LabourCheck.md), [LongPlaytest](LongPlaytest.md), [MonetaryCheck](MonetaryCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [NewGameCheck](NewGameCheck.md), [PassThroughCheck](PassThroughCheck.md), [PolicyPreview](PolicyPreview.md), [PolicyScreen](PolicyScreen.md), [RateRuleCheck](RateRuleCheck.md), [ReadPathCheck](ReadPathCheck.md), [ReformDials](ReformDials.md), [ReformPayments](ReformPayments.md), [ReloadCheck](ReloadCheck.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md), [StepsCheck](StepsCheck.md), [UserInterface](UserInterface.md), [YearBook](YearBook.md)
+**Used by (44):** [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [BorrowCheck](BorrowCheck.md), [BorrowScreenCheck](BorrowScreenCheck.md), [CentralBankCheck](CentralBankCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [ChartModel](ChartModel.md), [CityNeeds](CityNeeds.md), [CpiCoverageFinding](CpiCoverageFinding.md), [CpiReferenceFinding](CpiReferenceFinding.md), [CurrencyCheck](CurrencyCheck.md), [CurrencyRegimeCheck](CurrencyRegimeCheck.md), [CurveCheck](CurveCheck.md), [Danger](Danger.md), [ExchangeRateCheck](ExchangeRateCheck.md), [Expectations](Expectations.md), [ExpectationsCheck](ExpectationsCheck.md), [FirstHourCheck](FirstHourCheck.md), [Game](Game.md), [GdpOverYearCheck](GdpOverYearCheck.md), [GroceryCheck](GroceryCheck.md), [HistorySave](HistorySave.md), [HistoryScreen](HistoryScreen.md), [HungerCheck](HungerCheck.md), [LabourCheck](LabourCheck.md), [LongPlaytest](LongPlaytest.md), [MonetaryCheck](MonetaryCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [NewGameCheck](NewGameCheck.md), [PassThroughCheck](PassThroughCheck.md), [PolicyPreview](PolicyPreview.md), [PolicyScreen](PolicyScreen.md), [RateRuleCheck](RateRuleCheck.md), [ReadPathCheck](ReadPathCheck.md), [ReformDials](ReformDials.md), [ReformPayments](ReformPayments.md), [ReloadCheck](ReloadCheck.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md), [StepsCheck](StepsCheck.md), [UserInterface](UserInterface.md), [YearBook](YearBook.md)
 
 ## Sections
 
@@ -39,7 +39,7 @@
 | 177 | · THE CORE THE RATE RULE READS (ASH2, 2026-11-28) |
 | 225 | THE HIGH AND LOW WATER MARKS |
 | 393 | THE BASKET IS CHAINED (0.7.43) |
-| 721 | · carrying |
+| 730 | · carrying |
 
 ## Constants
 
@@ -58,10 +58,10 @@
 | 123 | `PriceIndex.REBASE_MONTHS` | `120` | Months between one basket and the next: ten years. |
 | 127 | `PriceIndex.LUXURY_WEIGHT_CAP` | `.15` | Historical display API only; no expenditure cap is applied. |
 | 166 | `PriceIndex.RENT_CAP` | `1 / 3.0` | The most of the basket rent may be in the level the currency's parity is struck from: a third, about its share in real consumer price indexes (Jerus, 2026-10-21, XR1, "Basket, rent capped"). |
-| 724 | `PriceIndex.SLOTS_BEFORE_CHAIN` | `5 + WINDOW + 5` | The slots a save carried before the chained basket (0.7.43): the two-component basket, the ring, the marks and the settling count. |
-| 727 | `PriceIndex.CHAIN_MARKER` | `743` | What follows them in a save from 0.7.43 on, so an older array - which ends there - is told apart from one that goes on. |
-| 730 | `PriceIndex.CHAIN_TAIL_0743` | `4 + COMPONENTS * 3 + FEE_LINES * 3 + 1 + WEIGHT_MONTHS *(COMPONENTS + FEE_LINES)` | The chained basket's slots behind the marker as 0.7.43 wrote them: the link, its month, the pending flag, the bases, weights and last prices, the fee lines', and the trailing year. |
-| 733 | `PriceIndex.CORE_TAIL` | `2 + WINDOW` | The core's slots at the end (ASH2): its link, its count of readings and its ring. |
+| 733 | `PriceIndex.SLOTS_BEFORE_CHAIN` | `5 + WINDOW + 5` | The slots a save carried before the chained basket (0.7.43): the two-component basket, the ring, the marks and the settling count. |
+| 736 | `PriceIndex.CHAIN_MARKER` | `743` | What follows them in a save from 0.7.43 on, so an older array - which ends there - is told apart from one that goes on. |
+| 739 | `PriceIndex.CHAIN_TAIL_0743` | `4 + COMPONENTS * 3 + FEE_LINES * 3 + 1 + WEIGHT_MONTHS *(COMPONENTS + FEE_LINES)` | The chained basket's slots behind the marker as 0.7.43 wrote them: the link, its month, the pending flag, the bases, weights and last prices, the fee lines', and the trailing year. |
+| 742 | `PriceIndex.CORE_TAIL` | `2 + WINDOW` | The core's slots at the end (ASH2): its link, its count of readings and its ring. |
 
 ## Fields (state)
 
@@ -101,7 +101,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 33 | 912 | **type** `public class PriceIndex` | What a month costs a household, against what it cost at founding. |
+| 33 | 921 | **type** `public class PriceIndex` | What a month costs a household, against what it cost at founding. |
 | 45 | 3 | `void seedMoneyTolerance(double unit)` |  |
 | 49 | 3 | `private double componentFloor(int component)` |  |
 
@@ -120,7 +120,7 @@
 | 263 | 6 | `public void takeMonth(double shelfPrice, double rentPrice, double foodSpend, double rentSpend, int month)` | Prices the basket for the month: groceries and rent alone, the two components the index had until 0.7.43 - meals, luxury and services unpriced and unspent on. |
 | 282 | 110 | `public void takeMonth(double[] prices, double[] spends, double[] fees, double[] feeSpends, int month)` | Prices the basket for the month. |
 
-### THE BASKET IS CHAINED (0.7.43) (lines 393-720)
+### THE BASKET IS CHAINED (0.7.43) (lines 393-729)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -158,20 +158,21 @@
 | 655 | 1 | `public boolean isLuxuryCapped()` | Historical display API: actual reference expenditures are never capped. |
 | 666 | 6 | `public double inflation()` | Inflation over the last twelve months. |
 | 674 | 1 | `public boolean hasRate()` | True once there is a year of readings and the rate means anything. |
-| 677 | 6 | `public double coreInflation()` | The core over the last twelve months (ASH2): the basket less food, energy and the city's fees, year on year, as inflation() is; 0 without a year of it. |
-| 685 | 1 | `public boolean hasCoreRate()` | True once the core has a year of its own readings: with hasRate() in a city that kept it from the start, a year after the first month on this build in a save from before it. |
-| 695 | 1 | `public double ruleInflation()` | The inflation the city's rate rule reads (ASH2): the core's year, or the headline's while the core has no year of its own (a save from before it, for a year). |
-| 698 | 1 | `public double getCoreIndex()` | The core's level this month, against founding, chained as the index is (ASH2). |
-| 701 | 5 | `public double getCoreWeight()` | The core's share of the basket in force (ASH2): the weights of the components in it. |
-| 715 | 5 | `public int monthsUntilRate()` | How many more months before hasRate() (0.7.20): the settling months still to come, then the readings after the basket is fixed - for the header, which says when the first rate comes rather than printing a placeholder ... |
+| 680 | 4 | `public double indexMonthsAgo(int ago)` | The index as it read `ago` months before its latest reading (0: the latest), off the ring of the last WINDOW, which a save keeps (toSaveArray()); NaN where the ring holds no reading that old. |
+| 686 | 6 | `public double coreInflation()` | The core over the last twelve months (ASH2): the basket less food, energy and the city's fees, year on year, as inflation() is; 0 without a year of it. |
+| 694 | 1 | `public boolean hasCoreRate()` | True once the core has a year of its own readings: with hasRate() in a city that kept it from the start, a year after the first month on this build in a save from before it. |
+| 704 | 1 | `public double ruleInflation()` | The inflation the city's rate rule reads (ASH2): the core's year, or the headline's while the core has no year of its own (a save from before it, for a year). |
+| 707 | 1 | `public double getCoreIndex()` | The core's level this month, against founding, chained as the index is (ASH2). |
+| 710 | 5 | `public double getCoreWeight()` | The core's share of the basket in force (ASH2): the weights of the components in it. |
+| 724 | 5 | `public int monthsUntilRate()` | How many more months before hasRate() (0.7.20): the settling months still to come, then the readings after the basket is fixed - for the header, which says when the first rate comes rather than printing a placeholder ... |
 
-### carrying (lines 721-944)
+### carrying (lines 730-953)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 735 | 54 | `public double[] toSaveArray()` |  |
-| 790 | 46 | `public void restore(double[] saved)` |  |
-| 838 | 50 | `private void restoreChain(double[] saved)` | The chained basket behind the marker, or a link pending on an older save; the array is read whole or not at all. |
-| 890 | 21 | `private void clearChain()` | Nothing linked, nothing spent: a basket still to be struck. |
-| 925 | 18 | `public void redenominate(double scale)` | The basket's base prices, in the new unit. |
+| 744 | 54 | `public double[] toSaveArray()` |  |
+| 799 | 46 | `public void restore(double[] saved)` |  |
+| 847 | 50 | `private void restoreChain(double[] saved)` | The chained basket behind the marker, or a link pending on an older save; the array is read whole or not at all. |
+| 899 | 21 | `private void clearChain()` | Nothing linked, nothing spent: a basket still to be struck. |
+| 934 | 18 | `public void redenominate(double scale)` | The basket's base prices, in the new unit. |
 

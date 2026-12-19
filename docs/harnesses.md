@@ -2,7 +2,7 @@
 
 Generated 2026-12-19 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**331 harness files, 43,494 labelled assertions.** AllChecks runs 331 of them.
+**331 harness files, 43,500 labelled assertions.** AllChecks runs 331 of them.
 
 ## Which harnesses read which class
 
@@ -400,7 +400,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [PowerDispatch](map/PowerDispatch.md) | AshbourneCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, ElectrolyserCheck, EssentialWorksCheck, HomeMarketCheck, HomePowerCheck, HousingCheck, HydroCheck, NewUnitCheck, PowerDispatchCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PublicLicenceCheck, ScaleCheck, SectorFlowCheck, SubstationCheck, TownGridCheck, WaterPowerCheck, WorksFinanceCheck |
 | [PowerDraw](map/PowerDraw.md) | CopperRefiningCheck, MaterialsCheck, PowerDrawCheck, PowerFloorCheck, PowerWiresCheck |
 | [PowerView](map/PowerView.md) | HistoryCheck, PanelPagesCheck, PowerViewCheck, ReadPathCheck |
-| [PriceIndex](map/PriceIndex.md) | AlertsCheck, BorrowCheck, BorrowScreenCheck, CentralBankCheck, CentralBankPaceCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, ExchangeRateCheck, ExpectationsCheck, FirstHourCheck, GroceryCheck, HungerCheck, LabourCheck, LongPlaytest, MonetaryCheck, MoneyPagesCheck, NewGameCheck, PassThroughCheck, RateRuleCheck, ReadPathCheck, ReloadCheck, SaveFileCheck, ScaleCheck, StepsCheck |
+| [PriceIndex](map/PriceIndex.md) | AlertsCheck, BorrowCheck, BorrowScreenCheck, CentralBankCheck, CentralBankPaceCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, ExchangeRateCheck, ExpectationsCheck, FirstHourCheck, GdpOverYearCheck, GroceryCheck, HungerCheck, LabourCheck, LongPlaytest, MonetaryCheck, MoneyPagesCheck, NewGameCheck, PassThroughCheck, RateRuleCheck, ReadPathCheck, ReloadCheck, SaveFileCheck, ScaleCheck, StepsCheck |
 | [PriceLevel](map/PriceLevel.md) | AgricultureCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BondPremiumCheck, BridgeCheck, BuildingDataCheck, BusinessServicesCheck, BuybackCheck, CarCheck, CementConcreteCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, CoalMiningCheck, ConsumptionCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DebtExchangeCheck, DenominationCheck, DeskCheck, DiscoveryCheck, EducationCheck, ExchangeCheck, ExchangeRateCheck, FarmlandReserveCheck, FloatLinkCheck, FoodProcessingCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FundCheck, GapFundingCheck, GoldPriceCheck, GoldStandardCheck, GroceryCheck, HealthCheck, HistoricalRecipeCheck, HistoryCheck, HoldersCheck, HouseholdCheck, HouseholdFlowCheck, HousingCheck, HousingMarketCheck, InfrastructureCheck, InterestAbroadCheck, InvestCheck, IssueCapCheck, KeptCheck, LabourCheck, LandCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MaterialsCheck, MiningCheck, MonetaryCheck, MoneyReformCheck, NationsCheck, NewGameCheck, OilCheck, OrderBookCheck, OutsideCheck, OwnerCheck, ParkingCheck, PolicyCheck, PolicyPreviewCheck, PortCheck, PowerDispatchCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, QuarryingCheck, RES5Check, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RestaurantsCheck, RestructureCheck, SaveFileCheck, SectorFlowCheck, StepsCheck, SubstationCheck, TownGridCheck, TradeCostCheck, TreasuryCheck, VanCheck, Village1900Check, WaterCheck, WaterPowerCheck, WoodProductsCheck, WorldDataCheck, YearBookCheck, ZoningCheck, ZoningViewCheck |
 | [PrisonerHousehold](map/PrisonerHousehold.md) | CrimeCheck, EducationCheck |
 | [ProcessingSector](map/ProcessingSector.md) | BuildCardCheck, CarCheck, CementConcreteCheck, ChainViewCheck, CopperRefiningCheck, HaulageCheck, IndustryViewCheck, LicenceFeesCheck, MaterialsCheck, RecipeCheck, SaveFileCheck, WoodProductsCheck |
@@ -19142,7 +19142,7 @@ _(no printed sections or labelled assertions found)_
   - L1288 (
   - L1289 (
 
-## GdpOverYearCheck.java - 69 labelled assertions
+## GdpOverYearCheck.java - 75 labelled assertions
 
 > Verifies that the model reads a city's GDP over twelve months, in today's money, and not one month times twelve (GDV2).
 > 
@@ -19158,75 +19158,81 @@ _(no printed sections or labelled assertions found)_
 >      the year against the year before it.
 > ...
 
-  - L149 the fixture: a month of 100 reads 100
-  - L150 twelve months of 100 read 100 a month over the year
-  - L153 a month of 140 after them: the month over the year is (11 x 100 + 140) / 12
-  - L154 ...it moved by a twelfth of the burst
-  - L155 ...and the month's own GDP moved by all of it
-  - L159 three months of 100 read 100 a month, scaled up to a year
-  - L160 ...and not a quarter of it, which is what their sum over twelve reads
-  - L168 the year's growth is NaN at every count of months from one to 23
-  - L170 ...and with 24 months of 100 reads nothing grown
-  - L175 twelve months of 100 then twelve of 110 grew 0.10 on the year before
-  - L180 twelve of 100 and then eleven and a month of 140: the year grew by the burst's twelve-hundredth
-  - L181 ...where this month against the same month a year ago read the whole of it
-  - L199 the fixture:
-  - L208 the fixture: the month and the month over the year differ, so a reader's choice between them shows
-  - L210 the month over the year is the accounts' year over twelve
-  - L211 the debt market's GDP (annualCapacityGdp / 12) is the month over the year
-  - L212 the bond buyers' reading, monthlyGdp(), is the month over the year
-  - L213 the foreign accounts' trailing GDP is the month over the year
-  - L214 ...and none of the three is the one month
-  - L234 the fixture: the city owes, and the market prices a spread on its GDP
-  - L241 a 40% burst on the last month moves the debt market's GDP by that month's 0.4 over twelve
-  - L242 ...by a twelfth of what one month would have moved it
-  - L243 ...well under the 40% the one month moved, and the year's moved less than a half of it
-  - L254 the burst cuts the debt's spread, as more output should
-  - L255 ...the spread on the year moved less than the spread on the one month, which the old law moved by the whole 40%
-  - L260 the history put back, the debt market's GDP is what it was
-  - L261 ...and the city owes what it did before the fixture overdrew it
-  - L273 the fixture: the played city reforms its money by
-  - L274 after it a year of output is the year before over the factor
-  - L275 ...and the month over the year is the same over the factor, all twelve months in today's money
-  - L276 ...and the debt market's GDP is it
-  - L277 ...and the bond buyers' reading is it too
-  - L278 ...and the foreign accounts' trailing GDP, which the reform rebases
-  - L283 a month played on: the year's GDP is within
-  - L285 ...and the debt market's GDP after the month is the new month over the year
-  - L296 the fixture: the twins played the same
-  - L298 a city founded at
-  - L300 ...and its debt market reads the month over its year, in its money
-  - L314 the fixture: the graph has the last twelve months' people recorded
-  - L320 the average population over the year is the mean of the last
-  - L321 GDP per person is a year of output over that average
-  - L327 the graph's last GDP per person is its last year of GDP over the mean of the same twelve months
-  - L331 ...and the graph reads nothing for the first eleven entries, before a year is recorded
-  - L335 the city grew over the year, so per person is above the year's GDP over today's people, which read it low
-  - L366 the fixture: the month and the month over the year differ, so a load that took the one shows
-  - L368 a new save loads the debt market the live city had, its GDP the month over the year, to the bit
-  - L370 ...and the foreign accounts' trailing GDP the live city had, to the bit
-  - L377 the fixture: the city saved as main's format 69 has it, the month in the market and in the foreign accounts
-  - L381 the fixture: the live city is back as it was
-  - L383 main's format-69 save loads the debt market's GDP as the month over the year of its saved months, not the month
-  - L385 ...so the curve prices the year the strip shows
-  - L387 ...and the foreign accounts' trailing GDP the same, not main's mean
-  - L388 ...and the market and the foreign accounts load as the new save's, every other figure, the curve's rate with them
-  - L427 the fixture: the graph's last month is the city's at its index, the city's own graph untouched, and the index moves over the year
-  - L430 the header's and Partners' year in real 2015 US$ is the months each over its own index, summed
-  - L431 ...and on the city's own graph, its index unmoved, the year over that index
-  - L460 the fixture: the year's months the cut graph has and a year to its own end hold other people
-  - L461 the year's people are the months of the year to the city's month the graph has, the months it lacks left out
-  - L464 ...and a graph with none of the year's months gives today's people, not a year of its own
-  - L493 the fixture:
-  - L499 the fixture: the year's change is not the plain sums' change
-  - L500 the skip's report changes GDP, a year, by the strip's year at its end less at its start
-  - L516 the fixture: younger than a year, its year scaled; its month not a twelfth of itself, nor per person the year over today's people, at the report's two places
-  - L525 its monthly GDP is the month's
-  - L526 its annualised GDP is the year the strip shows, scaled from the months there are
-  - L528 its GDP per capita is the screens' per person, over the year's people
-  - L542 the fixture: younger than a year, its lending lately at most FINANCING_ANCHORED of the year the strip shows, past it of the months' plain sum
-  - L544 the month's expectations, told the lending against the year, add no premium
-  - L545 ...and the share the Policy screen shows is that ratio, the lending over the year
+  - L151 the fixture: a month of 100 reads 100
+  - L152 twelve months of 100 read 100 a month over the year
+  - L155 a month of 140 after them: the month over the year is (11 x 100 + 140) / 12
+  - L156 ...it moved by a twelfth of the burst
+  - L157 ...and the month's own GDP moved by all of it
+  - L161 three months of 100 read 100 a month, scaled up to a year
+  - L162 ...and not a quarter of it, which is what their sum over twelve reads
+  - L170 the year's growth is NaN at every count of months from one to 23
+  - L172 ...and with 24 months of 100 reads nothing grown
+  - L177 twelve months of 100 then twelve of 110 grew 0.10 on the year before
+  - L182 twelve of 100 and then eleven and a month of 140: the year grew by the burst's twelve-hundredth
+  - L183 ...where this month against the same month a year ago read the whole of it
+  - L201 the fixture:
+  - L210 the fixture: the month and the month over the year differ, so a reader's choice between them shows
+  - L212 the month over the year is the accounts' year over twelve
+  - L213 the debt market's GDP (annualCapacityGdp / 12) is the month over the year
+  - L214 the bond buyers' reading, monthlyGdp(), is the month over the year
+  - L215 the foreign accounts' trailing GDP is the month over the year
+  - L216 ...and none of the three is the one month
+  - L236 the fixture: the city owes, and the market prices a spread on its GDP
+  - L243 a 40% burst on the last month moves the debt market's GDP by that month's 0.4 over twelve
+  - L244 ...by a twelfth of what one month would have moved it
+  - L245 ...well under the 40% the one month moved, and the year's moved less than a half of it
+  - L256 the burst cuts the debt's spread, as more output should
+  - L257 ...the spread on the year moved less than the spread on the one month, which the old law moved by the whole 40%
+  - L262 the history put back, the debt market's GDP is what it was
+  - L263 ...and the city owes what it did before the fixture overdrew it
+  - L275 the fixture: the played city reforms its money by
+  - L276 after it a year of output is the year before over the factor
+  - L277 ...and the month over the year is the same over the factor, all twelve months in today's money
+  - L278 ...and the debt market's GDP is it
+  - L279 ...and the bond buyers' reading is it too
+  - L280 ...and the foreign accounts' trailing GDP, which the reform rebases
+  - L285 a month played on: the year's GDP is within
+  - L287 ...and the debt market's GDP after the month is the new month over the year
+  - L298 the fixture: the twins played the same
+  - L300 a city founded at
+  - L302 ...and its debt market reads the month over its year, in its money
+  - L316 the fixture: the graph has the last twelve months' people recorded
+  - L322 the average population over the year is the mean of the last
+  - L323 GDP per person is a year of output over that average
+  - L329 the graph's last GDP per person is its last year of GDP over the mean of the same twelve months
+  - L333 ...and the graph reads nothing for the first eleven entries, before a year is recorded
+  - L337 the city grew over the year, so per person is above the year's GDP over today's people, which read it low
+  - L368 the fixture: the month and the month over the year differ, so a load that took the one shows
+  - L370 a new save loads the debt market the live city had, its GDP the month over the year, to the bit
+  - L372 ...and the foreign accounts' trailing GDP the live city had, to the bit
+  - L379 the fixture: the city saved as main's format 69 has it, the month in the market and in the foreign accounts
+  - L383 the fixture: the live city is back as it was
+  - L385 main's format-69 save loads the debt market's GDP as the month over the year of its saved months, not the month
+  - L387 ...so the curve prices the year the strip shows
+  - L389 ...and the foreign accounts' trailing GDP the same, not main's mean
+  - L390 ...and the market and the foreign accounts load as the new save's, every other figure, the curve's rate with them
+  - L429 the fixture: the graph's last month is the city's at its index, the city's own graph untouched, and the index moves over the year
+  - L432 the header's and Partners' year in real 2015 US$ is the months each over its own index, summed
+  - L433 ...and on the city's own graph, its index unmoved, the year over that index
+  - L447 the fixture: the graph cut
+  - L449 ...and on that graph, the index moving, the year is the months each over its own index still: the missing over the index's own readings
+  - L482 the fixture: the year's months the cut graph has and a year to its own end hold other people
+  - L483 the year's people are the months of the year to the city's month the graph has, the months it lacks left out
+  - L486 ...and a graph with none of the year's months gives today's people, not a year of its own
+  - L515 the fixture:
+  - L521 the fixture: the year's change is not the plain sums' change
+  - L522 the skip's report changes GDP, a year, by the strip's year at its end less at its start
+  - L538 the fixture: younger than a year, its year scaled; its month not a twelfth of itself, nor per person the year over today's people, at the report's two places
+  - L547 its monthly GDP is the month's
+  - L548 its annualised GDP is the year the strip shows, scaled from the months there are
+  - L550 its GDP per capita is the screens' per person, over the year's people
+  - L564 the fixture: a month played with the report on, the people moving across the months the year covers, the closed month among them
+  - L566 ...its report's monthly GDP is the closed month's
+  - L567 ...its annualised GDP the year the strip shows once the month has closed
+  - L569 ...and its GDP per capita the screens' per person, over every month of the year's people, the closed month's too
+  - L583 the fixture: younger than a year, its lending lately at most FINANCING_ANCHORED of the year the strip shows, past it of the months' plain sum
+  - L585 the month's expectations, told the lending against the year, add no premium
+  - L586 ...and the share the Policy screen shows is that ratio, the lending over the year
 
 ## GlobeCheck.java - 138 labelled assertions
 

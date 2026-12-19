@@ -452,7 +452,7 @@
 | 1295 | 15 | `void appendMonth(int m, java.util.function.ToDoubleFunction<String> value)` | Harnesses only (0.7.55): one more month on every series this history has, each value asked of `value` by the series' name, then the fold recordMonth() ends with - so a history can be grown past MONTHLY_KEPT without a ... |
 | 1323 | 6 | `private static double sum(double[] values)` | A whole array in one figure. |
 | 1330 | 1 | `private static double round2(double v)` |  |
-| 1331 | 1 | `private static double round4(double v)` |  |
+| 1331 | 1 | `static double round4(double v)` |  |
 | 1341 | 1 | `private double money2(double v)` | The city's money is rounded in the founding money's cents (REV-CUR1 3): the grid redenominate() leaves the months before a reform on, so one rule holds for both. |
 | 1342 | 1 | `private double money4(double v)` |  |
 | 1352 | 4 | `static double rate4(double v)` | A rate to four places, or below a tenth to RATE_DIGITS significant figures: a positive rate never records as nought, at any size. |
