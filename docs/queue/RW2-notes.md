@@ -143,10 +143,38 @@ catalogue proves the rule).
 0.9 s warm; the view section and the rows' clicks add little. Nothing was
 replaced (the suite's 60 minutes: about 3 s added).
 
+**The pick**, 54 of 330 harnesses for the 30 files, ran on the laptop
+(the box away overnight, the orchestrator's laptop slot at 01:21). Green
+but for these, each named:
+
+- **SaveFileCheck** HBS1, twice: the arrivals worked out on first use (see
+  Calls). Made in the constructor, the section ran again alone: 0 fails.
+- **SaveSlotCheck**, the laptop's: SAVE1's "a target that cannot be
+  resolved still completes the player's Save" throws `NoSuchFileException`
+  on `slot-10.json`. Without the right to make a symbolic link,
+  `nativeTargetAlias` makes a junction there with `mklink /J`; once its
+  target moves, `ReplayCheck.hashes` walks the folder and Java on Windows
+  follows the dangling junction. Main (`ec6a128c6`) on the laptop the same
+  (07:26); every green run of it since SAVE1 is the box's.
+- **KeptCheck**, the laptop's: three pictures "the same picture at 3
+  months, to SHADE_LEVELS" (Government Overview, Household money, Sectors'
+  chain) and the paper fixture "the city cannot pay for the best plot"
+  (none). WRD1-C's laptop run (12-18 21:59) has the same four lines; the
+  box's runs of main show the fixture OK (memory: laptop-played-city).
+- **PowerPlanCheck**: known (`docs/notes/gate.txt`).
+
+With the box back (12-19 08:44, `0b1693d7d`), the three ran there:
+SaveFileCheck and SaveSlotCheck whole, all passed; KeptCheck without the
+laptop's four, its one red the known "Services in the panel, Health,
+General care ... made new [Row: (after the top)]" (exit 3, known only;
+GDV2's box run of main the same line).
+
 **Play unchanged.** The default LongPlaytest, traced (`-Dplaytest.trace`),
-ran on the base (`ec6a128c6`) through `batch-check.sh --here LongPlaytest`:
-exit 0. The branch's run waits for the gate box (the orchestrator's hold,
-23:40: the box away, the laptop at 91%).
+ran through `batch-check.sh --here LongPlaytest` on the laptop, both
+halves: the base (`ec6a128c6`, 12-18 22:39-23:54) and the branch
+(`ae7c22f52`, 12-19 07:00-07:36), each exit 0. All eight files are the same
+byte for byte (sha256): month, house, pop, bank, bonds, build and labour
+2,405 lines each, borrow 30. The trace did not move, so no ensemble is owed.
 
 ## Slices
 
