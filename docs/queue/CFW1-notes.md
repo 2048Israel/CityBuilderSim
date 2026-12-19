@@ -190,6 +190,69 @@ PolicyPagesCheck passed 1,554 with no renderer faults. PolicyOpenCheck
 passed 75. The final --fast regenerated the maps with zero firm Stale
 findings. These runs were on the laptop, one at a time.
 
+## REV-CFW1 round 2
+
+Passed at 04893ebd7. Changed “patient fees” to “care fees” in the
+Treasury share explanation. HealthCheck §16 now compares treatment
+per paying head for the insured with the unskilled working row. It
+uses opening counts and last month's payment shares, excluding those
+already counted at a family's table. Restoring the old numerator and
+denominator together in HouseholdAccounts made only the new assertion
+fail, 0.0138 against 0.0017. The rows still totalled 5.6435 and the
+audit balanced. Restored, both paid 0.0017 per head. HealthCheck,
+PolicyPagesCheck and --fast passed.
+
+## First ALL dry run and mends
+
+The box stopped on 39 new lines for b0c1bd2f9 on main 382f13793
+(0.9.360). The kept log is
+`/home/jerus/cbs/runs/cbs-gate-CFW1-zm3bVz6z/ship.log`, copied to
+`C:/Users/Jerus/AppData/Local/Temp/cbs-gate-CFW1-zm3bVz6z`.
+I restored the provisional marker and merged that main at 0674bc436.
+
+* **DenominationCheck.** Reproduced all three new field failures
+  before the fix. Changing the unit by a factor of 0.01 had left
+  treatment billed to the insured at 113.5625 and their unpaid part
+  at 113.625. HouseholdBalance now converts both amounts, to 1.135625
+  and 1.13625 in this trial. The number of payers is a count.
+  ReformFields now requires it to stay fixed, including the −1 value
+  when the waiver does not apply. Of 9,771 values checked, only the
+  original 16 known failures remain. No tolerance changed.
+* **ScaleCheck.** The copier refused 23 slots where it expected 19.
+  The added fixture also failed there before the mend. The length
+  guard now requires the four additional slots. Multiplying the
+  population preserves the waiver's fee multiplier or its off value
+  at slot 19, and multiplies all three eligible counts at 20–22.
+  With the fee at 2.25 times the founding rate, each service has
+  eight patients, two covered. In the fourfold copy the waived fees
+  and all three kinds' receipts quadrupled. Multiplying the rate or
+  leaving the eligible counts fixed, one change at a time, each
+  failed exactly those four assertions (exit 4).
+* **BuildingStackCheck and ParkingCheck.** Both called that same
+  copier. The slot mismatch was ours. After the fix ScaleCheck,
+  BuildingStackCheck and HealthCheck passed on the box. ParkingCheck
+  passed all 462 assertions on main 382f13793 and the mended branch,
+  including §21's fourfold copy, five pools and 106 lease cohorts.
+* **ReplayCheck.** The box ran this with ParkingCheck on a detached
+  382f13793 and on the branch. Both passed the worker assertion and
+  all 383 checks. The dry run missed only the failed-job assertion
+  in §5d. ReplayMoveProbe submits a deliberately broken node, waits
+  for the worker and tests both the FX failure record and the request
+  count after repainting. The test did not time out. The log does
+  not distinguish a superseded request from a change at cleanup.
+  Neither this synthetic job nor MapView's adoption path reads the
+  policy. CFW1 changes neither. The same intermittent worker failure
+  predates CFW1 (MA2-notes, lines 2897–2914).
+
+  The same 26 JavaFX Modena warnings appeared on **both green
+  controls** and the stopped run. Sixteen concerned Paint and ten
+  Color. AllChecks extracts the exceptions only when the harness
+  fails. The ship file names the failed assertion and each of the
+  nine distinct CSS rules against FS3, ReplayCheck's assigned sweep
+  in the by-harness study, now parked in parked-2026-12-11.md.
+  Rejudging a copy of the original log left only the eleven lines
+  from the four harnesses above. No replay code or check changed.
+
 ## Helpers
 
 * Orientation found the trace files, compared the raw bytes and confirmed the final check results.
@@ -199,6 +262,8 @@ findings. These runs were on the laptop, one at a time.
 * Gemini 1218-183059-2203062 added the doubled fee and currency tests in HealthCheck. Reviewed and accepted unchanged, green.
 * Unpaid traced the split between the city and Retail, the sources of credit and the mutation results.
 * Gemini 1219-031244-2304482 made the Policy wording, quote and staging check edits for review. Reviewed and accepted, green.
+* Perhead traced the billing census and confirmed the two-site mutation.
+* Denom checked the reform and copier failures and the two scale mutations. Replay compared the box runs and traced the worker test.
 
 ## For the manual
 
