@@ -130,14 +130,20 @@ trees to the digit (three tracer agents, 12-18/19). None is a fault of the batch
   the checks now read: roads paid that open by month 60, on a bond where the cash falls short (the observer's
   bond checks hold whenever one is sold), the interest on any bond paid; and cash a head NET of what each owes
   (main's village held more than its twin only on its bond's cash; the twin owes 830).
-- MAIN'S LATENT FAULTS the moved city exposed (contract 5.3; mailed the orchestrator 12-19 00:14, as no row can
-  be queued from here):
-  - `PlanCheck`: `DistrictPlan` lets a + form inside an estate cell where a join's T meets a street laid on newly
+- MAIN'S LATENT FAULTS the moved city exposed, MENDED HERE (contract 5.3; the orchestrator, 12-19 00:35: "Mend
+  both here. No queued rows: the queue is cut until launch, and both are narrow."):
+  - `PlanCheck`: `DistrictPlan` let a + form inside an estate cell where a join's T meets a street laid on newly
     bought ground (district (0,0), cell 18, frame (79,72)); main's city never bought that strip (3,440 plots
-    against 3,584). PX2 keeps a + LATTICE from another; nothing keeps one out of an estate cell.
-  - `AlertsCheck`: past 16 reds the compact row has no give (UX23 took the +N fold away); the branch's city of
+    against 3,584). PX2 kept a + LATTICE from another; nothing kept one out of an estate cell. Now `shore()`
+    refuses such a join as PX2 refuses one (`estatePlusToBe()`): a join's T inside an estate cell whose open side
+    is on the cut waits for the ground. Only ground just bought takes a new street and no join meets a T, so
+    every estate cell's join T stays a T. The city refuses 5 joins where it refused 2; CrossingCheck and
+    JunctionCheck green.
+  - `AlertsCheck`: past 16 reds the compact row had no give (UX23 took the +N fold away); the branch's city of
     millions shows a 17th, BUDGET (a month of land purchases, 80,940, a deficit), ending at 1420 against the needs
-    bar's 1414.
+    bar's 1414. Now, past the room even compact, the whole row scales down from its left corner until its last mark
+    meets the room (`AlertRow.shrinkToFit()`, 0.984 at 17 reds): no words, no fold, no mark cut, at any count.
+    Gaps or the chip giving way save a fixed few pixels, which no count bounds. FirstHourCheck green.
 
 ## For the manual
 

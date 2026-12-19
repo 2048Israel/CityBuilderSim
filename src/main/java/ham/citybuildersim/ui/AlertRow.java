@@ -15,6 +15,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
+import javafx.scene.transform.Scale;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -77,7 +78,16 @@ final class AlertRow {
     private final UserInterface ui;
 
     /** The marks, over the map and the sheet; not picked between them. */
-    final HBox row = new HBox(GAP);
+    final HBox row = new HBox(GAP) {
+        @Override
+        protected void layoutChildren() {
+            super.layoutChildren();
+            shrinkToFit();
+        }
+    };
+
+    /** The row's shrink from its left corner, 1 while its marks fit (GDV2). */
+    private final Scale shrink = new Scale(1, 1, 0, 0);
 
     /** The card a mark opened, over everything on the stage. */
     final VBox tip = new VBox(8);
@@ -117,6 +127,7 @@ final class AlertRow {
 
     AlertRow(UserInterface ui) {
         this.ui = ui;
+        row.getTransforms().add(shrink);
         row.setPickOnBounds(false);
         row.setAlignment(Pos.TOP_LEFT);
         row.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
@@ -266,6 +277,18 @@ final class AlertRow {
         double room = small || margin == null || !(tip.getParent() instanceof Region stage) || stage.getWidth() <= 0 ? Region.USE_PREF_SIZE
                 : Math.max(0, stage.getWidth() - margin.getLeft() - NeedsBar.OFF - NeedsBar.WIDTH - GAP);
         if (row.getMaxWidth() != room) row.setMaxWidth(room);
+    }
+
+    /** Past the room even compact, the whole row shrinks from its left until its last mark meets the room fit() gave it (the marks' own widths outweigh that maximum): no mark is cut or dropped at any count of reds (GDV2). */
+    private void shrinkToFit() {
+        double right = 0;
+        for (Node n : row.getChildren()) if (n.isManaged()) right = Math.max(right, n.getLayoutX() + n.getLayoutBounds().getMaxX());
+        double room = row.getMaxWidth();
+        double s = room > 0 && right > room ? room / right : 1;
+        if (shrink.getX() != s) {
+            shrink.setX(s);
+            shrink.setY(s);
+        }
     }
 
     private void drawMarks() {
