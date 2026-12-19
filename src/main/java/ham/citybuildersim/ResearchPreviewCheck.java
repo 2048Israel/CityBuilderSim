@@ -42,6 +42,10 @@ import java.util.SplittableRandom;
  *   8. THE WORDS. A chance when the larger of the two expected counts is under 1, else the count to two places; "none", "under 1%" and "under 0.01"
  *      on their edges, both sides.
  *   9. THE COST. What 400 draws take in the big city (printed).
+ *  10. THE CITY'S DATES (RW2). Under RW1's rule, the preview's path() finds the same codes in the same months as Research.month() over the same
+ *      sizes, with researchers and prizes/labs, both inside [world, arrival) and before any world date (HISTORY as the control); the plan's
+ *      entries() are exactly the unknown entries whose openFrom() falls within the ten-year window; and an unfound discovery past its world date
+ *      and before its arrival is in the RW1 plan and absent from the HISTORY plan.
  *
  * The cities are built as the study's state restores them: a Research restored to the piles and the finds, the city's share of each problem the water fill
  * of the as-is researchers over the open problems (the share the last month() would have left; Research.waterFill() is the study's), the wages chosen
@@ -189,6 +193,7 @@ public class ResearchPreviewCheck {
         sectionSeven();
         sectionEight();
         sectionNine();
+        sectionTen();
         System.out.println(fails == 0 ? "ResearchPreviewCheck: all " + passes + " ok" : "ResearchPreviewCheck: " + fails + " FAILED of " + (passes + fails));
         System.exit(fails);
     }
@@ -727,5 +732,178 @@ public class ResearchPreviewCheck {
         System.out.printf("         %d draws, the big city: as is %.1f ms, with a medical prize %.1f ms (the median of 7 runs, the first of them cold)%n",
                 ResearchPreview.DRAWS, asIsTimes[3] / 1e6, prizeTimes[3] / 1e6);
         check("the preview of 400 draws is made, as is and with a prize, in well under a second (timing is printed, not judged)", asIsTimes[3] < 1_000_000_000L && prizeTimes[3] < 1_000_000_000L);
+    }
+
+    /* ==================== 10. the preview plays the city's dates (RW2) ==================== */
+
+    /** A Research under `rule`, restored at `month` with optional finds, prizes, and the last month's city shares water-filled over open problems. */
+    static Research withRule(Research.DateRule rule, int month, EnumMap<Field, Double> people, EnumMap<Field, Double> prize, Map<String, Integer> found) {
+        Research r = new Research(rule);
+        if (found != null && !found.isEmpty()) r.restore(null, null, null, found);
+        Map<String, Double> shares = new HashMap<>();
+        for (Field f : Field.values()) {
+            List<Entry> open = r.openProblems(f, month);
+            double[] caps = new double[open.size()];
+            for (int i = 0; i < caps.length; i++) caps[i] = Research.teamCap(open.get(i));
+            Research.Fill fill = Research.waterFill(people.get(f), caps);
+            for (int i = 0; i < caps.length; i++) if (fill.share()[i] > 0) shares.put(open.get(i).code(), fill.share()[i]);
+        }
+        Map<String, Double> prizes = new HashMap<>();
+        for (Field f : Field.values()) if (prize.get(f) > 0) prizes.put(f.name(), prize.get(f));
+        r.restorePrizes(prizes, null, null, shares, null);
+        return r;
+    }
+
+    /** A copy of a Research preserving its DateRule and all state read by the preview and month(). */
+    static Research copyWithRule(Research r) {
+        Research c = new Research(r.rule());
+        c.restore(r.grantsForSave(), r.postsForSave(), r.piles(), r.foundHere());
+        c.restorePrizes(r.prizesForSave(), r.potsForSave(), r.labPilesForSave(), r.citySharesForSave(), r.labIdleMonthsForSave());
+        return c;
+    }
+
+    /** Compares ResearchPreview.path() to Research.month() over the same hidden sizes under `base.rule()`. */
+    static String partsAtRule(Research base, int month, EnumMap<Field, Double> people, EnumMap<Field, Double> prize, long seed, int[] findsOut) {
+        double[] w = studyWages();
+        ResearchPreview plan = ResearchPreview.plan(base, month, people, prize, w, null);
+        double[] size = new double[plan.entries().size()];
+        for (int i = 0; i < size.length; i++) size[i] = Research.hiddenSize(seed, plan.entries().get(i));
+        int[] path = plan.path(size);
+
+        Research copy = copyWithRule(base);
+        int end = month + ResearchPreview.YEARS * Research.MONTHS_A_YEAR;
+        for (int m = month + 1; m <= end; m++) {
+            EnumMap<Field, Long> labs = new EnumMap<>(Field.class);
+            EnumMap<Field, Double> labPeople = new EnumMap<>(Field.class);
+            for (Field f : Field.values()) {
+                long n = copy.prize(f) > 0 ? copy.labsWanted(f, m, w) : 0;
+                labs.put(f, n);
+                labPeople.put(f, n * (double) Research.LAB_POSTS);
+            }
+            copy.month(m, seed, people, labs, labPeople, w);
+        }
+        StringBuilder parts = new StringBuilder();
+        int found = 0;
+        for (int i = 0; i < path.length; i++) {
+            String code = plan.entries().get(i).code();
+            int expected = copy.foundMonth(code);
+            if (path[i] != expected) parts.append(code).append(" path ").append(path[i] == ResearchPreview.NEVER ? "never" : path[i])
+                    .append(" month ").append(expected == Integer.MAX_VALUE ? "never" : expected).append("; ");
+            if (path[i] != ResearchPreview.NEVER) found++;
+        }
+        int foundByMonth = copy.foundHere().size() - base.foundHere().size();
+        if (found != foundByMonth) parts.append("the month found ").append(foundByMonth).append(" and the plan holds ").append(found).append("; ");
+        findsOut[0] += found;
+        return parts.toString();
+    }
+
+    static void stepRuleCase(String label, Research.DateRule rule, int month, EnumMap<Field, Double> people, EnumMap<Field, Double> prize, int seeds) {
+        Research base = withRule(rule, month, people, prize, null);
+        ResearchPreview probe = ResearchPreview.plan(base, month, people, prize, studyWages(), null);
+        double[] probeSize = new double[probe.entries().size()];
+        for (int i = 0; i < probeSize.length; i++) probeSize[i] = Research.hiddenSize(1000L, probe.entries().get(i));
+        probe.path(probeSize);
+        int labs = probe.labsFirstMonth(ENG) + probe.labsFirstMonth(MED);
+        int[] finds = new int[1];
+        int parted = 0;
+        String first = "";
+        for (int s = 1; s <= seeds; s++) {
+            String parts = partsAtRule(base, month, people, prize, 2000 + 37L * s, finds);
+            if (!parts.isEmpty()) {
+                parted++;
+                if (first.isEmpty()) first = "seed " + (2000 + 37L * s) + ": " + parts;
+            }
+        }
+        System.out.println("         " + label + " (month " + month + ", labs first month " + labs + "): " + finds[0] + " finds in " + seeds + " cities");
+        check(label + ": path() finds what Research.month() finds, the same codes in the same months, in all " + seeds + " cities (" + finds[0] + " finds, " + labs + " labs)",
+                parted == 0 && finds[0] >= 5 && labs > 0, parted + " cities part; " + first + " finds=" + finds[0] + " labs=" + labs);
+    }
+
+    /** The entries the preview's rule keeps: not known at `month`, openFrom() at or before month + YEARS * 12, field by field in catalogue order. */
+    static List<Entry> expectedPlanEntries(Research r, int month) {
+        int end = month + ResearchPreview.YEARS * Research.MONTHS_A_YEAR;
+        List<Entry> expected = new ArrayList<>();
+        for (Field f : Field.values()) {
+            for (Entry e : ResearchCatalog.get().entries()) {
+                if (e.field() == f && !r.known(e.code(), month) && r.openFrom(e) <= end) expected.add(e);
+            }
+        }
+        return expected;
+    }
+
+    static void sectionTen() {
+        System.out.println("\n--- 10. the preview plays the city's dates: RW1's rule, today's as the control ---");
+        Entry pe14 = ResearchCatalog.get().entry("PE14");
+        Research rw1Probe = new Research(Research.DateRule.RW1);
+        int world = pe14 == null ? 0 : pe14.worldMonth();
+        int arrival = pe14 == null ? 0 : rw1Probe.arrivalMonth(pe14);
+        int firstWorld = Integer.MAX_VALUE;
+        for (Entry e : ResearchCatalog.get().entries()) if (e.worldMonth() > Research.FOUNDING_MONTH) firstWorld = Math.min(firstWorld, e.worldMonth());
+        check("fixture: PE14 has world month " + world + ", RW1 arrival month " + arrival + " (world + RW1_WAIT_MONTHS), and earliest post-founding world month " + firstWorld + " > " + Research.FOUNDING_MONTH,
+                pe14 != null && arrival == world + Research.RW1_WAIT_MONTHS && firstWorld > Research.FOUNDING_MONTH);
+        if (pe14 == null) return;
+
+        // 1. path() equals Research.month() under RW1 (inside [W, A), before any W, and before PE14's W), with HISTORY as the control.
+        int midMonth = world + Research.RW1_WAIT_MONTHS / 4;
+        int earlyMonth = Research.FOUNDING_MONTH;
+        int beforePe14W = Research.FOUNDING_MONTH + Research.RW1_EARLY_MONTHS;
+        EnumMap<Field, Double> people = byField(150, 90, 40, 20);
+        EnumMap<Field, Double> labRoomPeople = byField(15, 10, 4, 2);
+        EnumMap<Field, Double> prize = byField(140_000_000, 60_000_000, 0, 0);
+        EnumMap<Field, Double> bigPrize = byField(300_000_000, 350_000_000, 0, 0);
+
+        ResearchPreview midProbe = ResearchPreview.plan(withRule(Research.DateRule.RW1, midMonth, people, prize, null), midMonth, people, prize, studyWages(), null);
+        int pastWorld = 0;
+        for (Entry e : midProbe.entries()) if (e.worldMonth() <= midMonth) pastWorld++;
+        check("fixture: at month " + midMonth + " inside [" + world + ", " + arrival + "), RW1's plan holds " + pastWorld + " codes past their world date and not yet arrived",
+                midMonth > world && midMonth < arrival && pastWorld > 0);
+
+        stepRuleCase("RW1 inside [W, A) with engineering and medical prizes and labs", Research.DateRule.RW1, midMonth, people, prize, 30);
+        stepRuleCase("RW1 at founding month before any post-founding world date, with prizes and labs", Research.DateRule.RW1, earlyMonth, labRoomPeople, prize, 30);
+        stepRuleCase("RW1 at month founding + RW1_EARLY_MONTHS (before PE14's world month), with prizes and labs", Research.DateRule.RW1, beforePe14W, people, prize, 30);
+        stepRuleCase("control: HISTORY at the same mid-window month with prizes and labs", Research.DateRule.HISTORY, midMonth, labRoomPeople, bigPrize, 30);
+
+        // 2. The plan keeps every entry not known at the month whose openFrom(e) <= month + YEARS * 12, and none other.
+        int[] checkMonths = new int[] { Research.FOUNDING_MONTH, world - 1, midMonth, arrival - 1, arrival };
+        boolean rw1WindowOk = true, histWindowOk = true;
+        StringBuilder windowDiff = new StringBuilder();
+        for (int m : checkMonths) {
+            Research rw1 = new Research(Research.DateRule.RW1);
+            List<Entry> gotRw1 = ResearchPreview.plan(rw1, m, people, noPrize(), studyWages(), null).entries();
+            List<Entry> expRw1 = expectedPlanEntries(rw1, m);
+            if (!gotRw1.equals(expRw1)) {
+                rw1WindowOk = false;
+                windowDiff.append("rw1@").append(m).append(' ');
+            }
+            Research hist = new Research();
+            List<Entry> gotHist = ResearchPreview.plan(hist, m, people, noPrize(), studyWages(), null).entries();
+            List<Entry> expHist = expectedPlanEntries(hist, m);
+            if (!gotHist.equals(expHist)) {
+                histWindowOk = false;
+                windowDiff.append("hist@").append(m).append(' ');
+            }
+        }
+        Research rw1Found = withRule(Research.DateRule.RW1, midMonth, people, noPrize(), Map.of(pe14.code(), world - 1));
+        List<Entry> gotFound = ResearchPreview.plan(rw1Found, midMonth, people, noPrize(), studyWages(), null).entries();
+        boolean foundExcluded = gotFound.equals(expectedPlanEntries(rw1Found, midMonth)) && !gotFound.contains(pe14);
+        boolean rulesDiffer = !ResearchPreview.plan(new Research(Research.DateRule.RW1), midMonth, people, noPrize(), studyWages(), null).entries()
+                .equals(ResearchPreview.plan(new Research(), midMonth, people, noPrize(), studyWages(), null).entries());
+        check("under RW1, plan.entries() matches the unknown codes with openFrom(e) <= month + YEARS*12 across five months and excludes a code found here",
+                rw1WindowOk && foundExcluded, windowDiff.toString());
+        check("control on HISTORY: plan.entries() matches HISTORY's unknown codes with openFrom(e) <= month + YEARS*12 across the same five months, and differs from RW1 at month " + midMonth,
+                histWindowOk && rulesDiffer, windowDiff.toString());
+
+        // 3. A code past its world date and before its arrival counts as unknown in the preview.
+        Research rw1Mid = new Research(Research.DateRule.RW1);
+        Research histMid = new Research();
+        List<Entry> rw1AtW = ResearchPreview.plan(rw1Mid, world, people, noPrize(), studyWages(), null).entries();
+        List<Entry> histAtW = ResearchPreview.plan(histMid, world, people, noPrize(), studyWages(), null).entries();
+        List<Entry> rw1AtMid = ResearchPreview.plan(rw1Mid, midMonth, people, noPrize(), studyWages(), null).entries();
+        List<Entry> histAtMid = ResearchPreview.plan(histMid, midMonth, people, noPrize(), studyWages(), null).entries();
+        List<Entry> rw1AtA = ResearchPreview.plan(rw1Mid, arrival, people, noPrize(), studyWages(), null).entries();
+        check("with PE14 unfound at month " + midMonth + " (and at world month " + world + ") inside [" + world + ", " + arrival + "), RW1's plan includes PE14 while HISTORY's does not",
+                rw1AtMid.contains(pe14) && !histAtMid.contains(pe14) && rw1AtW.contains(pe14) && !histAtW.contains(pe14));
+        check("...and at RW1 arrival month " + arrival + ", PE14 is known from abroad and no longer in RW1's plan",
+                rw1Mid.known(pe14.code(), arrival) && !rw1AtA.contains(pe14));
     }
 }
