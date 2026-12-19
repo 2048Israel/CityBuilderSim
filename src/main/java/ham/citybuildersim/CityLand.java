@@ -767,15 +767,34 @@ public final class CityLand {
      * with a filter (WN5: the land office splits an offer's fields by the nation that sells the ground they stand on, LandSellers.split()).
      */
     void fieldsOn(long x0, long y0, long x1, long y1, PlotTest keep, int[] sites, double[] amounts) {
+        fieldsOn(x0, y0, x1, y1, (x, y, kind, n, amount) -> {
+            if (!keep.passes(x, y)) return;
+            sites[kind] += n;
+            amounts[kind] += amount;
+        });
+    }
+
+    /** What fieldsOn() counts, handed over one at a time: a whole field at its centre plot, or one site of a part field at the site's plot, of resource `kind` (its ordinal). */
+    @FunctionalInterface
+    interface FieldVisit {
+        void at(long x, long y, int kind, int sites, double amount);
+    }
+
+    /**
+     * (PLN2) ...each field and part field's site fieldsOn() counts handed to `visit`, in fieldsOn()'s order: so a caller can
+     * share them out in one pass (LandSellers splits them by seller), each share summed in the order fieldsOn() itself sums.
+     * WHY: the sellers' split walked every field of the rectangle once for each nation selling in it, and a purchase the
+     * size of a continent has dozens.
+     */
+    void fieldsOn(long x0, long y0, long x1, long y1, FieldVisit visit) {
         World world = World.of(key);
         for (Resource r : Resource.values()) {
             if (!r.inFields()) continue;
             for (int cell : cellsUnder(x0, y0, x1 - 1, y1 - 1)) {
                 for (Deposit d : fields(world, cell, r)) {
                     if (d.x() < x0 || d.x() >= x1 || d.y() < y0 || d.y() >= y1) continue;
-                    if (isPart(d) || grid.owner(d.x(), d.y()) >= 0 || !keep.passes(d.x(), d.y())) continue;
-                    sites[r.ordinal()] += d.sites();
-                    amounts[r.ordinal()] += d.amount();
+                    if (isPart(d) || grid.owner(d.x(), d.y()) >= 0) continue;
+                    visit.at(d.x(), d.y(), r.ordinal(), d.sites(), d.amount());
                 }
             }
         }
@@ -787,9 +806,8 @@ public final class CityLand {
             for (int k = 0; k < d.sites(); k++) {
                 if (mine[k]) continue;
                 long[] at = LandDrawing.sitePlot(d, k);
-                if (at[0] < x0 || at[0] >= x1 || at[1] < y0 || at[1] >= y1 || grid.owner(at[0], at[1]) >= 0 || !keep.passes(at[0], at[1])) continue;
-                sites[p.kind().ordinal()]++;
-                amounts[p.kind().ordinal()] += d.siteAmount(k);
+                if (at[0] < x0 || at[0] >= x1 || at[1] < y0 || at[1] >= y1 || grid.owner(at[0], at[1]) >= 0) continue;
+                visit.at(at[0], at[1], p.kind().ordinal(), 1, d.siteAmount(k));
             }
         }
     }
@@ -1143,7 +1161,11 @@ public final class CityLand {
 
     /** The five areas and the relief of the plots of [x0, x1) x [y0, y1) no holding owns (ET1, spec-earth2-terrain 3.3): groundOf() and what it splits, from the same plots. */
     public Ground groundWithRelief(long x0, long y0, long x1, long y1) {
-        long[] wide = unownedCounts(x0, y0, x1, y1);
+        return groundOf(unownedCounts(x0, y0, x1, y1));
+    }
+
+    /** ...from a count unownedCounts() made (WIDE): the land office's readGround() hands the same count to the sellers' split (PLN2). */
+    Ground groundOf(long[] wide) {
         return new Ground(LandDrawing.km2Of(Arrays.copyOf(wide, World.CLASSES)), reliefKm2(wide, World.CLASSES));
     }
 

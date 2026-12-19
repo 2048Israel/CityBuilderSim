@@ -423,6 +423,15 @@ public final class LandSellers {
      * plot, each site of a part field to the seller of its own plot.
      */
     public List<Part> split(CityLand land, long x0, long y0, long x1, long y1, double seaKm2) {
+        return split(land, x0, y0, x1, y1, seaKm2, null, null, null);
+    }
+
+    /**
+     * (PLN2) ...given, when the caller has them, the rectangle's unowned counts (CityLand.unownedCounts()) and its fields' sites and amounts
+     * (CityLand.fieldsOn()), which a rectangle one nation sells takes as its one part instead of counting them again: the land office's
+     * readGround() counts both for the offer's own figures first.
+     */
+    List<Part> split(CityLand land, long x0, long y0, long x1, long y1, double seaKm2, long[] counted, int[] fieldSites, double[] fieldAmounts) {
         x0 = Math.max(0, x0);
         y0 = Math.max(0, y0);
         x1 = Math.min(World.SIDE, x1);
@@ -430,10 +439,10 @@ public final class LandSellers {
         if (x0 >= x1 || y0 >= y1) return List.of(empty(host));
         int only = sellerOfRect(x0, y0, x1, y1);
         if (only != MANY && (only == host || !(seaKm2 > 0))) {
-            int[] sites = new int[CityLand.KINDS];
-            double[] amounts = new double[CityLand.KINDS];
-            land.fieldsOn(x0, y0, x1, y1, sites, amounts);
-            Part whole = new Part(only, land.unownedCounts(x0, y0, x1, y1), sites, amounts);
+            int[] sites = fieldSites != null ? fieldSites.clone() : new int[CityLand.KINDS];
+            double[] amounts = fieldAmounts != null ? fieldAmounts.clone() : new double[CityLand.KINDS];
+            if (fieldSites == null || fieldAmounts == null) land.fieldsOn(x0, y0, x1, y1, sites, amounts);
+            Part whole = new Part(only, counted != null ? counted.clone() : land.unownedCounts(x0, y0, x1, y1), sites, amounts);
             return whole.empty() ? List.of(empty(host)) : List.of(whole);
         }
         TreeMap<Integer, long[]> counts = new TreeMap<>();
@@ -449,12 +458,12 @@ public final class LandSellers {
                 if (cov == LandGrid.ALL) continue;
                 long px0 = tx * t, py0 = ty * t;
                 long cx0 = Math.max(x0, px0), cy0 = Math.max(y0, py0), cx1 = Math.min(x1, px0 + t), cy1 = Math.min(y1, py0 + t);
-                EarthProj.Blend b = proj.blend(px0, py0, t);
                 int one = sellerOfTile(px0, py0);
                 if (one != MANY && (one == host || !hasSea(tx, ty))) {
                     add(counts, one, land.unownedCounts(cx0, cy0, cx1, cy1));
                     continue;
                 }
+                EarthProj.Blend b = proj.blend(px0, py0, t);   // the plots' places, read only for a tile read plot by plot (PLN2)
                 world.tileTerrain(tx, ty, cover);
                 world.tileRelief(tx, ty, rel);
                 if (cov == LandGrid.SOME) grid.tileFlags(tx, ty, owned);
@@ -487,18 +496,21 @@ public final class LandSellers {
 
     /** The parts, each with the fields whose centre or site plot it sells (a field's seller is found by plot, remembered for the call), in the order split() says. */
     private List<Part> withFields(CityLand land, long x0, long y0, long x1, long y1, TreeMap<Integer, long[]> counts) {
+        // (PLN2) One pass over the fields, each handed to its seller's sums in the order a pass for that seller alone would add them.
         Map<Long, Integer> sold = new HashMap<>();
-        java.util.function.LongBinaryOperator who = (x, y) -> sold.computeIfAbsent(x * World.SIDE + y, k -> sellerAt(x, y));
+        TreeMap<Integer, int[]> sitesBy = new TreeMap<>();
+        TreeMap<Integer, double[]> amountsBy = new TreeMap<>();
+        land.fieldsOn(x0, y0, x1, y1, (x, y, kind, n, amount) -> {
+            int s = sold.computeIfAbsent(x * World.SIDE + y, k -> sellerAt(x, y));
+            sitesBy.computeIfAbsent(s, k -> new int[CityLand.KINDS])[kind] += n;
+            amountsBy.computeIfAbsent(s, k -> new double[CityLand.KINDS])[kind] += amount;
+        });
         TreeSet<Integer> sellers = new TreeSet<>(counts.keySet());
-        land.fieldsOn(x0, y0, x1, y1, (x, y) -> {
-            sellers.add((int) who.applyAsLong(x, y));
-            return false;
-        }, new int[CityLand.KINDS], new double[CityLand.KINDS]);
+        sellers.addAll(sitesBy.keySet());
         List<Part> parts = new ArrayList<>();
         for (int s : sellers) {
-            int[] sites = new int[CityLand.KINDS];
-            double[] amounts = new double[CityLand.KINDS];
-            land.fieldsOn(x0, y0, x1, y1, (x, y) -> who.applyAsLong(x, y) == s, sites, amounts);
+            int[] sites = sitesBy.getOrDefault(s, new int[CityLand.KINDS]);
+            double[] amounts = amountsBy.getOrDefault(s, new double[CityLand.KINDS]);
             Part p = new Part(s, counts.getOrDefault(s, new long[CityLand.WIDE]), sites, amounts);
             if (!p.empty()) parts.add(p);
         }

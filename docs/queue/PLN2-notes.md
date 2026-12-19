@@ -30,3 +30,28 @@ purchase grows with the land (3.6 s at 7,137 km2, 6.2 s at 15,099, 63 s at
 minutes and the purchase was still drawing ground (`EarthTerrain.draw` under
 the buy) when the cap stopped it. The 3.4 s second months at x100 and c1e1 are
 the autosave's close (PLN1 saw the same).
+
+## His answer on a country or continent order (item 4's question)
+
+Asked through the orchestrator as options A (rectangles only), B and C.
+Jerus, 2026-12-18 about 22:10: "Steps, first just rectangles then
+municipalities then provinces then countries then continents. In the queue
+but not urgent, everything else taking priority". So PLN2 stays rectangles
+only and builds no order type; the steps are a row of their own at the bottom
+of the queue (the orchestrator's, not this batch's) and build on the region
+totals, so those are kept by square region of the world's tiles
+(`TileGround`, 16 x 16 tiles), which a municipality or province, a region
+whose border comes from data, can sum and finish at its border tile by tile.
+
+## Equivalence, before any harness
+
+A driver (`target/pln2/src/Equiv.java`, never committed) bought the same
+squares on main's classes and the branch's - x10, x100 and x1000 of the start,
+each followed by the lowest-numbered listed offer, two months, x4000, one more
+month - in Copenhagen, Charlottetown, Luxembourg and Rotterdam, and printed
+every figure the land holds: the owned and dry areas and cash as bits, the
+landmass books and rows, the unlinked sums, every listed offer (its bounds,
+areas, price and each seller's share as bits) and every district's room. The
+two outputs, 1,245 lines each, are byte for byte the same, Copenhagen's and
+Charlottetown's off-home islands (and Afro-Eurasia across the Sound) and
+their shores included.

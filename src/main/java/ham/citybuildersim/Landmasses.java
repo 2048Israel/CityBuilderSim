@@ -154,6 +154,8 @@ public final class Landmasses {
     private final TreeMap<Integer, Books> books = new TreeMap<>();
     private Books homeBooks = new Books(0);
     private long plotsRead;
+    /** (PLN2) How many owned tiles recount() has looked at since this was made (cumulative): a harness's, to hold that a purchase looks at the tiles it changed, not every tile the city owns. */
+    private long tilesLooked;
     private int version;
     private SortedSet<Integer> linkedSet = new TreeSet<>();
     private final TreeMap<Integer, String> names = new TreeMap<>();
@@ -439,7 +441,10 @@ public final class Landmasses {
                     for (long tx = tx0 - 1; tx <= tx1 + 1; tx++) {
                         if (grid.cover(5, tx, ty) == LandGrid.NONE) continue;
                         if (gained(tx, ty, tx0, ty0, tx1, ty1) || gained(tx - 1, ty, tx0, ty0, tx1, ty1) || gained(tx + 1, ty, tx0, ty0, tx1, ty1)
-                                || gained(tx, ty - 1, tx0, ty0, tx1, ty1) || gained(tx, ty + 1, tx0, ty0, tx1, ty1)) redo(world, grid, tx, ty, s);
+                                || gained(tx, ty - 1, tx0, ty0, tx1, ty1) || gained(tx, ty + 1, tx0, ty0, tx1, ty1)) {
+                            tilesLooked++;
+                            redo(world, grid, tx, ty, s);
+                        }
                     }
                 }
                 keptSeen.fill(r[0], r[1], r[2], r[3], 0);
@@ -470,8 +475,11 @@ public final class Landmasses {
     }
 
     /** Calls back every 32-plot tile the grid owns some of, once each, down the tree from its root: no set of tiles is made. */
-    private static void ownedTiles(LandGrid grid, TileVisit visit) {
-        if (grid.ownedPlots() > 0) ownedTiles(grid, LandGrid.TOP, 0, 0, visit);
+    private void ownedTiles(LandGrid grid, TileVisit visit) {
+        if (grid.ownedPlots() > 0) ownedTiles(grid, LandGrid.TOP, 0, 0, (tx, ty) -> {
+            tilesLooked++;
+            visit.at(tx, ty);
+        });
     }
 
     private static void ownedTiles(LandGrid grid, int level, long bx, long by, TileVisit visit) {
@@ -1464,6 +1472,9 @@ public final class Landmasses {
 
     /** How many plots recount() and offerSplit() have read since this was made (cumulative): 0 for a city that owns nothing near another landmass, and for every generated world. */
     public long plotsRead() { return plotsRead; }
+
+    /** (PLN2) How many owned tiles recount() has looked at since this was made (cumulative): a harness's. */
+    long tilesLooked() { return tilesLooked; }
 
     /** Whether the last recount read a world with landmasses: false on a generated world and an earth-1 file. */
     public boolean active() { return active; }

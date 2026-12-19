@@ -654,14 +654,18 @@ public class LandMarket {
     private static DraftRect draftRect(GridOffers.Rect r) { return new DraftRect(r.x0(), r.y0(), r.x1(), r.y1()); }
 
     private DraftGround readGround(GridOffers.Rect r) {
-        CityLand.Ground ground = land.groundWithRelief(r.x0(), r.y0(), r.x1(), r.y1());
+        // (PLN2) The ground counted once and the fields walked once: the offer's figures, and the sellers' one part where one nation sells it all.
+        long[] wide = land.unownedCounts(r.x0(), r.y0(), r.x1(), r.y1());
+        CityLand.Ground ground = land.groundOf(wide);
         double[] km2 = ground.km2();
         int[] sites = new int[CityLand.KINDS];
         double[] amounts = new double[CityLand.KINDS];
         land.fieldsOn(r.x0(), r.y0(), r.x1(), r.y1(), sites, amounts);
+        int[] fieldSites = sites.clone();
+        double[] fieldAmounts = amounts.clone();
         amounts[Resource.FOREST.ordinal()] = Math.rint(km2[CityLand.FOREST] * World.FOREST_M3_PER_KM2);
         List<LandSellers.Part> parts = sellers == null ? List.of()
-                : sellers.split(land, r.x0(), r.y0(), r.x1(), r.y1(), km2[CityLand.SEA]);
+                : sellers.split(land, r.x0(), r.y0(), r.x1(), r.y1(), km2[CityLand.SEA], wide, fieldSites, fieldAmounts);
         return new DraftGround(r, ground, sites, amounts, parts, land.grid().unowned(r.x0(), r.y0(), r.x1(), r.y1()), null);
     }
 

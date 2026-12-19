@@ -877,8 +877,13 @@ public class LandmassCheck {
         if (!newCoast) return;
 
         buyKeptPlot(c, edge.ax(), edge.ay());
+        long readFrom = kept.plotsRead(), lookedFrom = kept.tilesLooked();
         long saved = recountKept("a purchase far from the island tiles", c, kept, joins);
         check("a distant purchase keeps some previously counted tiles", saved >= World.TILE * World.TILE);
+        report("PLN2: a one-plot purchase looks at and reads again at most its own tile and the four beside it, whatever the city owns",
+                kept.tilesLooked() - lookedFrom <= 5 && kept.plotsRead() - readFrom <= 5L * World.TILE * World.TILE,
+                (kept.tilesLooked() - lookedFrom) + " tiles looked at, " + (kept.plotsRead() - readFrom) + " plots read, of "
+                        + land.grid().ownedPlots() + " plots owned");
         long hits = Landmasses.SPLITS_HELD.get();
         SplitFigures distant = splitKept(kept, c, draft);
         check("the distant purchase keeps the draft's split", Landmasses.SPLITS_HELD.get() == hits + 1 && distant.equals(first)
@@ -2653,6 +2658,11 @@ public class LandmassCheck {
         return full;
     }
 
+    /**
+     * The two maps' districts the same: their rooms and counts first, then their tiles' detail, which since PLN2 a purchase
+     * leaves to be measured on demand (CityMap.measureRoom()), so both maps' detail is measured (tileFree()) before it is
+     * compared - after the rooms, which measuring the detail does not touch.
+     */
     private static boolean sameMeasurements(CityMap a, CityMap b) {
         if (a.districts().size() != b.districts().size()) return false;
         for (int i = 0; i < a.districts().size(); i++) {
@@ -2660,9 +2670,15 @@ public class LandmassCheck {
             if (x.key != y.key || x.owned != y.owned || x.inner != y.inner || x.usedHalf != y.usedHalf
                     || x.usedCells != y.usedCells || x.usedRoad != y.usedRoad || x.siteFirst != y.siteFirst
                     || !Arrays.equals(x.counts, y.counts) || !Arrays.equals(x.sites, y.sites)
-                    || !Arrays.equals(x.tileFree, y.tileFree) || !Arrays.equals(x.tileInner, y.tileInner)
+                    || !Arrays.deepEquals(x.siteRuns, y.siteRuns)) return false;
+        }
+        for (int i = 0; i < a.districts().size(); i++) {
+            CityMap.District x = a.districts().get(i), y = b.districts().get(i);
+            a.tileFree(x);
+            b.tileFree(y);
+            if (!Arrays.equals(x.tileFree, y.tileFree) || !Arrays.equals(x.tileInner, y.tileInner)
                     || !Arrays.deepEquals(x.tileSiteKey, y.tileSiteKey) || !Arrays.deepEquals(x.tileSiteFree, y.tileSiteFree)
-                    || !Arrays.deepEquals(x.tileSiteInner, y.tileSiteInner) || !Arrays.deepEquals(x.siteRuns, y.siteRuns)) return false;
+                    || !Arrays.deepEquals(x.tileSiteInner, y.tileSiteInner)) return false;
         }
         return true;
     }
@@ -2697,6 +2713,9 @@ public class LandmassCheck {
         int homeOwned = home.owned;
         map.landmassPicture(p);
         full.landmassPicture(p, true);
+        check("PLN2 " + label + ": every district's room, kept from the tiles' figures, is the plot-by-plot count (CityMap.roomAstray())",
+                map.roomAstray() == null && full.roomAstray() == null);
+        for (CityMap.District d : full.districts()) full.tileFree(d);   // the twin's detail, measured on demand since PLN2, to compare with
         int changed = 0, remeasured = 0;
         for (var entry : before.entrySet()) {
             CityMap.District d = entry.getKey(), f = full.district(d.dx, d.dy);
@@ -2721,6 +2740,8 @@ public class LandmassCheck {
 
     private static void compareReconciled(String label, CityMap map, CityMap full, int month) {
         if (full == null) return;
+        check("PLN2 " + label + " after reconcile: every district's room, kept from the tiles' figures, is the plot-by-plot count",
+                map.roomAstray() == null);
         check("AP4 " + label + " after reconcile matches the full site index, districts, runs and sidecar",
                 sameSiteIndex(map, full) && sameMeasurements(map, full) && map.same(full)
                         && Arrays.equals(map.writeSidecar(month), full.writeSidecar(month)));
