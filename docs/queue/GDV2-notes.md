@@ -193,11 +193,19 @@ trees to the digit (three tracer agents, 12-18/19). None is a fault of the batch
 | 8 | the year's people anchored to the graph's last month | anchored at the city's month, the months the graph lacks left out, none: today's | GdpOverYearCheck 7: 44.17 against 54.67, 12.67 against 102 |
 | 9 | the alert row shrinking both ways below 30 px | across only | AlertsCheck at 1280x720: "down 0.833" |
 | 10 | the Reports block's month/12, unscaled year, today's people | the month's GDP, the annualised year, the screens' per person | GdpOverYearCheck 9: 3 lines |
-| 11 | the final 80 | run on the tree that ships, after the merge | - |
+| 11 | the final 80 | run on the tree that ships, after the merge: PASS (below) | - |
 
 - The played Statement page now crosses m56-57 as it is: 106 money nodes made, every one inside the Money part
   and verified, 236 of 236 others kept. `firstMoney()`: 113 money and 127 income nodes, 227 of 233 kept.
 - Household spending per person follows GDP per person to the mean people: the same denominator rule.
+
+## The 80 (box, 12-19, on 6d9e8ae53, the tree that ships)
+
+`docs/ensemble/GDV2.md`, against `docs/ensemble/0.9.356.md`: PASS, hard criteria 10/10, M1 0 and F1 0/16 in
+every policy, 22 of 25 criteria, no verdict changed (A2, A3 and R2 fail in the baseline too). AUTO2 ends at
+5,423,742 people (median) against the baseline's 6,471,938, 0.84 (T2's floor 0.75), and reaches 40,000 at
+m630 against m586: within 1.5x, which says nothing ("Reading a lag", `tools/ensemble/README.md`). Inflation
+m240 on 2.68% a year against 2.59%; AUTO2's longest spell over 10% from m240 19 months against 26.
 
 ## The nightly's packing line (the orchestrator, 12-19 08:27)
 
