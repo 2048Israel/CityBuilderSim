@@ -72,6 +72,10 @@ import java.util.regex.Pattern;
  *  12. THE NEAR FUTURE (R6b, call 1). nearFuture(code) is true exactly for the rows dated from NEAR_FUTURE on, and those are exactly the F codes.
  *  13. ITS BUILDINGS. A city founded the default way never knows a near-future building (a candidate nor an order) and knows the oxide leach plant; one
  *      founded the 1900 way knows the Sulphide Leach & SX-EW Plant from FE2's month and the Hydrogen Steel Works from FE4's, and not the month before.
+ *  14. THE THREE DATES (RW2). Today's rule (HISTORY) gives history's months and each field's lag; RW1's opens ten years early and waits twenty
+ *      years (except at the founding); parents always arrive no later than what needs them, including on a misdated row, and a loop of needs is
+ *      reported once and keeps each entry's own arrival; DateRule refuses out-of-range arguments; the city's readers move catalogue codes under
+ *      RW1 and never move a year, a blank or an unknown code.
  */
 public class ResearchCheck {
 
@@ -583,6 +587,7 @@ public class ResearchCheck {
         theMark();
         theNearFuture();
         nearFutureBuildings();
+        theThreeDates();
 
         System.out.println(fails == 0 ? "ResearchCheck: all " + passes + " ok" : "ResearchCheck: " + fails + " FAILED of " + (passes + fails));
         System.exit(fails);
@@ -1072,6 +1077,161 @@ public class ResearchCheck {
         boolean hydrogenAt = old.knows(hydrogen1900), candidateAt = ob.getTemplatesBySector(hydrogen1900.getSector()).contains(hydrogen1900);
         check("...and the Hydrogen Steel Works from FE4's month (" + CityCalendar.format(fe4) + ") and not the month before", !hydrogenBefore && hydrogenAt);
         check("...where its sector's candidates agree: the steel works is one at FE4's month and not the month before", candidateAt && !candidateBefore);
+    }
+
+    /* ==================== 14. the three dates (RW2) ==================== */
+
+    static void theThreeDates() {
+        System.out.println("\n--- 14. the three dates: today's rule gives history's months, RW1's moves them, parents first ---");
+        ResearchCatalog cat = ResearchCatalog.get();
+        Research.DateRule history = Research.DateRule.HISTORY;
+        Research.DateRule rw1 = Research.DateRule.RW1;
+
+        // 1. Control (HISTORY), every packaged entry.
+        Research.Arrivals histArr = Research.arrivalsOf(history, cat);
+        List<String> histFaults = new ArrayList<>();
+        for (Entry e : cat.entries()) {
+            int expectedOpen = e.worldMonth() - Research.lagMonths(e.field());
+            if (Research.openFrom(history, e) != expectedOpen) histFaults.add(e.code() + " openFrom " + Research.openFrom(history, e) + " != " + expectedOpen);
+            if (Research.ownArrival(history, e) != e.worldMonth()) histFaults.add(e.code() + " ownArrival " + Research.ownArrival(history, e) + " != " + e.worldMonth());
+            Integer arr = histArr.byCode().get(e.code());
+            if (arr == null || arr != e.worldMonth()) histFaults.add(e.code() + " arrivalsOf " + arr + " != " + e.worldMonth());
+        }
+        check("control (HISTORY): every packaged entry opens each field's lag before its worldMonth and arrives on its worldMonth, unshifted",
+                histFaults.isEmpty() && histArr.byCode().size() == cat.entries().size() && !histArr.shifted(), histFaults.toString());
+
+        // 2. RW1, every packaged entry (and the <= FOUNDING_MONTH branch).
+        Research.Arrivals rw1Arr = Research.arrivalsOf(rw1, cat);
+        List<String> rw1Faults = new ArrayList<>();
+        int atOrBeforeFounding = 0;
+        for (Entry e : cat.entries()) {
+            int expectedOpen = e.worldMonth() - Research.RW1_EARLY_MONTHS;
+            if (Research.openFrom(rw1, e) != expectedOpen) rw1Faults.add(e.code() + " openFrom " + Research.openFrom(rw1, e) + " != " + expectedOpen);
+            boolean founding = e.worldMonth() <= Research.FOUNDING_MONTH;
+            if (founding) atOrBeforeFounding++;
+            int expectedOwn = founding ? e.worldMonth() : e.worldMonth() + Research.RW1_WAIT_MONTHS;
+            if (Research.ownArrival(rw1, e) != expectedOwn) rw1Faults.add(e.code() + " ownArrival " + Research.ownArrival(rw1, e) + " != " + expectedOwn);
+        }
+        Entry pe14 = of("PE14"), pe17 = of("PE17");
+        check("RW1: every packaged entry opens RW1_EARLY_MONTHS (" + Research.RW1_EARLY_MONTHS + ") early and waits RW1_WAIT_MONTHS (" + Research.RW1_WAIT_MONTHS
+                        + ") after founding, shifted (PE14: world " + pe14.worldMonth() + ", open " + Research.openFrom(rw1, pe14) + " vs HISTORY "
+                        + Research.openFrom(history, pe14) + ", arrival " + rw1Arr.byCode().get("PE14") + ")",
+                rw1Faults.isEmpty() && rw1Arr.byCode().size() == cat.entries().size() && rw1Arr.shifted(), rw1Faults.toString());
+        if (atOrBeforeFounding == 0) {
+            Read founding = read(file(entryJson("F0", "ENGINEERING", "building", "building", CityCalendar.EPOCH_YEAR, 1, 100)));
+            Entry f0 = founding.catalogue().entry("F0");
+            Research.Arrivals f0Arr = Research.arrivalsOf(rw1, founding.catalogue());
+            check("no packaged entry is dated at or before FOUNDING_MONTH (" + Research.FOUNDING_MONTH
+                            + "); a parsed January " + CityCalendar.EPOCH_YEAR + " entry never waits under RW1 (ownArrival and arrivalsOf stay " + Research.FOUNDING_MONTH + ", unshifted)",
+                    f0 != null && founding.log().isEmpty() && f0.worldMonth() == Research.FOUNDING_MONTH
+                            && Research.ownArrival(rw1, f0) == f0.worldMonth()
+                            && Integer.valueOf(f0.worldMonth()).equals(f0Arr.byCode().get("F0")) && !f0Arr.shifted());
+        } else {
+            check("packaged entries dated at or before FOUNDING_MONTH (" + atOrBeforeFounding + ") never wait under RW1", rw1Faults.isEmpty());
+        }
+
+        // 3. Parents first on the packaged file.
+        int links = 0, entriesWithNeeds = 0;
+        List<String> parentFaults = new ArrayList<>();
+        for (Entry e : cat.entries()) {
+            if (e.needs().isEmpty()) continue;
+            entriesWithNeeds++;
+            for (String need : e.needs()) {
+                links++;
+                Entry parent = cat.entry(need);
+                if (parent == null) {
+                    parentFaults.add(e.code() + " missing need " + need);
+                    continue;
+                }
+                if (parent.worldMonth() > e.worldMonth()) parentFaults.add(e.code() + " worldMonth " + e.worldMonth() + " < need " + need + " " + parent.worldMonth());
+                if (histArr.byCode().get(need) > histArr.byCode().get(e.code())) parentFaults.add("HISTORY: " + need + " arrives after " + e.code());
+                if (rw1Arr.byCode().get(need) > rw1Arr.byCode().get(e.code())) parentFaults.add("RW1: " + need + " arrives after " + e.code());
+            }
+        }
+        check("parents first on the packaged catalogue: " + links + " need links across " + entriesWithNeeds
+                        + " entries all have the need's worldMonth and arrival (under HISTORY and RW1) no later than the entry's (PE14 arrival "
+                        + rw1Arr.byCode().get("PE14") + " <= PE17 arrival " + rw1Arr.byCode().get("PE17") + ")",
+                links > 0 && entriesWithNeeds > 0 && parentFaults.isEmpty(), parentFaults.toString());
+
+        // 4. A misdated row, parsed: B needs A and is dated before A.
+        Read misdated = read(file(entryJson("B", "ENGINEERING", "building", "building", 1950, 6, 100, "A"),
+                entryJson("A", "ENGINEERING", "building", "building", 1960, 6, 100)));
+        Entry a = misdated.catalogue().entry("A"), b = misdated.catalogue().entry("B");
+        check("a misdated row where B needs A and is dated before A is reported as \"which history dates later\" and both entries stay",
+                a != null && b != null && b.worldMonth() < a.worldMonth() && misdated.log().contains("which history dates later"));
+        Research.Arrivals mHist = Research.arrivalsOf(history, misdated.catalogue());
+        Research.Arrivals mRw1 = Research.arrivalsOf(rw1, misdated.catalogue());
+        check("arrivalsOf(HISTORY) on the misdated catalogue moves B to A's month (" + a.worldMonth() + ") and keeps A on its own, parents first",
+                Integer.valueOf(a.worldMonth()).equals(mHist.byCode().get("A"))
+                        && Integer.valueOf(a.worldMonth()).equals(mHist.byCode().get("B")) && mHist.shifted());
+        int aRw1 = a.worldMonth() + Research.RW1_WAIT_MONTHS;
+        check("arrivalsOf(RW1) on the misdated catalogue gives both A and B A's month plus RW1_WAIT_MONTHS (" + aRw1 + ")",
+                Integer.valueOf(aRw1).equals(mRw1.byCode().get("A"))
+                        && Integer.valueOf(aRw1).equals(mRw1.byCode().get("B")) && mRw1.shifted());
+
+        // 5. A loop, parsed: A needs B and B needs A, same month.
+        Read loop = read(file(entryJson("LA", "ENGINEERING", "building", "building", 1960, 6, 100, "LB"),
+                entryJson("LB", "ENGINEERING", "building", "building", 1960, 6, 100, "LA")));
+        int loopLines = 0;
+        for (String line : loop.log().split("\\R")) if (line.contains("is in a loop of needs")) loopLines++;
+        Entry la = loop.catalogue().entry("LA"), lb = loop.catalogue().entry("LB");
+        Research.Arrivals lHist = Research.arrivalsOf(history, loop.catalogue());
+        Research.Arrivals lRw1 = Research.arrivalsOf(rw1, loop.catalogue());
+        check("a loop of needs (LA needs LB, LB needs LA, same month) is reported as \"is in a loop of needs\" exactly once",
+                la != null && lb != null && loopLines == 1, "loopLines=" + loopLines + ", log=" + loop.log());
+        check("arrivalsOf under HISTORY and RW1 returns for both entries in a loop and gives each its own ownArrival",
+                Integer.valueOf(Research.ownArrival(history, la)).equals(lHist.byCode().get("LA"))
+                        && Integer.valueOf(Research.ownArrival(history, lb)).equals(lHist.byCode().get("LB"))
+                        && Integer.valueOf(Research.ownArrival(rw1, la)).equals(lRw1.byCode().get("LA"))
+                        && Integer.valueOf(Research.ownArrival(rw1, lb)).equals(lRw1.byCode().get("LB")));
+
+        // 6. DateRule validation and earlyMonths(Field).
+        boolean badEarlyThrew = false;
+        try {
+            new Research.DateRule(Research.FIELD_LAGS - 1, 0);
+        } catch (IllegalArgumentException expected) {
+            badEarlyThrew = true;
+        }
+        boolean badWaitThrew = false;
+        try {
+            new Research.DateRule(0, -1);
+        } catch (IllegalArgumentException expected) {
+            badWaitThrew = true;
+        }
+        check("DateRule refuses earlyMonths below FIELD_LAGS (" + (Research.FIELD_LAGS - 1) + ") and waitMonths below 0 (-1) with IllegalArgumentException",
+                badEarlyThrew && badWaitThrew);
+        boolean earlyMatches = true;
+        for (Field f : Field.values()) {
+            earlyMatches &= history.earlyMonths(f) == Research.lagMonths(f) && rw1.earlyMonths(f) == Research.RW1_EARLY_MONTHS;
+        }
+        check("HISTORY.earlyMonths(f) matches lagMonths(f) and RW1.earlyMonths(f) is RW1_EARLY_MONTHS (" + Research.RW1_EARLY_MONTHS + ") for every field",
+                earlyMatches);
+
+        // 7. The city's readers: arrivalFrom and knownFrom under RW1 and HISTORY.
+        Research rRw1 = new Research(rw1);
+        Research rHist = new Research();
+        List<String> readerFaults = new ArrayList<>();
+        for (Entry e : cat.entries()) {
+            if (e.worldMonth() > Research.FOUNDING_MONTH) {
+                int expected = e.worldMonth() + Research.RW1_WAIT_MONTHS;
+                if (rRw1.arrivalFrom(e.code()) != expected || rRw1.knownFrom(e.code()) != expected) {
+                    readerFaults.add("RW1 " + e.code() + ": arrivalFrom=" + rRw1.arrivalFrom(e.code()) + ", knownFrom=" + rRw1.knownFrom(e.code()) + " != " + expected);
+                }
+            }
+            int catKnown = ResearchCatalog.knownFrom(e.code());
+            if (rHist.arrivalFrom(e.code()) != catKnown || rHist.knownFrom(e.code()) != catKnown) {
+                readerFaults.add("HISTORY " + e.code() + ": arrivalFrom=" + rHist.arrivalFrom(e.code()) + ", knownFrom=" + rHist.knownFrom(e.code()) + " != " + catKnown);
+            }
+        }
+        check("on a fresh Research(RW1) every post-founding code's arrivalFrom and knownFrom is worldMonth + RW1_WAIT_MONTHS, and on HISTORY both equal ResearchCatalog.knownFrom",
+                rRw1.rule().equals(rw1) && rHist.rule().equals(history) && readerFaults.isEmpty(), readerFaults.toString());
+        int year1950 = ResearchCatalog.knownFrom("1950");
+        check("a year (\"1950\") is never moved by RW1 or HISTORY, and a blank or unknown code (\"ZZ999\") stays Integer.MAX_VALUE",
+                rRw1.arrivalFrom("1950") == year1950 && rRw1.knownFrom("1950") == year1950
+                        && rHist.arrivalFrom("1950") == year1950 && rHist.knownFrom("1950") == year1950
+                        && rRw1.arrivalFrom("") == Integer.MAX_VALUE && rRw1.knownFrom("") == Integer.MAX_VALUE
+                        && rRw1.arrivalFrom("   ") == Integer.MAX_VALUE && rRw1.arrivalFrom("ZZ999") == Integer.MAX_VALUE
+                        && rRw1.knownFrom("ZZ999") == Integer.MAX_VALUE);
     }
 
     /* ----- helpers ----- */

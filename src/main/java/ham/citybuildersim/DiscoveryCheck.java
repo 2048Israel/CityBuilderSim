@@ -72,6 +72,11 @@ import java.util.Set;
  *      from is the standing schools'; a twin with no order strikes as before.
  *  20. THE CITY'S OWN PAYROLL at a new floor counts the research posts (PolicyPreview.cityPayrollAt()), and the landlords' credit check counts every
  *      post the city offers, the research posts' jobs included (RealEstate.latentHeadShortfall()), as plan() does.
+ *  21. THE THREE DATES (RW2). Under RW1's rule (with today's HISTORY beside it as the control): opening starts RW1_EARLY_MONTHS early; the world's
+ *      date leaves city and lab piles intact until arrival takes both; a tie at arrival goes to the arrival and a find the month before is the
+ *      city's once with one purse; a discovery opens only once its needs are known (by find or arrival) and never arrives before a need; over a
+ *      whole run every code is found or arrives exactly once, never both, with adoptions at or after the world's date under RW1 and none under
+ *      HISTORY; saving and restoring at every edge continues identically to the uninterrupted run.
  */
 public class DiscoveryCheck {
 
@@ -174,6 +179,7 @@ public class DiscoveryCheck {
         sectionEighteen();
         sectionNineteen();
         sectionTwenty();
+        sectionTwentyOne();
         System.out.println(fails == 0 ? "DiscoveryCheck: all " + passes + " ok" : "DiscoveryCheck: " + fails + " FAILED of " + (passes + fails));
         System.exit(fails);
     }
@@ -1393,5 +1399,215 @@ public class DiscoveryCheck {
         near("the credit check counts each research job's 2.25 heads of demand plus TARGET_HEADROOM, " + postsJobs + " jobs",
                 withPosts - withoutPosts, headsWithHeadroom, 1e-9 * headsWithHeadroom);
         near("...and with the posts held again it is what it was", landlords.latentHeadShortfall(), withPosts, 1e-9 * Math.max(1, Math.abs(withPosts)));
+    }
+
+    /* ==================== 21. the three dates (RW2) ==================== */
+
+    static void sectionTwentyOne() {
+        System.out.println("\n--- 21. the three dates: RW1's rule at its edges, today's as the control ---");
+        final long seed = 20261010L;
+        Research.DateRule rw1Rule = Research.DateRule.RW1;
+        Research.DateRule histRule = Research.DateRule.HISTORY;
+        Entry e = of("PE14");
+        Entry pe17 = of("PE17");
+        int w = e.worldMonth();
+        Research rw1Fresh = new Research(rw1Rule);
+        Research histFresh = new Research();
+        int a = rw1Fresh.arrivalMonth(e);
+        int o1 = Research.openFrom(rw1Rule, e);
+        int oh = Research.openFrom(histRule, e);
+
+        // 1. Opening (W-121 / W-120 under RW1; control under HISTORY).
+        boolean needsKnownByO1 = true;
+        for (String need : e.needs()) needsKnownByO1 &= rw1Fresh.known(need, o1);
+        check("fixture: PE14's needs (" + e.needs() + ") are known by RW1 openFrom " + o1 + " (world " + w + ", arrival " + a + ")", needsKnownByO1);
+        check("under RW1, PE14 is closed at month " + (o1 - 1) + " and open at month " + o1 + " (world " + w + " minus RW1_EARLY_MONTHS " + Research.RW1_EARLY_MONTHS + ")",
+                !rw1Fresh.isOpen(e, o1 - 1) && rw1Fresh.isOpen(e, o1));
+        check("control (HISTORY): PE14 is closed at month " + (oh - 1) + " and open at month " + oh + " (world " + w + " minus lag " + Research.lagMonths(e.field()) + ")",
+                !histFresh.isOpen(e, oh - 1) && histFresh.isOpen(e, oh));
+
+        // 2. W leaves work intact, A takes it (both piles); control on HISTORY drops both at W.
+        double cityPile = Math.max(1.0, e.work() * 0.1);
+        double labPile = cityPile * 0.4;
+        EnumMap<Field, Double> emptyResearchers = new EnumMap<>(Field.class);
+
+        Research rw1Piles = new Research(rw1Rule);
+        rw1Piles.restore(Map.of(), Map.of(), Map.of(e.code(), cityPile), Map.of());
+        rw1Piles.restorePrizes(Map.of(), Map.of(), Map.of(e.code(), labPile), Map.of(), Map.of());
+        boolean intactWm1 = false, intactW = false, intactAm1 = false, arrivedBeforeA = false;
+        int arrivalsAtA = 0;
+        for (int m = w - 1; m <= a; m++) {
+            rw1Piles.month(m, seed, emptyResearchers);
+            int hits = 0;
+            for (String code : rw1Piles.arrivedThisMonth()) if (code.equals(e.code())) hits++;
+            if (m < a && hits > 0) arrivedBeforeA = true;
+            if (m == w - 1) intactWm1 = rw1Piles.pile(e.code()) == cityPile && rw1Piles.labPile(e.code()) == labPile;
+            if (m == w) intactW = rw1Piles.pile(e.code()) == cityPile && rw1Piles.labPile(e.code()) == labPile && !rw1Piles.known(e.code(), w) && hits == 0;
+            if (m == a - 1) intactAm1 = rw1Piles.pile(e.code()) == cityPile && rw1Piles.labPile(e.code()) == labPile && !rw1Piles.known(e.code(), a - 1) && hits == 0;
+            if (m == a) arrivalsAtA = hits;
+        }
+        check("under RW1, PE14's city and lab piles stay intact at world month - 1 (" + (w - 1) + "), at world month (" + w + ") and at arrival - 1 (" + (a - 1) + "), unknown and unarrived before arrival (" + a + ")",
+                intactWm1 && intactW && intactAm1 && !arrivedBeforeA);
+        check("at arrival month " + a + " under RW1, both PE14 piles drop to 0, PE14 becomes known, and arrivedThisMonth lists PE14 exactly once",
+                rw1Piles.pile(e.code()) == 0 && rw1Piles.labPile(e.code()) == 0 && rw1Piles.known(e.code(), a) && arrivalsAtA == 1 && !arrivedBeforeA);
+
+        Research histPiles = new Research();
+        histPiles.restore(Map.of(), Map.of(), Map.of(e.code(), cityPile), Map.of());
+        histPiles.restorePrizes(Map.of(), Map.of(), Map.of(e.code(), labPile), Map.of(), Map.of());
+        histPiles.month(w - 1, seed, emptyResearchers);
+        boolean histIntactWm1 = histPiles.pile(e.code()) == cityPile && histPiles.labPile(e.code()) == labPile && !histPiles.arrivedThisMonth().contains(e.code());
+        histPiles.month(w, seed, emptyResearchers);
+        int histHitsW = 0;
+        for (String code : histPiles.arrivedThisMonth()) if (code.equals(e.code())) histHitsW++;
+        check("control (HISTORY): PE14's city and lab piles stay intact at " + (w - 1) + " and both drop to 0 at world month " + w + " with PE14 listed arrived once",
+                histIntactWm1 && histPiles.pile(e.code()) == 0 && histPiles.labPile(e.code()) == 0 && histPiles.known(e.code(), w) && histHitsW == 1);
+
+        // 3. A tie at A goes to the arrival; a find at A - 1 is the city's, once (and control on HISTORY at W / W - 1).
+        double nearFinish = Research.hiddenSize(seed, e) - Research.teamCap(e) / 24.0;
+        double engPrize = Research.postCost(Field.ENGINEERING, wages(true)) * 12;
+        double medPrize = Research.postCost(Field.MEDICINE, wages(true)) * 12;
+        EnumMap<Field, Double> hugeEng = new EnumMap<>(Field.class);
+        hugeEng.put(Field.ENGINEERING, 1e6);
+
+        Research tieRw1 = new Research(rw1Rule);
+        tieRw1.restore(Map.of(), Map.of(), Map.of(e.code(), nearFinish), Map.of());
+        tieRw1.setPrize(Field.ENGINEERING, engPrize);
+        tieRw1.month(a, seed, hugeEng);
+        check("under RW1, stepping only at arrival month " + a + " with a pile one month short of hiddenSize gives the tie to arrival: no find, no purse, PE14 arrived",
+                tieRw1.foundThisMonth().isEmpty() && !tieRw1.foundHere(e.code()) && tieRw1.purses().isEmpty() && tieRw1.arrivedThisMonth().contains(e.code()));
+
+        Research winRw1 = new Research(rw1Rule);
+        winRw1.restore(Map.of(), Map.of(), Map.of(e.code(), nearFinish), Map.of());
+        winRw1.setPrize(Field.ENGINEERING, engPrize);
+        winRw1.month(a - 1, seed, hugeEng);
+        boolean foundAm1 = winRw1.foundThisMonth().equals(List.of(e.code())) && winRw1.foundHere(e.code()) && winRw1.foundMonth(e.code()) == a - 1;
+        boolean onePurseAm1 = winRw1.purses().size() == 1 && winRw1.purses().containsKey(e.code());
+        winRw1.month(a, seed, hugeEng);
+        check("under RW1, the same setup stepped at " + (a - 1) + " then " + a + " finds PE14 at " + (a - 1) + " with one purse, and at " + a + " lists no arrival and no second find",
+                foundAm1 && onePurseAm1 && !winRw1.arrivedThisMonth().contains(e.code()) && winRw1.foundThisMonth().isEmpty() && winRw1.purses().isEmpty());
+
+        Research tieHist = new Research();
+        tieHist.restore(Map.of(), Map.of(), Map.of(e.code(), nearFinish), Map.of());
+        tieHist.setPrize(Field.ENGINEERING, engPrize);
+        tieHist.month(w, seed, hugeEng);
+        Research winHist = new Research();
+        winHist.restore(Map.of(), Map.of(), Map.of(e.code(), nearFinish), Map.of());
+        winHist.setPrize(Field.ENGINEERING, engPrize);
+        winHist.month(w - 1, seed, hugeEng);
+        boolean histFoundWm1 = winHist.foundThisMonth().equals(List.of(e.code())) && winHist.foundMonth(e.code()) == w - 1 && winHist.purses().size() == 1 && winHist.purses().containsKey(e.code());
+        winHist.month(w, seed, hugeEng);
+        check("control (HISTORY): a tie at world month " + w + " goes to arrival with no purse, while " + (w - 1) + " then " + w + " finds PE14 once with one purse and no arrival at " + w,
+                tieHist.foundThisMonth().isEmpty() && !tieHist.foundHere(e.code()) && tieHist.purses().isEmpty() && tieHist.arrivedThisMonth().contains(e.code())
+                        && histFoundWm1 && !winHist.arrivedThisMonth().contains(e.code()) && winHist.foundThisMonth().isEmpty());
+
+        // 4. Needs (PE17 under RW1, and control on HISTORY).
+        int pe14FoundAt = w + 90;
+        int pe17OpenRw1 = Research.openFrom(rw1Rule, pe17);
+        int pe14ArrRw1 = rw1Fresh.arrivalMonth(e);
+        int pe17ArrRw1 = rw1Fresh.arrivalMonth(pe17);
+        Research withPe14 = new Research(rw1Rule);
+        withPe14.restore(Map.of(), Map.of(), Map.of(), Map.of(e.code(), pe14FoundAt));
+        check("fixture: under RW1, PE17's openFrom (" + pe17OpenRw1 + ") is at or before the restored PE14 find month (" + pe14FoundAt + ")",
+                pe17OpenRw1 <= pe14FoundAt);
+        check("under RW1 with PE14 found at " + pe14FoundAt + ", PE17 is closed at " + (pe14FoundAt - 1) + " and open at " + pe14FoundAt
+                        + " (adoptionMonth " + withPe14.adoptionMonth(e) + ", waitMonths " + withPe14.waitMonths(e) + ")",
+                !withPe14.isOpen(pe17, pe14FoundAt - 1) && withPe14.isOpen(pe17, pe14FoundAt)
+                        && withPe14.adoptionMonth(e) == pe14FoundAt && withPe14.waitMonths(e) == pe14FoundAt - w);
+        check("under RW1 with nothing found, PE17 is closed at PE14's arrival - 1 (" + (pe14ArrRw1 - 1) + ") and open at PE14's arrival (" + pe14ArrRw1
+                        + "), and PE17's arrival (" + pe17ArrRw1 + ") is no earlier than PE14's (" + pe14ArrRw1 + ")",
+                !rw1Fresh.isOpen(pe17, pe14ArrRw1 - 1) && rw1Fresh.isOpen(pe17, pe14ArrRw1) && pe17ArrRw1 >= pe14ArrRw1);
+        int pe14ArrHist = histFresh.arrivalMonth(e);
+        int pe17ArrHist = histFresh.arrivalMonth(pe17);
+        check("control (HISTORY): with nothing found, PE17 is closed at " + (pe14ArrHist - 1) + " and open at " + pe14ArrHist
+                        + ", and PE17's arrival (" + pe17ArrHist + ") is no earlier than PE14's (" + pe14ArrHist + ")",
+                !histFresh.isOpen(pe17, pe14ArrHist - 1) && histFresh.isOpen(pe17, pe14ArrHist) && pe17ArrHist >= pe14ArrHist);
+
+        // 5. Exactly one find or arrival, a whole run, both rules (22 ENGINEERING, 22 MEDICINE, prizes in both).
+        EnumMap<Field, Double> staff = new EnumMap<>(Field.class);
+        staff.put(Field.ENGINEERING, 22.0);
+        staff.put(Field.MEDICINE, 22.0);
+        int lastRw1 = 0;
+        for (Research.DateRule rule : new Research.DateRule[] {histRule, rw1Rule}) {
+            String name = rule.equals(histRule) ? "HISTORY" : "RW1";
+            Research r = new Research(rule);
+            r.setPrize(Field.ENGINEERING, engPrize);
+            r.setPrize(Field.MEDICINE, medPrize);
+            int lastMonth = 0;
+            for (Entry en : CAT.entries()) lastMonth = Math.max(lastMonth, r.arrivalMonth(en));
+            if (rule.equals(rw1Rule)) lastRw1 = lastMonth;
+            Map<String, Integer> findCount = new HashMap<>();
+            Map<String, Integer> arrivalCount = new HashMap<>();
+            int finds = 0, arrivals = 0, purses = 0, findsInPrized = 0, adoptionsAfterWorld = 0;
+            List<String> faults = new ArrayList<>();
+            for (int m = 1; m <= lastMonth; m++) {
+                r.month(m, seed, staff);
+                Set<String> foundNow = new HashSet<>(r.foundThisMonth());
+                for (String code : r.foundThisMonth()) {
+                    findCount.merge(code, 1, Integer::sum);
+                    finds++;
+                    Entry en = of(code);
+                    if (en.field() == Field.ENGINEERING || en.field() == Field.MEDICINE) findsInPrized++;
+                    if (m >= r.arrivalMonth(en)) faults.add(code + " found at " + m + " >= arrival " + r.arrivalMonth(en));
+                    if (m >= en.worldMonth()) adoptionsAfterWorld++;
+                }
+                for (String code : r.arrivedThisMonth()) {
+                    arrivalCount.merge(code, 1, Integer::sum);
+                    arrivals++;
+                    Entry en = of(code);
+                    if (m != r.arrivalMonth(en)) faults.add(code + " arrived at " + m + " != arrivalMonth " + r.arrivalMonth(en));
+                }
+                for (String code : r.purses().keySet()) {
+                    purses++;
+                    if (!foundNow.contains(code)) faults.add("purse for " + code + " at " + m + " not found that month");
+                }
+            }
+            for (Entry en : CAT.entries()) {
+                int fc = findCount.getOrDefault(en.code(), 0);
+                int ac = arrivalCount.getOrDefault(en.code(), 0);
+                if (fc + ac != 1) faults.add(en.code() + " found " + fc + " arrived " + ac);
+            }
+            check(name + " whole run (months 1.." + lastMonth + ", 22 ENGINEERING & 22 MEDICINE with prizes): every code found or arrived exactly once ("
+                            + finds + " finds + " + arrivals + " arrivals = " + CAT.entries().size() + "), purses (" + purses
+                            + ") match prized finds (" + findsInPrized + "), every arrival on arrivalMonth, no find at or after arrivalMonth",
+                    faults.isEmpty() && finds + arrivals == CAT.entries().size() && purses == findsInPrized, faults.toString());
+            if (rule.equals(histRule)) {
+                check("control (HISTORY): 0 finds occur at or after worldMonth (" + adoptionsAfterWorld + ")", adoptionsAfterWorld == 0);
+            } else {
+                check("RW1: finds at or after worldMonth are above 0 (" + adoptionsAfterWorld + " of " + finds + " finds)", adoptionsAfterWorld > 0);
+            }
+        }
+
+        // 6. Save and continue under RW1 at every edge cut month: W - 1, W, W + 90, A - 1, A.
+        int[] cuts = {w - 1, w, w + 90, a - 1, a};
+        Research ref = new Research(rw1Rule);
+        ref.setPrize(Field.ENGINEERING, engPrize);
+        ref.setPrize(Field.MEDICINE, medPrize);
+        Research[] copies = new Research[cuts.length];
+        String[] cutFault = new String[cuts.length];
+        for (int m = 1; m <= lastRw1; m++) {
+            ref.month(m, seed, staff);
+            for (int i = 0; i < cuts.length; i++) {
+                if (copies[i] != null) {
+                    copies[i].month(m, seed, staff);
+                    boolean same = copies[i].piles().equals(ref.piles())
+                            && copies[i].foundHere().equals(ref.foundHere())
+                            && copies[i].foundThisMonth().equals(ref.foundThisMonth())
+                            && copies[i].arrivedThisMonth().equals(ref.arrivedThisMonth());
+                    if (!same && cutFault[i] == null) cutFault[i] = "diverged at month " + m;
+                }
+                if (m == cuts[i]) {
+                    copies[i] = new Research(rw1Rule);
+                    copies[i].restore(ref.grantsForSave(), ref.postsForSave(), ref.piles(), ref.foundHere());
+                    copies[i].restorePrizes(ref.prizesForSave(), ref.potsForSave(), ref.labPilesForSave(), ref.citySharesForSave(), ref.labIdleMonthsForSave());
+                    if ((!copies[i].piles().equals(ref.piles()) || !copies[i].foundHere().equals(ref.foundHere())) && cutFault[i] == null) {
+                        cutFault[i] = "restore mismatch at cut " + m;
+                    }
+                }
+            }
+        }
+        for (int i = 0; i < cuts.length; i++) {
+            check("under RW1, saving and restoring at cut month " + cuts[i] + " continues identically to the uninterrupted run through month " + lastRw1,
+                    copies[i] != null && cutFault[i] == null, cutFault[i]);
+        }
     }
 }
