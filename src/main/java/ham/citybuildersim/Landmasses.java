@@ -436,31 +436,31 @@ public final class Landmasses {
                 keptSeen.fill(r[0], r[1], r[2], r[3], 0);
             }
             keptFills = grid.fills();
-            ownedTiles(grid, (tx, ty) -> redo(world, grid, tx, ty, s));
+            ownedTiles(grid, (tx, ty) -> add(world, grid, tx, ty, s));
         } else {
             for (int f = keptFills; f < grid.fills(); f++) {
                 long[] r = grid.fillRect(f);
                 long tx0 = Math.floorDiv(r[0], World.TILE), tx1 = Math.floorDiv(r[2] - 1, World.TILE);
                 long ty0 = Math.floorDiv(r[1], World.TILE), ty1 = Math.floorDiv(r[3] - 1, World.TILE);
-                for (long ty = ty0 - 1; ty <= ty1 + 1; ty++) {
-                    for (long tx = tx0 - 1; tx <= tx1 + 1; tx++) {
-                        if (grid.cover(5, tx, ty) == LandGrid.NONE) continue;
-                        if (gained(tx, ty, tx0, ty0, tx1, ty1) || gained(tx - 1, ty, tx0, ty0, tx1, ty1) || gained(tx + 1, ty, tx0, ty0, tx1, ty1)
-                                || gained(tx, ty - 1, tx0, ty0, tx1, ty1) || gained(tx, ty + 1, tx0, ty0, tx1, ty1)) {
-                            tilesLooked++;
-                            redo(world, grid, tx, ty, s);
-                        }
+                // The tiles the fill gained ground in, found down the tree of the ground before it past every block it owned
+                // whole, each looked at with the four beside it - a tile beside two of them by the first of its four only.
+                gainedTiles(LandGrid.TOP, 0, 0, tx0, ty0, tx1, ty1, (gx, gy) -> {
+                    look(world, grid, gx, gy, s);
+                    long[][] around = { { gx - 1, gy }, { gx + 1, gy }, { gx, gy - 1 }, { gx, gy + 1 } };
+                    for (long[] n : around) {
+                        if (!gained(n[0], n[1], tx0, ty0, tx1, ty1) && firstGainedBeside(n[0], n[1], gx, gy, tx0, ty0, tx1, ty1)) look(world, grid, n[0], n[1], s);
                     }
-                }
+                });
                 keptSeen.fill(r[0], r[1], r[2], r[3], 0);
             }
             keptFills = grid.fills();
+            trimKept();
         }
         if (!shoreCounted && !keptBooks.isEmpty()) {
-            // The first ground off home: from now on every landmass's shore is counted, home's too, so the tiles read only for
-            // their landmasses so far are joined once by every owned tile that can hold a shore (its share, read plot by plot).
+            // The first ground off home: from now on every landmass's shore is counted, home's too, so the owned tiles whose
+            // window holds home's alone - whose share was nothing until now - are each joined once by their shore.
             shoreCounted = true;
-            ownedTiles(grid, (tx, ty) -> { if (!keptShares.containsKey(key(tx, ty))) redo(world, grid, tx, ty, s); });
+            ownedTiles(grid, (tx, ty) -> { if (homeOnlyAt(world, tx, ty)) add(world, grid, tx, ty, s); });
         }
         for (Books b : keptBooks.values()) {
             Books t = new Books(b.id);
@@ -477,6 +477,36 @@ public final class Landmasses {
     /** Whether tile (tx, ty) lies in the fill's tiles [tx0, tx1] x [ty0, ty1] and was not owned whole before the fill: plots of it may have changed owner. */
     private boolean gained(long tx, long ty, long tx0, long ty0, long tx1, long ty1) {
         return tx >= tx0 && tx <= tx1 && ty >= ty0 && ty <= ty1 && keptSeen.cover(5, tx, ty) != LandGrid.ALL;
+    }
+
+    /** Whether the gained tile (gx, gy) is the first of the four beside tile (nx, ny), in gained()'s sense, that gained ground: the one that looks at it. */
+    private boolean firstGainedBeside(long nx, long ny, long gx, long gy, long tx0, long ty0, long tx1, long ty1) {
+        long[][] around = { { nx - 1, ny }, { nx + 1, ny }, { nx, ny - 1 }, { nx, ny + 1 } };
+        for (long[] a : around) if (gained(a[0], a[1], tx0, ty0, tx1, ty1)) return a[0] == gx && a[1] == gy;
+        return false;
+    }
+
+    /**
+     * (PLN2) Calls back each tile of [tx0, tx1] x [ty0, ty1] the ground before the fill did not own whole (gained()), down
+     * that ground's tree from block (bx, by) at `level`, past every block it owned whole: the work is the tiles the fill
+     * can change and the edge of what was owned, never the area owned before. WHY: a square bought again one tile wider
+     * walked every tile of the old square to find its new strip.
+     */
+    private void gainedTiles(int level, long bx, long by, long tx0, long ty0, long tx1, long ty1, TileVisit visit) {
+        int shift = level - 5;
+        long x0 = bx << shift, y0 = by << shift, x1 = x0 + (1L << shift) - 1, y1 = y0 + (1L << shift) - 1;
+        if (x1 < tx0 || x0 > tx1 || y1 < ty0 || y0 > ty1 || keptSeen.cover(level, bx, by) == LandGrid.ALL) return;
+        if (level == 5) {
+            visit.at(bx, by);
+            return;
+        }
+        for (int q = 0; q < 4; q++) gainedTiles(level - 1, 2 * bx + (q & 1), 2 * by + (q >> 1), tx0, ty0, tx1, ty1, visit);
+    }
+
+    /** Looks at a tile a fill can have changed (counted in tilesLooked) and counts its share again where the city owns any of it. */
+    private void look(World world, LandGrid grid, long tx, long ty, Scratch s) {
+        tilesLooked++;
+        if (grid.cover(5, tx, ty) != LandGrid.NONE) redo(world, grid, tx, ty, s);
     }
 
     /** Calls back every 32-plot tile the grid owns some of, once each, down the tree from its root: no set of tiles is made. */
@@ -501,17 +531,51 @@ public final class Landmasses {
 
     private static long key(long tx, long ty) { return (tx << 32) ^ (ty & 0xffffffffL); }
 
-    /** Counts an owned tile's share again: the kept one taken off the books, the new one, if any, put on them and kept. */
+    /**
+     * Counts an owned tile's share again: the old one taken off the books, the new one, if any, put on them and kept. The
+     * old one is the kept share, or, where the bound let it go (trimKept()), the tile read again on the ground before the
+     * fill (keptSeen): every fill that touched the tile or the four beside it since its share was counted would have
+     * counted it again, so that ground reads to the share on the books. No landmass's books empty here: every count in a
+     * share grows with what the city owns, and ownership only grows on a grid, so the new share holds at least the old.
+     */
     private void redo(World world, LandGrid grid, long tx, long ty, Scratch s) {
         long k = key(tx, ty);
         Share old = keptShares.remove(k);
+        if (old == null && sharesLetGo && keptSeen.cover(5, tx, ty) != LandGrid.NONE) {
+            old = shareOf(world, keptSeen, tx, ty, s);
+            if (old != null) sharesReadBack++;
+        }
         if (old != null) old.addTo(keptBooks, -1);
         Share now = shareOf(world, grid, tx, ty, s);
         if (now != null) {
             keptShares.put(k, now);
             now.addTo(keptBooks, 1);
         }
-        if (old != null) keptBooks.values().removeIf(b -> b.dry() == 0 && b.forest == 0 && b.shore == 0);
+    }
+
+    /** Counts the share of an owned tile no share on the books stands for yet (the full walk, the shore's first walk), and keeps it within the bound. */
+    private void add(World world, LandGrid grid, long tx, long ty, Scratch s) {
+        Share now = shareOf(world, grid, tx, ty, s);
+        if (now == null) return;
+        keptShares.put(key(tx, ty), now);
+        now.addTo(keptBooks, 1);
+        // Safe to let shares go here: a walk adds each tile once, after every fill, and counts none of them again.
+        trimKept();
+    }
+
+    /**
+     * (PLN2) Lets the least recently counted shares go past the bound (sharesBound). Only between counts of a tile: a fill's
+     * tiles are counted against the ground before it, so a share counted and let go inside one recount would read back
+     * from the wrong ground; the incremental walk trims once its fills are done.
+     */
+    private void trimKept() {
+        if (keptShares.size() <= sharesBound) return;
+        java.util.Iterator<Share> eldest = keptShares.values().iterator();
+        while (keptShares.size() > sharesBound) {
+            eldest.next();
+            eldest.remove();
+        }
+        sharesLetGo = true;
     }
 
     /**
@@ -561,8 +625,25 @@ public final class Landmasses {
 
     /* ----- (SPD1-L, PLN2) each owned tile's share of the books, kept between recounts ----- */
 
-    /** The share of each owned tile that holds any (a tile that can lie off home, or a shore once one is counted), by tile key (key()): an inland tile of home's keeps nothing. */
-    private final java.util.HashMap<Long, Share> keptShares = new java.util.HashMap<>();
+    /**
+     * The share of each owned tile that holds any (a tile that can lie off home, or a shore once one is counted), by tile key
+     * (key()), least recently counted first, at most sharesBound of them: an inland tile of home's keeps nothing.
+     */
+    private final java.util.LinkedHashMap<Long, Share> keptShares = new java.util.LinkedHashMap<>(16, 0.75f, true);
+    /**
+     * (PLN2) The most tile shares a recount keeps between purchases: past it the least recently counted are let go and read
+     * again from the ground if a fill comes near them. About 20 MB of shares; a city of normal play keeps a few hundred.
+     * WHY: every owned tile with ground off home kept its share, a whole continent's millions of them.
+     */
+    static final int SHARES_KEPT = 65_536;
+    /** The bound in force: SHARES_KEPT, lowered by a harness to make a small city let shares go. */
+    int sharesBound = SHARES_KEPT;
+    /** Whether a share was let go since the kept shares were begun: until then a tile with no kept share has none to take off. */
+    private boolean sharesLetGo;
+    /** The shares, none empty, read back from the ground before a fill and taken off, having been let go: a harness's. */
+    private long sharesReadBack;
+    /** The landmass books touched adding and taking off shares: a harness's. */
+    private long booksTouched;
     /** The kept shares summed: the landmasses off home by id... */
     private final TreeMap<Integer, Books> keptBooks = new TreeMap<>();
     /** ...and home's shore. */
@@ -590,6 +671,7 @@ public final class Landmasses {
 
         /** Adds this share to the kept sums, or takes it off them (sign -1): a landmass's first holding only ever falls (ownership only grows), so it is kept as the lowest seen. */
         void addTo(TreeMap<Integer, Books> to, int sign) {
+            booksTouched += books.size();
             for (Books b : books.values()) {
                 Books t = to.computeIfAbsent(b.id, Books::new);
                 for (int r = 0; r < World.RELIEFS; r++) t.relief[r] += sign * b.relief[r];
@@ -604,6 +686,7 @@ public final class Landmasses {
     /** (SPD1-L) Forgets every kept share: the next recount reads every tile, as one always did. A harness's, to compare. */
     void forgetKept() {
         keptShares.clear();
+        sharesLetGo = false;
         keptBooks.clear();
         keptHomeShore = 0;
         shoreCounted = false;
@@ -617,6 +700,12 @@ public final class Landmasses {
 
     /** (SPD1-L) The tiles whose share is kept: a harness's. */
     int sharesKept() { return keptShares.size(); }
+
+    /** (PLN2) The shares, none empty, read back from the ground before a fill since this was made: a harness's. */
+    long sharesReadBack() { return sharesReadBack; }
+
+    /** (PLN2) The landmass books a recount has touched since this was made, a share's own books each time one is added or taken off: a harness's. */
+    long booksTouched() { return booksTouched; }
 
     /** Reads one tile's plots: cover, relief, landmass and holding. */
     private void load(World world, LandGrid grid, long tx, long ty, byte[] cover, byte[] rel, int[] ids, int[] held) {

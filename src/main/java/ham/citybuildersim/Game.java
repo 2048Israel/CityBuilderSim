@@ -3123,6 +3123,10 @@ public class Game {
     /** The city map: drawn canonically the first time it is asked for, then kept up month by month. */
     public CityMap getCityMap() {
         boolean restored = restorePendingMap();
+        // (PLN2 review) A purchase since the map last caught up: caught up now, as a save does (fillSave()), so no reader is handed a
+        // map behind its land - its rooms the old ground's while a tile's detail measured on demand (CityMap.tileFree()) reads the new.
+        // A failure drops the map, drawn again below.
+        if (cityMap != null && mapLandDirty) reconcileMap();
         if (cityMap == null) {
             long t0 = System.nanoTime();
             cityMap = drawMap();

@@ -37,6 +37,9 @@ final class TileGround {
     /** Tiles drawn for their figures since the game's start (or forgetForTest()): a harness's count of how often the ground is drawn. */
     static final AtomicLong DRAWN = new AtomicLong();
 
+    /** Tiles whose figures were written since the game's start (or forgetForTest()): a harness's, to see a tile written once however many readers drew it. */
+    static final AtomicLong WRITTEN = new AtomicLong();
+
     private record Key(World.Key world, long rx, long ry) {
         @Override public int hashCode() { return world.hashCode() ^ (int) World.mix(rx << 32 ^ ry); }
     }
@@ -86,6 +89,12 @@ final class TileGround {
     static void forgetForTest() {
         KEPT.forgetForTest();
         DRAWN.set(0);
+        WRITTEN.set(0);
+    }
+
+    /** Draws a tile as a reader that found it unwritten would, whether or not another has written it since: a check's, for two cold readers of one tile. */
+    static void drawAsColdReaderForTest(World world, long tx, long ty) {
+        fill(world, tx, ty, region(world, tx, ty), slot(tx, ty));
     }
 
     private static int slot(long tx, long ty) {
@@ -125,6 +134,10 @@ final class TileGround {
         DRAWN.incrementAndGet();
         int base = at * FIELDS;
         synchronized (r) {
+            // (PLN2 review) Two readers that found the tile unwritten may both draw it: the first to get here writes, and the
+            // second leaves the figures as written, so no reader reading them unlocked sees them rewritten.
+            if (filled(r, at)) return;
+            WRITTEN.incrementAndGet();
             for (int k = 0; k < CityLand.WIDE; k++) r.values[base + k] = (short) c[k];
             r.values[base + INNER] = (short) inner;
             r.filled.getAndAccumulate(at >> 6, 1L << (at & 63), (a, b) -> a | b);

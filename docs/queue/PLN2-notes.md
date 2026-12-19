@@ -165,6 +165,17 @@ their shores included. Rerun on the branch's last classes (items 1 to 12,
 | M7 | the coast blocks transposed | LandNationsCheck 5's raster (a seller misread at 19.7 km); the two old walks stayed green, so the raster was added |
 | M8 | the bridge seeds blind past their tile | BridgeCheck 1 (the first channel's survey throws: its seeds lie on a tile's edge) |
 | M9 | the region's window without its columns' union | LandmassCheck 14 (362 of 18,818 answers unsound) |
+| M10 | (review 1) the kept recount's same-test without `grid == keptGrid` | LandmassCheck 2b, the redraw's kept-against-bare (5) |
+| M11 | (review 1) the shore's first walk only on a fresh count | LandmassCheck 2b, kept-against-bare after the salt purchase and the two after (7) |
+| M12 | (review 1) the shares never let go (`trimKept` a no-op) | LandmassCheck 2b, the twin's "keeping no more" (12) |
+| M13 | (review 1) a let-go share not read back | LandmassCheck 2b, the twin's kept-against-bare beside the island square, and on (7) |
+| M14 | (review 1) the sweep of every book back, its scan counted | LandmassCheck 2b, "touches two landmass books" (3) |
+| M15 | (review 1) the old loop over the fill's tiles and ring, counting each tile it examines | LandmassCheck 2b, the one-plot purchase (9 tiles) and the square one tile wider (110 against 3k + 2 = 26) |
+
+M11 first dropped the walk outright: that moves the bare count too (the same
+class), so only "the salt purchase adds exactly one shore plot" went red; the
+walk moved to the fresh count alone is the kept path's own fault, and the
+kept-against-bare compare catches it.
 
 ## The probe on the branch, before items 9 to 12
 
@@ -203,7 +214,10 @@ The pick asks for a review on threading; what each addition guards:
 `TileGround` writes a tile's figures, then sets its bit in an
 `AtomicLongArray`, so a reader that sees the bit sees the figures; a region
 is made under `KEPT`'s lock, and one let go while a thread fills it costs only
-that draw. `LandSellers`' coast blocks are read and kept under the map's own
+that draw. Two readers that both found a tile unwritten both draw it; since
+review round 1 the writer rechecks the bit inside the region's lock, so the
+second writes nothing and no reader reading unlocked sees figures rewritten
+(the same figures, both drawings being the world's, but now never rewritten). `LandSellers`' coast blocks are read and kept under the map's own
 lock (an access-ordered map changes on a read); two threads may draw the same
 tile once each, the same blocks. `EarthTerrain`'s region ids sit in a
 `ConcurrentHashMap` cleared at its most, as its tile ids already were.
@@ -308,3 +322,76 @@ before and after it, nothing else.
   Village1900Check, GroundSkipCheck); 6 timing assertions soft (SaveSlotCheck 1,
   MapCheck 5), 3 path assertions observed (AutoBuildCheck 1, PriceLevelCheck 2).
 - `sh tools/known-reds.sh PLN2 docs/queue/PLN2-ship.md`: exit 0.
+
+## Review round 1 (REV-PLN2, Codex gpt-6.3-astra on `ba8b59a3e`): the mends
+
+Each red first: the new assertion run on the unmended classes (F1, F2's
+bridge half, F6, F7), or the mend undone at its one site in a copied file
+compiled apart (F2, F3, F4, F5: M10 to M15 above). Purchases and prices are
+untouched by every mend; no dial, gate or hold for planet size.
+
+1. **The hover and the block picks keep the planet rule** (P1). `Quoter.measure()`
+   now asks `onThePlanet()` after clamping, as the quote and the draft do, so
+   the hover measures and prices nothing off the planet; `LandMap.Joins.free()`
+   asks it of a block on the Earth, so a block reaching off the planet is not
+   pickable, joins no flood and settles nothing. Red first: LandNationsCheck 15,
+   "...nor measured for the hover's price" and "...nor pickable as a block, even
+   beside a picked block, while the edge block beside a picked one is".
+2. **The kept shares are bounded** (P1, the bounds rule). At most
+   `Landmasses.SHARES_KEPT` = 65,536 shares (about 20 MB), least recently
+   counted let go first, and only between a tile's counts: after the
+   incremental walk's fills, or in a walk that adds each tile once. A share let
+   go is read back, when a fill comes near its tile, from `keptSeen`, the
+   ground before the fill: every fill replayed, and `LandGrid.fill()` claims
+   every unowned plot of its rectangle, so `keptSeen` is the grid's ownership
+   before the fill to the plot; and every fill that touched the tile or the four
+   beside it since its share was counted would have counted it again, so that
+   ground reads to the share on the books, with nothing counted twice. Until a
+   share is first let go a tile with none has none, so normal play reads
+   nothing back. The shore's first walk asks whether a tile's window holds
+   home's alone rather than whether it has a kept share. ★ An LRU of shares
+   rather than shares kept only near the edge of what is owned: the edge is
+   where fills come, and the LRU keeps exactly the recently touched tiles
+   without a rule of its own to get wrong. Red first: a twin kept recount
+   bound to 2 shares beside the first (M12, M13); it read a real island
+   share back beside the island square and agreed with the bare count after
+   every step. **BridgeGround**: the seeds keep only the islands' lists
+   (each survey reads every one of its tiles' plots); home's seeds, every
+   owned tile, are asked of the grid's tree when a survey of home's ground
+   asks (every landmass linked, `bridgeLandmass()`'s last choice), and
+   `ownedTiles()` comes from the tree into one sorted `long[]` instead of a
+   set of boxed keys (about 90 bytes a tile, 150 MB a pass for a continent).
+   Red first: BridgeCheck 8, "...kept between surveys as the islands' seed
+   tiles alone" (32 keys kept against 12 seed tiles, of 20 owned).
+3. **No sweep of every book** (P1). Removed: a share's every count (dry
+   plots by relief, forest, shore: an owned flat or foothill plot beside owned
+   salt) grows with what the city owns and ownership only grows on a grid, so
+   a tile's new share holds at least its old and no book empties. Red first:
+   M14, "the recount touches two landmass books" (3 with the sweep).
+4. **The invalidations shown, each** (P1). The kept fixture is begun on
+   home's ground alone (premise asserted: 8 tiles looked at, one landmass),
+   so the first island and the shore's first walk are counted on kept shares;
+   kept-against-bare compares added after a load (the save read back: a new
+   land and grid), a purchase on the loaded land, a new city's ground and the
+   first city's again. M10 (the replacement-grid reset) and M11 (the shore's
+   first walk) are red alone.
+5. **The overlap finds its strip down the tree** (P2). The incremental walk
+   descends `keptSeen` within the fill's tiles, skipping every block it owned
+   whole, to the tiles the fill can have changed, and looks at each with the
+   four beside it, each of those once (by the first changed tile beside it):
+   the tiles it looks at are the same set as before. `tilesLooked` now counts
+   every tile looked at, not only those counted again. Red first: M15, the
+   one-plot purchase's five (9) and a new fixture, an 8-tile square bought
+   again one tile wider, at most 3k + 2 = 26 (110 with the old loop; 26 now).
+6. **A tile's figures written once** (P2). `TileGround.fill()` rechecks the
+   bit inside the region's lock. Red first: "a second reader that found the
+   tile unwritten draws it and writes nothing" (1 written on the unmended
+   class).
+7. **No map handed out behind its land** (P2). `Game.getCityMap()` reconciles
+   a map with a purchase it has not seen (`mapLandDirty`) before handing it
+   out, as `fillSave()` already did. Red first: "after purchase 1 (and 2)
+   every district's room is a fresh count's and its tiles' free plots add up
+   to it" (room 0,0 257/235 against 289/267: a probe found the map had seen
+   none of four purchases). For a player: the city map catches up with a
+   purchase when it is next drawn, not at the month's end; the model reads no
+   map.

@@ -43,6 +43,12 @@ import java.util.function.Predicate;
  *      count over every owned plot, a shore across a tile's edge included; they add up to the land's dry ground to the plot; a recount after a purchase is a
  *      fresh recount; the names are "Home" and "Island 2"; the linked set (closure()) is home, the landmasses a join
  *      reaches and, once a linked one has a port, every landmass with one.
+ *      2b. (SPD1-L, PLN2) THE KEPT RECOUNT. Begun on home's ground alone and kept over every purchase, the first island's
+ *      included (the shore's first walk), a redraw, a load, a new city's ground and back, it agrees with a bare recount; a
+ *      twin bound to TIGHT_SHARES shares lets shares go and reads them back from the ground before a fill and agrees too; a
+ *      one-plot purchase looks at five tiles and touches only its tiles' own landmass books; a square bought again one tile
+ *      wider looks at its strip and the tiles beside it (3k + 2), not the square. A tile's kept figures (TileGround) are
+ *      written once, however many readers drew them; the map the game hands out after a purchase stands on the land as it is.
  *   3. FREE GROUND IS LINKED ONLY. A city with the island square and its twin without it have the same free ground,
  *      share used, zone size and overFull within FREE_SLACK; what fits city-wide is refused; the unlinked free ground is
  *      the square's dry plots; the investors' refusal ends with the clause, word for word. The relief and the forest law are of the
@@ -279,6 +285,8 @@ public class LandmassCheck {
         theGate(f, data, id);
         theBooks(f);
         keptOverPurchases(f);
+        tileFiguresOnce(f);
+        mapAfterPurchase(f);
         freeGroundIsLinked(f);
         reliefAndForestLaw(f);
         onlyAPort(f, id);
@@ -855,15 +863,28 @@ public class LandmassCheck {
         if (!f.ok) { check("kept recount fixtures were found", false); return; }
 
         City c = new City("landmass-kept", f.key, 0);
-        c.buy(f.withShore);
         CityLand land = c.lm.getCityLand();
         Landmasses kept = new Landmasses();
+        // (PLN2 review) A twin kept recount bound to TIGHT_SHARES shares: it lets shares go and reads them back at every purchase.
+        tight = new Landmasses();
+        tight.sharesBound = TIGHT_SHARES;
         Landmasses.Joins joins = Landmasses.Joins.NONE;
+        // (PLN2 review) Begun on home's ground alone, so the first island is counted on the kept shares: the shore's first walk.
+        recountKept("home's ground alone", c, kept, joins);
+        report("premise: the kept recount is begun on home's ground alone, every owned tile looked at, nothing off home counted",
+                kept.tilesLooked() > 0 && kept.rows().size() == 1, kept.tilesLooked() + " tiles looked at, " + kept.rows().size() + " landmasses");
+        c.buy(f.withShore);
         recountKept("the first island purchase", c, kept, joins);
         int home = kept.home(), island = f.withShore.id();
         long before = kept.plotsRead();
         recountKept("no new purchase", c, kept, joins);
         check("an unchanged recount reuses every tile it read", before == kept.plotsRead() && before > 0);
+        // (PLN2 review) A plot bought beside the island square, whose tiles' shares the twin has let go: the edge tile's share is read back and taken off.
+        long readBackFrom = tight.sharesReadBack();
+        buyKeptPlot(c, f.withShore.x0() - 1, f.withShore.y0());
+        recountKept("a plot beside the island square", c, kept, joins);
+        report("PLN2 review: the twin, having let the island tiles' shares go, reads back the share of the island tile beside the plot from the ground before it and takes it off",
+                tight.sharesReadBack() > readBackFrom, (tight.sharesReadBack() - readBackFrom) + " shares read back");
 
         Square square = f.withoutShore;
         LandParcel draft = c.lm.getMarket().measure(new GridOffers.Rect(0, 0, land.level(),
@@ -907,9 +928,16 @@ public class LandmassCheck {
                 && overlap.dry() == (square.onId() - 1) * World.KM2_PER_PLOT && overlap.equals(splitKept(kept.forOffers(), c, draft)));
 
         long islandDry = kept.dryPlots(island);
+        long dtx = Math.floorDiv(dry[0], World.TILE), dty = Math.floorDiv(dry[1], World.TILE);
+        boolean alone = land.grid().cover(5, dtx - 1, dty) == LandGrid.NONE && land.grid().cover(5, dtx + 1, dty) == LandGrid.NONE
+                && land.grid().cover(5, dtx, dty - 1) == LandGrid.NONE && land.grid().cover(5, dtx, dty + 1) == LandGrid.NONE;
+        long touchedFrom = kept.booksTouched();
         buyKeptPlot(c, dry[0] + 1, dry[1]);
         recountKept("dry ground bought next to ground in a kept tile", c, kept, joins);
         check("the purchase in a kept tile adds one dry plot to the island's books", kept.dryPlots(island) == islandDry + 1);
+        report("PLN2 review: premise, the tile is the only owned one of the five the purchase looks at; and the recount touches two landmass books, the island's taken off with the tile's old share and put back with its new: none of the city's other landmasses",
+                alone && kept.booksTouched() - touchedFrom == 2, (alone ? "" : "a tile beside it is owned; ") + (kept.booksTouched() - touchedFrom) + " books touched, of "
+                        + kept.rows().size() + " landmasses");
         SplitFigures unlinked = splitKept(kept, c, draft);
         check("the second overlapping purchase removes another dry plot from the draft's split", unlinked.dry() == (square.onId() - 2) * World.KM2_PER_PLOT
                 && unlinked.equals(splitKept(kept.forOffers(), c, draft)));
@@ -992,22 +1020,115 @@ public class LandmassCheck {
                 Landmasses.SPLITS_HELD.get() == hits && linkedOffer != null && linked.sameBits(splitFigures(linkedOffer))
                         && splitMatchesBare(live, c.w, afterLink.getLand(), linkedOffer));
 
+        // (PLN2 review) A load: the same ground read back from a save, a new land and grid; then a purchase on it.
+        assertSaved(c, 1);
+        Game back = new Game(c.files);
+        quietly(() -> back.loadGameSave(1));
+        CityLand loaded = back.getLandManager().getCityLand();
+        check("premise: the city read back from its save is a new land and grid on the same ground", loaded != land && loaded.grid() != land.grid() && loaded.same(land));
+        recountKeptOn("a load of the same ground", c.w, loaded, kept, joins);
+        long lx = dry[0] + 3, ly = dry[1];
+        quietly(() -> back.getLandManager().buyRectForTest(lx, ly, lx + 1, ly + 1, back.getMonth()));
+        recountKeptOn("a purchase on the loaded land", c.w, loaded, kept, joins);
+        // ...a new city's ground, and the first city's again.
+        City other = new City("landmass-kept-other", f.key, 0);
+        recountKeptOn("a new city's ground", other.w, other.lm.getCityLand(), kept, joins);
+        recountKept("the first city's ground again", c, kept, joins);
+
         kept.forgetKept();
         check("forgetting the kept recount makes the next count read every tile the bare one reads",
                 recountKept("forgetting the kept recount", c, kept, joins) == 0);
+
+        // (PLN2 review) A square of whole tiles bought, then bought again one tile wider: the second finds its strip down the tree of the ground before it.
+        int k = WIDER_SQUARE_TILES;
+        long sx = (Math.floorDiv(land.siteX(), World.TILE) + 64) * World.TILE, sy = Math.floorDiv(land.siteY(), World.TILE) * World.TILE;
+        boolean unowned = true;
+        for (long ty = sy / World.TILE - 1; ty <= sy / World.TILE + k; ty++)
+            for (long tx = sx / World.TILE - 1; tx <= sx / World.TILE + k + 1; tx++) unowned &= land.grid().cover(5, tx, ty) == LandGrid.NONE;
+        check("premise: the square of " + k + " tiles a side and the ring round its wider twin are unowned", unowned);
+        quietly(() -> c.lm.buyRectForTest(sx, sy, sx + (long) k * World.TILE, sy + (long) k * World.TILE, c.g.getMonth()));
+        recountKept("a square of whole tiles bought", c, kept, joins);
+        long lookedSquare = kept.tilesLooked();
+        quietly(() -> c.lm.buyRectForTest(sx, sy, sx + (long) (k + 1) * World.TILE, sy + (long) k * World.TILE, c.g.getMonth()));
+        recountKept("the square bought again one tile wider", c, kept, joins);
+        report("PLN2 review: the square bought again one tile wider looks at its new strip of " + k + " tiles and the tiles beside it, not the square: at most 3k + 2",
+                kept.tilesLooked() - lookedSquare <= 3L * k + 2, (kept.tilesLooked() - lookedSquare) + " tiles looked at, of " + (k + 1) * k + " in the purchase");
+        report("PLN2 review: the kept recount bound to " + TIGHT_SHARES + " shares let shares go and read them back from the ground before a fill, agreeing with the bare count throughout",
+                tight.sharesReadBack() > 0, tight.sharesReadBack() + " shares read back");
+        tight = null;
     }
+
+    /** (PLN2 review) A map drawn, then the offers by the centre bought through the game one after another: the map it hands out after each stands on the land as it is. */
+    static void mapAfterPurchase(Fixtures f) {
+        out.println("\n--- the map the game hands out after a purchase stands on the land as it is (PLN2) ---");
+        City c = new City("landmass-map-bought", f.key, 0);
+        quietly(() -> c.g.setCashForTest(1e13));
+        quietly(() -> c.g.getCityMap());
+        List<LandParcel> listed = c.lm.getListing();
+        check("premise: the market lists offers to buy", listed.size() >= 2);
+        for (int k = 0; k < Math.min(2, listed.size()); k++) {
+            LandParcel p = listed.get(k);
+            boolean[] got = new boolean[1];
+            quietly(() -> got[0] = c.g.buyLandParcel(p.getId()));
+            CityMap m = c.g.getCityMap();
+            String detail = null;
+            for (CityMap.District d : m.districts()) {
+                if (d.tileFree != null && d.tileSiteKey == null) continue;   // a site's district, given no room of its own until its ground is measured (roomAstray()'s rule)
+                int sum = 0;
+                for (short n : m.tileFreeOf(d)) sum += n;
+                if (sum != d.owned && detail == null) detail = d.dx + "," + d.dy + " tiles " + sum + " against room " + d.owned;
+            }
+            String astray = m.roomAstray();
+            report("after purchase " + (k + 1) + " every district's room is a fresh count's and its tiles' free plots add up to it",
+                    got[0] && astray == null && detail == null, !got[0] ? "not bought" : astray != null ? "room " + astray : detail != null ? detail : "every district agrees");
+        }
+    }
+
+    /** (PLN2 review) Two readers that both found a tile's figures unwritten both draw it: the first to finish writes, the second leaves what it wrote. */
+    static void tileFiguresOnce(Fixtures f) {
+        out.println("\n--- a tile's kept figures are written once, however many readers drew it (PLN2) ---");
+        World w = World.of(f.key);
+        long tx = Math.floorDiv(f.withShore.x0(), World.TILE) + 3, ty = Math.floorDiv(f.withShore.y0(), World.TILE) + 3;
+        long[] first = TileGround.counts(w, tx, ty);
+        long written = TileGround.WRITTEN.get(), drawn = TileGround.DRAWN.get();
+        TileGround.drawAsColdReaderForTest(w, tx, ty);
+        report("a second reader that found the tile unwritten draws it and writes nothing: the figures the first wrote stand",
+                TileGround.DRAWN.get() == drawn + 1 && TileGround.WRITTEN.get() == written && Arrays.equals(first, TileGround.counts(w, tx, ty)),
+                (TileGround.DRAWN.get() - drawn) + " drawn, " + (TileGround.WRITTEN.get() - written) + " written");
+    }
+
+    /** (PLN2 review) The twin kept recount, its bound lowered to TIGHT_SHARES (null when none is run): recountKeptOn() compares it with the bare count too. */
+    static Landmasses tight;
+
+    /** (PLN2 review) The twin's bound: two shares, so nearly every purchase reads a share back. */
+    static final int TIGHT_SHARES = 2;
+
+    /** (PLN2 review) The side, in tiles, of the square bought again one tile wider. */
+    static final int WIDER_SQUARE_TILES = 8;
 
     /** Compare every recount and refresh result and return how many plots the kept recount saved. */
     private static long recountKept(String after, City c, Landmasses kept, Landmasses.Joins joins) {
-        CityLand land = c.lm.getCityLand();
+        return recountKeptOn(after, c.w, c.lm.getCityLand(), kept, joins);
+    }
+
+    /** ...on any land: a loaded one, another city's. */
+    private static long recountKeptOn(String after, World w, CityLand land, Landmasses kept, Landmasses.Joins joins) {
         long read = kept.plotsRead();
-        kept.recount(c.w, land);
+        kept.recount(w, land);
         kept.refresh();
         read = kept.plotsRead() - read;
         Landmasses bare = new Landmasses();
         bare.setJoins(joins);
-        bare.recount(c.w, land);
+        bare.recount(w, land);
         bare.refresh();
+        if (tight != null) {
+            tight.setJoins(joins);
+            tight.recount(w, land);
+            tight.refresh();
+            report("...and the twin bound to " + TIGHT_SHARES + " shares agrees too after " + after + ", keeping no more",
+                    tight.booksPrint().equals(bare.booksPrint()) && tight.rows().equals(bare.rows()) && Arrays.equals(tight.linkedIds(), bare.linkedIds())
+                            && tight.sharesKept() <= TIGHT_SHARES, tight.sharesKept() + " shares kept, " + tight.sharesReadBack() + " read back so far");
+        }
         boolean relief = true;
         for (int r = 0; r < World.RELIEFS; r++) relief &= kept.unlinkedReliefSqFt(r) == bare.unlinkedReliefSqFt(r);
         report("kept and bare recounts agree after " + after, kept.booksPrint().equals(bare.booksPrint()) && kept.rows().equals(bare.rows())
