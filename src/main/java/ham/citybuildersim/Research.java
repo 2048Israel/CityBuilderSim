@@ -506,35 +506,65 @@ public final class Research {
         return month + monthsToFinish(e, pile) < deadline;
     }
 
-    /** Every catalogue code's arrival under a rule, and whether any differs from history's month (so HISTORY's readers take history's month as it is). */
-    record Arrivals(Map<String, Integer> byCode, boolean shifted) { }
+    /**
+     * Every catalogue code's arrival under a rule, whether any differs from history's month (so HISTORY's readers take history's month as it is),
+     * and the order the month announces arrivals in (parentsFirst()).
+     */
+    record Arrivals(Map<String, Integer> byCode, boolean shifted, List<Entry> order) { }
 
     /**
      * Every code's arrival under a rule against a catalogue, PARENTS FIRST (RW1.md: "If two dates coincide, release parents first"): its own
      * arrival (ownArrival()), never before a code it needs arrives, so that no rule and no misdated row confers a discovery before what it needs.
-     * A need the catalogue lacks, and a need on a loop of needs (ResearchCatalog reports both), leave the code's own date as it is.
+     * Worked to the fixed point: an arrival only rises, to a need's, and none passes the latest own date, so codes on a loop of needs (which
+     * ResearchCatalog reports) all arrive at the latest arrival among them, none before another it needs. A need the catalogue lacks is passed over.
      */
     static Arrivals arrivalsOf(DateRule rule, ResearchCatalog catalogue) {
-        Map<String, Integer> done = new HashMap<>();
-        for (Entry e : catalogue.entries()) arrivalOf(rule, catalogue, e, done, new HashSet<>());
+        Map<String, Integer> at = new HashMap<>();
+        for (Entry e : catalogue.entries()) at.put(e.code(), ownArrival(rule, e));
+        for (boolean rose = true; rose; ) {
+            rose = false;
+            for (Entry e : catalogue.entries()) {
+                for (String need : e.needs()) {
+                    Entry n = catalogue.entry(need);
+                    if (n == null || at.get(n.code()) <= at.get(e.code())) continue;
+                    at.put(e.code(), at.get(n.code()));
+                    rose = true;
+                }
+            }
+        }
         boolean shifted = false;
-        for (Entry e : catalogue.entries()) shifted |= done.get(e.code()) != e.worldMonth();
-        return new Arrivals(Map.copyOf(done), shifted);
+        for (Entry e : catalogue.entries()) shifted |= at.get(e.code()) != e.worldMonth();
+        return new Arrivals(Map.copyOf(at), shifted, parentsFirst(catalogue));
     }
 
-    private static int arrivalOf(DateRule rule, ResearchCatalog catalogue, Entry e, Map<String, Integer> done, Set<String> path) {
-        Integer known = done.get(e.code());
-        if (known != null) return known;
-        int arrival = ownArrival(rule, e);
-        path.add(e.code());
+    /**
+     * The catalogue's entries PARENTS FIRST: the catalogue's order, with each code's needs pulled in just ahead of it where the file lists them after
+     * it, so that two codes arriving in one month are announced a parent before what needs it, and codes not linked keep the file's order. A need
+     * on a loop of needs is placed where the walk meets it again; a need the catalogue lacks is passed over.
+     */
+    static List<Entry> parentsFirst(ResearchCatalog catalogue) {
+        List<Entry> order = new ArrayList<>();
+        Set<String> placed = new HashSet<>();
+        for (Entry e : catalogue.entries()) place(catalogue, e, placed, new HashSet<>(), order);
+        return List.copyOf(order);
+    }
+
+    private static void place(ResearchCatalog catalogue, Entry e, Set<String> placed, Set<String> path, List<Entry> order) {
+        if (placed.contains(e.code()) || !path.add(e.code())) return;
         for (String need : e.needs()) {
             Entry n = catalogue.entry(need);
-            if (n == null || path.contains(n.code())) continue;
-            arrival = Math.max(arrival, arrivalOf(rule, catalogue, n, done, path));
+            if (n != null) place(catalogue, n, placed, path, order);
         }
         path.remove(e.code());
-        done.put(e.code(), arrival);
-        return arrival;
+        placed.add(e.code());
+        order.add(e);
+    }
+
+    /** The codes that reach a city from abroad in a month: every code of the arrivals arriving that month that the city has not found, PARENTS FIRST (Arrivals.order()). */
+    static List<String> arrivingIn(Arrivals arrivals, int month, Set<String> found) {
+        List<String> out = new ArrayList<>();
+        for (Entry e : arrivals.order()) if (arrivals.byCode().get(e.code()) == month && !found.contains(e.code())) out.add(e.code());
+        return out;
     }
 
     /* =====================================================================
@@ -813,7 +843,7 @@ public final class Research {
     /**
      * The month's step (research_model.py run(), one month). First the arrivals: a discovery whose arrival (arrivalMonth(); under HISTORY,
      * history's month) is this month or before and that the city has not found is the city's from abroad, the work on it stops (its pile and the
-     * labs' part of it are dropped), and one arriving this month is listed as arrived; an arrival wins a tie with a find. Then each field in turn (the enum's order): its open problems, its researchers (`researchers`, a field missing
+     * labs' part of it are dropped), and one arriving this month is listed as arrived, parents first (arrivingIn()); an arrival wins a tie with a find. Then each field in turn (the enum's order): its open problems, its researchers (`researchers`, a field missing
      * from it has none) spread over them (waterFill() over the team caps; the labs never change it) and the city's share of each kept
      * (cityShare()). Then the field's labs: `labResearchers` of them are poured onto the chase list (chase(), at `wagePerType`; no wages, no chase),
      * cheapest first, each problem taking at most what its team cap leaves of the city's share; what is left over is the labs' idle (labsIdle()).
@@ -838,8 +868,8 @@ public final class Research {
             if (arrival > month || found.containsKey(e.code())) continue;
             piles.remove(e.code());
             labPiles.remove(e.code());
-            if (arrival == month) arrivedThisMonth.add(e.code());
         }
+        arrivedThisMonth.addAll(arrivingIn(arrivals, month, found.keySet()));
 
         for (Field f : Field.values()) {
             double people = sane(researchers == null ? null : researchers.get(f));

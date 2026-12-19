@@ -1169,6 +1169,21 @@ public class ResearchCheck {
                 Integer.valueOf(aRw1).equals(mRw1.byCode().get("A"))
                         && Integer.valueOf(aRw1).equals(mRw1.byCode().get("B")) && mRw1.shifted());
 
+        // 4b. The month announces a tie parents first: B (listed first, needing A) after A; X and Y, linked to nothing, keep the file's order.
+        Read tie = read(file(entryJson("B", "ENGINEERING", "building", "building", 1950, 6, 100, "A"),
+                entryJson("X", "ENGINEERING", "building", "building", 1960, 6, 100),
+                entryJson("A", "ENGINEERING", "building", "building", 1960, 6, 100),
+                entryJson("Y", "ENGINEERING", "building", "building", 1960, 6, 100)));
+        Research.Arrivals tHist = Research.arrivalsOf(history, tie.catalogue()), tRw1 = Research.arrivalsOf(rw1, tie.catalogue());
+        int tieMonth = tie.catalogue().entry("A").worldMonth();
+        List<String> tieOrder = List.of("A", "B", "X", "Y");
+        List<String> histTie = Research.arrivingIn(tHist, tieMonth, Set.of()), rw1Tie = Research.arrivingIn(tRw1, tieMonth + Research.RW1_WAIT_MONTHS, Set.of());
+        check("four codes arriving in one month (file order B, X, A, Y; B needs A) are announced A, B, X, Y under HISTORY and RW1: the parent before"
+                        + " what needs it, the codes linked to nothing in the file's order",
+                histTie.equals(tieOrder) && rw1Tie.equals(tieOrder), "HISTORY " + histTie + ", RW1 " + rw1Tie);
+        check("...and one the city found is not announced (A found: B, X, Y)",
+                Research.arrivingIn(tHist, tieMonth, Set.of("A")).equals(List.of("B", "X", "Y")), Research.arrivingIn(tHist, tieMonth, Set.of("A")).toString());
+
         // 5. A loop, parsed: A needs B and B needs A, same month.
         Read loop = read(file(entryJson("LA", "ENGINEERING", "building", "building", 1960, 6, 100, "LB"),
                 entryJson("LB", "ENGINEERING", "building", "building", 1960, 6, 100, "LA")));
@@ -1184,6 +1199,25 @@ public class ResearchCheck {
                         && Integer.valueOf(Research.ownArrival(history, lb)).equals(lHist.byCode().get("LB"))
                         && Integer.valueOf(Research.ownArrival(rw1, la)).equals(lRw1.byCode().get("LA"))
                         && Integer.valueOf(Research.ownArrival(rw1, lb)).equals(lRw1.byCode().get("LB")));
+
+        // 5b. A loop on two dates: MA (1960, listed first) needs MB (1950), MB needs MA. Neither may arrive before the other it needs.
+        Read loop2 = read(file(entryJson("MA", "ENGINEERING", "building", "building", 1960, 6, 100, "MB"),
+                entryJson("MB", "ENGINEERING", "building", "building", 1950, 6, 100, "MA")));
+        Entry ma = loop2.catalogue().entry("MA");
+        Research.Arrivals l2Hist = Research.arrivalsOf(history, loop2.catalogue()), l2Rw1 = Research.arrivalsOf(rw1, loop2.catalogue());
+        check("a loop on two dates (MA 1960 needs MB 1950, MB needs MA) arrives together at the later date, under HISTORY (" + ma.worldMonth() + ") and RW1 ("
+                        + Research.ownArrival(rw1, ma) + "): MB never before MA, which it needs",
+                Integer.valueOf(ma.worldMonth()).equals(l2Hist.byCode().get("MA")) && Integer.valueOf(ma.worldMonth()).equals(l2Hist.byCode().get("MB"))
+                        && Integer.valueOf(Research.ownArrival(rw1, ma)).equals(l2Rw1.byCode().get("MA")) && Integer.valueOf(Research.ownArrival(rw1, ma)).equals(l2Rw1.byCode().get("MB")),
+                "HISTORY " + l2Hist.byCode() + ", RW1 " + l2Rw1.byCode());
+        Read chain = read(file(entryJson("CC", "ENGINEERING", "building", "building", 1940, 6, 100, "CB"),
+                entryJson("CB", "ENGINEERING", "building", "building", 1950, 6, 100, "CA"),
+                entryJson("CA", "ENGINEERING", "building", "building", 1960, 6, 100)));
+        Research.Arrivals cHist = Research.arrivalsOf(history, chain.catalogue());
+        int root = chain.catalogue().entry("CA").worldMonth();
+        check("a chain listed child first (CC 1940 needs CB 1950 needs CA 1960) arrives whole at its root's month, " + root + ": a need's raise reaches what needs it",
+                Integer.valueOf(root).equals(cHist.byCode().get("CC")) && Integer.valueOf(root).equals(cHist.byCode().get("CB")) && Integer.valueOf(root).equals(cHist.byCode().get("CA")),
+                cHist.byCode().toString());
 
         // 6. DateRule validation and earlyMonths(Field).
         boolean badEarlyThrew = false;
