@@ -18,6 +18,26 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### RW1 — The world's delay, a study — 2026-12-18, ready, see docs/queue/RW1-notes.md
+The study compares four 2,400-month cities and shorter matched runs.
+With no local research a twenty-year wait moves the first tractors from
+1917 to 1937. The proposed rule gives cities ten years to invent early
+and twenty to adopt before knowledge arrives for free. It keeps the
+world's patent dates and protects older fitted cities. Findings and two
+builder proposals are in docs/studies/RW1.md. No game change.
+
+### PLN1 — Buying land until the first failure — 2026-12-18, ready, see docs/queue/PLN1-notes.md
+A scratch city played and reloaded at 159,488 km². The next purchase,
+targeting 1,509,949 km², hit the 30-minute limit while the land office
+replaced offers. Recounting land by landmass took most of the sampled
+purchase time. At the last completed size, updating the map took 61 seconds
+in the first month. The next two months together took about a second.
+The study in docs/studies/PLN1.md separates the cost of handling land from
+the city's ability to pay. No game or check changed.
+
+### FEED1 — the horse feed a tractor farm still loses — 2026-12-18, ready, see docs/queue/FEED1-notes.md
+Step 0 found that R6e-CAPTIVE no longer reproduces on main (0.9.359, `15c8d0293`): R1g (`47ae0d63f`, 0.9.206, 2026-11-24, two days after R6e queued it) already added `} else o.captive = 0;` to both `Sector.produceFlow` and `Sector.produceStock` with `Village1900Check.lastHorse`. Verified empirically on main with R6e's Mixed Farm fixture, a live `nextMonth()` SCH1 tractor refit (months 212–214), and `loadGameSave`: once `horseShare` reaches 0, `Output.captive` clears to 0 and fresh crops equal gross with zero lost feed. No code or model change was needed; trace untouched.
+
 ### 0.9.359 — WRD1-B, few words on the money screens — 2026-12-18, ready, see docs/queue/WRD1-B-notes.md
 Policy, Finances, Bank and the city's fund use shorter labels in the panel and in Wide.
 Figures, costs, limits and warnings stay with the decisions they affect.
